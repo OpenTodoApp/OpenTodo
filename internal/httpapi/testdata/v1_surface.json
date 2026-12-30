@@ -699,6 +699,8 @@
           "ref": "required"
         },
         "flags": {
+          "about": "string",
+          "how": "string",
           "on": "string"
         },
         "output": {
@@ -1837,6 +1839,11 @@
       },
       "person_detail": {
         "(type)": "object",
+        "history": "array",
+        "history[].how": "string",
+        "history[].id": "string",
+        "history[].on": "string",
+        "history[].what": "string",
         "meetings": "array",
         "open_tasks": "object",
         "open_tasks.about": "array",
@@ -4220,6 +4227,15 @@
       },
       "kind": "write"
     },
+    "note_in_touch": {
+      "arguments": {
+        "how": "string?",
+        "on": "string?",
+        "person_id": "string",
+        "what": "string?"
+      },
+      "kind": "write"
+    },
     "note_to_task": {
       "arguments": {
         "id": "string"
@@ -5515,6 +5531,18 @@
     "DELETE /api/v1/people/{id}": {
       "policy": "signed-in"
     },
+    "DELETE /api/v1/people/{id}/history/{line}": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "how": "string",
+        "id": "string",
+        "on": "string",
+        "what": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "DELETE /api/v1/people/{id}/reminders": {
       "policy": "signed-in.full-tokens",
       "statuses": [
@@ -5627,6 +5655,9 @@
       "statuses": [
         "200"
       ]
+    },
+    "DELETE /api/v1/push/apple/due": {
+      "policy": "public"
     },
     "DELETE /api/v1/push/apple/{id}": {
       "policy": "signed-in.session-only"
@@ -6489,6 +6520,7 @@
         "keys.iterations": "number",
         "keys.kdf": "number",
         "keys.salt": "string",
+        "keys.seal": "string",
         "keys.updatedAt": "number",
         "keys.version": "number",
         "keys.wrappedByPassphrase": "string",
@@ -6509,6 +6541,7 @@
         "encryption.iterations": "number",
         "encryption.kdf": "number",
         "encryption.salt": "string",
+        "encryption.seal": "string",
         "encryption.updatedAt": "number",
         "encryption.version": "number",
         "encryption.wrappedByPassphrase": "string",
@@ -7954,6 +7987,12 @@
         "timezone": "string",
         "ways": "person_ways"
       }
+    },
+    "GET /api/v1/people/{id}/history": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/people/{id}/reminders": {
       "policy": "signed-in.full-tokens",
@@ -10373,6 +10412,23 @@
         "timezone": "string",
         "ways": "person_ways"
       }
+    },
+    "PATCH /api/v1/people/{id}/history/{line}": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "how": "string|null?",
+        "on": "string|null?",
+        "what": "string|null?"
+      },
+      "response": {
+        "how": "string",
+        "id": "string",
+        "on": "string",
+        "what": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PATCH /api/v1/projects/{id}": {
       "policy": "signed-in",
@@ -13319,6 +13375,20 @@
         "200"
       ]
     },
+    "POST /api/v1/people/{id}/history": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "how": "string|null?",
+        "on": "string|null?",
+        "what": "string|null?"
+      },
+      "response": {
+        "how": "string",
+        "id": "string",
+        "on": "string",
+        "what": "string"
+      }
+    },
     "POST /api/v1/people/{id}/merge": {
       "policy": "signed-in.full-tokens",
       "request": {
@@ -13622,6 +13692,7 @@
       "response": {
         "error": "string",
         "outcome": "string",
+        "relay": "string",
         "status": "number",
         "subscription": "object",
         "subscription.createdAt": "number",
@@ -15161,6 +15232,7 @@
         "iterations": "number",
         "kdf": "number",
         "salt": "string",
+        "seal": "string?",
         "updatedAt": "number",
         "version": "number",
         "wrappedByPassphrase": "string",
@@ -15174,6 +15246,7 @@
         "keys.iterations": "number",
         "keys.kdf": "number",
         "keys.salt": "string",
+        "keys.seal": "string",
         "keys.updatedAt": "number",
         "keys.version": "number",
         "keys.wrappedByPassphrase": "string",

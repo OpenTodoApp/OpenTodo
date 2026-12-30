@@ -7,7 +7,7 @@
 // The device is the trust boundary (design D4): local tables hold plaintext, and
 // nothing leaves the device for an encrypted account except ciphertext for the
 // content fields below and wrapped key material.
-import { CONTENT_FIELDS, contentFromString, contentToString, isContentField } from './e2eeEnvelope'
+import { CONTENT_FIELDS, contentFromString, contentToString, isContentField, WRITE_V2 } from './e2eeEnvelope'
 import { api, ApiError } from './api'
 import {
   checkRecordParams, createKeyRecord, decryptValue, encryptValue, KeyRecordParamsError, isEnvelope, stampOf, resetWithRecoveryKey, rewrapWithPassphrase, unlockWithPassphrase, unlockWithRecoveryKey,
@@ -44,11 +44,35 @@ const K_KEY_FOR = 'e2ee.keyFor'
  */
 const K_MISSING = 'e2ee.recordMissing'
 /**
- * The newest key record this device adopted, { createdAt, version }
- * (e2ee-rollback D6): an older record served later is refused. It survives
- * turning encryption off and goes at sign-out with the rest of the database.
+ * The newest key record this device adopted, { createdAt, version, sealCounter }
+ * (e2ee-rollback D6): an older record served later is refused. sealCounter is
+ * the counter in its seal, when the device checked a valid one under the key it
+ * holds (D9). It survives turning encryption off and goes at sign-out with the
+ * rest of the database.
  */
 const K_RECORD_HW = 'e2ee.recordHighWater'
+// The seal code loads only when a record is checked or uploaded (bundle budget).
+const openKeyRecordSeal = async (key: CryptoKey, record: KeyRecord) => record.seal ? (await import('./recordSeal')).openKeyRecordSeal(key, record) : null
+const sealKeyRecord = async (key: CryptoKey, record: KeyRecord, counter: number) => (await import('./recordSeal')).sealKeyRecord(key, record, counter)
+interface RecordMark { createdAt: number; version: number; sealCounter?: number }
+/**
+ * The record and mark a device had when it adopted a record it could not check
+ * (locked, or locking over a record of "another enablement"), so that unlocking
+ * with the same key can still notice an older record (D9). The kept record's
+ * seal opening under the unlocked key tells that it is the same key.
+ */
+const K_BEFORE_LOCK = 'e2ee.beforeRecordLock'
+/** A value sealed under the last key this device held: after a lock, it tells whether an unlock brought back the same key (D9). */
+const K_KEY_CHECK = 'e2ee.keyCheck'
+interface BeforeLock { record: KeyRecord; mark: RecordMark }
+/** The older key record served, { version, createdAt, wraps }: served again, it is refused without a new check. */
+interface ServedRecord { version: number; createdAt: number; wrappedByPassphrase?: string; wrappedByRecovery?: string }
+/**
+ * From the writer release (WRITE_V2) every device seals the key records it
+ * uploads, so a changed record of this device's enablement without a valid
+ * seal is an older one relabelled (D9). Mutable only so tests can turn it on.
+ */
+export const recordSeals = { required: WRITE_V2 }
 /** The older key record the server serves while this device keeps its own ({ version, createdAt }). */
 const K_SERVED = 'e2ee.olderRecordServed'
 /** Older versions of content this device refused and kept its own (e2ee-rollback D4). */
@@ -113,7 +137,7 @@ export interface OlderRecordDetail {
 }
 
 function olderDetail(served: { version: number; createdAt: number }, mine: KeyRecord): OlderRecordDetail {
-  return { served, mine: { version: mine.version, createdAt: mine.createdAt ?? 0 } }
+  return { served: { version: served.version, createdAt: served.createdAt }, mine: { version: mine.version, createdAt: mine.createdAt ?? 0 } }
 }
 
 const snap = createStore<EncryptionSnapshot>('encryption', { enabled: false, unlocked: false, keyVersion: 0, migration: null, updateRequired: false, recordMissing: false })
@@ -149,6 +173,8 @@ async function storeKey(key: CryptoKey | null, record?: KeyRecord): Promise<void
     if (!(await listFitsKey(key))) await db.meta.delete(K_SEALED)
     await setMeta(K_KEY, key)
     await setMeta(K_KEY_FOR, record?.createdAt ?? null)
+    if (record) await markSeal(key, record)
+    await setMeta(K_KEY_CHECK, await encryptValue(key, 'meta', 'keyCheck', 'check', KEY_CHECK_TEXT))
   } else {
     await db.meta.delete(K_KEY)
   }
@@ -185,18 +211,32 @@ async function setEnabled(enabled: boolean, record: KeyRecord | null): Promise<v
     const cached = await cachedRecord()
     const same = !!cached && (record.wrappedByPassphrase === cached.wrappedByPassphrase || record.wrappedByRecovery === cached.wrappedByRecovery)
     if (same) await setMeta(K_KEY_FOR, record.createdAt ?? null)
-    else await storeKey(null)
+    else {
+      await keepBeforeLock()
+      await storeKey(null)
+    }
   }
   // Only the person's own choice to stop encrypting here returns projects to
   // plaintext (personal-stays-sealed D4): the mode and the list change together.
   await db.transaction('rw', db.meta, async () => {
     await setMeta(K_ENABLED, enabled)
-    if (!enabled) await db.meta.bulkDelete([K_SEALED, K_SEALED_PENDING])
+    if (!enabled) await db.meta.bulkDelete([K_SEALED, K_SEALED_PENDING, K_BEFORE_LOCK, K_KEY_CHECK])
   })
   if (enabled && !was) await holdOnTurnOn()
   if (record) {
+    const key = await currentKey()
+    // A record this device cannot check now is checked at the next unlock.
+    if (!key) await keepBeforeLock()
+    const previous = await cachedRecord()
     await setMeta(K_RECORD, record)
-    await setMeta(K_RECORD_HW, { createdAt: record.createdAt ?? 0, version: record.version })
+    // The seal's counter when this device can check it; an unsealed record of
+    // the same key (before the writer release) keeps the mark's.
+    const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
+    const sameKey = hw?.createdAt === (record.createdAt ?? 0) ||
+      (!!previous && (previous.wrappedByPassphrase === record.wrappedByPassphrase || previous.wrappedByRecovery === record.wrappedByRecovery))
+    // Locked, the counter stays with a record of the same key; markSeal checks it at the unlock.
+    const sealCounter = (key ? await openKeyRecordSeal(key, record) : null) ?? (sameKey ? hw?.sealCounter : undefined)
+    await setMeta(K_RECORD_HW, { createdAt: record.createdAt ?? 0, version: record.version, ...(sealCounter ? { sealCounter } : {}) })
     await db.meta.delete(K_SERVED)
     publishEncryption({ olderRecord: false, olderRecordDetail: undefined })
   } else await db.meta.delete(K_RECORD)
@@ -357,12 +397,12 @@ export async function refreshFromServer(): Promise<KeyRecord | null> {
       throw err
     }
     const cached = await cachedRecord()
-    if (cached && (await olderThanAdopted(record))) {
+    if (cached && ((await olderThanAdopted(record)) || (await refusedBefore(record)) || (await sealSaysOlder(record, cached)))) {
       // An older record than the one this device uses, served unchanged (a
       // server restored from a backup, e2ee-rollback D6): a warning, never a
       // stop. The device keeps its own record, under the server's version number
       // so a passphrase change or reuploadKeyRecord replaces the served one.
-      await setMeta(K_SERVED, { version: record.version, createdAt: record.createdAt ?? 0 })
+      await setMeta(K_SERVED, servedOf(record))
       publishEncryption({ olderRecord: true, olderRecordDetail: olderDetail({ version: record.version, createdAt: record.createdAt ?? 0 }, cached) })
       return { ...cached, version: record.version }
     }
@@ -380,10 +420,116 @@ export async function refreshFromServer(): Promise<KeyRecord | null> {
  * A record the device's own upload returns is adopted without this check.
  */
 async function olderThanAdopted(record: KeyRecord): Promise<boolean> {
-  const hw = await getMeta<{ createdAt: number; version: number } | null>(K_RECORD_HW, null)
+  const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
   if (!hw) return false
   const created = record.createdAt ?? 0
   return created < hw.createdAt || (created === hw.createdAt && record.version < hw.version)
+}
+
+/** Whether two records are the same record (the seal aside). */
+function sameRecord(a: KeyRecord, b: KeyRecord): boolean {
+  return a.version === b.version && a.kdf === b.kdf && a.salt === b.salt && a.iterations === b.iterations &&
+    a.wrappedByPassphrase === b.wrappedByPassphrase && a.wrappedByRecovery === b.wrappedByRecovery && (a.createdAt ?? 0) === (b.createdAt ?? 0)
+}
+
+/**
+ * The seal check (e2ee-rollback D9), for a device that holds the key: a served
+ * record that differs from the cached one and carries a valid seal is older
+ * when its counter is lower than the mark's, which the server cannot change.
+ * Without a valid seal, from the writer release and once this device has seen
+ * a seal under its key, a record that would keep this device's key (its
+ * enablement, or a wrap the cached record has) is an older record relabelled.
+ * A record that claims another enablement still locks the device, as before.
+ */
+async function sealSaysOlder(record: KeyRecord, cached: KeyRecord): Promise<boolean> {
+  const key = await currentKey()
+  if (!key || sameRecord(record, cached)) return false
+  const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
+  const counter = await openKeyRecordSeal(key, record)
+  if (counter !== null) return counter < (hw?.sealCounter ?? 0)
+  if (!recordSeals.required || !hw?.sealCounter) return false
+  const sameEnablement = (await getMeta<number | null>(K_KEY_FOR, null)) === (record.createdAt ?? null)
+  return sameEnablement || record.wrappedByPassphrase === cached.wrappedByPassphrase || record.wrappedByRecovery === cached.wrappedByRecovery
+}
+
+function servedOf(record: KeyRecord): ServedRecord {
+  return { version: record.version, createdAt: record.createdAt ?? 0, wrappedByPassphrase: record.wrappedByPassphrase, wrappedByRecovery: record.wrappedByRecovery }
+}
+
+/** The older record this device refused, served again (D9): refused again, without locking over it. */
+async function refusedBefore(record: KeyRecord): Promise<boolean> {
+  const s = await getMeta<ServedRecord | null>(K_SERVED, null)
+  return !!s?.wrappedByPassphrase && s.version === record.version && s.createdAt === (record.createdAt ?? 0) &&
+    s.wrappedByPassphrase === record.wrappedByPassphrase && s.wrappedByRecovery === record.wrappedByRecovery
+}
+
+const KEY_CHECK_TEXT = 'key'
+
+/** Whether key is the key this device held last (its check value opens), or failing that opens the kept record's seal. */
+async function isLastKey(key: CryptoKey, kept: KeyRecord): Promise<boolean> {
+  const check = await getMeta<string | null>(K_KEY_CHECK, null)
+  if (check) {
+    try {
+      return (await decryptValue(key, 'meta', 'keyCheck', 'check', check)) === KEY_CHECK_TEXT
+    } catch {
+      return false
+    }
+  }
+  return (await openKeyRecordSeal(key, kept)) !== null
+}
+
+/** Before adopting a record this device cannot check: keep its record and mark, once, while it has a seal counter. */
+async function keepBeforeLock(): Promise<void> {
+  const cached = await cachedRecord()
+  const mark = await getMeta<RecordMark | null>(K_RECORD_HW, null)
+  if (!cached || !mark?.sealCounter || (await getMeta<BeforeLock | null>(K_BEFORE_LOCK, null))) return
+  await setMeta(K_BEFORE_LOCK, { record: cached, mark } satisfies BeforeLock)
+}
+
+/**
+ * After an unlock. When the device adopted a record it could not check and
+ * the key that unlocked it also opens the seal of the record kept from before,
+ * it is the same key: a different record with a lower counter, or (writer
+ * release) without a valid seal, is an older record, and the device goes back
+ * to its own record with the D6 warning. Otherwise a valid seal of the record
+ * the mark names sets the mark's counter.
+ */
+async function markSeal(key: CryptoKey, record: KeyRecord): Promise<void> {
+  const before = await getMeta<BeforeLock | null>(K_BEFORE_LOCK, null)
+  await db.meta.delete(K_BEFORE_LOCK)
+  const sameKey = !!before && (await isLastKey(key, before.record))
+  let sealCounter = await openKeyRecordSeal(key, record)
+  if (before && sameKey && !sameRecord(before.record, record)) {
+    if (sealCounter === null ? recordSeals.required : sealCounter < (before.mark.sealCounter ?? 0)) {
+      await setMeta(K_RECORD, before.record)
+      await setMeta(K_RECORD_HW, before.mark)
+      await setMeta(K_KEY_FOR, before.record.createdAt ?? null)
+      const served = servedOf(record)
+      await setMeta(K_SERVED, served)
+      publishEncryption({ olderRecord: true, olderRecordDetail: olderDetail(served, before.record), keyVersion: before.record.version })
+      return
+    }
+  }
+  // An unsealed record of the same key keeps the counter from before.
+  if (sealCounter === null && sameKey) sealCounter = before!.mark.sealCounter ?? null
+  const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
+  if (!hw || hw.version !== record.version || hw.createdAt !== (record.createdAt ?? 0)) return
+  if (sealCounter && sealCounter > (hw.sealCounter ?? 0)) await setMeta(K_RECORD_HW, { ...hw, sealCounter })
+}
+
+/**
+ * The record with this device's seal (D9). `replaced` is the record it
+ * replaces, made under the same account key: the counter goes one past the
+ * higher of its seal's and this device's mark. Without `replaced`, a new
+ * enablement: a new account key, counted from 1.
+ */
+async function withSeal(record: KeyRecord, key: CryptoKey | null, replaced?: KeyRecord): Promise<KeyRecord> {
+  const { seal: _old, ...rest } = record
+  if (!key) return rest
+  const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
+  const before = await getMeta<BeforeLock | null>(K_BEFORE_LOCK, null)
+  const counter = replaced ? Math.max((await openKeyRecordSeal(key, replaced)) ?? 0, hw?.sealCounter ?? 0, before?.mark.sealCounter ?? 0) + 1 : 1
+  return { ...rest, seal: await sealKeyRecord(key, rest, counter) }
 }
 
 /**
@@ -400,7 +546,9 @@ export async function reuploadKeyRecord(): Promise<void> {
   const { updatedAt: _updated, ...rest } = cached
   // createdAt tells the server which enablement this record belongs to: a later
   // one than the stored record gets a fresh creation time (e2ee/keys.go Put).
-  const stored = (await putOrConflict({ ...rest, version: served.version + 1 })).keys
+  const key = await currentKey()
+  if (!key) throw new Error(t('Unlock this device first: content can only be decrypted with the key.'))
+  const stored = (await putOrConflict(await withSeal({ ...rest, version: served.version + 1 }, key, cached))).keys
   await keepKeyFor(stored)
   await setEnabled(true, stored)
 }
@@ -573,7 +721,7 @@ export async function commitEnable({ record, key }: PreparedEnable): Promise<{ d
   let digestDisabled = false
   let issueConnectionsStopped: string[] = []
   try {
-    const res = await api.putEncryptionKeys(record)
+    const res = await api.putEncryptionKeys(await withSeal(record, key))
     stored = res.keys
     digestDisabled = !!res.digestDisabled
     issueConnectionsStopped = res.issueConnectionsStopped ?? []
@@ -596,8 +744,10 @@ export async function changePassphrase(current: string, next: string, opts: { it
   const record = await refreshFromServer()
   if (!record) throw new Error(t('Encryption is not enabled for this account.'))
   const rewrapped = await attempt(() => rewrapWithPassphrase(record, current, next, opts))
+  // The seal needs the key; a locked device has just proved the passphrase.
+  const key = (await currentKey()) ?? (await unlockWithPassphrase(record, current))
   // The record's createdAt names its enablement (an older record served, D6).
-  const stored = (await putOrConflict({ ...rewrapped, createdAt: record.createdAt })).keys
+  const stored = (await putOrConflict(await withSeal({ ...rewrapped, createdAt: record.createdAt }, key, record))).keys
   await keepKeyFor(stored)
   await setEnabled(true, stored)
 }
@@ -608,7 +758,7 @@ export async function resetPassphrase(recoveryKey: string, next: string, opts: {
   const record = await refreshFromServer()
   if (!record) throw new Error(t('Encryption is not enabled for this account.'))
   const reset = await attempt(() => resetWithRecoveryKey(record, recoveryKey, next, opts))
-  const stored = (await putOrConflict({ ...reset.record, createdAt: record.createdAt })).keys
+  const stored = (await putOrConflict(await withSeal({ ...reset.record, createdAt: record.createdAt }, reset.key, record))).keys
   await storeKey(reset.key, stored)
   await setEnabled(true, stored)
   return { recoveryKey: reset.recoveryKey }
@@ -655,7 +805,7 @@ export async function restoreKeyRecord(passphrase?: string): Promise<void> {
   const { createdAt: _created, updatedAt: _updated, ...rest } = cached
   let stored: KeyRecord
   try {
-    stored = (await api.putEncryptionKeys({ ...rest, version: 1 })).keys
+    stored = (await api.putEncryptionKeys(await withSeal({ ...rest, version: 1 }, key, cached))).keys
   } catch (err) {
     if (err instanceof ApiError && err.code === 'encryption_conflict') {
       await refreshFromServer()

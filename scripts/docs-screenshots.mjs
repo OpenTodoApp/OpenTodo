@@ -325,6 +325,9 @@ async function peopleScene(ctx, off = false) {
     const t = await api('POST', '/api/v1/tasks', { title, project_id: home.id })
     await api('PUT', `/api/v1/people/${ids['Marco Rossi']}/tasks/${t.id}`, { group })
   }
+  for (const [ago, how, what] of [[20, 'met', 'Lunch by the river. He starts the new job in March.'], [48, 'call', 'The boiler, and who could fix it'], [90, 'message']]) {
+    await api('POST', `/api/v1/people/${ids['Marco Rossi']}/history`, { on: day(-ago), how, what })
+  }
   peopleSeed = { marco: ids['Marco Rossi'] }
   return peopleSeed
 }
@@ -1637,6 +1640,16 @@ const shots = [
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 330 }
+  } },
+  // Settings → Notifications → Delivery channels → iPhone app (ios-push-relay): the owner's switch, on.
+  { name: 'settings-iphone-push', server: P, async run(p) {
+    await go(p, plainBase, '/settings/notifications/channels', () => p.getByRole('heading', { name: 'Delivery channels', level: 1 }).waitFor())
+    await p.evaluate(() => fetch('/api/v1/settings/push/apple-relay', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: true }) }))
+    await go(p, plainBase, '/settings/notifications/channels', () => p.getByRole('switch', { name: "Push through OpenTodo's relay" }).waitFor())
+    const h = p.getByRole('heading', { level: 2, name: 'iPhone app' }); await h.waitFor()
+    await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
+    const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
+    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 200 }
   } },
   // All projects as a table with health (projects-table): the header, the tabs and the table.
   { name: 'all-projects', server: P, async run(p) {

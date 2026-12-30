@@ -1,6 +1,7 @@
-// Making two saved people one (OpenSpec change people-merge, D2): their tasks, ties and links
+// Making two saved people one (OpenSpec change people-merge, D2): their tasks, ties, days in touch and links
 // in notes go with them, as one step of undo history.
 import { db } from './db'
+import { movedHistory } from './personHistory'
 import { t } from './i18n'
 import type { Change } from './ops'
 import { waitingOn } from './people'
@@ -50,7 +51,7 @@ export async function mergePeople(keep: Person, other: Person): Promise<Undoable
   return apply([
     { entity: 'person', entityId: keep.id, patch },
     { entity: 'person', entityId: other.id, patch: { deleted_at: now } },
-    ...await moveLinks(keep, other, now), ...await moveTies(keep, other, now),
+    ...await moveLinks(keep, other, now), ...await moveTies(keep, other, now), ...movedHistory(keep, other, await db.personTouches.toArray(), now),
   ], t('{a} and {b} merged', { a: keep.name, b: other.name }))
 }
 

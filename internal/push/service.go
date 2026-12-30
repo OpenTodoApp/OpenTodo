@@ -83,7 +83,7 @@ type Service struct {
 
 	// onDue receives every firing before the devices are pushed (OpenSpec
 	// notification-channels D1): delivery channels queue it once per firing.
-	onDue func(ctx context.Context, r DueReminder)
+	onDue []func(ctx context.Context, r DueReminder)
 
 	// zone is the user's time zone (nil: UTC), for the logical day an away
 	// period is read on (away-periods D4).
@@ -109,10 +109,12 @@ type DueReminder struct {
 	Due                json.RawMessage
 }
 
-// SetReminderHook installs a consumer called for every eligible due reminder on
+// AddReminderHook adds a consumer called for every eligible due reminder on
 // each pass, before the devices are pushed; it must be idempotent per firing,
 // because a reminder whose pushes are retried is handed over again.
-func (s *Service) SetReminderHook(f func(ctx context.Context, r DueReminder)) { s.onDue = f }
+func (s *Service) AddReminderHook(f func(ctx context.Context, r DueReminder)) {
+	s.onDue = append(s.onDue, f)
+}
 
 // SetUserZone installs the user's time zone, read for the logical day of an
 // away period (away-periods D4).
@@ -701,8 +703,8 @@ func (s *Service) tickUser(ctx context.Context, now time.Time, userID string, du
 	start := time.Now()
 	recorded := 0
 	for _, d := range due {
-		if s.onDue != nil {
-			s.onDue(ctx, DueReminder(d))
+		for _, hook := range s.onDue {
+			hook(ctx, DueReminder(d))
 		}
 		attempted, transient, deferred := 0, 0, false
 		for _, sub := range subs {

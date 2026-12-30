@@ -76,7 +76,7 @@ func TestPlanMerge(t *testing.T) {
 		ent("id", "t3", "person_id", "b", "other_id", "d", "kind", "friend"),
 		ent("id", "t4", "person_id", "d", "other_id", "a", "kind", "sibling"),
 	}
-	writes, err := b.PlanMerge(tasks, ties, "a", "b", 9)
+	writes, err := b.PlanMerge(tasks, ties, nil, "a", "b", 9)
 	if err != nil {
 		t.Fatal(err)
 	}

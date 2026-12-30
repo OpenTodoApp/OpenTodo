@@ -58,3 +58,32 @@ func TestUndoSkipsEncryptedFields(t *testing.T) {
 		t.Fatalf("replay: %v", err)
 	}
 }
+
+// Task 4.7: an earlier v1 ciphertext is not put back either, since from the
+// writer release devices refuse it over a value they hold as v2.
+func TestUndoSkipsEncryptedV1Fields(t *testing.T) {
+	h, _, _ := routineHarness(t)
+	v1, _ := json.Marshal("enc:v1:" + base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("n", 40))))
+	before := h.sync.ServerTSAt(h.clock.UnixMilli())
+	if _, err := h.sync.ApplyStrict(h.ctx, "alice", []opsync.Op{
+		{ID: "d1", Entity: "task", EntityID: "t1", Field: "title", Value: v1, TS: before, Device: "phone"},
+		{ID: "d2", Entity: "task", EntityID: "t1", Field: "priority", Value: json.RawMessage(`4`), TS: before, Device: "phone"},
+		{ID: "d3", Entity: "task", EntityID: "t1", Field: "created_at", Value: json.RawMessage(`1`), TS: before, Device: "phone"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	run := h.sync.ServerTSAt(h.clock.UnixMilli())
+	dev := Device("r1")
+	other, _ := json.Marshal("enc:v1:" + base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("m", 40))))
+	if _, err := h.sync.ApplyStrict(h.ctx, "alice", []opsync.Op{
+		{ID: opID("r1", "k", "t1", "title"), Entity: "task", EntityID: "t1", Field: "title", Value: other, TS: run, Device: dev},
+		{ID: opID("r1", "k", "t1", "priority"), Entity: "task", EntityID: "t1", Field: "priority", Value: json.RawMessage(`1`), TS: run, Device: dev},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	ts := h.sync.ServerTSAt(h.clock.UnixMilli())
+	ops, restored, sealed, err := h.e.undoEntity(h.ctx, "r1", "k", written{Entity: "task", ID: "t1", Fields: []string{"priority", "title"}}, h.clock.UnixMilli(), ts, dev)
+	if err != nil || !restored || !sealed || len(ops) != 1 || ops[0].Field != "priority" {
+		t.Fatalf("undo plan: %+v %v %v %v", ops, restored, sealed, err)
+	}
+}

@@ -28,7 +28,7 @@ export function contextForRowMenu(e: ReactMouseEvent<HTMLElement>): void {
 
 export function holdForRowMenu(e: ReactPointerEvent<HTMLElement>): void {
   if (e.pointerType !== 'touch') return
-  const item = (e.target as Element).closest<HTMLElement>('[data-sidebar-item], [data-label-open], [data-note-open]')
+  const item = (e.target as Element).closest<HTMLElement>('[data-sidebar-item], [data-label-open], [data-note-open], [data-person-row]')
   const found = item?.closest('[data-menu-row]')?.querySelector<HTMLElement>('button[aria-haspopup]')
   if (!item || !found) return
   const menu: HTMLElement = found

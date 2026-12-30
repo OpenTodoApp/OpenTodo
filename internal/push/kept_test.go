@@ -14,7 +14,7 @@ func TestKeptSubtaskReminderWaits(t *testing.T) {
 	ctx := context.Background()
 	s := e.service()
 	var got []string
-	s.SetReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
+	s.AddReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
 	*e.clock = time.Date(2026, 11, 26, 9, 0, 0, 0, time.UTC)
 	e.apply(t, "u1", map[string]map[string]any{
 		"task:trip":  {"title": "Plan trip", "completed_at": e.clock.UnixMilli() - 1000},
@@ -47,7 +47,7 @@ func TestReminderUnderTrashedTaskWaits(t *testing.T) {
 	ctx := context.Background()
 	s := e.service()
 	var got []string
-	s.SetReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
+	s.AddReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
 	*e.clock = time.Date(2026, 11, 26, 9, 0, 0, 0, time.UTC)
 	e.apply(t, "u1", map[string]map[string]any{
 		"task:trip":  {"title": "Plan trip", "due": map[string]any{"date": "2026-11-26"}, "deleted_at": e.clock.UnixMilli() - 1000},

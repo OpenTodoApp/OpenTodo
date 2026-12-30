@@ -15,7 +15,7 @@ func TestAwayHoldsReminders(t *testing.T) {
 	ctx := context.Background()
 	s := e.service()
 	var got []string
-	s.SetReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
+	s.AddReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
 	// UTC+10: at 2026-11-30 20:00 UTC it is already 1 December there.
 	s.SetUserZone(func(context.Context, string) *time.Location { return time.FixedZone("", 10*3600) })
 	*e.clock = time.Date(2026, 11, 26, 9, 0, 0, 0, time.UTC)
@@ -48,7 +48,7 @@ func TestAwayWithoutQuietDelivers(t *testing.T) {
 		e := newTestEnv(t)
 		s := e.service()
 		var got []string
-		s.SetReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
+		s.AddReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r.ID) })
 		*e.clock = time.Date(2026, 11, 26, 9, 0, 0, 0, time.UTC)
 		e.apply(t, "u1", map[string]map[string]any{"task:t1": {"title": "x"}, "user_prefs:me": {"away": v}})
 		e.reminder(t, "u1", "r1", "t1", e.clock.UnixMilli()-1)

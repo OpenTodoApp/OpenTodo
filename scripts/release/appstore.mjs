@@ -43,15 +43,28 @@ export const API = 'https://api.appstoreconnect.apple.com'
 export const APP_GROUP = 'group.app.open-todo'
 /** The app first: its record is the one App Store Connect knows the app by. */
 export const BUNDLE_IDS = [
-  { identifier: 'app.open-todo.ios', name: 'OpenTodo' },
+  // Reminders through the push relay (ios-push-relay D9): only the app itself gets pushes.
+  { identifier: 'app.open-todo.ios', name: 'OpenTodo', capabilities: ['PUSH_NOTIFICATIONS'] },
   { identifier: 'app.open-todo.ios.widget', name: 'OpenTodo Widget' },
   { identifier: 'app.open-todo.ios.share', name: 'OpenTodo Share' },
+  // The notification extension (ios-push-relay D9).
+  { identifier: 'app.open-todo.ios.notify', name: 'OpenTodo Notify' },
   // The Apple Watch app and its complication (watch-companion-ios), inside the iPhone app.
   { identifier: 'app.open-todo.ios.watchkitapp', name: 'OpenTodo Watch' },
   { identifier: 'app.open-todo.ios.watchkitapp.widget', name: 'OpenTodo Watch Widget' },
 ]
-/** What the entitlements of every target need (the .entitlements files in mobile/ios). */
+/** What the entitlements of every target need (the .entitlements files in mobile/ios); a bundle ID's own `capabilities` come on top. */
 export const CAPABILITIES = ['APP_GROUPS']
+/**
+ * The bundle IDs the checkout at `root` builds, each with the capabilities its entitlements ask
+ * for: these scripts also sign older tags, which have fewer targets and no push.
+ */
+export function bundlesOf(root) {
+  const ios = join(root, 'mobile', 'ios')
+  const built = new Set([...readFileSync(join(ios, 'project.yml'), 'utf8').matchAll(/^\s+PRODUCT_BUNDLE_IDENTIFIER: (\S+)\s*$/gm)].map((m) => m[1]))
+  const push = readFileSync(join(ios, 'OpenTodo', 'OpenTodo.entitlements'), 'utf8').includes('<key>aps-environment</key>')
+  return BUNDLE_IDS.filter((b) => built.has(b.identifier)).map((b) => ({ ...b, capabilities: b.capabilities?.filter((c) => c !== 'PUSH_NOTIFICATIONS' || push) }))
+}
 export const WHAT_TO_TEST_LIMIT = 4000
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -191,7 +204,7 @@ export async function register(call, { team = '', log = defaultLog } = {}) {
     const seed = found.attributes?.seedId
     if (team && seed && seed !== team) log('warning', `${b.identifier} has team prefix ${seed}, but APPLE_TEAM_ID is ${team}: the key and the team id belong to different teams`)
     const caps = await call(`reading the capabilities of ${b.identifier}`, 'GET', `/v1/bundleIds/${found.id}/bundleIdCapabilities`)
-    for (const cap of CAPABILITIES) {
+    for (const cap of [...CAPABILITIES, ...(b.capabilities ?? [])]) {
       if ((caps.data ?? []).some((c) => c.attributes?.capabilityType === cap)) continue
       await call(`turning on ${cap} for ${b.identifier}`, 'POST', '/v1/bundleIdCapabilities', {
         data: { type: 'bundleIdCapabilities', attributes: { capabilityType: cap }, relationships: { bundleId: { data: { type: 'bundleIds', id: found.id } } } },
@@ -276,11 +289,18 @@ function writeState(dir, state) {
 /** Tries for a new certificate after retiring one, and the base pause between them. */
 export const CERT_RETRIES = 6
 export const CERT_RETRY_SECONDS = 20
-export async function prepareSigning(call, { dir, team, stamp = String(Date.now()), log = defaultLog, wait = sleep }) {
+export async function prepareSigning(call, { dir, team, bundles = BUNDLE_IDS, stamp = String(Date.now()), log = defaultLog, wait = sleep }) {
   if (!team) throw new Error('APPLE_TEAM_ID is not set')
   const state = readState(dir)
   writeState(dir, state)
   const csr = readFileSync(join(dir, 'csr.pem'), 'utf8')
+  // Looked up before a certificate is asked for: at Apple's limit that one costs an earlier build's.
+  const registered = new Map()
+  for (const b of bundles) {
+    const found = await findBundleId(call, b.identifier)
+    if (!found) throw new Error(`${b.identifier} is not registered: run "iOS register IDs" first`)
+    registered.set(b.identifier, found.id)
+  }
   const create = () =>
     call('creating the distribution certificate', 'POST', '/v1/certificates', {
       data: { type: 'certificates', attributes: { certificateType: 'DISTRIBUTION', csrContent: csr } },
@@ -321,15 +341,14 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
   mkdirSync(join(dir, 'profiles'), { recursive: true })
   const profiles = {}
   const lacking = []
-  for (const b of BUNDLE_IDS) {
-    const bundle = await findBundleId(call, b.identifier)
-    if (!bundle) throw new Error(`${b.identifier} is not registered: run "iOS register IDs" first`)
+  const pushless = []
+  for (const b of bundles) {
     const res = await call(`creating the App Store profile of ${b.identifier}`, 'POST', '/v1/profiles', {
       data: {
         type: 'profiles',
         attributes: { name: `${CI_PROFILE_PREFIX}${b.identifier} ${stamp}`, profileType: 'IOS_APP_STORE' },
         relationships: {
-          bundleId: { data: { type: 'bundleIds', id: bundle.id } },
+          bundleId: { data: { type: 'bundleIds', id: registered.get(b.identifier) } },
           certificates: { data: [{ type: 'certificates', id: cert.data.id }] },
         },
       },
@@ -341,6 +360,7 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
     profiles[b.identifier] = res.data.attributes.uuid
     // The profile's entitlements are a plain XML plist inside the signed envelope.
     if (!content.includes(APP_GROUP)) lacking.push(b.identifier)
+    if (b.capabilities?.includes('PUSH_NOTIFICATIONS') && !/<key>aps-environment<\/key>\s*<string>production<\/string>/.test(content.toString('latin1'))) pushless.push(b.identifier)
   }
   writeFileSync(join(dir, 'ExportOptions.plist'), exportOptions(team, profiles))
   if (lacking.length) {
@@ -348,6 +368,9 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
       `the profiles of ${lacking.join(', ')} do not carry the App Group ${APP_GROUP}. The API cannot assign one: at developer.apple.com → Identifiers → App Groups ` +
         `register ${APP_GROUP} if it is missing, then on each of those identifiers open App Groups → Configure, tick it and save, and run again`,
     )
+  }
+  if (pushless.length) {
+    throw new Error(`the profile of ${pushless.join(', ')} does not allow push: run "iOS register IDs", which turns on Push Notifications, and run again`)
   }
   return { certificateId: cert.data.id, profiles }
 }
@@ -803,7 +826,7 @@ async function main(argv) {
       return
     }
     case 'sign':
-      await prepareSigning(call, { dir: args[0], team, stamp: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_RUN_ID}.${process.env.GITHUB_RUN_ATTEMPT ?? 1}` : undefined })
+      await prepareSigning(call, { dir: args[0], team, bundles: bundlesOf(process.env.OPENTODO_ROOT || ROOT), stamp: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_RUN_ID}.${process.env.GITHUB_RUN_ATTEMPT ?? 1}` : undefined })
       return
     case 'cleanup':
       await cleanup(call, { dir: args[0] })

@@ -79,7 +79,8 @@ targets:
           - CFBundleURLName: app.opentodo
             CFBundleURLSchemes: [opentodo]
         BGTaskSchedulerPermittedIdentifiers: [app.opentodo.refresh]
-        UIBackgroundModes: [fetch]
+        # fetch: the hourly refresh; remote-notification: a wake through the push relay (ios-push-relay D9).
+        UIBackgroundModes: [fetch, remote-notification]
         # focus-live-activity: the Focus session on the lock screen and in the Dynamic Island.
         NSSupportsLiveActivities: true
         # No WKAppBoundDomains here (ios-bridge-portable): the key alone, even with a
@@ -88,6 +89,8 @@ targets:
     entitlements:
       path: OpenTodo/OpenTodo.entitlements
       properties:
+        # ios-push-relay D9. The App Store export writes `production` from its profile.
+        aps-environment: development
         com.apple.security.application-groups: [group.app.open-todo]
     settings:
       base:
@@ -123,6 +126,7 @@ targets:
     dependencies:
       - target: OpenTodoWidget
       - target: OpenTodoShare
+      - target: OpenTodoNotify
       - target: OpenTodoWatch
     scheme:
       testTargets:
@@ -195,6 +199,37 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.open-todo.ios.share
         INFOPLIST_FILE: OpenTodoShare/Info.plist
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  # Turns a due wake into the reminder itself, asked of the user's own server (ios-push-relay D9).
+  OpenTodoNotify:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: OpenTodoNotify
+      - path: Shared/Localizable.xcstrings
+      - path: OpenTodo/DueReminders.swift
+      - path: OpenTodo/Store.swift
+    info:
+      path: OpenTodoNotify/Info.plist
+      properties:
+        CFBundleDisplayName: OpenTodo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+    entitlements:
+      path: OpenTodoNotify/OpenTodoNotify.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.open-todo]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.open-todo.ios.notify
+        INFOPLIST_FILE: OpenTodoNotify/Info.plist
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
 

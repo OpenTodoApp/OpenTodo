@@ -13,6 +13,7 @@ import { shellGeofences } from './geofences'
 import { ackCaptures, addToPhone, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic, type ShellPlace } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
+import { parseAppleRegistration, parseAppleState, parseAppleToken } from './applePush'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
 import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals } from './shellPublish'
 import { progressMap } from './subtasks'
@@ -568,6 +569,24 @@ function pushBridge() {
   }
 }
 
+/** ios-push-relay D9: the answers of the iPhone's push methods, read by the web app and the iOS tests. */
+function applePushBridge() {
+  const token = { token: '0a1b2c3d'.repeat(8), environment: 'production' }
+  return {
+    description: 'Reminders on time through the push relay (ios-push-relay D9): a shell that lists apple-push answers applePushRegister() (the visible app only) with the JSON text of registration or of {"error": one of errors}, applePushRenew() with the JSON text of renewal, which never carries the due token, or of an error, and applePushState() with the JSON text of one of states; applePushForget() takes nothing and answers nothing.',
+    capability: 'apple-push' as const,
+    methods: ['applePushRegister', 'applePushRenew', 'applePushState', 'applePushForget'],
+    registration: { ...token, dueToken: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8' },
+    renewal: token,
+    errors: ['denied', 'unavailable', 'failed'],
+    states: [
+      { available: false, authorized: false, registered: false, tokenChanged: false },
+      { available: true, authorized: true, registered: true, tokenChanged: false },
+      { available: true, authorized: true, registered: true, tokenChanged: true },
+    ],
+  }
+}
+
 const text = (v: unknown) => JSON.stringify(v, null, 2) + '\n'
 
 /**
@@ -1057,7 +1076,7 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
-    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
+    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'apple-push-bridge.json': text(applePushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
@@ -1089,6 +1108,13 @@ describe('Android bridge fixtures', () => {
     expect(validate('ShellPushSubscription', push.subscription)).toBeNull()
     for (const e of push.errors) expect(validate('ShellPushError', e)).toBeNull()
     for (const st of push.states) expect(validate('ShellPushState', st)).toBeNull()
+    const apple = applePushBridge()
+    expect(validate('ShellApplePushRegistration', apple.registration)).toBeNull()
+    expect(validate('ShellApplePushToken', apple.renewal)).toBeNull()
+    expect(validate('ShellApplePushToken', apple.registration), 'a renewal never carries the due token').not.toBeNull()
+    for (const e of apple.errors) expect(validate('ShellApplePushError', e)).toBeNull()
+    for (const st of apple.states) expect(validate('ShellApplePushState', st)).toBeNull()
+    expect(validate('ShellCapability', apple.capability)).toBeNull()
     const caps = capabilities()
     for (const c of [...caps.visibleOnly, ...caps.backgroundOnly, ...caps.both]) expect(validate('ShellCapability', c), c).toBeNull()
     expect(validate('ShellHaptic', haptics().unknown)).not.toBeNull()
@@ -1171,6 +1197,16 @@ describe('Android bridge fixtures', () => {
     expect(await pushState()).toEqual(f.states[2])
     expect(pushUnsubscribe()).toBe(true)
     expect(called).toEqual(['pushSubscribe:key', 'pushState', 'pushUnsubscribe'])
+  })
+
+  it('the web app reads every answer of the iPhone\'s push methods, and a malformed one changes nothing', () => {
+    const f = applePushBridge()
+    expect(parseAppleRegistration(JSON.stringify(f.registration))).toEqual(f.registration)
+    expect(parseAppleToken(JSON.stringify(f.renewal))).toEqual(f.renewal)
+    for (const error of f.errors) expect(parseAppleRegistration(JSON.stringify({ error }))).toEqual({ error })
+    for (const state of f.states) expect(parseAppleState(JSON.stringify(state))).toEqual(state)
+    for (const bad of ['not json', 'null', '{}', JSON.stringify(f.renewal), JSON.stringify({ ...f.registration, environment: 'beta' })]) expect(parseAppleRegistration(bad)).toEqual({ error: 'failed' })
+    for (const bad of ['not json', '{}', '{"available":true}']) expect(parseAppleState(bad)).toBeNull()
   })
 
   it('every address the shell opens is read back by the web app', () => {
