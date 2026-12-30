@@ -550,6 +550,20 @@ describe('a relabelled key record (D9)', () => {
     expect(await counterOf(key)).toBe(2)
   })
 
+  it('a passphrase change on a locked device after an unsealed change elsewhere seals past the counter and stays', async () => {
+    const key = await account()
+    await changePassphrase(PASS, 'a brand new passphrase', FAST)
+    await lock()
+    // A device of 1.32 changes the passphrase: unsealed, same creation time.
+    const { rewrapWithPassphrase } = await import('./crypto')
+    server.record = { ...(await rewrapWithPassphrase(server.record!, 'a brand new passphrase', 'a third passphrase here', FAST)), createdAt: server.record!.createdAt }
+    await refreshFromServer()
+    await changePassphrase('a third passphrase here', 'a fourth passphrase here', FAST)
+    expect(await counterOf(key)).toBe(3)
+    await unlock('a fourth passphrase here', 'passphrase')
+    expect(encryptionSnapshot()).toMatchObject({ olderRecord: false, unlocked: true, keyVersion: 4 })
+  })
+
   it('uploading this device’s record needs the key', async () => {
     await account()
     const v1 = structuredClone(server.record!)

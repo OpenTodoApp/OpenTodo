@@ -59,6 +59,8 @@ interface RecordMark { createdAt: number; version: number; sealCounter?: number 
  * seal opening under the unlocked key tells that it is the same key.
  */
 const K_BEFORE_LOCK = 'e2ee.beforeRecordLock'
+/** A value sealed under the last key this device held: after a lock, it tells whether an unlock brought back the same key (D9). */
+const K_KEY_CHECK = 'e2ee.keyCheck'
 interface BeforeLock { record: KeyRecord; mark: RecordMark }
 /** The older key record served, { version, createdAt, wraps }: served again, it is refused without a new check. */
 interface ServedRecord { version: number; createdAt: number; wrappedByPassphrase?: string; wrappedByRecovery?: string }
@@ -169,6 +171,7 @@ async function storeKey(key: CryptoKey | null, record?: KeyRecord): Promise<void
     await setMeta(K_KEY, key)
     await setMeta(K_KEY_FOR, record?.createdAt ?? null)
     if (record) await markSeal(key, record)
+    await setMeta(K_KEY_CHECK, await encryptValue(key, 'meta', 'keyCheck', 'check', KEY_CHECK_TEXT))
   } else {
     await db.meta.delete(K_KEY)
   }
@@ -214,7 +217,7 @@ async function setEnabled(enabled: boolean, record: KeyRecord | null): Promise<v
   // plaintext (personal-stays-sealed D4): the mode and the list change together.
   await db.transaction('rw', db.meta, async () => {
     await setMeta(K_ENABLED, enabled)
-    if (!enabled) await db.meta.bulkDelete([K_SEALED, K_SEALED_PENDING, K_BEFORE_LOCK])
+    if (!enabled) await db.meta.bulkDelete([K_SEALED, K_SEALED_PENDING, K_BEFORE_LOCK, K_KEY_CHECK])
   })
   if (enabled && !was) await holdOnTurnOn()
   if (record) {
@@ -228,7 +231,8 @@ async function setEnabled(enabled: boolean, record: KeyRecord | null): Promise<v
     const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
     const sameKey = hw?.createdAt === (record.createdAt ?? 0) ||
       (!!previous && (previous.wrappedByPassphrase === record.wrappedByPassphrase || previous.wrappedByRecovery === record.wrappedByRecovery))
-    const sealCounter = key ? ((await openKeyRecordSeal(key, record)) ?? (sameKey ? hw?.sealCounter : undefined)) : undefined
+    // Locked, the counter stays with a record of the same key; markSeal checks it at the unlock.
+    const sealCounter = (key ? await openKeyRecordSeal(key, record) : null) ?? (sameKey ? hw?.sealCounter : undefined)
     await setMeta(K_RECORD_HW, { createdAt: record.createdAt ?? 0, version: record.version, ...(sealCounter ? { sealCounter } : {}) })
     await db.meta.delete(K_SERVED)
     publishEncryption({ olderRecord: false, olderRecordDetail: undefined })
@@ -456,6 +460,21 @@ async function refusedBefore(record: KeyRecord): Promise<boolean> {
     s.wrappedByPassphrase === record.wrappedByPassphrase && s.wrappedByRecovery === record.wrappedByRecovery
 }
 
+const KEY_CHECK_TEXT = 'key'
+
+/** Whether key is the key this device held last (its check value opens), or failing that opens the kept record's seal. */
+async function isLastKey(key: CryptoKey, kept: KeyRecord): Promise<boolean> {
+  const check = await getMeta<string | null>(K_KEY_CHECK, null)
+  if (check) {
+    try {
+      return (await decryptValue(key, 'meta', 'keyCheck', 'check', check)) === KEY_CHECK_TEXT
+    } catch {
+      return false
+    }
+  }
+  return (await openKeyRecordSeal(key, kept)) !== null
+}
+
 /** Before adopting a record this device cannot check: keep its record and mark, once, while it has a seal counter. */
 async function keepBeforeLock(): Promise<void> {
   const cached = await cachedRecord()
@@ -475,7 +494,7 @@ async function keepBeforeLock(): Promise<void> {
 async function markSeal(key: CryptoKey, record: KeyRecord): Promise<void> {
   const before = await getMeta<BeforeLock | null>(K_BEFORE_LOCK, null)
   await db.meta.delete(K_BEFORE_LOCK)
-  const sameKey = !!before && (await openKeyRecordSeal(key, before.record)) !== null
+  const sameKey = !!before && (await isLastKey(key, before.record))
   let sealCounter = await openKeyRecordSeal(key, record)
   if (before && sameKey && !sameRecord(before.record, record)) {
     if (sealCounter === null ? recordSeals.required : sealCounter < (before.mark.sealCounter ?? 0)) {
@@ -491,8 +510,8 @@ async function markSeal(key: CryptoKey, record: KeyRecord): Promise<void> {
   // An unsealed record of the same key keeps the counter from before.
   if (sealCounter === null && sameKey) sealCounter = before!.mark.sealCounter ?? null
   const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
-  if (!hw || hw.sealCounter || hw.version !== record.version || hw.createdAt !== (record.createdAt ?? 0)) return
-  if (sealCounter) await setMeta(K_RECORD_HW, { ...hw, sealCounter })
+  if (!hw || hw.version !== record.version || hw.createdAt !== (record.createdAt ?? 0)) return
+  if (sealCounter && sealCounter > (hw.sealCounter ?? 0)) await setMeta(K_RECORD_HW, { ...hw, sealCounter })
 }
 
 /**
@@ -505,7 +524,8 @@ async function withSeal(record: KeyRecord, key: CryptoKey | null, replaced?: Key
   const { seal: _old, ...rest } = record
   if (!key) return rest
   const hw = await getMeta<RecordMark | null>(K_RECORD_HW, null)
-  const counter = replaced ? Math.max((await openKeyRecordSeal(key, replaced)) ?? 0, hw?.sealCounter ?? 0) + 1 : 1
+  const before = await getMeta<BeforeLock | null>(K_BEFORE_LOCK, null)
+  const counter = replaced ? Math.max((await openKeyRecordSeal(key, replaced)) ?? 0, hw?.sealCounter ?? 0, before?.mark.sealCounter ?? 0) + 1 : 1
   return { ...rest, seal: await sealKeyRecord(key, rest, counter) }
 }
 
