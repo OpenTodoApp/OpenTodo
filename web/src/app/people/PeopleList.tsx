@@ -32,7 +32,7 @@ const Soon = ({ next }: { next: NextDate }) => (
 
 type Asked = 'menu' | 'pause' | 'day'
 
-interface Shared {
+export interface Listed {
   circles: readonly Circle[]
   /** Who it is time to hear from. */
   due: ReadonlySet<string>
@@ -41,6 +41,8 @@ interface Shared {
   searching?: boolean
   /** Name the next date however far it is. */
   dates?: boolean
+  /** The list is a circle's own: its name on every row says nothing. */
+  within?: boolean
 }
 
 /** What can be said about a person from their row. */
@@ -50,7 +52,7 @@ function offers(person: Person, circles: readonly Circle[], today: string) {
   return { hear: !isAway(person) && heardDays(person, today) !== 0, pause: every && !paused, paused }
 }
 
-function Row({ person, circles, due, open, today, searching = false, dates = false, swipe, menu, onAsk }: Shared & {
+function Row({ person, circles, due, open, today, searching = false, dates = false, within = false, swipe, menu, onAsk }: Listed & {
   person: Person; swipe: boolean
   /** Its menu is open. */
   menu: boolean
@@ -63,7 +65,7 @@ function Row({ person, circles, due, open, today, searching = false, dates = fal
   const next = coming && (dates || coming.in <= NAMED_DAYS) ? coming : null
   const days = away ? null : heardDays(person, today)
   // A pause takes the circle's place: on a phone there is room for two facts.
-  const more = paused ? t('Paused until {day}', { day: formatDate(paused, 'compact') }) : away ? undefined : mainCircle(person, circles)?.name
+  const more = paused ? t('Paused until {day}', { day: formatDate(paused, 'compact') }) : away || within ? undefined : mainCircle(person, circles)?.name
   const under = days !== null || !!more
   return (
     <li className={`ui-tool-row row-offscreen relative rounded-control ${swipe && !away ? 'touch-pan-y' : ''}`} data-menu-row data-swipeable={(swipe && hear) || undefined} data-drag-id="person-row" onPointerDown={onPointerDown}>
@@ -90,7 +92,7 @@ function Row({ person, circles, due, open, today, searching = false, dates = fal
 }
 
 /** One menu and one sheet serve every row: a list of thousands does not carry one each. */
-export function PeopleList({ people, label, ...shared }: Shared & { people: readonly Person[]; label?: string }) {
+export function PeopleList({ people, label, ...shared }: Listed & { people: readonly Person[]; label?: string }) {
   const { circles, today } = shared
   const [asked, setAsked] = useState<{ what: Asked; person: Person } | null>(null)
   const anchor = useRef<HTMLElement | null>(null)
