@@ -15,6 +15,7 @@ import { t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { pinItem } from './pinItem'
 import { projectFlowItem } from './flowMenu'
+import { anytimeItem } from './anytimeMenu'
 import { maintenanceItem, nextActionItem, reviewEveryItem } from './reviewMenu'
 import type { MethodMode } from '../../lib/method/mode'
 import { openTaskCount } from '../../lib/liveTasks'
@@ -65,7 +66,7 @@ export function moveTargets(project: Project, projects: Project[]): MoveTarget[]
  * Archive, then Delete project last. "Pin to sidebar" (sidebar-favourites) is offered to
  * every role: it changes the user's own preferences, never the project.
  */
-export function projectMenuGroups(project: Project, o: { role: ProjectRole; shared: boolean; notifyChanges?: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks?: number; pinned?: boolean; workspaces?: { id: string; name: string }[]; mode?: MethodMode; reviewEvery?: string; billing?: boolean; moves?: ActionItem[]; groups?: ActionGroup[] }, a: { rename: () => unknown; duplicate?: () => unknown; saveTemplate?: () => unknown; fields?: () => unknown; desk?: () => unknown; pin?: () => unknown; left?: () => unknown }): ActionGroup[] {
+export function projectMenuGroups(project: Project, o: { role: ProjectRole; shared: boolean; notifyChanges?: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks?: number; pinned?: boolean; workspaces?: { id: string; name: string }[]; mode?: MethodMode; reviewEvery?: string; anytimeDecidedBy?: Project; billing?: boolean; moves?: ActionItem[]; groups?: ActionGroup[] }, a: { rename: () => unknown; duplicate?: () => unknown; saveTemplate?: () => unknown; fields?: () => unknown; desk?: () => unknown; pin?: () => unknown; left?: () => unknown }): ActionGroup[] {
   const { role, targets, subCount, openTasks } = o
   const editable = canEditProject(role)
   // After an archive or delete: the caller's step (the Inbox for the page of the project), else the Inbox.
@@ -117,6 +118,8 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
     ...(flow ? [flow] : []),
     ...(every ? [every] : []),
     ...(nextAction ? [nextAction] : []),
+    // "Show in Anytime" (keep-project-out-of-anytime D4): owner and admins, in every mode.
+    ...(editable ? [anytimeItem(project, o.anytimeDecidedBy)] : []),
     ...(maintenance ? [maintenance] : []),
     // A one-time sort of the shown sub-projects by name, with Undo (sort-projects-by-name); `subCount` also counts archived ones, for archive and delete.
     ...(editable && (o.shownSubs ?? 0) > 1 ? [{ kind: 'action' as const, id: 'sort-subprojects', label: t('Sort sub-projects by name'), icon: 'list-ordered' as const, onSelect: () => sortProjectsByName(project.id) }] : []),

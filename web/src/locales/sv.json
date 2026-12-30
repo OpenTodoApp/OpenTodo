@@ -8951,5 +8951,8 @@
   "Pause…": "Pausa…",
   "Swipe right after being in touch. Hold for more.": "Svep åt höger när ni har hörts. Håll in för mer.",
   "A day in touch…": "En dag i kontakt…",
-  "No days in touch yet.": "Inga dagar i kontakt än."
+  "No days in touch yet.": "Inga dagar i kontakt än.",
+  "Show in Anytime": "Visa i När som helst",
+  "{name} is kept out of Anytime": "{name} visas inte i När som helst",
+  "{name} is back in Anytime": "{name} visas i När som helst igen"
 }

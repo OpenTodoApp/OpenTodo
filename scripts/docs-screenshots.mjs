@@ -1814,6 +1814,14 @@ const shots = [
   }, async after(p) {
     await p.keyboard.press('Escape')
   } },
+  // Show in Anytime (keep-project-out-of-anytime): the list's menu, the item unchecked.
+  { name: 'show-in-anytime', server: P, async run(p, { ctx }) {
+    const id = await groceries(ctx)
+    await ctx.request.fetch(plainBase + `/api/v1/projects/${id}`, { method: 'PATCH', headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: JSON.stringify({ out_of_anytime: true }) })
+    await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
+    await p.getByRole('button', { name: 'Project menu' }).click()
+    const item = p.locator('[data-menu-label="Show in Anytime"][aria-checked="false"]'); await item.waitFor(); await item.hover(); await settle(p, 500)
+  }, async after(p) { await p.keyboard.press('Escape') } },
   // Quantities (reusable-lists "Quantities on list items"): "milk 2 l" brings the
   // ticked "Milk 1 l" back as "Milk 2 l"; ticked again after each theme.
   { name: 'reusable-list-quantities', server: P, async run(p, { ctx }) {

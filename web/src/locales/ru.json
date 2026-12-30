@@ -8951,5 +8951,8 @@
   "Pause…": "Приостановить…",
   "Swipe right after being in touch. Hold for more.": "Смахните вправо, когда пообщались. Удерживайте, чтобы увидеть больше.",
   "A day in touch…": "День на связи…",
-  "No days in touch yet.": "Дней на связи пока нет."
+  "No days in touch yet.": "Дней на связи пока нет.",
+  "Show in Anytime": "Показывать в «В любое время»",
+  "{name} is kept out of Anytime": "{name} не показывается в «В любое время»",
+  "{name} is back in Anytime": "{name} снова показывается в «В любое время»"
 }

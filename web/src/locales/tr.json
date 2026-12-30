@@ -8951,5 +8951,8 @@
   "Pause…": "Duraklat…",
   "Swipe right after being in touch. Hold for more.": "Görüştükten sonra sağa kaydırın. Diğerleri için basılı tutun.",
   "A day in touch…": "İletişim günü…",
-  "No days in touch yet.": "Henüz iletişim günü yok."
+  "No days in touch yet.": "Henüz iletişim günü yok.",
+  "Show in Anytime": "Her Zaman’da göster",
+  "{name} is kept out of Anytime": "{name}, Her Zaman’da gösterilmiyor",
+  "{name} is back in Anytime": "{name} yeniden Her Zaman’da gösteriliyor"
 }

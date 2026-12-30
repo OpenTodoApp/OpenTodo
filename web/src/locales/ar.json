@@ -8951,5 +8951,8 @@
   "Pause…": "إيقاف مؤقت…",
   "Swipe right after being in touch. Hold for more.": "اسحب يمينًا بعد أن تتواصلا. اضغط مطولًا للمزيد.",
   "A day in touch…": "يوم من التواصل…",
-  "No days in touch yet.": "لا أيام تواصل بعد."
+  "No days in touch yet.": "لا أيام تواصل بعد.",
+  "Show in Anytime": "الإظهار في «في أي وقت»",
+  "{name} is kept out of Anytime": "{name} مستبعد من «في أي وقت»",
+  "{name} is back in Anytime": "عاد {name} إلى «في أي وقت»"
 }

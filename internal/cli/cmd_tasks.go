@@ -253,7 +253,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 			}
 			available = availableRule(all, projects, out.Sections, today)
 		}
-		tasks = filterPlanning(tasks, all, planning, available, today)
+		tasks = filterPlanning(tasks, all, planning, available, outOfAnytimeRule(projects, selected))
 	}
 	if wantSector != "" {
 		tasks = filterSector(tasks, wantSector, today)

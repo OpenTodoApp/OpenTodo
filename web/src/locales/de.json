@@ -8951,5 +8951,8 @@
   "Pause…": "Pausieren…",
   "Swipe right after being in touch. Hold for more.": "Nach einem Kontakt nach rechts wischen. Für mehr gedrückt halten.",
   "A day in touch…": "Ein Tag in Kontakt…",
-  "No days in touch yet.": "Noch keine Tage in Kontakt."
+  "No days in touch yet.": "Noch keine Tage in Kontakt.",
+  "Show in Anytime": "In Jederzeit anzeigen",
+  "{name} is kept out of Anytime": "{name} erscheint nicht in Jederzeit",
+  "{name} is back in Anytime": "{name} erscheint wieder in Jederzeit"
 }

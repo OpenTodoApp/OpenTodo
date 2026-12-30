@@ -8951,5 +8951,8 @@
   "Pause…": "一時停止…",
   "Swipe right after being in touch. Hold for more.": "連絡を取ったら右にスワイプ。長押しでその他の操作。",
   "A day in touch…": "連絡した日…",
-  "No days in touch yet.": "連絡した日はまだありません。"
+  "No days in touch yet.": "連絡した日はまだありません。",
+  "Show in Anytime": "「いつでも」に表示",
+  "{name} is kept out of Anytime": "{name} は「いつでも」に表示されません",
+  "{name} is back in Anytime": "{name} を「いつでも」に再び表示します"
 }

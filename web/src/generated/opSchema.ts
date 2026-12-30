@@ -71,6 +71,13 @@ export interface ProjectFields {
    */
   no_next_action?: boolean
   /**
+   * The project is kept out of Anytime, its sub-projects too (OpenSpec change
+   * keep-project-out-of-anytime, design D1, D2): shown as "Show in Anytime",
+   * on while false. Shared, and written by those who may change the project's
+   * other fields. A flag, not user text, so not content; additive.
+   */
+  out_of_anytime?: boolean
+  /**
    * Every task of the project is billable (billable-tasks D2): read with each
    * task's own flag, never copied onto tasks or sub-projects. Not content.
    */
@@ -2006,7 +2013,7 @@ export interface ReviewFields {
 /** The row a field op creates when its entity is new: one key per op field, a family (`fields.<id>`) in one key named after its prefix. */
 export const OP_DEFAULTS = {
   project: {
-    name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
+    name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, out_of_anytime: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
     title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, time_blocks: [], deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], event_link: null, event_at: null, note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, co_assignees: [], waiting_on: '', waiting_since: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_mode: '', slipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', cover: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, created_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},

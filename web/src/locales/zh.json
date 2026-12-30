@@ -8951,5 +8951,8 @@
   "Pause…": "暂停…",
   "Swipe right after being in touch. Hold for more.": "联系后向右滑动。长按可查看更多。",
   "A day in touch…": "联系的日子…",
-  "No days in touch yet.": "还没有联系的日子。"
+  "No days in touch yet.": "还没有联系的日子。",
+  "Show in Anytime": "在“随时”中显示",
+  "{name} is kept out of Anytime": "{name}不会出现在“随时”中",
+  "{name} is back in Anytime": "{name}重新出现在“随时”中"
 }

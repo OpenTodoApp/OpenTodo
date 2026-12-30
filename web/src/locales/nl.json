@@ -8951,5 +8951,8 @@
   "Pause…": "Pauzeren…",
   "Swipe right after being in touch. Hold for more.": "Veeg naar rechts na contact. Houd ingedrukt voor meer.",
   "A day in touch…": "Een dag contact…",
-  "No days in touch yet.": "Nog geen dagen met contact."
+  "No days in touch yet.": "Nog geen dagen met contact.",
+  "Show in Anytime": "Tonen in Altijd",
+  "{name} is kept out of Anytime": "{name} staat niet in Altijd",
+  "{name} is back in Anytime": "{name} staat weer in Altijd"
 }

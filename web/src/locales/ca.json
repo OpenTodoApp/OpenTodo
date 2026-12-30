@@ -8951,5 +8951,8 @@
   "Pause…": "Pausa…",
   "Swipe right after being in touch. Hold for more.": "Llisca a la dreta quan hàgiu parlat. Mantén premut per a més opcions.",
   "A day in touch…": "Un dia en contacte…",
-  "No days in touch yet.": "Encara no hi ha dies en contacte."
+  "No days in touch yet.": "Encara no hi ha dies en contacte.",
+  "Show in Anytime": "Mostra a Sense data",
+  "{name} is kept out of Anytime": "{name} queda fora de Sense data",
+  "{name} is back in Anytime": "{name} torna a ser a Sense data"
 }

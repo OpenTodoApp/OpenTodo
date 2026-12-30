@@ -8951,5 +8951,8 @@
   "Pause…": "Pozastavit…",
   "Swipe right after being in touch. Hold for more.": "Po kontaktu přejeďte doprava. Podržením zobrazíte další možnosti.",
   "A day in touch…": "Den v kontaktu…",
-  "No days in touch yet.": "Zatím žádné dny v kontaktu."
+  "No days in touch yet.": "Zatím žádné dny v kontaktu.",
+  "Show in Anytime": "Zobrazit v Kdykoli",
+  "{name} is kept out of Anytime": "{name} se v Kdykoli nezobrazuje",
+  "{name} is back in Anytime": "{name} se v Kdykoli znovu zobrazuje"
 }

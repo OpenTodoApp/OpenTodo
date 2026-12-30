@@ -8951,5 +8951,8 @@
   "Pause…": "Pause…",
   "Swipe right after being in touch. Hold for more.": "Stryg til højre, når I har haft kontakt. Hold nede for mere.",
   "A day in touch…": "En dag i kontakt…",
-  "No days in touch yet.": "Ingen dage i kontakt endnu."
+  "No days in touch yet.": "Ingen dage i kontakt endnu.",
+  "Show in Anytime": "Vis i »Uden dato«",
+  "{name} is kept out of Anytime": "{name} holdes ude af »Uden dato«",
+  "{name} is back in Anytime": "{name} er tilbage i »Uden dato«"
 }
