@@ -101,7 +101,7 @@ describe('the vault in the plugin', () => {
     const tab = tabOf(h)
     const el = tab.containerEl
     const select = [...el.querySelectorAll('select')].at(-1) as HTMLSelectElement
-    const whole = [...select.options].find((o) => o.textContent === 'The whole vault: folders become projects')!
+    const whole = [...select.options].find((o) => o.textContent === 'The whole vault: tasks stay in your notes, folders become projects')!
     select.value = whole.value
     select.dispatchEvent(new Event('change'))
     button(el, 'Turn on')!.click()
