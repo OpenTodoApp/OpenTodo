@@ -10,7 +10,7 @@ import { api, ApiError } from '../api'
 import { encryptValue } from '../crypto'
 import { db } from '../db'
 import { currentKey } from '../e2ee'
-import { hlcNow } from '../hlc'
+import { hlcNow, MAX_FUTURE_SKEW_MS } from '../hlc'
 import { sealValue } from '../e2eeEnvelope'
 import type { RoutineRunRequest } from '../relayTypes'
 import type { Entity, Rule } from '../types'
@@ -152,7 +152,21 @@ export async function runOnDevice(req: RoutineRunRequest, onStart: (name: string
       // A field changed after this device pulled it: seal again past it and commit once more (e2ee-rollback D3).
       if (!(err instanceof ApiError && err.code === 'stale_ciphertext' && err.currentTs !== undefined)) throw err
       const after = err.currentTs
-      res = await api.commitDeviceRun(req.run, { ...commit, changes: await Promise.all(plan.changes.map((c) => sealChange(key, c, after))) })
+      // A stamp far ahead could beat later edits if the server held it: not followed.
+      // Refused twice, the run fails instead of waiting until it expires.
+      const again = after > hlcNow() + MAX_FUTURE_SKEW_MS ? null
+        : await Promise.all(plan.changes.map((c) => sealChange(key, c, after))).catch(() => null)
+      if (!again) {
+        await api.failDeviceRun(req.run, { step: -1, code: 'encrypted', ...base })
+        return { name, outcome: 'failed', writes: 0 }
+      }
+      try {
+        res = await api.commitDeviceRun(req.run, { ...commit, changes: again })
+      } catch (err2) {
+        if (!(err2 instanceof ApiError && err2.code === 'stale_ciphertext')) throw err2
+        await api.failDeviceRun(req.run, { step: -1, code: 'encrypted', ...base })
+        return { name, outcome: 'failed', writes: 0 }
+      }
     }
     return { name, outcome: res.run.outcome, writes: res.run.writes }
   } catch (err) {

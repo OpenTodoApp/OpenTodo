@@ -16,7 +16,7 @@ import { api } from './api'
 import { b64url, fromB64url } from './base64'
 import { decryptValue, utf8 } from './crypto'
 import { sealText } from './e2eeEnvelope'
-import { hlcNow } from './hlc'
+import { hlcNow, MAX_FUTURE_SKEW_MS } from './hlc'
 import { getMeta, setMeta } from './db'
 import { currentKey, isContentField, onEncryptionChange, encryptionSnapshot } from './e2ee'
 import { quiet, registerStream } from './quietStreams'
@@ -216,6 +216,12 @@ async function answerCall(req: RelayRequest, items: RelayItem[], note: (o: Recen
       continue
     }
     try {
+      // A server asking for a stamp far ahead could hold the value and serve it
+      // later over newer edits: refused (an honest server refuses it anyway).
+      if (op === 'encrypt' && typeof it.after === 'number' && it.after > hlcNow() + MAX_FUTURE_SKEW_MS) {
+        results.push({ error: 'encrypt_failed' })
+        continue
+      }
       results.push({ value: op === 'decrypt'
         ? await decryptValue(key, it.entity, it.id, it.field, it.value)
         // The server stores a v2 value at its stamp (e2ee-rollback D3): this device's clock,

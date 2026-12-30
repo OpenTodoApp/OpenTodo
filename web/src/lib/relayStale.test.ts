@@ -34,4 +34,10 @@ describe('encrypt answers', () => {
     expect(stamps[0]).toBeLessThan(ahead)
     expect(stamps[1]).toBe(ahead + 1)
   })
+
+  it('refuses an `after` far ahead of this device', async () => {
+    const out = await answer(req(Date.now() + 3_600_000))
+    expect(out).toEqual({ results: [{ error: 'encrypt_failed' }] })
+    expect(stamps).toHaveLength(0)
+  })
 })
