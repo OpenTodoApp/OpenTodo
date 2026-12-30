@@ -137,28 +137,49 @@ private struct NextCard: View {
         let card = ListLook.card(kit)
         GlanceCard(tile: tile, tappable: tile.route != nil,
                    fill: LinearGradient(colors: [kit.color("accentSoft"), card, card], startPoint: .top, endPoint: .bottom), onTap: onTap) {
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Kicker(text: tile.label, role: "accent")
-                    if !tile.value.isEmpty {
-                        Text(tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle)
-                            .foregroundColor(kit.color("textStrong")).lineLimit(1)
-                    } else {
-                        // No time: the web card's sun badge.
-                        Image(systemName: "sun.max.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("onAccent"))
-                            .frame(width: 36, height: 36).background(Circle().fill(kit.color("accent"))).padding(.top, 4)
+            // At the larger text sizes the title goes under the time, so it keeps its words whole
+            // ("Buy paint sampl / es" beside it on a narrow screen).
+            if stacked {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        lead
+                        title.lineLimit(4)
                     }
-                    if let note = tile.note {
-                        Text(note).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
-                    }
+                    if tile.route != nil { Chevron(role: "faint") }
                 }
-                Capsule().fill(kit.color("accent").opacity(0.3)).frame(width: 2).frame(minHeight: 56)
-                Text(tile.detail ?? "").kitFont(Tokens.TypeScale.title).foregroundColor(kit.color("textStrong"))
-                    .lineLimit(stacked ? 4 : 2).frame(maxWidth: .infinity, alignment: .leading)
-                if tile.route != nil { Chevron(role: "faint") }
+            } else {
+                HStack(spacing: 16) {
+                    lead
+                    Capsule().fill(kit.color("accent").opacity(0.3)).frame(width: 2).frame(minHeight: 56)
+                    title.lineLimit(2)
+                    if tile.route != nil { Chevron(role: "faint") }
+                }
+                .frame(minHeight: 56)
             }
-            .frame(minHeight: 56)
         }
+    }
+
+    /// The card's name, the time (or the sun) and how soon.
+    private var lead: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Kicker(text: tile.label, role: "accent")
+            if !tile.value.isEmpty {
+                Text(tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle)
+                    .foregroundColor(kit.color("textStrong")).lineLimit(1)
+            } else {
+                // No time: the web card's sun badge.
+                Image(systemName: "sun.max.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("onAccent"))
+                    .frame(width: 36, height: 36).background(Circle().fill(kit.color("accent"))).padding(.top, 4)
+            }
+            if let note = tile.note {
+                Text(note).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(tile.detail ?? "").kitFont(Tokens.TypeScale.title).foregroundColor(kit.color("textStrong"))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
