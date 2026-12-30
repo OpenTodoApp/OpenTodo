@@ -11,6 +11,10 @@ With Native screens on, a project in its Board layout on the iPhone SHALL be dra
 - **WHEN** the person taps a card's circle
 - **THEN** the task is completed and the toast offers Undo
 
+#### Scenario: Moving a card
+- **WHEN** the person holds a card and drags it onto another section's column
+- **THEN** the task moves to that section
+
 #### Scenario: Back to the list
 - **WHEN** the person picks List in the header's menu
 - **THEN** the project shows as its native list

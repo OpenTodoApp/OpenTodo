@@ -9,6 +9,8 @@ struct BoardColumns: View {
     @ObservedObject var surface: ListSurface
     var bottom: CGFloat = 0
     @Environment(\.kit) private var kit
+    /// The column a dragged card is over, lit while it is (native-board D3).
+    @State private var over: String?
 
     /// A column's share of the screen, as the web board's on a phone (sections-and-boards "Board on a phone").
     static let share: CGFloat = 0.88
@@ -52,7 +54,16 @@ struct BoardColumns: View {
             }
             .refreshable { await surface.syncNow() }
         }
+        .background(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).fill(kit.color("selected")).opacity(over == s.id ? 1 : 0).padding(-4))
+        .modifier(CardDrop(enabled: s.across == true) { id in drop(id, into: s) } targeted: { on in over = on ? s.id : (over == s.id ? nil : over) })
         .accessibilityElement(children: .contain)
+    }
+
+    /// A card dropped on a column: it goes last there, written as the web board's drop into that section.
+    private func drop(_ id: String, into s: ShellListSection) {
+        let ids = s.rows.map(\.id).filter { $0 != id } + [id]
+        playHaptic("tick")
+        surface.reorder(section: s.id, ids: ids, id: id, across: true)
     }
 
     private func addSection(_ add: ShellRowAction) -> some View {
@@ -108,6 +119,7 @@ struct BoardColumns: View {
             onAction: { id in if let a = r.actions.first(where: { $0.id == id }) { surface.act(a, section: section) } }
         )
         .background(RowCard(first: true, last: true, indent: 0, selected: r.route == surface.openRoute))
+        .modifier(CardDrag(id: r.id, enabled: view.sections.contains { $0.across == true }))
         .contextMenu {
             ForEach(r.actions, id: \.id) { a in
                 Button(role: a.destructive == true ? .destructive : nil) { surface.act(a, section: section) } label: { Text(a.label) }
@@ -126,5 +138,34 @@ private struct SnapScroll: ViewModifier {
 private struct SnapTargets: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 17, *) { content.scrollTargetLayout() } else { content }
+    }
+}
+
+/// A card lifts to move to another column where the board takes one (native-board D3).
+private struct CardDrag: ViewModifier {
+    let id: String
+    let enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled { content.draggable(id) } else { content }
+    }
+}
+
+private struct CardDrop: ViewModifier {
+    let enabled: Bool
+    let onDrop: (String) -> Void
+    let targeted: (Bool) -> Void
+    init(enabled: Bool, onDrop: @escaping (String) -> Void, targeted: @escaping (Bool) -> Void) {
+        self.enabled = enabled
+        self.onDrop = onDrop
+        self.targeted = targeted
+    }
+    func body(content: Content) -> some View {
+        if enabled {
+            content.dropDestination(for: String.self) { ids, _ in
+                guard let id = ids.first else { return false }
+                onDrop(id)
+                return true
+            } isTargeted: { targeted($0) }
+        } else { content }
     }
 }

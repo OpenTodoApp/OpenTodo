@@ -8,9 +8,9 @@ The web app already builds the board's columns (`useBoardColumns`: by section, b
 
 The iPhone draws a `board` view as columns in a horizontal scroll, each 88 % of the screen wide (at most 420 pt), snapping to a column on iOS 17 and later, as the web board on a phone. A column has its heading (name, count, menu, add) and its own vertical scroll of cards. While the menu offers Add a section, a dashed last column offers it too, as the web board's. A card is the native row on a card of its own, with the row's tap, circle and hold menu.
 
-## D3. What stays the web board's
+## D3. A card moves to another column
 
-Moving a card to another column or another place is the web board's drag: on the native board the cards keep their place (`reorderable` false, no `across`), and Open in the page's menu still shows the web board. A drag between columns is a follow-up, written as the list's cross-section move.
+A card held and dragged onto another column of sections goes last there, written as the list's cross-section move (`reorder` with the column as `section`; `dropInSection` on the web), so it is one op with Undo. Columns by status or by assignee take no drop, and the order inside a column stays the web board's (`reorderable` false).
 
 ## D4. Capability and contract
 

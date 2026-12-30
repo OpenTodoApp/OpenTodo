@@ -12,7 +12,9 @@ On the iPhone with Native screens on, a project in its List layout is native, bu
 - The web app sends a board as the `list` view with `board` set, its columns as the sections, only to a shell that lists the `board-native` capability. The columns are the web board's: by section, by request status or by assignee, Completed last when shown.
 - A shell without the capability: the board shows as the web page, as before.
 
-Out of scope: dragging cards between columns and reordering them (the web board's drag; follow-up), folding columns, Android (follow-up), iPad's multi-column layout beyond what the same view draws. No op field, route, setting, environment variable or dependency.
+- A card held and dragged onto another column of sections moves there.
+
+Out of scope: reordering cards inside a column, dragging onto a column by status or assignee, folding columns, Android (follow-up), iPad's multi-column layout beyond what the same view draws. No op field, route, setting, environment variable or dependency.
 
 Roadmap: none (an enhancement of the native screens).
 

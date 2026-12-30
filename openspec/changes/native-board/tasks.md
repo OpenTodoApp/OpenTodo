@@ -8,8 +8,9 @@
 
 - [x] 2.1 `BoardColumns` draws the columns side by side with their cards; the shell lists `board-native` — `ListScreenTests` shots, `FrameTests`
 - [x] 2.2 Build and tests on a Mac, screenshots on iPhone, light and dark
+- [x] 2.3 A card dragged onto another column of sections moves there — `listView.test.tsx`, walkthrough `board-moved`
 
 ## 3. Records
 
 - [x] 3.1 Decision in `docs/design-decisions.md`, changelog fragment `changelog.d/Added/native-board.md`
-- [ ] 3.2 Follow-ups named in the pull request: drag between columns, Android
+- [ ] 3.2 Follow-ups named in the pull request: order inside a column, Android

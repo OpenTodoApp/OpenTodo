@@ -326,4 +326,21 @@ describe('the list view', () => {
       expect(view.menu.map((a) => a.id)).not.toContain('layout:board')
     } finally { delete window.opentodoShell }
   })
+
+  it('moves a card to another column of the native board as the web board drops it (native-board D3)', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['board-native', 'list-move'] }
+    try {
+      const { work, later } = await seed()
+      await saveViewMode(work, 'board')
+      await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
+      await waitFor(() => live?.view?.board === true, 'the board')
+      const view = live!.view!
+      expect(view.sections.map((s) => [s.id, !!s.across])).toEqual([['section:', true], [`section:${later}`, true]])
+      const report = view.sections[0].rows[0]
+      expect(await live!.reorder(report.id, view.sections[1].rows[0].id, undefined, `section:${later}`)).toBeTruthy()
+      // No section empties and leaves the board, as the web board's column does.
+      await waitFor(() => live!.view!.sections.find((s) => s.title === 'Later')!.rows.some((r) => r.title === 'Write report'), 'the move')
+      expect(live!.view!.sections.map((s) => s.title)).toEqual(['Later'])
+    } finally { delete window.opentodoShell }
+  })
 })

@@ -129,11 +129,11 @@ export function useListView(path: string): LiveList {
     }
   }, [cal, m.dt])
 
+  // A board in a shell that draws one (native-board D1): its columns are the view's sections.
+  const board = list === 'project' && m.board && has('board-native')
   const view = useMemo((): ShellListView | null => {
     const title = list === 'project' ? project?.name ?? t('Project') : list === 'label' ? m.currentLabel?.name ?? t('Label') : list === 'inbox' ? t('Inbox') : t('Upcoming')
     // A board, a timeline, a gone project or label, or a route that is no list: the page shows.
-    // A board in a shell that draws one (native-board D1): its columns as the sections.
-    const board = list === 'project' && m.board && has('board-native')
     if (!known || (list === 'project' && (!project || (m.board && !board) || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
     if (!m.loaded && !locked) return null
     const filtered = !!(m.duration || m.queryFilter?.query)
@@ -162,9 +162,9 @@ export function useListView(path: string): LiveList {
       ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
-      // A board's cards keep their place on the native board: moving one is the page's (native-board D3).
+      // A card moves to another column of sections by a drag on the native board; the web board's order stays (native-board D3).
       reorderable: board ? () => false : reorderable,
-      across: board ? undefined : across,
+      across: board ? (g) => has('list-move') && g.section !== undefined && m.projectEditable : across,
       together: board ? undefined : together,
       select: has('list-select'),
       earlierActions: !!m.upcomingToday,
@@ -178,7 +178,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, together, details, noteRows, swipes])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, together, details, noteRows, swipes, board])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.showCompleted) {
@@ -212,7 +212,7 @@ export function useListView(path: string): LiveList {
   const reorder = useCallback(async (id: string, above?: string, below?: string, section?: string) => {
     const { reorderInList, dropInDayGroup, dropInSection } = await import('../../lib/listReorder')
     // Into another section (native-list-move): another day of Upcoming, another section of the Inbox or a project.
-    const into = section !== undefined && has('list-move') ? groups.find((g) => g.key === section) : undefined
+    const into = section !== undefined && has('list-move') ? (board ? boardGroups(m.columns) : groups).find((g) => g.key === section) : undefined
     if (into && list === 'upcoming') {
       const host = { entity: 'user_prefs' as const, id: USER_PREFS_ID, page: 'upcoming' as const }
       const r = await dropInDayGroup(host, dayOrderRows(groups).map((r) => r.task), groups, m.dayParts, { id, section: into.key, above, below })
@@ -225,7 +225,7 @@ export function useListView(path: string): LiveList {
     if (!above && !below) return null
     const at = orderList()
     return at ? reorderInList(at, id, above, below) : null
-  }, [orderList, groups, list, m])
+  }, [orderList, groups, list, m, board])
   const step = useCallback(async (id: string, by: -1 | 1) => {
     const at = orderList()
     return at ? (await import('../../lib/listReorder')).stepInList(at, id, by) : null
