@@ -33,9 +33,9 @@ Some tasks wait for the owner's items in the proposal: 6.2 (items 1 to 4), 7.4 (
 
 ## 5. The iPhone app
 
-- [ ] 5.1 The due token (32 random bytes) in the shared Keychain (`ThisDeviceOnly`), remote-notification registration, and the bridge methods (listed only with the entitlement; `applePushRenew` never returns the due token). Verify: `make ios` (`ApplePushTests`: the register and state answers, renew without the token, forget deletes the item).
-- [ ] 5.2 Silent push runs `HiddenRun` with a 25 s budget and completes on `backgroundDone`. Verify: `make ios` (unit test of the completion on done and on timeout).
-- [ ] 5.3 The `OpenTodoNotify` extension: the due fetch with an 8 s timeout, the plain-text title or the generic text, the category and `userInfo`, removing the local duplicate, the count for several reminders, and ignoring payload URLs; and the bundle ID in the CI registration script. Verify: `make ios` (`NotifyTests` against a stub server: title, encrypted account, timeout, 401, a login wall's redirect, a duplicate removed, a URL ignored).
+- [x] 5.1 The due token (32 random bytes) in the shared Keychain (`ThisDeviceOnly`), remote-notification registration, and the bridge methods (listed only with the entitlement; `applePushRenew` never returns the due token). Verify: `make ios` (`ApplePushTests`: the register and state answers, renew without the token, forget deletes the item).
+- [x] 5.2 Silent push runs `HiddenRun` with a 25 s budget and completes on `backgroundDone`. Verify: `make ios` (unit test of the completion on done and on timeout).
+- [x] 5.3 The `OpenTodoNotify` extension: the due fetch with an 8 s timeout, the plain-text title or the generic text, the category and `userInfo`, removing the local duplicate, the count for several reminders, and ignoring payload URLs; and the bundle ID in the CI registration script. Verify: `make ios` (`NotifyTests` against a stub server: title, encrypted account, timeout, 401, a login wall's redirect, a duplicate removed, a URL ignored).
 
 ## 6. Release and deployment (6.2 needs the owner's items 1 to 4)
 
@@ -46,7 +46,7 @@ Some tasks wait for the owner's items in the proposal: 6.2 (items 1 to 4), 7.4 (
 
 - [x] 7.1 `docs/push-relay.md`: what the relay is, who sees what (design D1 in plain words), what it logs, its host, that its limits reset on restart, how to turn it on, and how to run your own. Say that the notification extension shows generic text unless a login wall in front of the server lets `/api/v1/push/apple/due` through, and that titles arrive as plain text, truncated. Also `docs/push-notifications.md` (On iPhone and iPad), `docs/ios-app.md`, `mobile/README.md` (the bridge table, the extension) and `RELEASING.md` (the relay image). Verify: `make docs`, `make docs-check`.
 - [x] 7.2 `docs/security/threat-model.md`: the additions of design D13. Verify: `make docs-check`; every test named there exists (`go test ./...`).
-- [ ] 7.3 `ROADMAP.md` and `changelog.d/Added/ios-push-relay.md`. Verify: `make docs`, `make repo-check`.
+- [x] 7.3 `ROADMAP.md` and `changelog.d/Added/ios-push-relay.md`. Verify: `make docs`, `make repo-check`.
 - [ ] 7.4 `mobile/ios/store/`: the review notes point at a test server with the relay on (owner item 5), and the App Privacy answer stays "Data Not Collected". Verify: `make repo-check` (the store files' check).
 - [ ] 7.5 Run `make check`. Verify: it passes.
 
