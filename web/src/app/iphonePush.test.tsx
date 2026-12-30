@@ -25,6 +25,15 @@ function serve(status = 200) {
 afterEach(() => { vi.unstubAllGlobals() })
 
 describe('the owner\'s opt-in to iPhone push', () => {
+  it('says who wakes the iPhone and links to the privacy page (OT-1594)', async () => {
+    serve()
+    const r = await render(<IphonePushCard isOwner />)
+    await waitFor(() => !!r.container.querySelector('[data-push-privacy]'))
+    const a = r.container.querySelector<HTMLAnchorElement>('[data-push-privacy]')!
+    expect(a.getAttribute('href')).toBe('https://open-todo.app/privacy/')
+    expect(a.closest('p')?.textContent).toBe('The relay and Apple wake iPhones but never see a task, a name or an account.')
+  })
+
   it('is off until turned on, and names the relay only then', async () => {
     serve()
     const r = await render(<IphonePushCard isOwner />)

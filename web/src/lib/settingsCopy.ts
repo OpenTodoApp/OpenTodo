@@ -445,7 +445,7 @@ export const SETTINGS_COPY = {
       // shell-push: the Android app as a push subscriber through the user's UnifiedPush app.
       shellPush: { label: msg('Deliver instantly through UnifiedPush') },
       // ios-push-relay D9: the iPhone's own switch, offered while the owner's is on.
-      applePush: { label: msg('Deliver on time'), description: msg('Also for reminders set on another device while the app is closed.') },
+      applePush: { label: msg('Deliver on time'), description: msg('<a>The relay</a> and Apple wake the app but never see a task, a name or an account.') },
     },
     notices: {
       noUnifiedPush: msg('Needs a UnifiedPush app such as ntfy'),
@@ -507,7 +507,7 @@ export const SETTINGS_COPY = {
     description: msg('Reminders on time, also while the app is closed.'),
     learnMore: 'settings/iphone-push',
     rows: {
-      relay: { label: msg('Push through OpenTodo\'s relay'), description: msg('It wakes the iPhone and never learns a task, a name or an account.') },
+      relay: { label: msg('Push through OpenTodo\'s relay'), description: msg('<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.') },
     },
     notices: { offline: msg('Changing this needs a connection.') },
   },
@@ -1253,6 +1253,8 @@ export const SHOWN_LINES: ReadonlySet<string> = new Set([
   'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
   'assistants.relay', 'assistants.relayConfirmReads', 'e2ee.routines',
   'iphone-push', 'iphone-push.relay',
+  // Who wakes the iPhone and what they see (ios-push-relay, OT-1594).
+  'notifications.applePush',
   // A rule the label cannot carry.
   'date-time.dayStart', 'branding.name', 'branding.logo',
   // How to use it: the syntax, the drag, the shortcut.

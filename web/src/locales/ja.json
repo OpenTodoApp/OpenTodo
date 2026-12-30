@@ -149,6 +149,8 @@
   ": open the method guide": "：メソッドガイドを開く",
   "; {n} dated": "、日付あり {n} 件",
   "; {n} unestimated (counted as 0)": "、見積もりなし {n} 件（0 として計算）",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>リレー</a>とAppleはiPhoneを起こしますが、タスク、名前、アカウントを見ることはありません。",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>リレー</a>とAppleはアプリを起こしますが、タスク、名前、アカウントを見ることはありません。",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> が <b2>{task}</b2> をあなたに割り当てました",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> が <b2>{blocker}</b2> を完了しました：<b3>{task}</b3> を開始できます",
   "<b>{actor}</b> mentioned <b3>{group}</b3> in the notes of <b2>{task}</b2>": "<b>{actor}</b> が <b2>{task}</b2> のメモで <b3>{group}</b3> をメンションしました",
@@ -3724,7 +3726,6 @@
   "Allow calendar and contacts apps to sync with this server": "カレンダーと連絡先アプリにこのサーバーとの同期を許可",
   "Let calendar and contacts apps sync with this server.": "カレンダーと連絡先アプリにこのサーバーとの同期を許可します。",
   "It stops syncing at once. Your people stay here.": "同期はすぐに止まります。あなたの人はここに残ります。",
-  "It wakes the iPhone and never learns a task, a name or an account.": "iPhone を起こすだけで、タスク、名前、アカウントを知ることはありません。",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "設定 → アプリ → 連絡先 → 連絡先アカウント → アカウントを追加 → その他 → CardDAVアカウントを追加",
   "In the DAVx⁵ app: Login with URL and user name": "DAVx⁵ アプリ → URL とユーザー名でログイン",
   "Sync with phone": "スマートフォンと同期",
@@ -8144,7 +8145,6 @@
   "“{name}” is already a field of every project.": "「{name}」はすでにすべてのプロジェクトのフィールドです。",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "どの画面からでもコマンドバーでタスクをすばやく追加（画面の既定値を使用）",
   "Also at": "ほかの時刻",
-  "Also for reminders set on another device while the app is closed.": "アプリを閉じている間に別のデバイスで設定したリマインダーも届けます。",
   "Remove this time": "この時刻を削除",
   "Another time": "時刻を追加",
   "Flowtime break": "Flowtime の休憩",
@@ -8949,5 +8949,7 @@
   "Order by: {name}": "並べ替え: {name}",
   "Pause {name}": "{name}を一時停止",
   "Pause…": "一時停止…",
-  "Swipe right after being in touch. Hold for more.": "連絡を取ったら右にスワイプ。長押しでその他の操作。"
+  "Swipe right after being in touch. Hold for more.": "連絡を取ったら右にスワイプ。長押しでその他の操作。",
+  "A day in touch…": "連絡した日…",
+  "No days in touch yet.": "連絡した日はまだありません。"
 }

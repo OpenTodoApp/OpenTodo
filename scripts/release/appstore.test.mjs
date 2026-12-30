@@ -396,11 +396,15 @@ test('a certificate an earlier run made that is already revoked is passed over, 
       : [201, { data: { id: 'C9', attributes: { certificateContent: Buffer.from('DER').toString('base64') } } }]),
     'GET /v1/profiles': () => [200, { data: [
       profile('Pdead', 'OpenTodo CI app.open-todo.ios 2.1', 'Cdead', '2026-10-01T10:00:00Z'),
+      profile('Pgone', 'OpenTodo CI app.open-todo.ios 2.2', 'Cgone', '2026-10-15T10:00:00Z'),
       profile('Pold', 'OpenTodo CI app.open-todo.ios 3.1', 'Cold', '2026-11-01T10:00:00Z'),
     ] }],
     'DELETE /v1/certificates/Cdead': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'This certificate cannot be revoked because it is not in an "issued" state.' }] }],
+    // Apple's real answer escapes the quotes.
+    'DELETE /v1/certificates/Cgone': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'This certificate cannot be revoked because it is not in an &quot;issued&quot; state.' }] }],
     'DELETE /v1/certificates/Cold': () => (revoked.push('Cold'), [204, null]),
     'DELETE /v1/profiles/Pdead': () => (removed.push('Pdead'), [204, null]),
+    'DELETE /v1/profiles/Pgone': () => (removed.push('Pgone'), [204, null]),
     'DELETE /v1/profiles/Pold': () => (removed.push('Pold'), [204, null]),
     'POST /v1/profiles': (_, body) => {
       const identifier = body.data.relationships.bundleId.data.id.slice(2)
@@ -411,7 +415,7 @@ test('a certificate an earlier run made that is already revoked is passed over, 
   const res = await prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} })
   assert.equal(res.certificateId, 'C9')
   assert.deepEqual(revoked, ['Cold'], 'the next oldest is revoked')
-  assert.deepEqual(removed, ['Pdead', 'Pold'], 'the stale profiles go too, so no later run picks that certificate again')
+  assert.deepEqual(removed, ['Pdead', 'Pgone', 'Pold'], 'the stale profiles go too, so no later run picks that certificate again')
 })
 
 test('any other refusal to revoke stops the run and deletes nothing', async () => {

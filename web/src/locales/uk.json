@@ -59,6 +59,8 @@
   ": open the method guide": ": відкрити посібник з методу",
   "; {n} dated": "; {n} датовано",
   "; {n} unestimated (counted as 0)": "; {n} неоцінено (враховано як 0)",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>Ретранслятор</a> і Apple будять iPhone, але ніколи не бачать ні завдань, ні імен, ні облікових записів.",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>Ретранслятор</a> і Apple будять застосунок, але ніколи не бачать ні завдань, ні імен, ні облікових записів.",
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": "<b>{actors}</b> — зміни в <b2>{list}</b2>: {n, plural, one {# завдання} few {# завдання} many {# завдань} other {# завдання}}",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> призначив вам <b2>{task}</b2>",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> виконав <b2>{blocker}</b2>: <b3>{task}</b3> готове до виконання",
@@ -574,7 +576,6 @@
   "Already on the list": "Вже у списку",
   "Also Enter on the task the panel shows. Off keeps the task in the panel.": "Також натисніть Enter для завдання, яке відображається на панелі. Вимкнено, залишає завдання на панелі.",
   "Also at": "Також о",
-  "Also for reminders set on another device while the app is closed.": "І нагадування з іншого пристрою, коли застосунок закрито.",
   "Also here: {names}": "Також тут: {names}",
   "Also past ones": "Також минулі",
   "Also remove from sub-projects ({n})": "Також видалити з підпроєктів ({n})",
@@ -4312,7 +4313,6 @@
   "Allow calendar and contacts apps to sync with this server": "Дозволити застосункам календаря та контактів синхронізуватися з цим сервером",
   "Let calendar and contacts apps sync with this server.": "Дозволити застосункам календаря та контактів синхронізуватися з цим сервером.",
   "It stops syncing at once. Your people stay here.": "Синхронізація одразу припиниться. Ваші люди залишаться тут.",
-  "It wakes the iPhone and never learns a task, a name or an account.": "Він будить iPhone і ніколи не дізнається завдання, ім'я чи обліковий запис.",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "Налаштування → Програми → Контакти → Облікові записи контактів → Новий обліковий запис → Інше → Обліковий запис CardDAV",
   "In the DAVx⁵ app: Login with URL and user name": "Застосунок DAVx⁵ → Вхід за URL та іменем користувача",
   "Sync with phone": "Синхронізація з телефоном",
@@ -8949,5 +8949,7 @@
   "Order by: {name}": "Сортування: {name}",
   "Pause {name}": "Призупинити: {name}",
   "Pause…": "Призупинити…",
-  "Swipe right after being in touch. Hold for more.": "Проведіть вправо після спілкування. Утримуйте, щоб побачити більше."
+  "Swipe right after being in touch. Hold for more.": "Проведіть вправо після спілкування. Утримуйте, щоб побачити більше.",
+  "A day in touch…": "День на зв’язку…",
+  "No days in touch yet.": "Днів на зв’язку ще немає."
 }

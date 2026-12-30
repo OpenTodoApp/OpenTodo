@@ -95,6 +95,55 @@
   "events:visible": {
     "type": "shell, data none"
   },
+  "ShellApplePushEnvironment": {
+    "enum": [
+      "production",
+      "development"
+    ]
+  },
+  "ShellApplePushError": {
+    "enum": [
+      "denied",
+      "unavailable",
+      "failed"
+    ]
+  },
+  "ShellApplePushRegistration": {
+    "fields": {
+      "token": "string",
+      "environment": "ShellApplePushEnvironment",
+      "dueToken": "string"
+    },
+    "required": [
+      "dueToken",
+      "environment",
+      "token"
+    ]
+  },
+  "ShellApplePushState": {
+    "fields": {
+      "available": "boolean",
+      "authorized": "boolean",
+      "registered": "boolean",
+      "tokenChanged": "boolean"
+    },
+    "required": [
+      "authorized",
+      "available",
+      "registered",
+      "tokenChanged"
+    ]
+  },
+  "ShellApplePushToken": {
+    "fields": {
+      "token": "string",
+      "environment": "ShellApplePushEnvironment"
+    },
+    "required": [
+      "environment",
+      "token"
+    ]
+  },
   "ShellBarIcon": {
     "enum": [
       "inbox",
@@ -161,10 +210,14 @@
       "withdraw-reminders",
       "list-reorder",
       "list-move",
+      "list-select",
       "row-details",
       "capture",
       "battery-settings",
-      "workspace-lists"
+      "workspace-lists",
+      "add-tile",
+      "add-widget",
+      "apple-push"
     ]
   },
   "ShellCapture": {
@@ -524,6 +577,7 @@
       "folded": "boolean",
       "reorderable": "boolean",
       "across": "boolean",
+      "together": "boolean",
       "actions": "ShellRowAction[]",
       "actionsLabel": "string",
       "tone": "ShellListTone",
@@ -536,6 +590,18 @@
       "id",
       "reorderable",
       "rows"
+    ]
+  },
+  "ShellListSelect": {
+    "fields": {
+      "title": "string",
+      "done": "string",
+      "actions": "ShellRowAction[]"
+    },
+    "required": [
+      "actions",
+      "done",
+      "title"
     ]
   },
   "ShellListStripDay": {
@@ -597,7 +663,8 @@
       "strip": "ShellListStripDay[]",
       "native": "boolean",
       "primary": "ShellListButton",
-      "mark": "string"
+      "mark": "string",
+      "select": "ShellListSelect"
     },
     "required": [
       "cards",
@@ -683,6 +750,18 @@
       "granted",
       "denied",
       "exact-denied"
+    ]
+  },
+  "ShellPlace": {
+    "enum": [
+      "tile",
+      "widget"
+    ]
+  },
+  "ShellPlaced": {
+    "enum": [
+      "added",
+      "not-added"
     ]
   },
   "ShellPushError": {
