@@ -54,6 +54,8 @@ These need a new major version (`/api/v2/`, export version 2, `ot` 2.x):
 
 A security fix may refuse read or agent tokens on a route that lists the account's credentials or connected apps.
 
+A security fix may refuse an older encrypted value format on an [end-to-end encrypted](e2ee.md) account: from 1.34.1 a write of an `enc:v1:` value there is refused with `ciphertext_outdated`, because a server could otherwise put an older version of the text back ([#969](https://github.com/OpenTodoApp/OpenTodo/issues/969)). Clients write `enc:v2:` instead ([the format](e2ee.md#how-it-works)). The authors of the community clients that wrote `enc:v1:` were told four weeks before.
+
 **Clients must ignore what they do not know**: unknown fields in a response, and unknown values of an open enumeration. The web app, the phone apps, `ot`, the browser extension and the Obsidian plugin already do.
 
 ## Deprecation
