@@ -593,6 +593,7 @@
         "locked": { "type": "boolean" },
         "hue": { "description": "The list's own colour (a project's or a label's), for the light behind its title; absent: the accent.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "strip": { "description": "Upcoming's week (`phone-ui` \"Upcoming's week\"): the next seven days from tomorrow.", "type": "array", "items": { "$ref": "#/$defs/ShellListStripDay" }, "maxItems": 7 },
+        "board": { "description": "true: a project in its Board layout (native-board D1); each section is a column, drawn side by side with its cards.", "type": "boolean", "x-since": 6 },
         "native": { "description": "false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows.", "type": "boolean" },
         "primary": { "$ref": "#/$defs/ShellListButton" },
         "mark": { "description": "A project's colour, for the dot before its title (native-lists-polish D3).", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },

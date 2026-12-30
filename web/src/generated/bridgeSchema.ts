@@ -1050,6 +1050,10 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 7
       },
+      "board": {
+        "type": "boolean",
+        "x-since": 6
+      },
       "native": {
         "type": "boolean"
       },
@@ -2890,7 +2894,8 @@ export const DEFS: Record<string, Node> = {
       "add-tile",
       "add-widget",
       "apple-push",
-      "projects-native"
+      "projects-native",
+      "board-native"
     ],
     "x-since": 0
   },
