@@ -40,6 +40,9 @@ struct ListScreen: View {
     /// scrolled away, when it stays under the header.
     @State private var picked: String?
     @State private var stripGone = false
+    /// New project's name dialog (native-projects D1): shown, and the name as typed.
+    @State private var creating = false
+    @State private var newName = ""
 
     /// The lists whose header has Search: the three lists of the tab bar, as the web phone's bar.
     static let headerSearch: Set<ShellTab?> = [.inbox, .today, .upcoming]
@@ -61,6 +64,19 @@ struct ListScreen: View {
                     .onDisappear { titleShown = false }
                     .plainRow(insets: EdgeInsets())
                     .id("title")
+                // The Projects tab (native-projects D1): its cards and places, before any section.
+                if let cards = view?.projects {
+                    ForEach(cards, id: \.id) { c in
+                        ProjectCardView(card: c, onOpen: { surface.open(c.route) }, onPick: { surface.project($0.project) })
+                            .plainRow().padding(.vertical, 5)
+                    }
+                    if let places = view?.places, !places.isEmpty {
+                        Color.clear.frame(height: 12).plainRow().accessibilityHidden(true)
+                        ForEach(places, id: \.id) { p in
+                            PlaceRow(place: p) { surface.open(p.route) }.plainRow()
+                        }
+                    }
+                }
                 let apart = Self.apart(blocks)
                 ForEach(blocks) { block in
                     switch block {
@@ -104,6 +120,15 @@ struct ListScreen: View {
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) { header(view) }
+            .alert(view?.create?.title ?? "", isPresented: $creating) {
+                TextField(view?.create?.field ?? "", text: $newName)
+                Button(view?.create?.confirm ?? "") {
+                    let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    newName = ""
+                    if !name.isEmpty { surface.project(ShellProjectIntent(action: "create", name: name)) }
+                }
+                Button(view?.create?.cancel ?? "", role: .cancel) { newName = "" }
+            }
         }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
@@ -174,6 +199,20 @@ struct ListScreen: View {
         }, trailing: {
             // The header's own action before its menu: the Inbox's Process.
             if let b = view?.primary { PrimaryButton(label: b.label) { surface.open(b.route) } }
+            // The Projects tab's New project and its menu (native-projects D1).
+            if let create = view?.create {
+                HeaderButton(icon: "plus", label: create.label) { creating = true }
+                    .accessibilityIdentifier("projects-new")
+            }
+            if let view, let more = view.projectMenu, !more.isEmpty {
+                Menu {
+                    ForEach(more, id: \.id) { a in Button { surface.project(a.project) } label: { Text(a.label) } }
+                } label: {
+                    Image(systemName: "ellipsis").font(.system(size: 17)).foregroundColor(kit.color("muted"))
+                        .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget).contentShape(Rectangle())
+                }
+                .accessibilityLabel(view.words.menu)
+            }
             if let view, !view.menu.isEmpty {
                 ActionsMenu(actions: view.menu, onPick: { surface.act($0) }) {
                     Image(systemName: "ellipsis").font(.system(size: 17)).foregroundColor(kit.color("muted"))
@@ -432,5 +471,83 @@ private extension View {
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
     }
+}
+/// A project's card on the native Projects tab (native-projects D1, "A · Carte, come oggi"): the
+/// colour mark, the name, the progress ring when it has one, the count and the next task, a pin
+/// when it is in the sidebar. A hold offers the card's menu. Every word comes from the view.
+struct ProjectCardView: View {
+    let card: ShellProjectCard
+    let onOpen: () -> Void
+    let onPick: (ShellProjectAction) -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(alignment: .top, spacing: 12) {
+                RoundedRectangle(cornerRadius: 3).fill(ListLook.hue(card.mark) ?? kit.color("faint"))
+                    .frame(width: 6).frame(maxHeight: .infinity)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(card.name).kitFont(Tokens.TypeScale.title).foregroundColor(kit.color("textStrong")).lineLimit(2)
+                        if card.favourite == true {
+                            Image(systemName: "pin.fill").font(.system(size: 11)).foregroundColor(kit.color("muted"))
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    if let count = card.count {
+                        Text(count).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
+                    }
+                    if let next = card.next {
+                        Text(next).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color("text")).lineLimit(1)
+                    }
+                }
+                if let done = card.done, let total = card.total, total > 0 {
+                    Ring(done: done, total: total).frame(width: 32, height: 32)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).fill(kit.color("surface")))
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).stroke(kit.color("borderSoft"), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard))
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            ForEach(card.menu, id: \.id) { a in
+                Button(role: a.destructive == true ? .destructive : nil) { onPick(a) } label: { Text(a.label) }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(card.a11y)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityActions {
+            ForEach(card.menu, id: \.id) { a in Button(a.label) { onPick(a) } }
+        }
+    }
+}
+
+/// A place under the project cards (Notes, Habits, Calendar): its icon, its name and a chevron.
+struct PlaceRow: View {
+    let place: ShellListPlace
+    let onOpen: () -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: 12) {
+                Image(systemName: Self.symbols[place.icon ?? ""] ?? "square.grid.2x2").font(.system(size: 15)).foregroundColor(kit.color("muted"))
+                    .frame(width: 24)
+                Text(place.label).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("textStrong"))
+                Spacer(minLength: 0)
+                Chevron(role: "faint")
+            }
+            .frame(minHeight: Tokens.Size.hitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The SF Symbols for the view's Lucide icon names.
+    static let symbols: [String: String] = ["notebook-pen": "note.text", "leaf": "leaf", "calendar-days": "calendar"]
 }
 #endif
