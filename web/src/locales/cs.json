@@ -8932,5 +8932,13 @@
   "Leave out": "Vynechat",
   "Leave out {name}": "Vynechat {name}",
   "workspace access": "přístup k pracovnímu prostoru",
-  "{agent} works in all your projects in {workspace}": "{agent} pracuje ve všech vašich projektech v {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} pracuje ve všech vašich projektech v {workspace}",
+  "Another day": "Jiný den",
+  "Another day…": "Jiný den…",
+  "Longest silence": "Nejdéle bez kontaktu",
+  "Next date": "Nejbližší datum",
+  "Order by: {name}": "Řadit podle: {name}",
+  "Pause {name}": "Pozastavit: {name}",
+  "Pause…": "Pozastavit…",
+  "Swipe right after being in touch. Hold for more.": "Po kontaktu přejeďte doprava. Podržením zobrazíte další možnosti."
 }

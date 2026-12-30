@@ -20,11 +20,13 @@ Keep the people in your life beside your tasks, and see on one page what is open
 
 Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
 
+Under each name the list says when you were last in touch and one of their circles. The time takes a warning colour once their [rhythm](#circles-and-whom-to-hear-from) has passed. From nine people on, the menu beside **Find people** orders the list by **Name**, **Longest silence** or **Next date**, and the device remembers it.
+
+**Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
+
 ### A photo and a picture on top
 
 **Edit** a person to give them a **Photo** and a **Top picture**: **Add** or **Change** picks a picture from your device, the bin takes it away, and **Save** keeps it. The photo shows wherever their face does, in People, Today and your calendar; the top picture goes across the top of their page. Without them, their colour and initials stay. The app makes each picture small before keeping it and drops what the file says about where and when it was taken.
-
-**Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
 
 ## What is open with someone
 
@@ -84,7 +86,15 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 A circle can also fill itself: choose **By conditions** and set what its people have in common, and it holds everyone who meets all of it, now and whenever something changes. **Also in**, **Lives in**, **Not in touch for**, **Tasks with them** and **Birthday** together make, for example, friends in Berlin you have not heard from in three months. The circle says its conditions under its name. It has no rhythm, and leaves out who is archived or has died. **By hand** brings back the people you had put in it, or starts with who is in it now.
 
-**In touch today** on a person's page says you spoke, wrote or met. OpenTodo never works it out from your calendar or messages.
+**In touch today** on a person's page says you spoke, wrote or met. OpenTodo never works it out from your calendar or messages. The arrow beside it has **Yesterday** and **Another day…**.
+
+You can say it from the list too, without opening the page:
+
+| | Phone | Computer |
+| --- | --- | --- |
+| In touch today | Swipe the row to the right | The check on the row |
+| Pause | Swipe the row to the left | ⋯ on the row |
+| Yesterday, another day, resume | Hold the row | ⋯ on the row |
 
 The rhythm beside **In touch** on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause** says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
 

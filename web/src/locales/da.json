@@ -8932,5 +8932,13 @@
   "Leave out": "Udelad",
   "Leave out {name}": "Udelad {name}",
   "workspace access": "adgang til arbejdsområdet",
-  "{agent} works in all your projects in {workspace}": "{agent} arbejder i alle dine projekter i {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} arbejder i alle dine projekter i {workspace}",
+  "Another day": "En anden dag",
+  "Another day…": "En anden dag…",
+  "Longest silence": "Længst uden kontakt",
+  "Next date": "Næste dato",
+  "Order by: {name}": "Sortér efter: {name}",
+  "Pause {name}": "Sæt {name} på pause",
+  "Pause…": "Pause…",
+  "Swipe right after being in touch. Hold for more.": "Stryg til højre, når I har haft kontakt. Hold nede for mere."
 }

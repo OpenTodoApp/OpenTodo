@@ -8932,5 +8932,13 @@
   "Leave out": "排除",
   "Leave out {name}": "排除 {name}",
   "workspace access": "工作區存取",
-  "{agent} works in all your projects in {workspace}": "{agent} 在 {workspace} 中的所有專案裡工作"
+  "{agent} works in all your projects in {workspace}": "{agent} 在 {workspace} 中的所有專案裡工作",
+  "Another day": "其他日子",
+  "Another day…": "其他日子…",
+  "Longest silence": "最久未聯絡",
+  "Next date": "下一個日期",
+  "Order by: {name}": "排序方式：{name}",
+  "Pause {name}": "暫停{name}",
+  "Pause…": "暫停…",
+  "Swipe right after being in touch. Hold for more.": "聯絡後向右滑動。長按可查看更多。"
 }
