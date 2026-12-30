@@ -81,6 +81,9 @@ const table = [
 const tiers = [
   [['web/src/app/App.tsx'], { ui: 'true', layout: 'true', extension: 'false', skill: 'false' }],
   [['web/src/ui/Button.stories.tsx'], { ui: 'true', layout: 'true' }],
+  // A visual baseline alone runs the comparison and no more (ci-less-waste D2).
+  [['web/src/ui/__screenshots__/button.png'], { code: 'false', docs: 'false', ui: 'true', layout: 'false', a11y: 'false', obsidian: 'false', mobile: 'false' }],
+  [['web/src/ui/__screenshots__/button.png', 'web/src/ui/Button.tsx'], { code: 'true', ui: 'true', layout: 'true' }],
   [['web/src/lib/sync.ts'], { ui: 'true', layout: 'true' }],
   [['web/vitest.contract.config.ts'], { ui: 'false', layout: 'true' }],
   [['internal/sync/ops.go'], { ui: 'false', layout: 'true', extension: 'false', skill: 'false' }],
@@ -259,13 +262,19 @@ test('Dependabot waits a cooldown before proposing a release', () => {
   }
 })
 
-test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request and in the merge queue', () => {
+test('CodeQL and a pinned gosec run on every pull request and in the merge queue', () => {
   const sec = read('.github/workflows/security.yml')
   assert.match(sec, /^ {2}pull_request:/m)
   assert.match(sec, /^ {2}merge_group:/m, 'the code scanning rule on main needs results for merge queue commits')
   assert.match(sec, /language: go\n/)
   assert.match(sec, /language: javascript-typescript\n/)
   assert.match(sec, /run: make gosec-sarif/)
+  // ci-less-waste D3: the Go analysis is skipped only on a pull request that changes no Go.
+  assert.match(sec, /if \[ "\$EVENT" = pull_request \] && \[ "\$LANGUAGE" = go \]; then/)
+  const go = new RegExp(sec.match(/grep -qE '([^']+)' changed\.txt \|\| run=false/)[1])
+  for (const f of ['internal/sync/ops.go', 'go.mod', 'go.sum']) assert.ok(go.test(f), `${f} is scanned`)
+  for (const f of ['web/src/app/App.tsx', 'docs/api.md']) assert.ok(!go.test(f), `${f} needs no Go analysis`)
+  assert.doesNotMatch(jobsOf(sec).gosec, /^ {4}if:/m, 'the code scanning rule waits for gosec on every pull request')
   assert.match(read('Makefile'), /^GOSEC_VERSION := v\d+\.\d+\.\d+$/m, 'gosec runs at one exact version')
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
 })
@@ -368,7 +377,8 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   assert.match(jobs.changes, /git diff --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
   assert.match(jobs.changes, /git diff --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
   // ci-pr-visual: a pull request that changes `ui` paths compares the screenshots; the workbench's accessibility waits for the queue.
-  for (const id of ['ui-storybook', 'ui-visual']) assert.match(jobs[id], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, `${id} runs on every event that changes the interface, pull requests included`)
+  assert.match(jobs['ui-storybook'], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, 'ui-storybook runs on every event that changes the interface, pull requests included')
+  assert.match(jobs['ui-visual'], /^ {4}if: needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.light == 'true'$/m, 'ui-visual runs wherever the interface changed, but not again in a run by hand for the heavy jobs')
   assert.match(jobs['ui-a11y'], /^ {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.ui == 'true'$/m, 'ui-a11y runs in the merge queue, not on pull requests')
   for (const id of ['ui-storybook', 'ui-visual']) assert.ok(needsOf(jobs.result).includes(id), `CI result, the required check, must need ${id}`)
   assert.doesNotMatch(jobs.changes, /DRAFT/, 'a draft is no longer a tier of its own')
@@ -377,6 +387,18 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   // ci-pr-shorter-chain: the binaries and the site bundle only lengthen a pull request's chain.
   for (const id of ['cli', 'site-bundle']) assert.match(jobs[id], /^ {4}if: \$\{\{ !cancelled\(\) && (!failure\(\) && )?github\.event_name != 'pull_request' && /m, `${id} runs in the merge queue, not on pull requests`)
   for (const id of ['cli', 'site-bundle']) assert.doesNotMatch(jobs[id].match(/^ {4}if: .*$/m)[0], /merge_group|github\.event_name == /, `${id} is skipped on no other event`)
+})
+
+// ci-less-waste: a run by hand with a base runs only what the pull request left out.
+test('a run by hand with a base runs only the heavy jobs and never reports as the required check', () => {
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  const byHand = String.raw`github\.event_name != 'workflow_dispatch' \|\| inputs\.base == '' \|\| inputs\.whole`
+  assert.match(jobs.changes, new RegExp(String.raw`^ {6}light: \$\{\{ ${byHand} \}\}$`, 'm'), 'every other event runs the light jobs')
+  assert.match(jobs.checks, new RegExp(String.raw`^ {4}if: \$\{\{ ${byHand} \}\}$`, 'm'))
+  const light = Object.keys(jobs).filter((id) => / && needs\.changes\.outputs\.light == 'true'/.test(jobs[id].match(/^ {4}if: .*$/m)?.[0] ?? ''))
+  assert.deepEqual(light.sort(), ['docs-site', 'extension', 'image', 'obsidian', 'server', 'skill', 'ui-visual', 'web', 'web-scale'], 'the jobs a pull request already runs')
+  assert.match(jobs.result, /^ {4}name: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.base != '' && !inputs\.whole && 'Heavy jobs result' \|\| 'CI result' \}\}$/m, 'a run without the tests must not satisfy the required "CI result"')
+  assert.match(read('.github/workflows/ui-baselines.yml'), /gh workflow run ci\.yml --ref "\$BRANCH" -f base=main -f whole=true$/m, 'the fold has no pull request run, so it needs the whole tier')
 })
 
 test('the image, stable tag and release are published only after every gate', () => {
