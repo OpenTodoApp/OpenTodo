@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 	"unicode/utf8"
 
@@ -84,17 +85,31 @@ func (e *RelayBusyError) Error() string { return "the push relay is busy" }
 // Is makes errors.Is(err, ErrRelayBusy) true.
 func (e *RelayBusyError) Is(target error) bool { return target == ErrRelayBusy }
 
-// retryAfter reads a Retry-After in seconds, at least one second.
+// maxRetryAfter bounds a relay's Retry-After: its longest window is a day.
+const maxRetryAfter = 24 * time.Hour
+
+// retryAfter reads a Retry-After in seconds, from one second to maxRetryAfter.
 func retryAfter(h http.Header) time.Duration {
 	secs, _ := strconv.Atoi(h.Get("Retry-After"))
-	return time.Duration(max(secs, 1)) * time.Second
+	return time.Duration(min(max(secs, 1), int(maxRetryAfter/time.Second))) * time.Second
 }
+
+// clocksDisagree reports whether the relay's clock is too far from now for it
+// to accept a signature. Its 401 then says nothing about the handle.
+func clocksDisagree(h http.Header, now time.Time) bool {
+	at, err := http.ParseTime(h.Get("Date"))
+	return err == nil && now.Sub(at).Abs() >= pushrelay.SignatureWindow-5*time.Second
+}
+
+// errRelayAddress: the owner's relay address could not be read.
+var errRelayAddress = fmt.Errorf("%w: its address could not be read", ErrRelayUnreachable)
 
 // AppleOptions configure an Apple.
 type AppleOptions struct {
 	// On is the owner's switch push.apple_relay.
 	On func(ctx context.Context) bool
-	// URL is the relay's address in use (RelayURL).
+	// URL is the relay's address in use (RelayURL), "" when it cannot be read:
+	// nothing is sent then, least of all to another relay.
 	URL func(ctx context.Context) string
 	// Client sends to the relay: the outbound client (no proxy, no redirects,
 	// private targets as the owner allows). Private targets are refused when nil.
@@ -110,6 +125,13 @@ type Apple struct {
 	url    func(ctx context.Context) string
 	client *http.Client
 	now    func() time.Time
+	// wake wakes the job that sends queued wakes (SetWake).
+	wake func()
+	// RunLimit bounds one SendWakes (WakeRunBudget when 0).
+	RunLimit time.Duration
+	// pausedUntil (Unix ms) holds every wake for a moment after the relay could
+	// not be reached, so a relay that hangs is not asked device by device.
+	pausedUntil atomic.Int64
 }
 
 // NewApple wires the relay client.
@@ -177,6 +199,18 @@ type AppleDevice struct {
 	Failures             int
 	FailingSince         *int64 // Unix ms of the first failed wake in a row
 	CreatedAt            int64
+	// Queued wakes (applewake.go), Unix ms; nil or 0 for none.
+	LastRefreshAt    int64
+	PendingRefreshAt *int64
+	LastDueAt        int64
+	PendingDueAt     *int64
+	DueAfter         int64
+	DueHeld          int64
+	RefreshHeld      int64
+	DueSent          []int64
+	// RelayURL is the relay that sealed the handle; Renew that it refused it.
+	RelayURL string
+	Renew    bool
 }
 
 // PublicAppleDevice is what the API answers about a registration.
@@ -212,6 +246,11 @@ func (in *AppleInput) validate() error {
 	if _, err := hex.DecodeString(in.Token); err != nil {
 		return fmt.Errorf("%w: token must be the APNs device token in hex", ErrInvalidApple)
 	}
+	// Without a due token it is a renewal: the app hands the token over once, and
+	// the server keeps the hash it has.
+	if in.DueToken == "" {
+		return nil
+	}
 	if b, err := base64.RawURLEncoding.DecodeString(in.DueToken); err != nil || len(b) != dueTokenSize {
 		return fmt.Errorf("%w: dueToken must be base64url of %d bytes", ErrInvalidApple, dueTokenSize)
 	}
@@ -219,14 +258,14 @@ func (in *AppleInput) validate() error {
 }
 
 // relayPost sends one request to the relay and returns its status and body.
-func (a *Apple) relayPost(ctx context.Context, path string, body any) (int, []byte, http.Header, error) {
+func (a *Apple) relayPost(ctx context.Context, url string, body any) (int, []byte, http.Header, error) {
 	raw, err := json.Marshal(body)
 	if err != nil {
 		return 0, nil, nil, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, relayTimeout)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.url(ctx)+path, bytes.NewReader(raw))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(raw))
 	if err != nil {
 		return 0, nil, nil, err
 	}
@@ -253,11 +292,18 @@ func (a *Apple) Register(ctx context.Context, uid, sessionHash string, in AppleI
 	if !a.on(ctx) {
 		return nil, ErrRelayOff
 	}
+	if _, err := dueHash(ctx, a.db, uid, sessionHash, in); err != nil {
+		return nil, err
+	}
 	wakeKey, err := pushrelay.NewWakeKey()
 	if err != nil {
 		return nil, err
 	}
-	status, body, h, err := a.relayPost(ctx, "/v1/register", map[string]string{
+	relay := a.url(ctx)
+	if relay == "" {
+		return nil, errRelayAddress
+	}
+	status, body, h, err := a.relayPost(ctx, relay+"/v1/register", map[string]string{
 		"token": strings.ToLower(in.Token), "environment": in.Environment, "wakeKey": base64.RawURLEncoding.EncodeToString(wakeKey)})
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrRelayUnreachable, outbound.RootCause(err))
@@ -277,17 +323,52 @@ func (a *Apple) Register(ctx context.Context, uid, sessionHash string, in AppleI
 	}
 	now := a.now().UnixMilli()
 	d := &AppleDevice{ID: ids.New(), UserID: uid, DeviceID: in.DeviceID, Handle: out.Handle, HandleExpiresAt: out.ExpiresAt * 1000,
-		WakeKey: wakeKey, IncludeContent: in.IncludeContent, CreatedAt: now}
-	return d, a.store(ctx, d, sessionHash, DueTokenHash(in.DueToken))
+		WakeKey: wakeKey, IncludeContent: in.IncludeContent, CreatedAt: now, RelayURL: relay}
+	return d, a.store(ctx, d, sessionHash, in)
 }
 
-func (a *Apple) store(ctx context.Context, d *AppleDevice, sessionHash, dueHash string) error {
+// dueHash is the hash to store: of the token handed over, or, for a renewal,
+// the one this session registered the device with. ErrNotFound when there is
+// none: the app then registers with a new token. Asked before the relay is, and
+// again when storing, since the device may have opted out or registered anew
+// meanwhile.
+func dueHash(ctx context.Context, q interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}, uid, sessionHash string, in AppleInput) (string, error) {
+	if in.DueToken != "" {
+		return DueTokenHash(in.DueToken), nil
+	}
+	var h string
+	err := q.QueryRowContext(ctx, `SELECT due_token_hash FROM apple_devices WHERE user_id = ? AND device_id = ? AND session_hash = ?`,
+		uid, in.DeviceID, sessionHash).Scan(&h)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return h, err
+}
+
+func (a *Apple) store(ctx context.Context, d *AppleDevice, sessionHash string, in AppleInput) error {
 	tx, err := a.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err := tx.ExecContext(ctx, `DELETE FROM apple_devices WHERE (user_id = ? AND device_id = ?) OR due_token_hash = ?`, d.UserID, d.DeviceID, dueHash); err != nil {
+	hash, err := dueHash(ctx, tx, d.UserID, sessionHash, in)
+	if err != nil {
+		return err
+	}
+	// The same device registering again (a renewal) keeps its id, its schedule
+	// report, its queue and what counts toward the caps, so what a wake on its
+	// way brings back still finds the row.
+	old, err := scanApple(tx.QueryRowContext(ctx, `SELECT `+appleColumns+appleFrom+` WHERE user_id = ? AND device_id = ?`, d.UserID, d.DeviceID))
+	if errors.Is(err, sql.ErrNoRows) {
+		old = &AppleDevice{}
+	} else if err != nil {
+		return err
+	} else {
+		d.ID = old.ID
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM apple_devices WHERE (user_id = ? AND device_id = ?) OR due_token_hash = ?`, d.UserID, d.DeviceID, hash); err != nil {
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM apple_devices WHERE id IN (SELECT id FROM apple_devices WHERE user_id = ?
@@ -295,9 +376,18 @@ func (a *Apple) store(ctx context.Context, d *AppleDevice, sessionHash, dueHash 
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO apple_devices(id, user_id, session_hash, device_id, handle, handle_expires_at, wake_key,
-		due_token_hash, include_content, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
+		due_token_hash, include_content, created_at, updated_at, schedule_cursor, scheduled_until, last_refresh_at, pending_refresh_at, last_due_at)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		d.ID, d.UserID, sessionHash, d.DeviceID, d.Handle, d.HandleExpiresAt, base64.RawURLEncoding.EncodeToString(d.WakeKey),
-		dueHash, d.IncludeContent, d.CreatedAt, d.CreatedAt); err != nil {
+		hash, d.IncludeContent, d.CreatedAt, d.CreatedAt, old.ScheduleCursor, old.ScheduledUntil, old.LastRefreshAt, old.PendingRefreshAt, old.LastDueAt); err != nil {
+		return fmt.Errorf("store apple device: %w", err)
+	}
+	sent, err := json.Marshal(append([]int64{}, old.DueSent...))
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO apple_device_wakes(registration_id, relay_url, pending_due_at, due_after, due_held, refresh_held, due_sent)
+		VALUES(?,?,?,?,?,?,?)`, d.ID, d.RelayURL, old.PendingDueAt, old.DueAfter, old.DueHeld, old.RefreshHeld, string(sent)); err != nil {
 		return fmt.Errorf("store apple device: %w", err)
 	}
 	return tx.Commit()
@@ -309,14 +399,24 @@ func (a *Apple) store(ctx context.Context, d *AppleDevice, sessionHash, dueHash 
 const liveSession = ` AND EXISTS (SELECT 1 FROM sessions s WHERE s.token_hash = apple_devices.session_hash AND s.expires_at > ?)
   AND user_id NOT IN (SELECT user_id FROM user_status WHERE deactivated_at IS NOT NULL)`
 
-const appleColumns = `id, user_id, device_id, handle, handle_expires_at, wake_key, include_content, schedule_cursor, scheduled_until, failures, failing_since, created_at`
+const appleColumns = `id, user_id, device_id, handle, handle_expires_at, wake_key, include_content, schedule_cursor, scheduled_until, failures, failing_since, created_at,
+  COALESCE(last_refresh_at, 0), pending_refresh_at, COALESCE(last_due_at, 0), w.pending_due_at, COALESCE(w.due_after, 0),
+  COALESCE(w.due_held, 0), COALESCE(w.refresh_held, 0), COALESCE(w.due_sent, '[]'),
+  COALESCE(w.relay_url, ''), COALESCE(w.renew, 0)`
+
+// appleFrom joins what a registration waits to be sent.
+const appleFrom = ` FROM apple_devices LEFT JOIN apple_device_wakes w ON w.registration_id = apple_devices.id`
 
 func scanApple(row interface{ Scan(...any) error }) (*AppleDevice, error) {
 	var d AppleDevice
-	var key string
+	var key, sent string
 	if err := row.Scan(&d.ID, &d.UserID, &d.DeviceID, &d.Handle, &d.HandleExpiresAt, &key, &d.IncludeContent,
-		&d.ScheduleCursor, &d.ScheduledUntil, &d.Failures, &d.FailingSince, &d.CreatedAt); err != nil {
+		&d.ScheduleCursor, &d.ScheduledUntil, &d.Failures, &d.FailingSince, &d.CreatedAt,
+		&d.LastRefreshAt, &d.PendingRefreshAt, &d.LastDueAt, &d.PendingDueAt, &d.DueAfter, &d.DueHeld, &d.RefreshHeld, &sent, &d.RelayURL, &d.Renew); err != nil {
 		return nil, err
+	}
+	if err := json.Unmarshal([]byte(sent), &d.DueSent); err != nil {
+		return nil, fmt.Errorf("stored due wakes: %w", err)
 	}
 	var err error
 	if d.WakeKey, err = base64.RawURLEncoding.DecodeString(key); err != nil {
@@ -327,16 +427,17 @@ func scanApple(row interface{ Scan(...any) error }) (*AppleDevice, error) {
 
 // Device returns one of the user's registrations, ErrNotFound when there is none.
 func (a *Apple) Device(ctx context.Context, uid, id string) (*AppleDevice, error) {
-	d, err := scanApple(a.db.QueryRowContext(ctx, `SELECT `+appleColumns+` FROM apple_devices WHERE id = ? AND user_id = ?`, id, uid))
+	d, err := scanApple(a.db.QueryRowContext(ctx, `SELECT `+appleColumns+appleFrom+` WHERE id = ? AND user_id = ?`, id, uid))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	return d, err
 }
 
-// DeviceForCaller returns the registration of the user's device deviceID, nil when none.
+// DeviceForCaller returns the registration of the user's device deviceID, nil
+// when none has a live session.
 func (a *Apple) DeviceForCaller(ctx context.Context, uid, deviceID string) (*AppleDevice, error) {
-	d, err := scanApple(a.db.QueryRowContext(ctx, `SELECT `+appleColumns+` FROM apple_devices WHERE user_id = ? AND device_id = ?`, uid, deviceID))
+	d, err := scanApple(a.db.QueryRowContext(ctx, `SELECT `+appleColumns+appleFrom+` WHERE user_id = ? AND device_id = ?`+liveSession, uid, deviceID, a.now().UnixMilli()))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -347,22 +448,44 @@ func (a *Apple) DeviceForCaller(ctx context.Context, uid, deviceID string) (*App
 // wake may go to).
 func (a *Apple) Devices(ctx context.Context, uid string) ([]*AppleDevice, error) {
 	return store.AppendRows(ctx, a.db, nil, scanApple,
-		`SELECT `+appleColumns+` FROM apple_devices WHERE user_id = ?`+liveSession+` ORDER BY created_at, id`, uid, a.now().UnixMilli())
+		`SELECT `+appleColumns+appleFrom+` WHERE user_id = ?`+liveSession+` ORDER BY created_at, id`, uid, a.now().UnixMilli())
 }
 
 // ReportSchedule records that the device's local schedule reflects the op log
-// up to cursor, through until (Unix ms), and says whether to renew.
+// up to cursor, through until (Unix ms), and says whether to renew: the handle
+// expires soon, the relay refused it, or the server uses another relay now. A
+// device that is up to date no longer waits for a refresh.
 func (a *Apple) ReportSchedule(ctx context.Context, uid, id string, cursor, until int64) (renew bool, err error) {
 	d, err := a.Device(ctx, uid, id)
 	if err != nil {
 		return false, err
 	}
 	now := a.now()
-	if _, err := a.db.ExecContext(ctx, `UPDATE apple_devices SET schedule_cursor = ?, scheduled_until = ?, updated_at = ? WHERE id = ?`,
-		cursor, until, now.UnixMilli(), id); err != nil {
+	// The end of the op log is read before the account's cursor: when it has
+	// moved by the time of the update, a change may just have asked for a
+	// refresh, and the queue stays.
+	var end int64
+	if err := a.db.QueryRowContext(ctx, `SELECT COALESCE(MAX(seq), 0) FROM ops`).Scan(&end); err != nil {
 		return false, err
 	}
-	return time.UnixMilli(d.HandleExpiresAt).Sub(now) <= RenewWithin, nil
+	latest, err := a.sync.Cursor(ctx, uid)
+	if err != nil {
+		return false, err
+	}
+	if err := a.storeSchedule(ctx, id, cursor, until, cursor >= latest, end); err != nil {
+		return false, err
+	}
+	relay := a.url(ctx)
+	return d.Renew || (relay != "" && d.RelayURL != relay) || time.UnixMilli(d.HandleExpiresAt).Sub(now) <= RenewWithin, nil
+}
+
+// storeSchedule stores a report. A current one takes the refresh off the queue,
+// unless the op log moved past end since the report was compared with it.
+func (a *Apple) storeSchedule(ctx context.Context, id string, cursor, until int64, current bool, end int64) error {
+	_, err := a.db.ExecContext(ctx, `UPDATE apple_devices SET schedule_cursor = ?, scheduled_until = ?, updated_at = ?,
+		pending_refresh_at = CASE WHEN ? AND (SELECT COALESCE(MAX(seq), 0) FROM ops) = ? THEN NULL ELSE pending_refresh_at END WHERE id = ?`,
+		cursor, until, a.now().UnixMilli(), current, end, id)
+	return err
 }
 
 // Delete removes one of the user's registrations. The relay needs no call:
@@ -383,7 +506,7 @@ func (a *Apple) DeviceForDueToken(ctx context.Context, token string) (*AppleDevi
 	if b, err := base64.RawURLEncoding.DecodeString(token); err != nil || len(b) != dueTokenSize {
 		return nil, ErrUnknownDueToken
 	}
-	d, err := scanApple(a.db.QueryRowContext(ctx, `SELECT `+appleColumns+` FROM apple_devices WHERE due_token_hash = ?`+liveSession, DueTokenHash(token), a.now().UnixMilli()))
+	d, err := scanApple(a.db.QueryRowContext(ctx, `SELECT `+appleColumns+appleFrom+` WHERE due_token_hash = ?`+liveSession, DueTokenHash(token), a.now().UnixMilli()))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrUnknownDueToken
 	}
@@ -488,6 +611,9 @@ const (
 	WakeLimited
 	// WakeFailed: the relay could not be reached or failed.
 	WakeFailed
+	// WakeRenew: the relay does not know the handle, or the server uses another
+	// relay than the one that sealed it: the device must register again.
+	WakeRenew
 )
 
 // Wake sends one wake of kind (pushrelay.KindRefresh or KindDue) to d. It
@@ -496,19 +622,39 @@ func (a *Apple) Wake(ctx context.Context, d *AppleDevice, kind string) (WakeResu
 	if !a.on(ctx) {
 		return WakeFailed, 0, ErrRelayOff
 	}
+	relay := a.url(ctx)
+	if relay == "" {
+		return WakeFailed, 0, errRelayAddress
+	}
+	if d.RelayURL != relay {
+		return WakeRenew, 0, nil // one relay's handle is never shown to another
+	}
 	ts := a.now().Unix()
-	status, _, h, err := a.relayPost(ctx, "/v1/wake", map[string]any{"handle": d.Handle, "kind": kind, "ts": ts,
+	status, _, h, err := a.relayPost(ctx, relay+"/v1/wake", map[string]any{"handle": d.Handle, "kind": kind, "ts": ts,
 		"sig": pushrelay.Sign(d.WakeKey, kind, ts, d.Handle)})
+	if err != nil && ctx.Err() != nil {
+		// Cut short here (the run's budget, a caller that left): it says
+		// nothing about the relay, so nobody else waits for it.
+		return WakeFailed, 0, ctx.Err()
+	}
 	now := a.now().UnixMilli()
+	// What the relay answered is stored also when the run ends meanwhile.
+	ctx = context.WithoutCancel(ctx)
 	switch {
 	case err == nil && status == http.StatusAccepted:
 		_, err = a.db.ExecContext(ctx, `UPDATE apple_devices SET failures = 0, failing_since = NULL WHERE id = ?`, d.ID)
 		return WakeSent, 0, err
 	case err == nil && status == http.StatusGone:
-		_, err = a.db.ExecContext(ctx, `DELETE FROM apple_devices WHERE id = ?`, d.ID)
+		_, err = a.db.ExecContext(ctx, `DELETE FROM apple_devices WHERE id = ? AND handle = ?`, d.ID, d.Handle)
 		return WakeGone, 0, err
 	case err == nil && status == http.StatusTooManyRequests:
 		return WakeLimited, retryAfter(h), nil
+	case err == nil && status == http.StatusUnauthorized && !clocksDisagree(h, a.now()):
+		// The sealing key was removed: sending again changes nothing until the
+		// device registers again.
+		_, err = a.db.ExecContext(ctx, `UPDATE apple_device_wakes SET renew = 1 WHERE registration_id =
+			(SELECT id FROM apple_devices WHERE id = ? AND handle = ?)`, d.ID, d.Handle)
+		return WakeRenew, 0, err
 	}
 	if _, uerr := a.db.ExecContext(ctx, `UPDATE apple_devices SET failures = failures + 1, failing_since = COALESCE(failing_since, ?) WHERE id = ?`,
 		now, d.ID); uerr != nil {
@@ -517,6 +663,7 @@ func (a *Apple) Wake(ctx context.Context, d *AppleDevice, kind string) (WakeResu
 	if err == nil {
 		err = fmt.Errorf("%w: the relay answered %d", ErrRelayUnreachable, status)
 	} else {
+		a.pausedUntil.Store(a.now().Add(dueRetryPause).UnixMilli())
 		err = fmt.Errorf("%w: %s", ErrRelayUnreachable, outbound.RootCause(err))
 	}
 	return WakeFailed, 0, err
@@ -528,9 +675,13 @@ func (a *Apple) RelayHealth(ctx context.Context) (int, error) {
 	if !a.on(ctx) {
 		return 0, ErrRelayOff
 	}
+	relay := a.url(ctx)
+	if relay == "" {
+		return 0, errRelayAddress
+	}
 	ctx, cancel := context.WithTimeout(ctx, relayTimeout)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, a.url(ctx)+"/v1/health", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, relay+"/v1/health", nil)
 	if err != nil {
 		return 0, err
 	}

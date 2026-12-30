@@ -467,3 +467,96 @@ func TestDeliveryCheckNoProbeWhileOff(t *testing.T) {
 		t.Fatalf("status with the relay down %v", out)
 	}
 }
+
+// TestPushTestWakesTheIPhone: the push test sends a registered iPhone a due
+// wake, under the relay's caps, and none while the switch is off.
+func TestPushTestWakesTheIPhone(t *testing.T) {
+	a := appleEnv(t, false)
+	test := func() map[string]any {
+		t.Helper()
+		resp, out := a.do("POST", "/api/v1/push/test", map[string]any{"deviceId": "phone"})
+		a.mustStatus(resp, 200, out)
+		return out
+	}
+	if out := test(); out["outcome"] != "no_subscription" {
+		t.Fatalf("switch off: %v", out)
+	}
+	if _, err := a.set.AppleRelay.Set(context.Background(), true, nil); err != nil {
+		t.Fatal(err)
+	}
+	if out := test(); out["outcome"] != "no_subscription" {
+		t.Fatalf("not registered: %v", out)
+	}
+	body, _ := appleBody("phone")
+	resp, out := a.do("POST", "/api/v1/push/apple", body)
+	a.mustStatus(resp, 201, out)
+	if out := test(); out["outcome"] != "relay" || out["relay"] != "sent" {
+		t.Fatalf("registered: %v", out)
+	}
+	if n := len(a.relay.APNs.Pushes()); n != 1 {
+		t.Fatalf("%d pushes", n)
+	}
+	a.relay.APNs.Answer(func(relaytest.Push) (int, string) { return 410, "Unregistered" })
+	if out := test(); out["relay"] != "gone" {
+		t.Fatalf("gone: %v", out)
+	}
+	if out := test(); out["outcome"] != "no_subscription" {
+		t.Fatalf("after gone: %v", out)
+	}
+}
+
+// TestSyncedReminderWakesTheIPhone: the wiring in production, from a change
+// synced by another device to the wake that waits in the job's queue, and
+// nothing while the owner's switch is off.
+func TestSyncedReminderWakesTheIPhone(t *testing.T) {
+	a := appleEnv(t, false)
+	ctx := context.Background()
+	waits := func() bool {
+		t.Helper()
+		_, ok, err := a.set.Apple.NextWake(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	if _, err := a.set.AppleRelay.Set(ctx, true, nil); err != nil {
+		t.Fatal(err)
+	}
+	body, _ := appleBody("phone")
+	resp, out := a.do("POST", "/api/v1/push/apple", body)
+	a.mustStatus(resp, 201, out)
+	a.syncOps("devA", rop("o1", "task", "t1", "title", "Call the dentist", 1))
+	if waits() {
+		t.Fatal("a task without a reminder asks for a wake")
+	}
+	a.syncOps("devA", rop("o2", "reminder", "r1", "task_id", "t1", 1), rop("o3", "reminder", "r1", "kind", "absolute", 1),
+		rop("o4", "reminder", "r1", "fire_at", time.Now().Add(time.Hour).UnixMilli(), 1))
+	if !waits() {
+		t.Fatal("a reminder set on another device asks for no wake")
+	}
+	if _, err := a.set.AppleRelay.Set(ctx, false, nil); err != nil {
+		t.Fatal(err)
+	}
+	if waits() {
+		t.Fatal("a wake waits while the switch is off")
+	}
+}
+
+// TestAppleRunLimitOnHosts: as TestDavPushRunLimitOnHosts, a hosted tenant's
+// wakes stop sooner, so a relay that hangs does not hold up the pass.
+func TestAppleRunLimitOnHosts(t *testing.T) {
+	for _, c := range []struct {
+		hosted *services.Hosted
+		want   time.Duration
+	}{{nil, 0}, {&services.Hosted{}, push.HostWakeRunBudget}} {
+		db, err := storetest.OpenDir(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		set := testSet(t, config.Config{SessionTTL: time.Hour}, db, services.Options{Hosted: c.hosted})
+		if set.Apple == nil || set.Apple.RunLimit != c.want {
+			t.Errorf("hosted=%v: %+v, want the limit %v", c.hosted != nil, set.Apple, c.want)
+		}
+		db.Close()
+	}
+}
