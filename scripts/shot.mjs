@@ -1,6 +1,8 @@
 // Photograph screens of a running preview (OpenSpec change ui-workbench): `make shots`.
 // Needs `make preview` running in another shell (it writes preview/state.json).
 //
+//   SET=pr               a set of screens instead of SCREENS: pr, the core screens a pull request
+//                        attaches before and after
 //   SCREENS=today,inbox:task-detail,/settings/you
 //       a layout-check screen name (scripts/ux-audit/layout-screens.mjs), a screen and one
 //       of its overlays as screen:overlay, or any path of the app
@@ -28,7 +30,13 @@ if (process.env.LIST) {
 }
 
 const list = (v, d) => (v ?? d).split(',').map((x) => x.trim()).filter(Boolean)
-const wanted = list(process.env.SCREENS, 'today')
+// The sets of pictures (one-sample-account): `pr`, the core screens every change to
+// web/src/app attaches before and after.
+const SETS = {
+  pr: 'inbox,today,upcoming,project,board,day,week,month,plan,quarter,today:task-detail,today:quick-add,settings,settings-appearance,help',
+}
+if (process.env.SET && !SETS[process.env.SET]) throw new Error(`Unknown set "${process.env.SET}" (sets: ${Object.keys(SETS).join(', ')})`)
+const wanted = list(process.env.SCREENS, SETS[process.env.SET] ?? 'today')
 const widths = list(process.env.WIDTHS, '1280,390').map(Number)
 const themes = list(process.env.THEMES, 'light,dark')
 const OUT = process.env.OUT ?? 'shots'

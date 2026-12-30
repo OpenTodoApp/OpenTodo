@@ -42,12 +42,12 @@ test('every overlay names how it opens', () => {
   assert.ok(inventoryProblems(wrong).some((p) => p.startsWith('add-menu: an overlay must name how it opens')))
 })
 
-test('every before-and-after shot of scripts/screens.mjs names an inventory entry', () => {
-  const src = readFileSync(new URL('../screens.mjs', import.meta.url), 'utf8')
-  const entries = [...src.matchAll(/\{ name: '[a-z-]+', entry: '([a-z-]+)'/g)].map((m) => m[1])
-  assert.ok(entries.length >= 10)
-  const ids = new Set(inventory().map((e) => e.id))
-  assert.deepEqual(entries.filter((e) => !ids.has(e)), [])
+test('every before-and-after shot of the pr set of scripts/shot.mjs is a layout-check screen', () => {
+  const src = readFileSync(new URL('../shot.mjs', import.meta.url), 'utf8')
+  const set = src.match(/\bpr: '([^']+)'/)[1].split(',').map((n) => n.split(':'))
+  assert.ok(set.length >= 10)
+  const { screens, overlays } = layoutNames()
+  assert.deepEqual(set.filter(([s, o]) => !screens.has(s) || (o && !overlays.has(o))), [])
 })
 
 test('the readers find the lists they check against', () => {

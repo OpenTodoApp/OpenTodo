@@ -11,7 +11,7 @@ WEB_EXT := web-ext@10.7.0
 SKILL_ZIP := dist/opentodo-agent-skill.zip
 MCP_SKILL_ZIP := dist/opentodo-mcp-skill.zip
 
-.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-packages server-packages cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif govulncheck govulncheck-sarif workflow-lint deps-audit clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook proposal-shots ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
+.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-packages server-packages cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif govulncheck govulncheck-sarif workflow-lint deps-audit clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook proposal-shots ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
 
 all: build
 
@@ -162,7 +162,8 @@ safe-area-check: build
 ## See the app (ui-workbench): the sample account (cmd/sampleseed) on a server on http://127.0.0.1:8090 (PREVIEW_PORT)
 ## that keeps running; sign in as alex@example.com. `make shots` photographs its screens:
 ## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
-## shots/; LIST=1 names the screens. Needs Playwright with Chromium.
+## shots/; LIST=1 names the screens; SET=pr the core screens a pull request attaches
+## before and after. Needs Playwright with Chromium.
 preview: build
 	node scripts/preview.mjs
 
@@ -365,12 +366,6 @@ docs-screenshots: web
 	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$(DOCS_VERSION)" -o bin/opentodo-docs ./cmd/opentodo
 	OPENTODO_BIN=bin/opentodo-docs node scripts/docs-screenshots.mjs
 	$(MAKE) docs
-
-## Before/after screenshots of the core screens (ux-overhaul O4): the seeded demo fixture at
-## 1280×800 and 390×844, light and dark, as PNGs in dist/screens/ (OUT_DIR to write elsewhere).
-screens: web
-	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$(DOCS_VERSION)" -o bin/opentodo-docs ./cmd/opentodo
-	OPENTODO_BIN=bin/opentodo-docs node scripts/screens.mjs
 
 ## Site bundle (site-bundle): docs site, screenshots, tokens, icons, changelog and
 ## manifest for the website repository, in dist/opentodo-site-bundle-<version>/ and
