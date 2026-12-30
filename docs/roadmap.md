@@ -400,6 +400,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | Shipped in 1.25 |
 | `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | Shipped in 1.25 |
 | `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | Shipped in 1.25 |
+| `native-list-select` | Select on the native list: tick tasks, complete, trash or open more actions for all of them, and drag the ticked tasks together | In progress (5 of 9) |
 | `native-list-menus` | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | Shipped in 1.25 |
 | `native-default` | Native screens on by default in the Android and iOS apps; the switch stays as the way back | Shipped in 1.24 |
 | `native-row-details` | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | Shipped in 1.25 |

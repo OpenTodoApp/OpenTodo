@@ -164,6 +164,9 @@ final class FrameBarTests: XCTestCase {
         // native-list-move: rows carried across sections, with the same frame.
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-move"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-move"))
+        // native-list-select: the list selects on the native screen, with the same frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-select"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-select"))
         // native-row-details: rows with every fact and the notes come with the frame.
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("row-details"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))

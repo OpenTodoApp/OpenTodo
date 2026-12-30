@@ -276,6 +276,8 @@ class Bridge(
             if (surfaces && hasScreen) caps += "list-reorder"
             // native-list-move: a drag carries a row into another section the view marks `across`.
             if (surfaces && hasScreen) caps += "list-move"
+            // native-list-select: the list selects on the native screen and carries ticked rows together.
+            if (surfaces && hasScreen) caps += "list-select"
             // native-row-details: the native rows draw Detailed rows, their notes and every fact.
             if (surfaces && hasScreen) caps += "row-details"
             // android-reminders-on-time: the notice and its Allow live in the visible app's Settings.

@@ -119,7 +119,7 @@ const (
 	// kWeekdays is "" or a comma list of distinct ISO weekdays "1" (Monday) to
 	// "7" (Sunday), e.g. "1,2,3,4,5" (frame.weekdays, calendar-frames D1).
 	kWeekdays
-	// kEnergy is "" (none), "deep", "medium" or "low" (task.energy, OpenSpec
+	// kEnergy is "" (none), "deep", "medium", "low" or "minimal" (task.energy, OpenSpec
 	// change task-energy, design D1). A later value is a spec change; older
 	// clients read it as none and keep it.
 	kEnergy
@@ -458,13 +458,13 @@ func checkDayPart(raw json.RawMessage) error {
 }
 
 // EnergyLevels are the stored values of task.energy besides "" for none
-// (OpenSpec change task-energy, design D1).
-var EnergyLevels = []string{"deep", "medium", "low"}
+// (OpenSpec change task-energy, design D1; "minimal" is own-energy-level D1).
+var EnergyLevels = []string{"deep", "medium", "low", "minimal"}
 
 func checkEnergy(raw json.RawMessage) error {
 	var e string
 	if err := json.Unmarshal(raw, &e); err != nil || IsNull(raw) || (e != "" && !slices.Contains(EnergyLevels, e)) {
-		return errors.New(`must be "", "deep", "medium" or "low"`)
+		return errors.New(`must be "", "deep", "medium", "low" or "minimal"`)
 	}
 	return nil
 }

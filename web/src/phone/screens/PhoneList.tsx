@@ -56,7 +56,14 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   const coarse = useMediaQuery('(pointer: coarse)')
   // The native Today's Select (native-today-android D5): this list starts selection mode.
   const selectAsk = useSelectRequest()
-  useEffect(() => { if (selectAsk?.view === route.view) { setSelectMode(true); takeSelectRequest() } }, [selectAsk, route.view, setSelectMode])
+  // A native list's More actions (native-list-select) brings the ticks it had.
+  const { set: tickIds } = selection
+  useEffect(() => {
+    if (selectAsk?.view !== route.view) return
+    setSelectMode(true)
+    if (selectAsk.ids.length) tickIds(selectAsk.ids)
+    takeSelectRequest()
+  }, [selectAsk, route.view, setSelectMode, tickIds])
   // A native list's Move to project (native-lists-android D4): the row's actions, opened into the picker.
   const pickerAsk = useRowPickerRequest()
   const { setSelectedId, ui: listUi } = s

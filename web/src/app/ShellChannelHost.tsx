@@ -136,7 +136,7 @@ function saveLayout(path: string, layout: string): boolean {
 /** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
 function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) {
   if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
-  else if (sheet === 'select' && view) requestSelect(view)
+  else if (sheet === 'select' && view) requestSelect(view, ids)
   else if (sheet === 'win') logWinRequest.request('today')
   // The row's project picker, over the list (native-lists-android D4).
   else if (sheet === 'move' && ids.length === 1) requestRowPicker(ids[0], 'move')
@@ -242,7 +242,7 @@ export default function ShellChannelHost() {
       const route = typeof args?.route === 'string' ? args.route : ''
       const send = emit as unknown as (view: ShellListView) => void
       let feed = lists.get(route)
-      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false, reorder: async () => null, step: async () => null }; lists.set(route, feed) }
+      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false, reorder: async () => null, step: async () => null, gather: async () => null }; lists.set(route, feed) }
       const f = feed
       f.emits.add(send)
       if (f.last) send(f.last)
@@ -296,8 +296,9 @@ export default function ShellChannelHost() {
     })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
     const reorder = (route: string, id: string, above?: string, below?: string, section?: string) => lists.get(route)?.reorder(id, above, below, section) ?? Promise.resolve(null)
+    const gather = (route: string, ids: readonly string[], above?: string, below?: string, section?: string) => lists.get(route)?.gather(ids, above, below, section) ?? Promise.resolve(null)
     const step = (route: string | undefined, id: string, by: -1 | 1) => (route === undefined ? today : lists.get(route))?.step(id, by) ?? Promise.resolve(null)
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, step, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, gather, step, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.

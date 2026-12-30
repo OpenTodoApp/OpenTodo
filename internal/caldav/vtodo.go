@@ -409,7 +409,7 @@ func Encode(t Task) []byte {
 	} else if t.DayPart == "morning" || t.DayPart == "afternoon" {
 		add("X-OPENTODO-DAY-PART", strings.ToUpper(t.DayPart))
 	}
-	if t.Energy == "deep" || t.Energy == "medium" || t.Energy == "low" {
+	if t.Energy == "deep" || t.Energy == "medium" || t.Energy == "low" || t.Energy == "minimal" {
 		add("X-OPENTODO-ENERGY", strings.ToUpper(t.Energy))
 	}
 	if p := AppToICalPriority(t.Priority); p != 0 {

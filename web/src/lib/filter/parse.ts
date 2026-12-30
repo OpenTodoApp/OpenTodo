@@ -13,7 +13,7 @@ import { isRequestStatus, type RequestStatus } from '../requests'
 //   term    := "@" name | "##" name | "#" name | "p1".."p4"   (in a name `*` is a wildcard, `\*` a star: filter-wildcards)
 //            | ("due" | "created" | "deadline" | "start" | "completed") cmp date | keyword | "search:" text
 //            | "origin:" value                        (task origins, OpenSpec task-origin)
-//            | "energy:" ("deep" | "medium" | "low")   (task energy, OpenSpec task-energy)
+//            | "energy:" ("deep" | "medium" | "low" | "minimal")   (task energy, OpenSpec task-energy)
 //            | "request:" status                      (desk requests, OpenSpec desk-forms)
 //            | "sector:" (relative word | period)     (time sectors, OpenSpec time-sectors)
 //            | "workspace:" name                      (workspaces, OpenSpec group-mentions)
@@ -41,7 +41,7 @@ export type Token =
   | { type: 'origin'; value: string; pos: number; raw: string }
   | { type: 'assigned'; name: string; pos: number; raw: string }
   | { type: 'section'; name: string; pos: number; raw: string }
-  | { type: 'energy'; value: 'deep' | 'medium' | 'low'; pos: number; raw: string }
+  | { type: 'energy'; value: 'deep' | 'medium' | 'low' | 'minimal'; pos: number; raw: string }
   | { type: 'request'; value: RequestStatus; pos: number; raw: string }
   | { type: 'sector'; value: string; pos: number; raw: string }
   | { type: 'workspace'; name: string; pos: number; raw: string }
@@ -197,11 +197,11 @@ export function tokenize(src: string): Token[] {
       out.push({ type: 'section', name, pos, raw: src.slice(pos, i) })
       continue
     }
-    // `energy: deep|medium|low`, case ignored, quotes allowed (task-energy D5).
+    // `energy: deep|medium|low|minimal`, case ignored, quotes allowed (task-energy D5).
     if (/^energy:/i.test(word)) {
       const value = readPrefixed('energy:').toLowerCase()
-      if (value !== 'deep' && value !== 'medium' && value !== 'low') {
-        throw new FilterSyntaxError(t('Energy must be deep, medium or low at position {pos}', { pos: pos + 1 }), pos, ['"deep"', '"medium"', '"low"'])
+      if (value !== 'deep' && value !== 'medium' && value !== 'low' && value !== 'minimal') {
+        throw new FilterSyntaxError(t('Energy must be deep, medium, low or minimal at position {pos}', { pos: pos + 1 }), pos, ['"deep"', '"medium"', '"low"', '"minimal"'])
       }
       out.push({ type: 'energy', value, pos, raw: src.slice(pos, i) })
       continue
@@ -276,7 +276,7 @@ export type Node =
   /** `section: name`: the task sits in a section with that name, in its own project (section-filter). */
   | { kind: 'section'; name: string; pos: number }
   /** `energy: value`: the task's energy equals value (task-energy D5). */
-  | { kind: 'energy'; value: 'deep' | 'medium' | 'low' }
+  | { kind: 'energy'; value: 'deep' | 'medium' | 'low' | 'minimal' }
   /** `request: status`: the task is a desk request with that status (desk-forms). */
   | { kind: 'request'; value: RequestStatus }
   /** `sector: value`: the task's time sector is that period, or the viewer's period a relative word names (time-sectors). */

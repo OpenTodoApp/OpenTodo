@@ -55,6 +55,8 @@ export interface ParseContext {
   dayParts?: boolean
   /** The account offers energy (task-energy D3): the `~deep` tokens are read. */
   energy?: boolean
+  /** The person's name for the level below Low (own-energy-level D3): `~name` reads as minimal, only with `energy`. */
+  energyOwn?: string
   /** The account uses time sectors (time-sectors D8): "this week", "sometime next month" are read. */
   sectors?: boolean
   /** Read http(s) URLs as link attachments (quick-add-links D1), for the callers that attach them. */
@@ -92,7 +94,7 @@ export interface ParseResult {
   labels: string[]
   priority: Priority | null
   /** Deep, Medium or Low from a `~` token (task-energy D4), only with `energy`; the last one wins. */
-  energy: 'deep' | 'medium' | 'low' | null
+  energy: 'deep' | 'medium' | 'low' | 'minimal' | null
   estimateMinutes: number | null
   /** Minutes already spent from a `30m/2h` token (time-tracking D10): one closed time entry ending at creation. */
   spentMinutes: number | null
@@ -254,7 +256,7 @@ interface LineAttributes {
   project: { id: string; span: Span } | null
   labels: { value: string; span: Span }[]
   priority: { value: Priority; span: Span } | null
-  energies: { value: 'deep' | 'medium' | 'low'; span: Span }[]
+  energies: { value: 'deep' | 'medium' | 'low' | 'minimal'; span: Span }[]
   estimate: { value: number; span: Span } | null
   spent: number | null
   assignee: { member: MemberRef; span: Span } | null
@@ -392,7 +394,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   const reminders: { value: ReminderPhrase; span: Span }[] = []
   const labels: { value: string; span: Span }[] = []
   // Every energy token leaves the title; the last one is the value (task-energy D4).
-  const energies: { value: 'deep' | 'medium' | 'low'; span: Span }[] = []
+  const energies: { value: 'deep' | 'medium' | 'low' | 'minimal'; span: Span }[] = []
   const unmatched: Unmatched[] = []
   const people: { q: string; span: Span }[] = [] // `&name` tokens, resolved once the line's #project is known (quick-add-assignee D3)
   // A now word counts only as the last word of the title (quick-add-now): `titleEnd` is the last token left as text.
@@ -424,7 +426,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       if (q !== null) { people.push({ q, span: one }); i++; continue }
       const label = matchLabel(tok.text)
       if (label !== null) { labels.push({ value: label, span: one }); i++; continue }
-      const energy = ctx.energy ? matchEnergy(tok.text) : null
+      const energy = ctx.energy ? matchEnergy(tok.text, ctx.energyOwn) : null
       if (energy) {
         energies.push({ value: energy, span: one })
         i++

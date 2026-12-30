@@ -48,6 +48,12 @@ val ListItem.section: String?
         else -> null
     }
 
+/**
+ * Where ticked rows dragged together landed (native-list-select): their section, that section's rows
+ * in their new order, and the unticked rows now above and below them there.
+ */
+data class Gathered(val section: String, val ids: List<String>, val above: String?, val below: String?)
+
 object ListModel {
     /**
      * The items of [view]. [opened] holds the folded sections the person opened on this device and
@@ -195,6 +201,43 @@ object ListModel {
                 }
             }
         }
+    }
+
+    /**
+     * Where ticked rows carried together land (native-list-select): the row at [from] dropped at
+     * [aim] carries every row of [ticked] (the list's ticked rows, in the order it shows them). The
+     * section it lands in, that section's rows in their new order with the ticked ones gathered at
+     * the drop, and the unticked rows now above and below them; null when the row is not ticked or
+     * lands nowhere.
+     */
+    fun gathered(items: List<ListItem>, from: Int, aim: Aim, ticked: List<String>, across: Set<String>): Gathered? {
+        val moved = items.getOrNull(from) as? ListItem.Row ?: return null
+        if (moved.row.id !in ticked) return null
+        val (section, placed) = dropped(items, from, aim, across) ?: return null
+        val carried = ticked.toSet()
+        val at = placed.indexOf(moved.row.id)
+        val ids = ArrayList<String>()
+        var above: String? = null
+        var below: String? = null
+        placed.forEachIndexed { i, id ->
+            when {
+                i == at -> ids += ticked
+                id in carried -> {}
+                else -> {
+                    ids += id
+                    if (i < at) above = id else if (below == null) below = id
+                }
+            }
+        }
+        return Gathered(section, ids, above, below)
+    }
+
+    /** The ticked rows of [items], in the order the list shows them. */
+    fun tickedInOrder(items: List<ListItem>, ticked: Set<String>, view: ShellListView? = null): List<String> {
+        val shown = items.mapNotNull { (it as? ListItem.Row)?.row?.id?.takeIf { id -> id in ticked } }.distinct()
+        // Ticked rows a folded section keeps out of sight (dragged onto its heading) still count.
+        val folded = view?.sections.orEmpty().flatMap { s -> s.rows.map { it.id } }.filter { it in ticked && it !in shown }.distinct()
+        return shown + folded
     }
 
     /** The first and last index of the items a row at [from] moves among: its section's, or the run of [across] sections around it. */

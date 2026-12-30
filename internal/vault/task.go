@@ -14,6 +14,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
 
@@ -62,7 +63,7 @@ func storedPart(part string, evening bool) string {
 }
 
 // validEnergy reports the stored energy levels (task-energy D1).
-func validEnergy(e string) bool { return e == "deep" || e == "medium" || e == "low" }
+func validEnergy(e string) bool { return e != "" && slices.Contains(opsync.EnergyLevels, e) }
 
 // storedSector is the projection of a task's time sector (time-sectors): the
 // period, or "" for none and for a value that is not a period.
@@ -715,7 +716,7 @@ func LineFields(l Line) (map[string]string, []string) {
 	case validEnergy(e):
 		p["energy"] = e
 	default:
-		bad("energy %s is not deep, medium or low", l.Energy)
+		bad("energy %s is not deep, medium, low or minimal", l.Energy)
 	}
 	// [sector:: …] (time-sectors D9): a period, letters in any case.
 	switch s := strings.ToUpper(strings.TrimSpace(l.Sector)); {

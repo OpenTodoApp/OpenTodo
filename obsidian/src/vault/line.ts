@@ -479,8 +479,8 @@ export function lineFields(l: Line): { fields: Record<string, string>; problems:
   else bad(`span ${l.span} is not true or false`)
   const energy = l.energy.trim().toLowerCase()
   if (energy === '') p.energy = ''
-  else if (energy === 'deep' || energy === 'medium' || energy === 'low') p.energy = energy
-  else bad(`energy ${l.energy} is not deep, medium or low`)
+  else if (energy === 'deep' || energy === 'medium' || energy === 'low' || energy === 'minimal') p.energy = energy
+  else bad(`energy ${l.energy} is not deep, medium, low or minimal`)
   const sector = l.sector.trim().toUpperCase()
   if (sector === '') p.sector = ''
   else if (isSector(sector)) p.sector = sector

@@ -13,7 +13,7 @@ import { priorityName } from '../lib/priority'
 import type { LabelRef, MemberRef, ProjectRef } from '../lib/nlp'
 import type { PersonRef } from '../lib/nlp/attributes'
 import { t } from '../lib/i18n'
-import { energyName } from '../lib/energy'
+import { energyName, ownEnergy } from '../lib/energy'
 import { hueFor, Icon, useAnchored } from '../ui'
 import { useTickedItems, type TickedItem } from '../lib/tickedItems'
 import { splitQuantity, withTypedQuantity } from '../lib/reusable'
@@ -40,7 +40,7 @@ export interface TokenSuggestOptions {
   persons?: readonly PersonRef[]
   /** Off with the per-device parsing switch, and for viewers. */
   enabled: boolean
-  /** The account offers energy (task-energy D3): `~` suggests the three levels. */
+  /** The account offers energy (task-energy D3): `~` suggests the levels. */
   energy?: boolean
   /** A reusable list: its ticked items are suggested by name while no token is (reusable-suggest, #1839). */
   reuseProjectId?: string | null
@@ -84,8 +84,8 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
   const items = useMemo<Item[]>(() => {
     if (!at) return []
     const q = at.query
-    // `~` offers the three levels and never a Create entry (task-energy D4).
-    if (at.kind === 'energy') return energySuggestions(q).map((s) => ({ key: s.level, label: energyName(s.level), run: () => s.token }))
+    // `~` offers the levels and never a Create entry (task-energy D4).
+    if (at.kind === 'energy') return energySuggestions(q, ownEnergy()).map((s) => ({ key: s.level, label: energyName(s.level), run: () => s.token }))
     // `p` lists the levels as "p1 · Must" (priority-names D4); never a Create entry.
     if (at.kind === 'priority') return PRIORITY_SUGGESTIONS.map((s) => ({ key: s.token, label: `${s.token} · ${priorityName(s.level)}`, level: s.level, run: () => s.token }))
     // `&` lists the target project's members, then the user's people; never a Create entry (quick-add-assignee D5, people-in-quick-add D3).

@@ -14,7 +14,7 @@ import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign,
 import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
 import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable } from '../../lib/undoActions'
-import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
+import { energyLevelsOn, energyName, energyOf, offeredEnergies, type Energy } from '../../lib/energy'
 import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
 import type { WorkspaceState } from '../../lib/workspaces'
@@ -216,7 +216,7 @@ export function energyItem(ids: readonly string[], d: Pick<Data, 'tasks' | 'memb
     const r = await energyUndoable(ids, e)
     if (r.entry) showUndoToast(r.label, r.entry.id)
   }
-  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...ENERGY_LEVELS, null] as (Energy | null)[]).map((e) => ({
+  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...offeredEnergies(common), null] as (Energy | null)[]).map((e) => ({
     kind: 'check' as const, id: `energy-${e ?? 'none'}`, label: e ? energyName(e) : t('No energy'), checked: common === e, onSelect: set(e),
   })) }]
 }

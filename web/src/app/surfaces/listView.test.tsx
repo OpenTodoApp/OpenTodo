@@ -186,6 +186,36 @@ describe('the list view', () => {
     }
   })
 
+  it('selects on the native screen and drags ticked rows together where the web list does, in a shell that selects (native-list-select)', async () => {
+    const { work, home } = await seed()
+    const view = async (route: ListRoute, expected: string) => same(route, expected)
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder', 'list-move'] }
+    try {
+      // A shell that does not select: the web list's selection, as before.
+      const before = await view({ view: 'project', id: work }, 'Write report')
+      expect(before.select).toBeUndefined()
+      expect(before.sections.some((s) => s.together)).toBe(false)
+      for (const r of mounted.splice(0)) await r.unmount()
+      window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder', 'list-move', 'list-select'] }
+      const project = await view({ view: 'project', id: work }, 'Write report')
+      expect(project.select?.title).toBe('{count} selected')
+      expect(project.select?.done).toBe('Done')
+      expect(project.select?.actions.map((a) => a.id)).toEqual(['complete', 'more', 'delete'])
+      expect(project.select?.actions[1].task).toEqual({ action: 'sheet', ids: [], sheet: 'select', view: 'project' })
+      expect(project.sections.filter((s) => s.rows.length).every((s) => s.together)).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      const days = (await view({ view: 'upcoming' }, 'Call Ada')).sections
+      expect(days.find((s) => s.rows.some((x) => x.title === 'Call Ada'))?.together).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      // A label selects, but its groups keep their rows.
+      const label = await view({ view: 'label', id: home }, 'Write report')
+      expect(label.select).toBeDefined()
+      expect(label.sections.some((s) => s.together)).toBe(false)
+    } finally {
+      delete window.opentodoShell
+    }
+  })
+
   it('gives a project its colour and sections, and folds a section where the list does', async () => {
     const { work } = await seed()
     const view = await same({ view: 'project', id: work }, 'Write report')
