@@ -87,8 +87,25 @@ final class WalkthroughTests: XCTestCase {
         step("task")
         app.swipeUp(); step("task-scrolled")
         let back = app.buttons["task-page-back"]
-        if back.exists && back.isHittable { back.tap() } else { tap("Back to the list") }
+        if back.exists && back.isHittable { back.tap() }
+        else if !tap("Back to the list", timeout: 2) {
+            // The web task page: its back button reads the list's name; the frame's edge swipe goes back.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        }
         step("task-back")
+        // The project's Board, native where the app draws it (native-board); back to its List after.
+        if tap("More actions", timeout: 2), tap("Board", timeout: 2) {
+            step("board")
+            // A card dragged onto the next column moves there.
+            if let card = find("Book the movers", prefix: true) {
+                // The next column peeks at the right edge.
+                card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.8, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.4)))
+                step("board-moved")
+            } else { note("no card or column to drag on the board") }
+            app.swipeLeft(); step("board-next")
+            if tap("More actions", timeout: 2) { _ = tap("List", timeout: 2) }
+            step("board-list")
+        } else { note("no Board in the project's menu") }
 
         // Quick add with the keyboard.
         tap("Today")
@@ -101,6 +118,24 @@ final class WalkthroughTests: XCTestCase {
             dismiss()
         }
 
+        // Search (before the drag, whose hold can leave the row menu open).
+        tap("Today")
+        if tap("Search") {
+            step("search", audit: false)
+            let field = app.descendants(matching: .any)["search-field"]
+            if !field.waitForExistence(timeout: 3) { note("search: the tap opened nothing native") }
+            if app.keyboards.count > 0 { app.typeText("kitchen") } else { note("search: no keyboard") }
+            step("search-results", audit: false)
+            // Native search: a result opens its quick sheet over the search.
+            if !app.descendants(matching: .any)["search-field"].exists { note("search: no native field") }
+            else if !tap("Get three quotes for the kitchen", prefix: true) { note("search: no result to tap") }
+            else if !wait(for: "Open details", timeout: 3) { step("search-tapped", audit: false); note("search: no quick sheet") }
+            else {
+                step("search-sheet", audit: false)
+                dismiss()
+            }
+            dismiss()
+        }
         // Completing, swiping and dragging rows on Today.
         tap("Today")
         // The web row has a Complete button; a native row is one element whose circle sits at its left edge.
@@ -122,14 +157,6 @@ final class WalkthroughTests: XCTestCase {
         // close what is open before going on.
         if app.keyboards.count > 0 || find("Close") != nil || find("Dismiss") != nil { dismiss() }
 
-        // Search, the calendar and Settings.
-        tap("Today")
-        if tap("Search") {
-            step("search", audit: false)
-            app.typeText("kitchen")
-            step("search-results", audit: false)
-            dismiss()
-        }
         tap("Open menu")
         tap("Calendar", prefix: true); step("calendar")
         tap("Open menu")
@@ -229,8 +256,11 @@ final class WalkthroughTests: XCTestCase {
 
     /// Closes a sheet or dialog the way a person would: Close if it has one, else a tap above it.
     private func dismiss() {
-        if let close = ["Close", "Dismiss", "Cancel"].lazy.compactMap({ self.find($0) }).first {
+        if let close = ["Close", "Cancel"].lazy.compactMap({ self.find($0) }).first {
             close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else if find("Dismiss") != nil {
+            // The sheet's scrim fills the screen, so its centre is under the sheet: tap its top.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
         } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
         }

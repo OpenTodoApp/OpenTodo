@@ -40,10 +40,12 @@ seed() {
   home=$(post projects '{"name":"Home renovation"}' | jq -r .id)
   job=$(post projects '{"name":"Work"}' | jq -r .id)
   errand=$(post labels '{"name":"errand"}' | jq -r .id)
+  # A section, so the project's board has two columns to move a card between.
+  painting=$(post sections "{\"name\":\"Painting\",\"project_id\":\"$home\"}" | jq -r .id)
   kitchen=$(post tasks "{\"title\":\"Get three quotes for the kitchen\",\"project_id\":\"$home\",\"priority\":2,\"due\":{\"date\":\"$today\"},\"description\":\"Ask each for a written quote with the cabinets, the worktop and the fitting.\"}" | jq -r .id)
   for t in \
     "{\"title\":\"Call the electrician\",\"project_id\":\"$home\",\"parent_id\":\"$kitchen\"}" \
-    "{\"title\":\"Buy paint samples\",\"project_id\":\"$home\",\"labels\":[\"$errand\"],\"due\":{\"date\":\"$today\",\"time\":\"17:30\"}}" \
+    "{\"title\":\"Buy paint samples\",\"project_id\":\"$home\",\"section_id\":\"$painting\",\"labels\":[\"$errand\"],\"due\":{\"date\":\"$today\",\"time\":\"17:30\"}}" \
     "{\"title\":\"Book the movers\",\"project_id\":\"$home\",\"due\":{\"date\":\"$today\"}}" \
     "{\"title\":\"Pay the electricity bill\",\"priority\":1,\"due\":{\"date\":\"$yesterday\"}}" \
     "{\"title\":\"Water the plants\",\"due\":{\"date\":\"$today\"}}" \
