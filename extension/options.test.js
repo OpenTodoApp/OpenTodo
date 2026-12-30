@@ -24,7 +24,7 @@ test('what each scope allows', () => {
   assert.deepEqual(scopeDecision(undefined), { save: false, parse: false, reason: 'tokenRejected' })
 })
 
-test('Capture screen mode is the default', () => {
+test('Review in OpenTodo mode is the default', () => {
   assert.equal(effectiveMode({ server: 'https://todo.example.com' }), MODE_CAPTURE)
   assert.equal(effectiveMode(), MODE_CAPTURE)
 })

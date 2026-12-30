@@ -136,7 +136,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Open capture screen",
+    "message": "Review in OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -186,12 +186,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Capture screen",
-    "description": "The Capture screen mode."
+    "message": "Review in OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Save opens your server’s capture screen, where you check the task and save it. The extension holds no token and sends nothing itself.",
-    "description": "What the Capture screen mode does."
+    "message": "Save opens OpenTodo on your server, where you check the task and save it. The extension holds no token and sends nothing itself.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Quick save",
