@@ -310,13 +310,15 @@ describe('values held as v1 move to v2 (D5)', () => {
   const sentContent = (from: number) => server.calls.slice(from).flat().filter((o) => o.field === 'title' || o.field === 'description')
 
   it('re-seals v1 once', async () => {
-    await heldAsV1()
+    const { t0 } = await heldAsV1()
     const mark = server.calls.length
     await syncNow() // pulls the v1 values, then queues the re-seal
     await syncNow() // uploads it
     const sent = sentContent(mark)
     expect(sent.map((o) => o.field).sort()).toEqual(['description', 'title'])
     expect(sent.every((o) => String(o.value).startsWith(PREFIX_V2) && stampOf(String(o.value)) === o.ts)).toBe(true)
+    // Just after the value it re-seals, so an edit made elsewhere meanwhile still wins.
+    expect(sent.map((o) => o.ts)).toEqual([t0 + 1, t0 + 1])
     const row = (await db.tasks.get('t1'))!
     const t2 = (await db.tasks.get('t2'))!
     expect([row.description, row._e2ee?.v2?.description, t2.title, t2._e2ee?.v2?.title]).toEqual(['Its note', true, 'From an older app', true])
@@ -327,6 +329,17 @@ describe('values held as v1 move to v2 (D5)', () => {
     await syncNow()
     expect(sentContent(after)).toEqual([])
     expect(await catchUpEncryption()).toBe(false)
+  })
+
+  it('an edit another device made offline before the re-seal still wins', async () => {
+    const { key, t0 } = await heldAsV1()
+    await syncNow()
+    await syncNow()
+    // Device B edited the note offline after the v1 value, and uploads it now.
+    serve('description', await encryptValueV2(key, t0 + 500, 'task', 't1', 'description', 'Edited offline'), t0 + 500, 'B')
+    await syncNow()
+    expect((await db.tasks.get('t1'))?.description).toBe('Edited offline')
+    expect(await olderVersions()).toEqual([])
   })
 
   it('a second device writes nothing', async () => {

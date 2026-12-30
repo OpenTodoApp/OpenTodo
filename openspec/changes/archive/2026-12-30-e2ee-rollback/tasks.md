@@ -49,4 +49,4 @@ Owner decisions of 2026-11-25 in design.md. Sections 1 to 3 and 6.1 to 6.3 are t
 - [x] 6.1 Reader release: `docs/e2ee.md` (the `v2` format, what devices refuse), `docs/security/threat-model.md`, `docs/security/limits.md`, `docs/api.md` (`stale_ciphertext`, `clock_skew`), changelog `changelog.d/Security/e2ee-rollback.md`; verify `make docs` and `make docs-check`
 - [x] 6.2 Writer release: threat model moves Rollback to Defended with the remaining limits, `docs/cli.md`, `docs/api.md` (`ciphertext_outdated`), a second changelog fragment; verify `make docs-check`
 - [x] 6.3 Older readers meeting `v2`: the web app marks an unknown version undecryptable and never writes it back (`decryptIncoming` keeps the envelope as `raw`), `ot vault` and the plugin's vault mark it undecryptable (`view.text`, `openAll`); verify `npm test -- e2ee` and `go test ./internal/vault`
-- [ ] 6.4 Archive the change with the writer release; `make check`, `openspec validate --all --strict`
+- [x] 6.4 Archive the change with the writer release; `make check`, `openspec validate --all --strict`

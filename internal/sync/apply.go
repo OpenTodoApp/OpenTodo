@@ -135,12 +135,12 @@ type applyBatch struct {
 	importing bool
 	// encrypted: the account encrypts; from the writer release v1 writes are refused.
 	encrypted bool
-	acc     *access
-	rs      *resolver
-	pc      *purgeChecker
-	admit   func(Op) string
-	tracker *changeTracker
-	touched map[string]bool
+	acc       *access
+	rs        *resolver
+	pc        *purgeChecker
+	admit     func(Op) string
+	tracker   *changeTracker
+	touched   map[string]bool
 	// refused ops get the server's value handed back; rewritten ops were stored
 	// with a changed value the author's device must adopt.
 	refused, rewritten []Op

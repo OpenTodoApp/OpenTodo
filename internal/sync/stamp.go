@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 )
@@ -34,13 +35,14 @@ const ReasonStaleCiphertext = "stale_ciphertext"
 // put an older version back.
 const ReasonCiphertextOutdated = "ciphertext_outdated"
 
-// isV1Op reports whether op carries a v1 envelope of a content field.
+// isV1Op reports whether op carries a v1 envelope of a content field, however
+// its JSON string is written.
 func isV1Op(op Op) bool {
-	if !bytes.HasPrefix(op.Value, []byte(`"`+e2ee.PrefixV1)) || !e2ee.IsContentField(op.Entity, op.Field) {
+	if len(op.Value) == 0 || op.Value[0] != '"' || !e2ee.IsContentField(op.Entity, op.Field) {
 		return false
 	}
 	var s string
-	return json.Unmarshal(op.Value, &s) == nil && e2ee.IsEnvelope(s)
+	return json.Unmarshal(op.Value, &s) == nil && strings.HasPrefix(s, e2ee.PrefixV1) && e2ee.IsEnvelope(s)
 }
 
 // outdatedV1 reports whether the batch refuses op as an outdated v1 envelope.
@@ -52,7 +54,8 @@ func (b *applyBatch) outdatedV1(op Op, scope string) (bool, error) {
 		return true, nil
 	}
 	var one int
-	err := b.tx.QueryRowContext(b.ctx, `SELECT 1 FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field = ?`,
+	// A cleared field (null or "") has no value to put an older version over.
+	err := b.tx.QueryRowContext(b.ctx, `SELECT 1 FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field = ? AND value NOT IN ('null', '""')`,
 		scope, op.Entity, op.EntityID, op.Field).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil

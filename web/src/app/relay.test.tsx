@@ -45,7 +45,7 @@ describe('confirmation sheet', () => {
     await waitFor(() => !!document.querySelector('[data-relay-apply]'), 'the sheet')
     await click(document.querySelector('[data-relay-apply]')!)
     const out = await pending
-    expect('results' in out && out.results[0].value?.startsWith('enc:v1:')).toBe(true)
+    expect('results' in out && out.results[0].value?.startsWith('enc:v2:')).toBe(true)
     await r.unmount()
   })
 

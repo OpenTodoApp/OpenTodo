@@ -513,11 +513,11 @@ const SCAN_PAGE = 500
  * from `after`, so each batch of the job reads about its own rows, not the whole
  * table again (large-list-performance).
  */
-async function pending(entity: Entity, mode: MigrationState['mode'], after: string, me: string, limit = Infinity): Promise<{ id: string; patch: Record<string, unknown> }[]> {
+async function pending(entity: Entity, mode: MigrationState['mode'], after: string, me: string, limit = Infinity): Promise<{ id: string; patch: Record<string, unknown>; at?: Record<string, number> }[]> {
   const fields = CONTENT_FIELDS[entity] ?? []
   const target: Wire = mode === 'encrypt' ? 'c' : 'p'
   const personal = await personalResolver([])
-  const out: { id: string; patch: Record<string, unknown> }[] = []
+  const out: { id: string; patch: Record<string, unknown>; at?: Record<string, number> }[] = []
   const consider = async (row: EntityRow): Promise<void> => {
     // Only the author writes a comment, attachment or time entry.
     if (!writesOwnRow(entity, row, me)) return
@@ -532,6 +532,7 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
       return
     }
     const patch: Record<string, unknown> = {}
+    let at: Record<string, number> | undefined
     // A task's custom field values are content too (custom-fields D4): one entry each.
     // So are pending appends (notes-overview D13).
     const keys = entity === 'task' ? [...fields, ...Object.keys((row.fields ?? {}) as object).map((id) => FIELD_VALUE_PREFIX + id)] : [...fields]
@@ -542,14 +543,19 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
       // From the writer release a value the server holds as v1 is sealed again
       // as v2 (e2ee-rollback D5), except a mergeable document: an older update
       // served again changes nothing (D4).
-      const reseal = mode === 'encrypt' && WRITE_V2 && !row._e2ee?.v2?.[f] && !isDocField(entity, f)
+      // A pending append is written once (append_taken): it stays as it is, and a
+      // v1 value over it is refused once the re-seal finished (anyHeld).
+      const reseal = mode === 'encrypt' && WRITE_V2 && !row._e2ee?.v2?.[f] && !isDocField(entity, f) && !f.startsWith(APPEND_PREFIX)
       if (row._e2ee?.wire?.[f] === target && !reseal) continue
       patch[f] = v
+      // The re-seal of a value held as ciphertext goes just after it (MutateOptions.at).
+      const clock = row._clock?.[f]
+      if (row._e2ee?.wire?.[f] === 'c' && clock) (at ??= {})[f] = clock.ts + 1
     }
     if (Object.keys(patch).length === 0) return
     // The encrypt job only ever encrypts: it never writes a value back as
     // plaintext while the account encrypts (personal-stays-sealed D6).
-    if (await personal(entity, row.id as string)) out.push({ id: row.id as string, patch })
+    if (await personal(entity, row.id as string)) out.push({ id: row.id as string, patch, ...(at ? { at } : {}) })
   }
   const page = Number.isFinite(limit) ? Math.max(1, limit) : SCAN_PAGE
   let cursor = after
@@ -636,7 +642,11 @@ async function migrate(opts: { failAfterBatches?: number }): Promise<boolean> {
     const next: MigrationState = { ...state, lastId: list[list.length - 1].id, done: state.done + list.length }
     await db.transaction('rw', mutationTables(), async () => {
       if (entity === 'attachment') await replaceLinks(list, state!.mode)
-      else await mutateMany(list.map((r) => ({ entity, entityId: r.id, patch: r.patch })))
+      else {
+        const at = new Map<string, number>()
+        for (const r of list) for (const [f, ts] of Object.entries(r.at ?? {})) at.set(`${entity}\0${r.id}\0${f}`, ts)
+        await mutateMany(list.map((r) => ({ entity, entityId: r.id, patch: r.patch })), at.size ? { at } : {})
+      }
       await db.meta.put({ key: K_MIGRATION, value: next })
     })
     state = next

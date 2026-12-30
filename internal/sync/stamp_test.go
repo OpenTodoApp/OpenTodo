@@ -195,6 +195,17 @@ func TestV1RefusedForEncryptedAccount(t *testing.T) {
 	if err != nil || res.Applied != 1 || len(res.Rejected) != 1 || res.Rejected[0].ID != "f" {
 		t.Fatalf("import: %+v %v", res, err)
 	}
+	// A cleared field takes it, and so does a v1 value whose JSON escapes a letter, never.
+	if _, err := s.Apply(ctx, "u", []Op{op("c2", "task", "t5", "title", `""`, 12, "A")}); err != nil {
+		t.Fatal(err)
+	}
+	if res, err := s.Apply(imp, "u", []Op{op("c3", "task", "t5", "title", v1, 13, "import")}); err != nil || res.Applied != 1 {
+		t.Fatalf("import into a cleared field: %+v %v", res, err)
+	}
+	escaped := `"\u0065nc:v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"`
+	if res, err := s.Apply(ctx, "u", []Op{op("c4", "task", "t1", "title", escaped, 14, "A")}); err != nil || len(res.Rejected) != 1 {
+		t.Fatalf("escaped v1: %+v %v", res, err)
+	}
 	// Plaintext and other fields are as before.
 	if res, err := s.Apply(ctx, "u", []Op{op("g", "task", "t1", "priority", `2`, 11, "A"), op("h", "task", "t4", "title", `"Typed"`, 11, "A")}); err != nil || res.Applied != 2 {
 		t.Fatalf("plaintext: %+v %v", res, err)
