@@ -13,11 +13,11 @@
 
 ### D2. Optimistic and idempotent
 
-The watch draws a completed row at once and keeps it until the next context leaves it out (the overlay rule of `native-today-android` D5). Each intent carries an id; the phone ignores an id it already handled, so a retried transfer completes once.
+The watch draws a completed row at once and keeps it until the next context leaves it out (the overlay rule of `native-today-android` D5). Each intent carries an id; the phone ignores an id it already handled, or one it is still handling (it waits for that answer), so a retried transfer completes once.
 
 ### D3. Add by voice
 
-The watch's add opens the system text input (dictation, scribble, keyboard). The line goes to the phone as quick add's `add` with the text; the web app parses it as the native sheet would.
+The watch's add opens the system text input (dictation, scribble, keyboard). The line goes to the phone as quick add's `add` with the text; the web app parses it as the native sheet would. Since #3966 the phone keeps the line in the capture queue of `apple-shortcuts` D1 under the request's id, which becomes the task's id, and a hidden run files it; a server whose web app does not read the queue gets the `add` as before. The watch asks for an answer to each message and falls back to a transfer when the answer is not ok or does not come: a message sent without a reply handler reaches only `session(_:didReceiveMessage:)`, which the phone lacked, so every request sent while the phone was reachable was lost.
 
 ### D4. The complication
 
