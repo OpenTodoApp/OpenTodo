@@ -60,7 +60,7 @@ import { encryptValue, encryptValueV2, isEnvelope, ITERATION_LIMITS, openKeyReco
 import { db, useDatabase } from './db'
 import {
   cachedRecord, changePassphrase, clearOlderVersions, currentKey, decryptChanges, displayValue, enableEncryption, encryptionSnapshot, loadEncryptionState, lock,
-  MAX_OLDER_VERSIONS, olderCount, olderVersionItems, olderVersions, recordOlderVersions, recordSeals, refreshFromServer, restoreKeyRecord, reuploadKeyRecord, unlock, UNDECRYPTABLE,
+  MAX_OLDER_VERSIONS, olderCount, olderVersionItems, olderVersions, recordOlderVersions, recordSeals, refreshFromServer, resetPassphrase, restoreKeyRecord, reuploadKeyRecord, unlock, UNDECRYPTABLE,
 } from './e2ee'
 import { WRITE_V2 } from './e2eeEnvelope'
 import { decryptIncoming, olderVersion, prepareOutgoing } from './e2eeSync'
@@ -88,10 +88,13 @@ beforeEach(() => {
   server.calls = []
 })
 
+let lastRecovery = ''
+const recoveryOf = async () => lastRecovery
+
 /** Device A of an encrypted account with one task, unlocked. */
 async function account() {
   await on('A')
-  await enableEncryption(PASS, FAST)
+  lastRecovery = (await enableEncryption(PASS, FAST)).recoveryKey
   await mutate('task', 't1', { title: 'Seed', project_id: null, parent_id: null, priority: 4, position: 1, created_at: 1, completed_at: null, deleted_at: null })
   await syncNow()
   return (await currentKey())!
@@ -420,21 +423,21 @@ describe('a relabelled key record (D9)', () => {
   afterEach(() => {
     recordSeals.required = false
   })
+  const counterOf = async (key: CryptoKey) => openKeyRecordSeal(key, server.record!)
 
-  it('every upload carries a seal under the account key, and a passphrase change keeps its enablement time', async () => {
+  it('every upload carries a seal under the account key, its counter one higher each time', async () => {
     const key = await account()
-    const at = await openKeyRecordSeal(key, server.record!)
-    expect(at).toBeGreaterThan(0)
+    expect(await counterOf(key)).toBe(1)
     await changePassphrase(PASS, 'a brand new passphrase', FAST)
     expect(server.record?.version).toBe(2)
-    expect(await openKeyRecordSeal(key, server.record!)).toBe(at)
+    expect(await counterOf(key)).toBe(2)
   })
 
   it('a passphrase change on a locked device still seals the record', async () => {
     const key = await account()
     await lock()
     await changePassphrase(PASS, 'a brand new passphrase', FAST)
-    expect(await openKeyRecordSeal(key, server.record!)).toBeGreaterThan(0)
+    expect(await counterOf(key)).toBe(2)
   })
 
   it('refuses an older record relabelled with a newer version, from the writer release', async () => {
@@ -454,13 +457,12 @@ describe('a relabelled key record (D9)', () => {
     expect(syncSnapshot().state).toBe('idle')
   })
 
-  it('refuses a valid seal with an earlier enablement time, in the reader release too', async () => {
+  it('refuses a genuine seal with a lower counter, in the reader release too', async () => {
     const key = await account()
     const v1 = structuredClone(server.record!)
-    const at = (await openKeyRecordSeal(key, v1))!
     await changePassphrase(PASS, 'a brand new passphrase', FAST)
     const relabelled = { ...v1, version: 3 }
-    server.record = { ...relabelled, seal: await sealKeyRecord(key, relabelled, at - 1) }
+    server.record = { ...relabelled, seal: await sealKeyRecord(key, relabelled, 1) }
     await refreshFromServer()
     expect((await cachedRecord())?.version).toBe(2)
     expect(encryptionSnapshot().olderRecord).toBe(true)
@@ -478,6 +480,41 @@ describe('a relabelled key record (D9)', () => {
     expect(encryptionSnapshot()).toMatchObject({ olderRecord: false, unlocked: true })
   })
 
+  it('a record restored after the server lost it is adopted by the other devices', async () => {
+    const key = await account()
+    await on('B')
+    await unlock(PASS, 'passphrase')
+    await on('A')
+    await changePassphrase(PASS, 'a brand new passphrase', FAST)
+    await on('B')
+    await refreshFromServer()
+    await on('A')
+    server.record = null
+    await refreshFromServer()
+    await restoreKeyRecord()
+    expect((server.record as KeyRecord | null)?.version).toBe(1)
+    expect(await counterOf(key)).toBe(3)
+    recordSeals.required = true
+    await on('B')
+    await refreshFromServer()
+    expect((await cachedRecord())?.version).toBe(1)
+    expect(encryptionSnapshot()).toMatchObject({ olderRecord: false, unlocked: true })
+  })
+
+  it('after a reset, a stripped older record locks, and unlocking with the old secret goes back to this device’s record', async () => {
+    await account()
+    const v1 = structuredClone(server.record!)
+    await resetPassphrase(await recoveryOf(), 'a brand new passphrase', FAST)
+    recordSeals.required = true
+    // Neither wrap matches any more: the stripped record looks like another enablement.
+    server.record = { ...v1, version: 3, seal: undefined, createdAt: (v1.createdAt ?? 0) + 5000 }
+    await refreshFromServer()
+    expect(await currentKey()).toBeNull()
+    await unlock(PASS, 'passphrase')
+    expect((await cachedRecord())?.version).toBe(2)
+    expect(encryptionSnapshot().olderRecord).toBe(true)
+  })
+
   it('a record of a new enablement elsewhere still locks, and its seal counts after unlocking', async () => {
     await account()
     recordSeals.required = true
@@ -490,8 +527,8 @@ describe('a relabelled key record (D9)', () => {
     await refreshFromServer()
     expect(await currentKey()).toBeNull()
     await unlock('another long passphrase', 'passphrase')
-    // The new record's seal now holds: the earlier enablement's record is older.
+    expect(encryptionSnapshot().olderRecord).toBe(false)
     const mark = await db.meta.get('e2ee.recordHighWater')
-    expect((mark?.value as { sealedAt?: number }).sealedAt).toBe(await openKeyRecordSeal((await currentKey())!, server.record!))
+    expect((mark?.value as { sealCounter?: number }).sealCounter).toBe(1)
   })
 })

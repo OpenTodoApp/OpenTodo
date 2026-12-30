@@ -18,7 +18,7 @@ const (
 	SaltBytes       = 16
 	// WrappedKeyBytes is a 256-bit key wrapped with AES-KW (RFC 3394): 32 + 8.
 	WrappedKeyBytes = 40
-	// SealBytes is a key record's seal: enabledAt(8) || nonce(12) || tag(16)
+	// SealBytes is a key record's seal: counter(8) || nonce(12) || tag(16)
 	// (OpenSpec change e2ee-rollback, design D9). The server stores it as sent.
 	SealBytes = 36
 )

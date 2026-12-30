@@ -115,7 +115,7 @@ export interface KeyRecord {
   wrappedByRecovery: string
   createdAt?: number
   updatedAt?: number
-  /** enabledAt(8) || nonce(12) || tag(16), base64url: the record's MAC under the account key (e2ee-rollback D9). */
+  /** counter(8) || nonce(12) || tag(16), base64url: the record's MAC under the account key (e2ee-rollback D9). */
   seal?: string
 }
 
@@ -345,7 +345,7 @@ export async function resetWithRecoveryKey(record: KeyRecord, recoveryKey: strin
 
 const SEAL_LABEL = 'opentodo/e2ee/record/v1\0'
 const SEAL_BYTES = 36
-const MAX_SEAL_TIME = 2 ** 53 - 1
+const MAX_SEAL_COUNTER = 2 ** 53 - 1
 
 function u64(n: number): Bytes {
   const b = new Uint8Array(8)
@@ -354,16 +354,16 @@ function u64(n: number): Bytes {
 }
 
 /** The seal's additional data: its label, then fixed-length numbers and raw wraps, or null for a malformed record. */
-function sealAAD(record: KeyRecord, enabledAt: number): Bytes | null {
+function sealAAD(record: KeyRecord, counter: number): Bytes | null {
   let parts: Uint8Array[]
   try {
     parts = [fromB64url(record.salt), fromB64url(record.wrappedByPassphrase), fromB64url(record.wrappedByRecovery)]
   } catch {
     return null
   }
-  const nums = [enabledAt, record.version, record.kdf, record.iterations]
+  const nums = [counter, record.version, record.kdf, record.iterations]
   if (parts[0].length !== 16 || parts[1].length !== 40 || parts[2].length !== 40 || record.version < 1 ||
-    !nums.every((n) => Number.isSafeInteger(n) && n >= 0) || enabledAt < 1 || enabledAt > MAX_SEAL_TIME) return null
+    !nums.every((n) => Number.isSafeInteger(n) && n >= 0) || counter < 1 || counter > MAX_SEAL_COUNTER) return null
   const out = [utf8(SEAL_LABEL), ...nums.map(u64), ...parts]
   const all = new Uint8Array(out.reduce((n, b) => n + b.length, 0))
   let at = 0
@@ -373,22 +373,23 @@ function sealAAD(record: KeyRecord, enabledAt: number): Bytes | null {
 
 /**
  * The record's seal: an AES-GCM tag over an empty plaintext, the additional
- * data the record's numbers, wraps and the time its enablement began. AES-GCM
+ * data the record's numbers, wraps and a counter the devices raise with every
+ * upload under this account key. AES-GCM
  * itself is the MAC because the device keeps the account key non-extractable.
  */
-export async function sealKeyRecord(key: CryptoKey, record: KeyRecord, enabledAt: number, nonce?: Uint8Array): Promise<string> {
-  const aad = sealAAD(record, enabledAt)
+export async function sealKeyRecord(key: CryptoKey, record: KeyRecord, counter: number, nonce?: Uint8Array): Promise<string> {
+  const aad = sealAAD(record, counter)
   if (!aad) throw new Error('malformed key record')
   const iv = (nonce ? new Uint8Array(nonce) : random(NONCE_BYTES)) as Bytes
   const tag = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, new Uint8Array(0)))
   const out = new Uint8Array(SEAL_BYTES)
-  out.set(u64(enabledAt), 0)
+  out.set(u64(counter), 0)
   out.set(iv, 8)
   out.set(tag, 8 + NONCE_BYTES)
   return b64url(out)
 }
 
-/** The enablement time a record's valid seal names, or null: no seal, another key, or changed numbers or wraps. */
+/** The counter of a record's valid seal, or null: no seal, another key, or changed numbers or wraps. */
 export async function openKeyRecordSeal(key: CryptoKey, record: KeyRecord): Promise<number | null> {
   if (!record.seal) return null
   let body: Uint8Array

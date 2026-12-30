@@ -42,10 +42,10 @@ describe('known-answer vectors', () => {
     expect(vectors.recordSeal.length).toBeGreaterThan(0)
     for (const c of vectors.recordSeal) {
       const key = await gcmKey(hex(c.key))
-      expect(await openKeyRecordSeal(key, c.record), c.name).toBe(c.valid ? c.enabledAt : null)
+      expect(await openKeyRecordSeal(key, c.record), c.name).toBe(c.valid ? c.counter : null)
       if (!c.valid) continue
       const nonce = fromB64url(c.record.seal!).slice(8, 20)
-      expect(await sealKeyRecord(key, { ...c.record, seal: undefined }, c.enabledAt, nonce), c.name).toBe(c.record.seal)
+      expect(await sealKeyRecord(key, { ...c.record, seal: undefined }, c.counter, nonce), c.name).toBe(c.record.seal)
     }
     const c = vectors.recordSeal[0]
     const key = await gcmKey(hex(c.key))

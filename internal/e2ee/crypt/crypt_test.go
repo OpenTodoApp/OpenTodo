@@ -35,7 +35,7 @@ type vectors struct {
 		Name      string         `json:"name"`
 		Key       string         `json:"key"`
 		Record    e2ee.KeyRecord `json:"record"`
-		EnabledAt int64          `json:"enabledAt"`
+		Counter int64          `json:"counter"`
 		Valid     bool           `json:"valid"`
 	} `json:"recordSeal"`
 	Passphrase struct {
@@ -276,7 +276,7 @@ func TestRecordSealVectors(t *testing.T) {
 	for _, c := range v.RecordSeal {
 		key, _ := hex.DecodeString(c.Key)
 		at, ok := OpenRecordSeal(key, c.Record)
-		if ok != c.Valid || (ok && at != c.EnabledAt) {
+		if ok != c.Valid || (ok && at != c.Counter) {
 			t.Fatalf("%s: OpenRecordSeal = %d, %v; want valid %v", c.Name, at, ok, c.Valid)
 		}
 		if !c.Valid {
@@ -285,12 +285,12 @@ func TestRecordSealVectors(t *testing.T) {
 		body, _ := base64.RawURLEncoding.DecodeString(c.Record.Seal)
 		unsealed := c.Record
 		unsealed.Seal = ""
-		got, err := SealRecordWithNonce(key, body[8:20], unsealed, c.EnabledAt)
+		got, err := SealRecordWithNonce(key, body[8:20], unsealed, c.Counter)
 		if err != nil || got != c.Record.Seal {
 			t.Fatalf("%s: SealRecordWithNonce = %q, %v", c.Name, got, err)
 		}
 	}
-	// A fresh seal opens; the same record under another enablement time does not match it.
+	// A fresh seal opens with its counter.
 	key, _ := hex.DecodeString(v.RecordSeal[0].Key)
 	rec := v.RecordSeal[0].Record
 	seal, err := SealRecord(key, rec, 42)
@@ -302,6 +302,6 @@ func TestRecordSealVectors(t *testing.T) {
 		t.Fatalf("fresh seal: %d, %v", at, ok)
 	}
 	if _, err := SealRecord(key, rec, 0); err == nil {
-		t.Fatal("an enablement time of 0 was sealed")
+		t.Fatal("a counter of 0 was sealed")
 	}
 }

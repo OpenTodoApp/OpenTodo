@@ -507,6 +507,8 @@ export const api = {
   putEncryptionKeys: (record: KeyRecord) => request<{ keys: KeyRecord; digestDisabled?: boolean; issueConnectionsStopped?: string[] }>('PUT', '/api/v1/encryption/keys', {
     version: record.version, kdf: record.kdf, salt: record.salt, iterations: record.iterations,
     wrappedByPassphrase: record.wrappedByPassphrase, wrappedByRecovery: record.wrappedByRecovery,
+    // createdAt names the enablement (e2ee-rollback D6); seal is the devices' MAC (D9).
+    ...(record.createdAt ? { createdAt: record.createdAt } : {}), ...(record.seal ? { seal: record.seal } : {}),
   }),
   deleteEncryptionKeys: () => request<void>('DELETE', '/api/v1/encryption/keys'),
   purgeEncryptionHistory: () => request<{ purged: number; notice: string }>('POST', '/api/v1/encryption/purge-history'),

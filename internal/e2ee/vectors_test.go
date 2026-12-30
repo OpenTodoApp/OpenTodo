@@ -61,7 +61,7 @@ type vectors struct {
 		Wrapped    string `json:"wrapped"`
 	} `json:"recovery"`
 	// RecordSeal are key record seals (e2ee-rollback, design D9): "valid" ones
-	// open under key with enabledAt; the others must not open.
+	// open under key with their counter; the others must not open.
 	RecordSeal []recordSealVector `json:"recordSeal"`
 	// File is an attachment envelope (OpenSpec attachments, design D8), with a
 	// small chunk size so the vector has several chunks.
@@ -155,24 +155,24 @@ type recordSealVector struct {
 	Name      string    `json:"name"`
 	Key       string    `json:"key"`
 	Record    KeyRecord `json:"record"`
-	EnabledAt int64     `json:"enabledAt"`
+	Counter int64     `json:"counter"`
 	Valid     bool      `json:"valid"`
 }
 
 // sealRecord is the key record's seal: a GCM tag over an empty plaintext, the
 // additional data a label and the record's numbers and raw wraps.
-func sealRecord(key, nonce []byte, r KeyRecord, enabledAt uint64) string {
+func sealRecord(key, nonce []byte, r KeyRecord, counter uint64) string {
 	blk, _ := aes.NewCipher(key)
 	gcm, _ := cipher.NewGCM(blk)
 	aad := []byte("opentodo/e2ee/record/v1\x00")
-	for _, n := range []uint64{enabledAt, uint64(r.Version), uint64(r.KDF), uint64(r.Iterations)} {
+	for _, n := range []uint64{counter, uint64(r.Version), uint64(r.KDF), uint64(r.Iterations)} {
 		aad = binary.BigEndian.AppendUint64(aad, n)
 	}
 	for _, f := range []string{r.Salt, r.WrappedByPassphrase, r.WrappedByRecovery} {
 		b, _ := base64.RawURLEncoding.DecodeString(f)
 		aad = append(aad, b...)
 	}
-	body := binary.BigEndian.AppendUint64(nil, enabledAt)
+	body := binary.BigEndian.AppendUint64(nil, counter)
 	body = append(body, nonce...)
 	return base64.RawURLEncoding.EncodeToString(gcm.Seal(body, nonce, nil, aad))
 }
@@ -318,7 +318,7 @@ func generate(t *testing.T) vectors {
 	}
 	v.Recovery.Wrapped = base64.RawURLEncoding.EncodeToString(aesKeyWrap(rkek, dek))
 	{
-		const at = 1764000000000
+		const at = 7
 		b := base64.RawURLEncoding.EncodeToString
 		rec := KeyRecord{Version: 3, KDF: KDFPBKDF2SHA256, Salt: b(seq(0x10, 16)), Iterations: 600000,
 			WrappedByPassphrase: b(seq(0x20, 40)), WrappedByRecovery: b(seq(0x50, 40)), CreatedAt: at}
@@ -350,7 +350,7 @@ func generate(t *testing.T) vectors {
 		body[7]++
 		later := good
 		later.Seal = b(body)
-		add("enabledAt changed", later, false)
+		add("counter changed", later, false)
 		other := rec
 		other.Seal = sealRecord(seq(0x40, 32), seq(0x62, 12), rec, at)
 		add("sealed under another account key", other, false)
