@@ -89,6 +89,8 @@ export type ShellTab = "inbox" | "today" | "upcoming" | "search" | "projects"
 export interface ShellTabPress {
   tab: ShellTab
   hold?: boolean
+  /** Search: the text typed in native search, which the web command bar opens with (native-search D3). */
+  text?: string
 }
 
 /** The icon of a tab bar place (tab-bar-places D5): the built-in places, and one for every saved view and one for every project. */
@@ -442,6 +444,39 @@ export interface ShellFoundTask {
 /** The `find` query's answer: at most 20 open tasks, by due day then title. `locked`: the account is locked, so nothing was read. */
 export interface ShellFound {
   tasks: ShellFoundTask[]
+  locked?: true
+}
+
+/** The `search` view's question (native-search D1): the text the person typed in the native search field. */
+export interface ShellSearchQuery {
+  text: string
+}
+
+/** What a place native search found is (native-search D1). */
+export type ShellSearchPlaceKind = "project" | "label"
+
+/** A project or a label native search found (native-search D1): its name, its list's route and its colour. */
+export interface ShellSearchPlace {
+  kind: ShellSearchPlaceKind
+  name: string
+  route: string
+  color?: string
+}
+
+/** Native search's words (native-search D1): the field's placeholder, Cancel, the line when nothing matches, the row that opens the web command bar and the toast's Undo. */
+export interface ShellSearchWords {
+  field: string
+  cancel: string
+  none: string
+  more: string
+  undo: string
+}
+
+/** The `search` view's answer (native-search D1, D2): the matching tasks as native rows, open ones first, then the matching projects and labels. An empty text matches nothing. `locked`: the account is locked, so nothing was read. */
+export interface ShellSearchResults {
+  tasks: ShellRowView[]
+  places: ShellSearchPlace[]
+  words: ShellSearchWords
   locked?: true
 }
 
@@ -880,7 +915,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "search"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -1173,6 +1208,7 @@ export interface ChannelViews {
   "task-sheet": { args: ShellTaskRef; data: ShellTaskSheet }
   "task-page": { args: ShellTaskRef; data: ShellTaskPage }
   "find": { args: ShellFindQuery; data: ShellFound }
+  "search": { args: ShellSearchQuery; data: ShellSearchResults }
 }
 
 /** The intents of the version 2 channel: their arguments and the data of an applied answer. */
@@ -1259,6 +1295,11 @@ export const SINCE = {
   ShellFindQuery: 1,
   ShellFoundTask: 1,
   ShellFound: 1,
+  ShellSearchQuery: 6,
+  ShellSearchPlaceKind: 6,
+  ShellSearchPlace: 6,
+  ShellSearchWords: 6,
+  ShellSearchResults: 6,
   ShellListRef: 1,
   ShellQuickAddPresetRequest: 5,
   ShellQuickAddPresetDraft: 5,
