@@ -208,6 +208,12 @@
   "; {n} unestimated (counted as 0)": [
     "web/src/app/calendar/CapacityLine.tsx"
   ],
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "<b>{actors}</b> changed {n, plural, one {a task} other {# tasks}} in <b2>{list}</b2>": [
     "web/src/app/NotificationBell.tsx"
   ],
@@ -2039,9 +2045,6 @@
   ],
   "Also at": [
     "web/src/app/habits/HabitForm.tsx"
-  ],
-  "Also for reminders set on another device while the app is closed.": [
-    "web/src/lib/settingsCopy.ts"
   ],
   "Also here: {names}": [
     "web/src/app/notePresenceView.tsx"
@@ -10338,9 +10341,6 @@
   ],
   "It stops syncing at once. Your people stay here.": [
     "web/src/app/people/PhoneContacts.tsx"
-  ],
-  "It wakes the iPhone and never learns a task, a name or an account.": [
-    "web/src/lib/settingsCopy.ts"
   ],
   "It will no longer sign you in. Your password and other passkeys keep working.": [
     "web/src/app/SecurityPanel.tsx"
