@@ -406,16 +406,12 @@ struct TaskSheetView: View {
 
     @ViewBuilder
     private func row(_ r: ShellTaskSheetRow) -> some View {
-        let line = HStack(spacing: 10) {
+        let line = LabelValueLine(label: {
             Text(r.label).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("muted"))
-            Spacer(minLength: 8)
+        }, value: {
             if let hue = ListLook.hue(r.color) { Circle().fill(hue).frame(width: 10, height: 10) }
             Text(r.value).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("textStrong")).lineLimit(1)
-            if r.action != nil || r.choices != nil {
-                Image(systemName: r.choices != nil ? "chevron.up.chevron.down" : "chevron.right")
-                    .font(.system(size: 12, weight: .semibold)).foregroundColor(kit.color("faint"))
-            }
-        }
+        }, chevron: r.choices != nil ? "chevron.up.chevron.down" : r.action != nil ? "chevron.right" : nil)
         .padding(.horizontal, 20)
         .frame(minHeight: Tokens.Size.hitTarget)
         .contentShape(Rectangle())
@@ -641,16 +637,12 @@ struct TaskPageView: View {
 
     @ViewBuilder
     private func row(_ r: ShellTaskSheetRow) -> some View {
-        let line = HStack(spacing: 10) {
+        let line = LabelValueLine(label: {
             Text(r.label).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("textStrong"))
-            Spacer(minLength: 8)
+        }, value: {
             if let hue = ListLook.hue(r.color) { Circle().fill(hue).frame(width: 10, height: 10) }
             Text(r.value).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("muted")).lineLimit(1)
-            if r.action != nil || r.choices != nil {
-                Image(systemName: r.choices != nil ? "chevron.up.chevron.down" : "chevron.right")
-                    .font(.system(size: 12, weight: .semibold)).foregroundColor(kit.color("faint"))
-            }
-        }
+        }, chevron: r.choices != nil ? "chevron.up.chevron.down" : r.action != nil ? "chevron.right" : nil)
         .padding(.horizontal, 14)
         .frame(minHeight: Tokens.Size.hitTarget)
         .contentShape(Rectangle())
@@ -726,3 +718,40 @@ struct TaskPageView: View {
     }
 }
 #endif
+
+/// A row's label and its value: side by side, the value at the trailing edge; at the accessibility
+/// text sizes the label above its value, so neither breaks inside a word ("Remind / er").
+struct LabelValueLine<Label: View, Value: View>: View {
+    @ViewBuilder let label: () -> Label
+    @ViewBuilder let value: () -> Value
+    let chevron: String?
+    @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        if size.isAccessibilitySize {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    label()
+                    HStack(spacing: 10) { value() }
+                }
+                Spacer(minLength: 0)
+                mark
+            }
+            .padding(.vertical, 6)
+        } else {
+            HStack(spacing: 10) {
+                label()
+                Spacer(minLength: 8)
+                value()
+                mark
+            }
+        }
+    }
+
+    @ViewBuilder private var mark: some View {
+        if let chevron {
+            Image(systemName: chevron).font(.system(size: 12, weight: .semibold)).foregroundColor(kit.color("faint"))
+        }
+    }
+}
