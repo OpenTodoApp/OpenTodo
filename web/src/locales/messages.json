@@ -105,7 +105,9 @@
     "web/src/app/focus/FocusView.tsx"
   ],
   "+{n} more": [
-    "web/src/app/editor/NoteOutline.tsx"
+    "web/src/app/editor/NoteOutline.tsx",
+    "web/src/app/people/Circles.tsx",
+    "web/src/app/people/Orbit.tsx"
   ],
   ", {n} repeating": [
     "web/src/app/TemplateDialogs.tsx"
