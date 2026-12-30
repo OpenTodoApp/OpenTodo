@@ -17,10 +17,10 @@ import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType,
 import { lazy, preloadable } from '../lib/lazy'
 import type { User } from '../lib/types'
 import { useSpacePositionKeys } from './SpaceSwitch'
-import { openStartView, recordList } from './startView'
+import { launchRoute, openStartView, recordList } from './startView'
 import { describeRejected } from '../lib/sharing'
 import { useSyncStatus } from '../lib/sync'
-import { canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from './router'
+import { canonicalPath, navigate, offersQuickAdd, parseRoute, useRoute, type Route } from './router'
 import { useProjectViewMode } from '../lib/liveData'
 import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_COLLAPSED_REM, SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
@@ -271,7 +271,7 @@ function usePhoneDrawer(sidebarOpen: boolean) {
  * Android's Back on the app's first screen (android-back-opens-sidebar): a closed phone drawer opens,
  * with no history entry, so the shell still has nowhere to go back to and the next Back asks again;
  * with the drawer open (or a dialog, or the sidebar a column) the page declines and the app leaves,
- * closing the drawer behind it. True while the open drawer is the one Back opened.
+ * closing the drawer behind it and going to the start view, so the app comes back there. True while the open drawer is the one Back opened.
  */
 function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen: (open: boolean) => void): boolean {
   const [byBack, setByBack] = useState(false)
@@ -282,6 +282,8 @@ function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen:
     if (document.querySelector('[aria-modal="true"]')) return false
     if (now.current.closed) { setByBack(true); setSidebarOpen(true); return true }
     if (now.current.open) setSidebarOpen(false)
+    // The app leaves: it comes back on the start view, as a launch would (android-back-tab-start-over).
+    void launchRoute().then((path) => { if (path !== 'last') navigate(parseRoute(path), { replace: true }) }, () => {})
     return false
   }), [setSidebarOpen])
   return byBack && drawer.open
