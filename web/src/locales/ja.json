@@ -8040,6 +8040,9 @@
   "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {{title} に 1 を追加} other {{title} に # を追加}}",
   "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {{title} に 1 を追加} other {{title} に # {unit} を追加}}",
   "Needs a next action": "次のアクションが必要",
+  "Show in Anytime": "「いつでも」に表示",
+  "{name} is kept out of Anytime": "{name} は「いつでも」に表示されません",
+  "{name} is back in Anytime": "{name} を「いつでも」に再び表示します",
   "Nothing to do next.": "次にやることはありません。",
   "Open Projects": "プロジェクトを開く",
   "Project “{name}”: Doesn’t need a next action": "プロジェクト「{name}」：次のアクションは不要",
@@ -8952,7 +8955,14 @@
   "Swipe right after being in touch. Hold for more.": "連絡を取ったら右にスワイプ。長押しでその他の操作。",
   "A day in touch…": "連絡した日…",
   "No days in touch yet.": "連絡した日はまだありません。",
-  "Show in Anytime": "「いつでも」に表示",
-  "{name} is kept out of Anytime": "{name} は「いつでも」に表示されません",
-  "{name} is back in Anytime": "{name} を「いつでも」に再び表示します"
+  "Select people": "人を選択",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, other {#人をアーカイブしました}}",
+  "Same as circles|several people": "各自のサークルに合わせる",
+  "In People: the next person": "メンバー: 次の人",
+  "In People: the previous person": "メンバー: 前の人",
+  "In People: open the focused person's page": "メンバー: フォーカス中の人のページを開く",
+  "In People: you were in touch with the focused person today": "メンバー: フォーカス中の人と今日連絡した",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "全員: フォーカス中の人にチェックを付ける (Shift+↑ / ↓ 範囲を広げる, Ctrl+A 全員にチェック, . サークルを選ぶ, e アーカイブ, Esc 終了)",
+  "In Everyone: end the selection": "全員: 選択を終了",
+  "focused person": "フォーカス中の人"
 }

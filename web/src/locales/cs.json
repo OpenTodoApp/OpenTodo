@@ -3188,6 +3188,9 @@
   "Needs a connection": "Potřebuje připojení",
   "Needs a connection.": "Potřebuje připojení.",
   "Needs a next action": "Potřebuje další akci",
+  "Show in Anytime": "Zobrazit v Kdykoli",
+  "{name} is kept out of Anytime": "{name} se v Kdykoli nezobrazuje",
+  "{name} is back in Anytime": "{name} se v Kdykoli znovu zobrazuje",
   "Needs a subscription first.": "Nejdřív potřebuje předplatné.",
   "Needs at least three completed tasks with an estimate and tracked time; {n} so far.": "Potřebuje aspoň tři dokončené úkoly s odhadem a sledovaným časem; zatím {n}.",
   "Needs conversion": "Potřebuje převod",
@@ -8952,7 +8955,14 @@
   "Swipe right after being in touch. Hold for more.": "Po kontaktu přejeďte doprava. Podržením zobrazíte další možnosti.",
   "A day in touch…": "Den v kontaktu…",
   "No days in touch yet.": "Zatím žádné dny v kontaktu.",
-  "Show in Anytime": "Zobrazit v Kdykoli",
-  "{name} is kept out of Anytime": "{name} se v Kdykoli nezobrazuje",
-  "{name} is back in Anytime": "{name} se v Kdykoli znovu zobrazuje"
+  "Select people": "Vybrat lidi",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {Archivována # osoba} few {Archivovány # osoby} many {Archivováno # osoby} other {Archivováno # osob}}",
+  "Same as circles|several people": "Podle jejich kruhů",
+  "In People: the next person": "Lidé: další osoba",
+  "In People: the previous person": "Lidé: předchozí osoba",
+  "In People: open the focused person's page": "Lidé: otevřít stránku vybrané osoby",
+  "In People: you were in touch with the focused person today": "Lidé: dnes v kontaktu s vybranou osobou",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Všichni: zaškrtnout vybranou osobu (Shift+↑ / ↓ rozšíří, Ctrl+A zaškrtne všechny, . vybere kruh, e archivuje, Esc ukončí)",
+  "In Everyone: end the selection": "Všichni: ukončit výběr",
+  "focused person": "vybraná osoba"
 }

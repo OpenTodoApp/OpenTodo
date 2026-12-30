@@ -3332,6 +3332,9 @@
   "Needs a connection": "Kræver en forbindelse",
   "Needs a connection.": "Det kræver en forbindelse.",
   "Needs a next action": "Kræver en næste handling",
+  "Show in Anytime": "Vis i »Uden dato«",
+  "{name} is kept out of Anytime": "{name} holdes ude af »Uden dato«",
+  "{name} is back in Anytime": "{name} er tilbage i »Uden dato«",
   "Needs a subscription first.": "Først skal der tegnes et abonnement.",
   "Needs at least three completed tasks with an estimate and tracked time; {n} so far.": "Har brug for mindst tre udførte opgaver med et estimat og sporet tid; {n} indtil videre.",
   "Needs attention": "Har brug for opmærksomhed",
@@ -8952,7 +8955,14 @@
   "Swipe right after being in touch. Hold for more.": "Stryg til højre, når I har haft kontakt. Hold nede for mere.",
   "A day in touch…": "En dag i kontakt…",
   "No days in touch yet.": "Ingen dage i kontakt endnu.",
-  "Show in Anytime": "Vis i »Uden dato«",
-  "{name} is kept out of Anytime": "{name} holdes ude af »Uden dato«",
-  "{name} is back in Anytime": "{name} er tilbage i »Uden dato«"
+  "Select people": "Vælg personer",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# person arkiveret} other {# personer arkiveret}}",
+  "Same as circles|several people": "Som deres kredse",
+  "In People: the next person": "Personer: næste person",
+  "In People: the previous person": "Personer: forrige person",
+  "In People: open the focused person's page": "Personer: åbn den fokuserede persons side",
+  "In People: you were in touch with the focused person today": "Personer: du har været i kontakt med den fokuserede person i dag",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Alle: markér den fokuserede person (Shift+↑ / ↓ udvider, Ctrl+A markerer alle, . vælger en kreds, e arkiverer, Esc afslutter)",
+  "In Everyone: end the selection": "Alle: afslut valget",
+  "focused person": "fokuseret person"
 }

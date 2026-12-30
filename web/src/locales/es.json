@@ -8040,6 +8040,9 @@
   "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {Añadir uno a {title}} other {Añadir # a {title}}}",
   "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {Añadir uno a {title}} other {Añadir # {unit} a {title}}}",
   "Needs a next action": "Necesita una siguiente acción",
+  "Show in Anytime": "Mostrar en En cualquier momento",
+  "{name} is kept out of Anytime": "{name} queda fuera de En cualquier momento",
+  "{name} is back in Anytime": "{name} vuelve a estar en En cualquier momento",
   "Nothing to do next.": "Nada que hacer a continuación.",
   "Open Projects": "Abrir Proyectos",
   "Project “{name}”: Doesn’t need a next action": "Proyecto «{name}»: no necesita siguiente acción",
@@ -8952,7 +8955,14 @@
   "Swipe right after being in touch. Hold for more.": "Desliza a la derecha cuando hayáis hablado. Mantén pulsado para ver más.",
   "A day in touch…": "Un día en contacto…",
   "No days in touch yet.": "Aún no hay días en contacto.",
-  "Show in Anytime": "Mostrar en En cualquier momento",
-  "{name} is kept out of Anytime": "{name} queda fuera de En cualquier momento",
-  "{name} is back in Anytime": "{name} vuelve a estar en En cualquier momento"
+  "Select people": "Seleccionar personas",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# persona archivada} many {# personas archivadas} other {# personas archivadas}}",
+  "Same as circles|several people": "Como sus círculos",
+  "In People: the next person": "Personas: persona siguiente",
+  "In People: the previous person": "Personas: persona anterior",
+  "In People: open the focused person's page": "Personas: abrir la página de la persona enfocada",
+  "In People: you were in touch with the focused person today": "Personas: hoy estuviste en contacto con la persona enfocada",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Todos: marcar la persona enfocada (Shift+↑ / ↓ amplía, Ctrl+A marca todas, . elige un círculo, e archiva, Esc termina)",
+  "In Everyone: end the selection": "Todos: terminar la selección",
+  "focused person": "persona enfocada"
 }

@@ -3335,6 +3335,9 @@
   "Needs a connection": "需要連線",
   "Needs a connection.": "需要連線。",
   "Needs a next action": "需要下一個行動",
+  "Show in Anytime": "在「隨時」中顯示",
+  "{name} is kept out of Anytime": "{name} 不會出現在「隨時」中",
+  "{name} is back in Anytime": "{name} 重新出現在「隨時」中",
   "Needs a subscription first.": "需先訂閱。",
   "Needs at least three completed tasks with an estimate and tracked time; {n} so far.": "至少需要三個已完成的任務，且有預估與追蹤時間；目前有 {n} 個。",
   "Needs attention": "需要留意",
@@ -8952,7 +8955,14 @@
   "Swipe right after being in touch. Hold for more.": "聯絡後向右滑動。長按可查看更多。",
   "A day in touch…": "聯絡的日子…",
   "No days in touch yet.": "還沒有聯絡的日子。",
-  "Show in Anytime": "在「隨時」中顯示",
-  "{name} is kept out of Anytime": "{name} 不會出現在「隨時」中",
-  "{name} is back in Anytime": "{name} 重新出現在「隨時」中"
+  "Select people": "選取人員",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, other {已封存 # 人}}",
+  "Same as circles|several people": "依各自所在圈子",
+  "In People: the next person": "人員: 下一個人",
+  "In People: the previous person": "人員: 上一個人",
+  "In People: open the focused person's page": "人員: 開啟焦點人員的頁面",
+  "In People: you were in touch with the focused person today": "人員: 今天與焦點人員聯絡過",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "所有人: 勾選焦點人員 (Shift+↑ / ↓ 擴展, Ctrl+A 全部勾選, . 選擇圈子, e 封存, Esc 結束)",
+  "In Everyone: end the selection": "所有人: 結束選取",
+  "focused person": "焦點人員"
 }

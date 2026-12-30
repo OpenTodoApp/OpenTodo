@@ -11,7 +11,7 @@ order: 63
 
 <picture><source srcset="images/tab-bar-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/tab-bar-light.webp" alt="Settings, Layout, Tab bar on a phone: four rows, Today, Inbox, Calendar and a saved view, each with its icon, a menu and Reset under them; the tab bar at the bottom shows the same four places."></picture>
 
-On a phone or a touch tablet, **Settings → Appearance → Layout → Tab bar** lists the bar's four places. Pick another place in any of them: Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes or Habits, a saved view, or a project. Choosing a place that is already in the bar swaps the two. **Move up** and **Move down** in a place's menu change the order, and **Reset** brings back the default bar. The drawer then lists what the bar does not hold. The choice follows your account to every device, and the iPhone and Android apps draw the same bar.
+On a phone or a touch tablet, **Settings → Appearance → Layout → Tab bar** lists the bar's four places. Pick another place in any of them: Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes, Habits or [People](people.md), a saved view, or a project. Choosing a place that is already in the bar swaps the two. **Move up** and **Move down** in a place's menu change the order, and **Reset** brings back the default bar. The drawer then lists what the bar does not hold. The choice follows your account to every device, and the iPhone and Android apps draw the same bar.
 
 If a place goes away (a view is deleted, a project archived or a feature turned off), the bar shows the first of Inbox, Today, Upcoming and Projects it lacks until you choose again. Holding **Inbox** or **Today** still adds a task or shows the next one, wherever they sit.
 

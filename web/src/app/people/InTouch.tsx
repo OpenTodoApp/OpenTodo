@@ -13,7 +13,7 @@ import { DayDialog, EarlierItems, PauseDialog, run } from './touchDialogs'
 import { dateLabel, diedWords, everyWords, rhythmsWith } from './words'
 
 /** How often to hear from them: as their circles, or a rhythm of their own; and a pause of it. */
-function Rhythm({ person, circles, today }: { person: Person; circles: readonly Circle[]; today: string }) {
+export function Rhythm({ person, circles, today }: { person: Person; circles: readonly Circle[]; today: string }) {
   const [pausing, setPausing] = useState(false)
   const theirs = circlesEvery(person, circles)
   const every = everyOf(person, circles)
