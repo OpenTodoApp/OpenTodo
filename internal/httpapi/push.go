@@ -64,6 +64,9 @@ func (s *Server) handlePushTest(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if sub == nil && s.testApple(w, r, uid, in.DeviceID) {
+		return
+	}
 	if sub == nil {
 		writeJSON(w, http.StatusOK, map[string]any{"outcome": "no_subscription", "subscription": nil})
 		return

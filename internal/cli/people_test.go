@@ -212,9 +212,10 @@ func TestPeopleTouch(t *testing.T) {
 		t.Fatalf("circles = %q", got)
 	}
 	h.mustRun("people", "heard", "Mum", "--on", "2020-01-01")
+	h.mustRun("people", "heard", "Mum", "--on", "2019-12-01", "--how", "call", "--about", "The garden")
 	h.mustRun("people", "edit", id, "--date", "", "--circle", "Home")
 	show := h.mustRun("people", "show", "Mum")
-	for _, want := range []string{"circles: Home\n", "heard from: 2020-01-01, every 10 days", "Birthday  ", "A book"} {
+	for _, want := range []string{"circles: Home\n", "heard from: 2020-01-01, every 10 days", "Birthday  ", "A book", "\nHistory\n  2020-01-01\n  2019-12-01  phone call  The garden\n"} {
 		if !strings.Contains(show, want) {
 			t.Errorf("show lacks %q: %q", want, show)
 		}
@@ -249,7 +250,7 @@ func TestPeopleTouch(t *testing.T) {
 	if err := json.Unmarshal([]byte(h.mustRun("people", "due", "--json")), &due); err != nil || due.Hear == nil || len(due.Hear) != 0 {
 		t.Fatalf("due after heard = %+v, %v", due, err)
 	}
-	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}, {"people", "pause", "Mum", "--until", "2020-01-01"}, {"people", "pause", "Mum", "--until", "0"}, {"people", "edit", id, "--every", "often"}, {"people", "edit", id, "--died", "once"}} {
+	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}, {"people", "heard", "Mum", "--how", "fax"}, {"people", "heard", "Mum", "--about", "a\nb"}, {"people", "pause", "Mum", "--until", "2020-01-01"}, {"people", "pause", "Mum", "--until", "0"}, {"people", "edit", id, "--every", "often"}, {"people", "edit", id, "--died", "once"}} {
 		if code, _, _ := h.run(args...); code != ExitUsage {
 			t.Errorf("%v: exit %d", args, code)
 		}

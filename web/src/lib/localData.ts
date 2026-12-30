@@ -33,7 +33,7 @@ import { outsideNames } from './people'
 import { dropKept } from './subtasks'
 import { dbReader, hasOwnDate, readSource, type OffsetKind } from './reminderSource'
 import type {
-  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, PersonTie, Circle, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, PersonTie, PersonTouch, Circle, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -430,6 +430,11 @@ export function usePersonLinkRows(on = true): PersonLink[] | undefined {
 /** Every tie between two people on the device, deleted ones too (OpenSpec change people-orbit); undefined until read, or while `on` is false. */
 export function usePersonTieRows(on = true): PersonTie[] | undefined {
   return useLiveQuery(async () => (on ? db.personTies.toArray() : undefined), [on])
+}
+
+/** Every day in touch with a person, or without one with anybody, deleted ones too (OpenSpec change people-history); undefined until read. */
+export function usePersonTouchRows(person?: string): PersonTouch[] | undefined {
+  return useLiveQuery(() => (person ? db.personTouches.where('person_id').equals(person) : db.personTouches).toArray(), [person])
 }
 
 /** Every circle on the device, deleted ones too (OpenSpec change people-in-touch); undefined until read, or while `on` is false. */

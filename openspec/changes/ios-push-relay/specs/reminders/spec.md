@@ -64,6 +64,10 @@ Registrations are device state, not task data: they are not ops and are never sy
 - **WHEN** a device reports its schedule and its handle expires in 5 days
 - **THEN** the answer says `renew`, and the web app renews with a fresh token from the shell
 
+#### Scenario: Renewal without the due token
+- **WHEN** the web app renews and leaves out `dueToken`, which the shell handed over only once
+- **THEN** the server keeps the due token it knows for that device and session, and answers 404 without asking the relay when it has none
+
 #### Scenario: Gone
 - **WHEN** the relay answers `gone` for a device
 - **THEN** the server deletes that registration, and the device re-registers at its next run if delivery is still on

@@ -13,6 +13,7 @@ func TestAppleDeviceMigration(t *testing.T) {
 	db := openTest(t)
 	for range 2 {
 		rerunMigration(t, db, "0077_apple_devices.sql")
+		rerunMigration(t, db, "0093_apple_device_wakes.sql")
 	}
 	row := `INSERT INTO apple_devices(id,user_id,session_hash,device_id,handle,handle_expires_at,wake_key,due_token_hash,created_at,updated_at)
 		VALUES(?,?,?,?,'h1.x',1,'k',?,1,1)`
