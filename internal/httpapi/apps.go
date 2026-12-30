@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 
+	"github.com/OpenTodoApp/opentodo/internal/mcpoauth"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -58,7 +60,7 @@ func (s *Server) listApps(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) putOwnApp(w http.ResponseWriter, r *http.Request) {
-	tok, ok := s.appToken(w, r)
+	owner, ok := s.appOwner(w, r)
 	if !ok {
 		return
 	}
@@ -67,30 +69,41 @@ func (s *Server) putOwnApp(w http.ResponseWriter, r *http.Request) {
 		badBody(w, err)
 		return
 	}
-	list, ok := s.changeApps(w, r, func(list []opsync.App) ([]opsync.App, error) { return opsync.PutApp(list, in.App, in.URL, tok) })
+	list, ok := s.changeApps(w, r, func(list []opsync.App) ([]opsync.App, error) { return opsync.PutApp(list, in.App, in.URL, owner) })
 	if ok {
 		writeJSON(w, http.StatusOK, s.appViews(list))
 	}
 }
 
 func (s *Server) deleteOwnApp(w http.ResponseWriter, r *http.Request) {
-	tok, ok := s.appToken(w, r)
+	owner, ok := s.appOwner(w, r)
 	if !ok {
 		return
 	}
-	if _, ok := s.changeApps(w, r, func(list []opsync.App) ([]opsync.App, error) { return opsync.DropApp(list, tok), nil }); ok {
+	if _, ok := s.changeApps(w, r, func(list []opsync.App) ([]opsync.App, error) { return opsync.DropApp(list, owner), nil }); ok {
 		w.WriteHeader(http.StatusNoContent)
 	}
 }
 
-// appToken is the id of the calling token: an entry belongs to one, so a
-// browser session is refused (a person edits the list in Settings).
-func (s *Server) appToken(w http.ResponseWriter, r *http.Request) (string, bool) {
-	if t := tokenFrom(r.Context()); t.ID != "" {
+// appOwner is whom the caller's entry belongs to: the calling token, or for a
+// signed-in device its grant, because its access token is replaced every hour
+// (device-sign-in D4). A browser session is refused (a person edits the list in
+// Settings).
+func (s *Server) appOwner(w http.ResponseWriter, r *http.Request) (string, bool) {
+	t := tokenFrom(r.Context())
+	if t.ID == "" {
+		writeError(w, http.StatusForbidden, "token_required", "an app adds itself with its API token; in the browser use Settings → Integrations → Your apps")
+		return "", false
+	}
+	g, err := s.mcpOAuth.DeviceGrantByToken(r.Context(), t.ID)
+	if errors.Is(err, mcpoauth.ErrNotFound) {
 		return t.ID, true
 	}
-	writeError(w, http.StatusForbidden, "token_required", "an app adds itself with its API token; in the browser use Settings → Integrations → Your apps")
-	return "", false
+	if err != nil {
+		s.internal(w, err)
+		return "", false
+	}
+	return g.ID, true
 }
 
 // changeApps writes what change makes of the caller's list, when it differs.
@@ -125,23 +138,67 @@ func (s *Server) appsOps(v string) []opsync.Op {
 	return fieldOps("user_prefs", "me", map[string]json.RawMessage{"apps": mustJSON(v)}, s.opTS())
 }
 
-// dropAppOfToken takes the app of a revoked token off its person's list. The
-// token is already gone, so a failure is logged and the person can remove the
-// app in Settings.
-func (s *Server) dropAppOfToken(ctx context.Context, uid, tokenID string) {
+// dropAppOf takes the app of owner, a revoked token or the grant of an ended
+// device, off its person's list. The owner is already gone, so a failure is
+// logged and the person can remove the app in Settings.
+func (s *Server) dropAppOf(ctx context.Context, uid, owner string) {
 	s.appsMu.Lock()
 	defer s.appsMu.Unlock()
 	old, err := s.appsOf(ctx, uid)
 	if err != nil {
-		s.log.Warn("apps of a revoked token", "err", err)
+		s.log.Warn("apps: dropping an entry", "err", err)
 		return
 	}
 	list := opsync.ParseApps(old)
-	left := opsync.DropApp(list, tokenID)
+	left := opsync.DropApp(list, owner)
 	if len(left) == len(list) {
 		return
 	}
 	if _, err := s.applyAs(ctx, uid, serverDevice, s.appsOps(opsync.AppsString(left))); err != nil {
-		s.log.Warn("apps of a revoked token", "err", err)
+		s.log.Warn("apps: dropping an entry", "err", err)
+	}
+}
+
+// endingDevices runs end, which ends signed-in devices of uid, all of them or
+// the expired ones, and then takes the apps of those that are gone off the
+// person's list (device-sign-in D4). Reading the devices never keeps end from
+// running. For a deactivation, which freezes the list, dropEndedApps does it
+// afterwards.
+func (s *Server) endingDevices(ctx context.Context, uid string, end func() error) error {
+	grants, err := s.mcpOAuth.DeviceGrantIDs(ctx, uid)
+	if err != nil {
+		s.log.Warn("apps: reading the devices about to end", "err", err)
+	}
+	if err := end(); err != nil {
+		return err
+	}
+	if len(grants) == 0 {
+		return nil
+	}
+	left, err := s.mcpOAuth.DeviceGrantIDs(ctx, uid)
+	if err != nil {
+		s.log.Warn("apps: reading the devices left", "err", err)
+	}
+	for _, id := range grants {
+		if !slices.Contains(left, id) {
+			s.dropAppOf(ctx, uid, id)
+		}
+	}
+	return nil
+}
+
+// dropEndedApps takes every app that added itself off the list of a person
+// whose account is active again: the deactivation ended the tokens and the
+// devices those apps used, and froze the account's data, the list included.
+func (s *Server) dropEndedApps(ctx context.Context, uid string) {
+	list, err := s.appsOf(ctx, uid)
+	if err != nil {
+		s.log.Warn("apps: reading the list of a reactivated account", "err", err)
+		return
+	}
+	for _, a := range opsync.ParseApps(list) {
+		if a.By != "" {
+			s.dropAppOf(ctx, uid, a.By)
+		}
 	}
 }

@@ -25,8 +25,9 @@ const (
 )
 
 // corsExcluded are the sign-in flows under /api/v1/: they set the session
-// cookie or exchange a code for a token, and stay same-origin.
-var corsExcluded = []func(string) bool{prefix("/api/v1/auth"), prefix("/api/v1/app"), prefix("/api/v1/demo")}
+// cookie or exchange a code for a token, and stay same-origin. A device calls
+// its routes from a program of its own (device-sign-in D1).
+var corsExcluded = []func(string) bool{prefix("/api/v1/auth"), prefix("/api/v1/app"), prefix("/api/v1/device"), prefix("/api/v1/demo")}
 
 // corsPath reports whether CORS applies to a request path.
 func corsPath(p string) bool {
