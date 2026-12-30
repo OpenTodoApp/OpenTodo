@@ -65,6 +65,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      go: ${{ steps.filter.outputs.go }}
       docs: ${{ steps.filter.outputs.docs }}
       mobile: ${{ steps.filter.outputs.mobile }}
       ui: ${{ steps.filter.outputs.ui }}
@@ -137,7 +138,7 @@ jobs:
           fi
           if [ "$EVENT" != "pull_request" ]; then
             echo "full=true" >> "$GITHUB_OUTPUT"
-            for k in code docs mobile ui layout a11y extension obsidian skill ios; do echo "$k=true" >> "$GITHUB_OUTPUT"; done
+            for k in code go docs mobile ui layout a11y extension obsidian skill ios; do echo "$k=true" >> "$GITHUB_OUTPUT"; done
             exit 0
           fi
           echo "full=false" >> "$GITHUB_OUTPUT"
@@ -288,8 +289,29 @@ jobs:
       - run: npm run test:perf
         working-directory: web
 
+  # Beside the server job, which it only made longer (ci-shorter-pr D2); no web build: the
+  # embed compiles with internal/web/dist/.gitkeep.
+  go-checks:
+    name: Go checks (vet, staticcheck, govulncheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.go == 'true' && needs.changes.outputs.light == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - run: go vet ./...
+      - name: staticcheck (version pinned in the Makefile)
+        run: make staticcheck
+      # Fails on vulnerabilities the code can reach (OpenSpec release-hygiene).
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
   server:
-    name: Server (vet, test, build)
+    name: Server (test, build)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: [changes, web-build]
@@ -325,12 +347,6 @@ jobs:
         run: |
           want=$(sed -n 's/^toolchain //p' go.mod)
           go version | grep -q " $want " || { go version; echo "expected the go.mod toolchain $want"; exit 1; }
-      - run: go vet ./...
-      - name: staticcheck (version pinned in the Makefile)
-        run: make staticcheck
-      # Fails on vulnerabilities the code can reach (OpenSpec release-hygiene).
-      - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - run: go test ./...
       # Shows whether the Multipath TCP check ran or skipped on this runner's kernel.
       - name: Multipath TCP is off (CVE-2026-98432)
@@ -600,12 +616,34 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    outputs:
+      stories: ${{ steps.affected.outputs.stories }}
+      shards: ${{ steps.affected.outputs.shards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm run build-storybook
+      - run: npm run build-storybook -- --stats-json storybook-static
         working-directory: web
+      # A pull request compares the stories it can change, every other run all of them
+      # (ci-shorter-pr D1). The checkout of a pull request is its merge commit, so HEAD^1 is
+      # the base. The checkout belongs to the runner's user, not the container's root.
+      - name: Stories to compare
+        id: affected
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD > changed.txt
+            node scripts/ui-check/affected.mjs web/storybook-static < changed.txt > affected.txt
+            cat affected.txt >> "$GITHUB_OUTPUT"
+          else
+            echo "stories=all" >> "$GITHUB_OUTPUT"
+            echo "shards=[1,2,3]" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: storybook-static
@@ -644,7 +682,7 @@ jobs:
         run: node scripts/ui-check/motion.mjs
 
   ui-visual:
-    name: UI check (visual regression ${{ matrix.shard }}/3)
+    name: UI check (visual regression ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changes, ui-storybook]
@@ -652,7 +690,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        # Fewer parts for fewer stories: ui-storybook counts them.
+        shard: ${{ fromJSON(needs.ui-storybook.outputs.shards) }}
     # The same image `make ui-baselines` uses, so screenshots match the baselines
     # pixel for pixel. The baselines come from the ui-baselines branch, with this pull
     # request's new or changed ones in web/src/ui/__screenshots__ laid over them
@@ -672,10 +711,13 @@ jobs:
       - name: Visual regression
         working-directory: scripts/ui-check
         env:
-          SHARD: ${{ matrix.shard }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          STORIES: ${{ needs.ui-storybook.outputs.stories }}
         # Every core (ci-speed): Playwright's default is half of them, and the screenshots are
         # CPU-bound; the same 346 stories took 2.9 min with 2 workers and 2.1 min with 4.
-        run: NODE_PATH=$(npm root -g) playwright test -c playwright.config.ts --shard="$SHARD/3" --workers=100%
+        run: |
+          [ "$STORIES" = all ] || export ONLY="$STORIES"
+          NODE_PATH=$(npm root -g) playwright test -c playwright.config.ts --shard="$SHARD" --workers=100%
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
@@ -1351,7 +1393,7 @@ jobs:
   result:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.base != '' && !inputs.whole && 'Heavy jobs result' || 'CI result' }}
     if: ${{ always() }}
-    needs: [changes, web-build, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, ios, skill, checks, image]
+    needs: [changes, web-build, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, ios, skill, checks, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1371,7 +1413,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result]
+    needs: [changes, web-build, web-sign, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result]
     permissions:
       contents: read
       packages: write
@@ -1448,7 +1490,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result, docker]
+    needs: [changes, web-build, web-sign, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result, docker]
     permissions:
       contents: write
       id-token: write # build provenance (Sigstore)

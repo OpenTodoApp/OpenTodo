@@ -386,6 +386,18 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   for (const id of ['cli', 'site-bundle']) assert.doesNotMatch(jobs[id].match(/^ {4}if: .*$/m)[0], /merge_group|github\.event_name == /, `${id} is skipped on no other event`)
 })
 
+// ci-shorter-pr: a pull request compares the stories it can change; every other run all of them.
+test('the visual comparison leaves stories out only on a pull request, and the static Go checks run beside the server', () => {
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  assert.match(jobs['ui-storybook'], /if \[ "\$EVENT" = pull_request \]; then[\s\S]*?affected\.mjs web\/storybook-static < changed\.txt[\s\S]*?else\n\s+echo "stories=all" >> "\$GITHUB_OUTPUT"\n\s+echo "shards=\[1,2,3\]" >> "\$GITHUB_OUTPUT"/)
+  assert.match(jobs['ui-visual'], /\[ "\$STORIES" = all \] \|\| export ONLY="\$STORIES"/)
+  for (const step of ['go vet ./...', 'make staticcheck', 'govulncheck@']) {
+    assert.ok(jobs['go-checks'].includes(step), `go-checks runs ${step}`)
+    assert.ok(!jobs.server.includes(step), `the server job does not wait for ${step}`)
+  }
+  for (const [file, want] of [['internal/sync/ops.go', 'true'], ['go.mod', 'true'], ['Makefile', 'true'], ['.github/workflows/ci.yml', 'true'], ['web/src/app/App.tsx', 'false'], ['docs/api.md', 'false']]) assert.equal(changes([file]).go, want, file)
+})
+
 // ci-less-waste: a run by hand with a base runs only what the pull request left out.
 test('a run by hand with a base runs only the heavy jobs and never reports as the required check', () => {
   const jobs = jobsOf(read('.github/workflows/ci.yml'))
@@ -393,7 +405,7 @@ test('a run by hand with a base runs only the heavy jobs and never reports as th
   assert.match(jobs.changes, new RegExp(String.raw`^ {6}light: \$\{\{ ${byHand} \}\}$`, 'm'), 'every other event runs the light jobs')
   assert.match(jobs.checks, new RegExp(String.raw`^ {4}if: \$\{\{ ${byHand} \}\}$`, 'm'))
   const light = Object.keys(jobs).filter((id) => / && needs\.changes\.outputs\.light == 'true'/.test(jobs[id].match(/^ {4}if: .*$/m)?.[0] ?? ''))
-  assert.deepEqual(light.sort(), ['docs-site', 'extension', 'image', 'obsidian', 'server', 'skill', 'ui-visual', 'web', 'web-scale'], 'the jobs a pull request already runs')
+  assert.deepEqual(light.sort(), ['docs-site', 'extension', 'go-checks', 'image', 'obsidian', 'server', 'skill', 'ui-visual', 'web', 'web-scale'], 'the jobs a pull request already runs')
   assert.match(jobs.result, /^ {4}name: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.base != '' && !inputs\.whole && 'Heavy jobs result' \|\| 'CI result' \}\}$/m, 'a run without the tests must not satisfy the required "CI result"')
   assert.match(read('.github/workflows/ui-baselines.yml'), /gh workflow run ci\.yml --ref "\$BRANCH" -f base=main -f whole=true$/m, 'the fold has no pull request run, so it needs the whole tier')
 })

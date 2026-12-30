@@ -15,7 +15,7 @@
 # one browser layout and end-to-end job, `a11y` the accessibility gate on real screens,
 # `extension`, `obsidian` and `skill` their packages;
 # every one of them is true when the workflow or this filter changes.
-# A visual baseline alone is no code: it turns on only the `ui` checks (ci-less-waste D2).
+# `go` gates the static checks of the Go code (ci-shorter-pr D2). A visual baseline alone is no code: it turns on only the `ui` checks (ci-less-waste D2).
 # Cases: scripts/repo-checks.test.mjs.
 set -eu
 files=$(cat)
@@ -48,6 +48,7 @@ skill=$(match 'skills/|Makefile$')
 # The TestFlight job's archive script is checked by the iOS job (ios-distribution D9).
 ios=$(match 'mobile/ios/|scripts/release/ios-testflight\.sh$')
 echo "code=$code"
+echo "go=$(match '.*\.go$|(.*/)?go\.(mod|sum|work)$|Makefile$')"
 echo "docs=$docs"
 echo "mobile=$mobile"
 echo "ui=$ui"
