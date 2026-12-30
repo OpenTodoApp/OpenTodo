@@ -30,7 +30,7 @@ Owner decisions of 2026-11-25 in design.md. Sections 1 to 3 and 6.1 to 6.3 are t
 
 ## 4. Writers (writer release)
 
-- [ ] 4.1 Turn on `WRITE_V2` and `e2ee.WriterRelease`: `prepareOutgoing` seals `v2` with each op's timestamp, again after a `clock_skew` re-stamp; the Obsidian plugin and `ot vault` seal with the op's timestamp; verify `npm test -- e2ee e2eeRollback` in web/ (flip the reader-release assertions), the Obsidian tests and `go test ./internal/vault ./internal/e2ee/...`
+- [x] 4.1 Turn on `WRITE_V2` and `e2ee.WriterRelease`: `prepareOutgoing` seals `v2` with each op's timestamp, again after a `clock_skew` re-stamp; the Obsidian plugin and `ot vault` seal with the op's timestamp; verify `npm test -- e2ee e2eeRollback` in web/ (flip the reader-release assertions), the Obsidian tests and `go test ./internal/vault ./internal/e2ee/...`
 - [x] 4.2 `ot mcp --decrypt`, `ot notes` and the other REST writers seal with `max(now, currentTs + 1)` and retry once on `stale_ciphertext`; verify `go test ./internal/cli -run 'TestMCPDecryptRetriesStale|TestNotesRetriesStale'`
 - [x] 4.3 Every `ApplyStrict` caller that writes a content field either keeps the envelope's stamp or writes no envelope again; verify `go test ./internal/... -run TestNoServerPathReplaysEnvelope`
 - [x] 4.4 Bind the key record's version and a counter of the devices to the account key (the seal, a MAC under the account key, checked by a device that holds the key and by `ot` after unwrapping), so that a relabelled older record is noticed too (design D9); verify `npm test -- e2eeRollback crypto` and `go test ./internal/e2ee/... ./internal/cli ./internal/httpapi -run 'Seal|KeyRecord'`
@@ -40,13 +40,13 @@ Owner decisions of 2026-11-25 in design.md. Sections 1 to 3 and 6.1 to 6.3 are t
 
 ## 5. Migration and compatibility (writer release)
 
-- [ ] 5.1 Catch-up `format: 2` re-seals values held as `v1`, resumable and idempotent; then `v1` is refused over any held value; verify `npm test -- e2eeMigration e2eeRollback` in web/ ("re-seals v1 once", "a second device writes nothing", "v1 refused after the re-seal")
-- [ ] 5.2 Server refuses `v1` writes for encrypted accounts (409 `ciphertext_outdated`), imports that overwrite with an own export's `v1` values included, `MinClientVersion` and `CLIENT_VERSION` 2; verify `go test ./internal/httpapi -run TestCiphertextOutdated` and `go test ./internal/sync -run TestV1RefusedForEncryptedAccount`
-- [ ] 5.3 Op volume of the re-seal on 500 tasks within the existing budget; verify `npm test -- e2eeMigration.perf` in web/
+- [x] 5.1 Catch-up `format: 2` re-seals values held as `v1`, resumable and idempotent; then `v1` is refused over any held value; verify `npm test -- e2eeMigration e2eeRollback` in web/ ("re-seals v1 once", "a second device writes nothing", "v1 refused after the re-seal")
+- [x] 5.2 Server refuses `v1` writes for encrypted accounts (409 `ciphertext_outdated`), imports that overwrite with an own export's `v1` values included, `MinClientVersion` and `CLIENT_VERSION` 2; verify `go test ./internal/httpapi -run TestCiphertextOutdated` and `go test ./internal/sync -run TestV1RefusedForEncryptedAccount`
+- [x] 5.3 Op volume of the re-seal on 500 tasks within the existing budget; verify `npm test -- e2eeMigration.perf` in web/
 
 ## 6. Docs and checks
 
 - [x] 6.1 Reader release: `docs/e2ee.md` (the `v2` format, what devices refuse), `docs/security/threat-model.md`, `docs/security/limits.md`, `docs/api.md` (`stale_ciphertext`, `clock_skew`), changelog `changelog.d/Security/e2ee-rollback.md`; verify `make docs` and `make docs-check`
-- [ ] 6.2 Writer release: threat model moves Rollback to Defended with the remaining limits, `docs/cli.md`, `docs/api.md` (`ciphertext_outdated`), a second changelog fragment; verify `make docs-check`
+- [x] 6.2 Writer release: threat model moves Rollback to Defended with the remaining limits, `docs/cli.md`, `docs/api.md` (`ciphertext_outdated`), a second changelog fragment; verify `make docs-check`
 - [x] 6.3 Older readers meeting `v2`: the web app marks an unknown version undecryptable and never writes it back (`decryptIncoming` keeps the envelope as `raw`), `ot vault` and the plugin's vault mark it undecryptable (`view.text`, `openAll`); verify `npm test -- e2ee` and `go test ./internal/vault`
 - [ ] 6.4 Archive the change with the writer release; `make check`, `openspec validate --all --strict`

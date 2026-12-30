@@ -604,6 +604,8 @@ ot mcp --decrypt                           # the bridge, decrypting on this mach
 
 The note tools work through the bridge too: `create_note`, `update_note` and `append_to_note` have their text sealed here (an append for the field of the append id the bridge chooses), `list_notes`, `get_note` and the `opentodo://notes` resources come back decrypted, and the bridge answers `search_notes` itself: it reads the notes with `list_notes`, decrypts them and matches the query on your machine, so the server never receives it. `note_to_task` is refused with a pointer to `ot notes to-task`, which seals the note again for the new task.
 
+`ot` seals what it writes as `v2`, bound to the timestamp of its change ([how it works](e2ee.md#how-it-works)). A server answers an older `ot`'s `v1` writes on an encrypted account with `ciphertext_outdated` (exit 1): update `ot`.
+
 `ot mcp --decrypt` refuses to start, without prompting, when no key is stored or the stored one is out of date (`stale`: the passphrase or key changed on another device); run `ot encryption unlock` again. Custom field text and task origins are not encrypted by the bridge: the server refuses them for an encrypted account.
 
 ## Markdown vault

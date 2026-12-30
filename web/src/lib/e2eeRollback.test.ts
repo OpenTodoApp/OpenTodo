@@ -58,13 +58,13 @@ vi.mock('./api', () => ({
 
 import { encryptValue, encryptValueV2, isEnvelope, ITERATION_LIMITS, PREFIX_V1, PREFIX_V2, stampOf } from './crypto'
 import { openKeyRecordSeal, sealKeyRecord } from './recordSeal'
-import { db, useDatabase } from './db'
+import { db, getMeta, setMeta, useDatabase } from './db'
 import {
   cachedRecord, changePassphrase, clearOlderVersions, currentKey, decryptChanges, displayValue, enableEncryption, encryptionSnapshot, loadEncryptionState, lock,
   MAX_OLDER_VERSIONS, olderCount, olderVersionItems, olderVersions, recordOlderVersions, recordSeals, refreshFromServer, resetPassphrase, restoreKeyRecord, reuploadKeyRecord, unlock, UNDECRYPTABLE,
 } from './e2ee'
 import { WRITE_V2 } from './e2eeEnvelope'
-import { decryptIncoming, olderVersion, prepareOutgoing } from './e2eeSync'
+import { catchUpEncryption, decryptIncoming, olderVersion, prepareOutgoing } from './e2eeSync'
 import { mutate, resetDeviceId } from './ops'
 import { syncNow, syncSnapshot } from './sync'
 import { nextMillisecond } from '../test/clock'
@@ -289,6 +289,76 @@ describe('rollback of a content value (D4)', () => {
     const [out] = await prepareOutgoing([{ id: 'u', entity: 'task', entityId: 't1', field: 'title', value: 'Plain', ts, device: 'A' }])
     expect(String(out.value).startsWith(PREFIX_V2)).toBe(true)
     expect(stampOf(String(out.value))).toBe(ts)
+  })
+})
+
+describe('values held as v1 move to v2 (D5)', () => {
+  /** Device A holds a title and a description an older writer sealed as v1, as before the writer release. */
+  async function heldAsV1() {
+    const key = await account()
+    const t0 = Date.now() + 10_000
+    // A task an older app created (as before the writer release), and a note on device A's task.
+    for (const [f, v] of [['title', 'From an older app'], ['project_id', null], ['position', 2], ['created_at', 1]] as const) {
+      const value = typeof v === 'string' ? await encryptValue(key, 'task', 't2', f, v) : v
+      server.log.push({ id: `old-t2-${f}`, entity: 'task', entityId: 't2', field: f, value, ts: t0, device: 'old', seq: ++server.seq })
+    }
+    serve('description', await encryptValue(key, 'task', 't1', 'description', 'Its note'), t0, 'old')
+    // The job last ran before the writer release.
+    await setMeta('e2ee.coveredFormat', 1)
+    return { key, t0 }
+  }
+  const sentContent = (from: number) => server.calls.slice(from).flat().filter((o) => o.field === 'title' || o.field === 'description')
+
+  it('re-seals v1 once', async () => {
+    await heldAsV1()
+    const mark = server.calls.length
+    await syncNow() // pulls the v1 values, then queues the re-seal
+    await syncNow() // uploads it
+    const sent = sentContent(mark)
+    expect(sent.map((o) => o.field).sort()).toEqual(['description', 'title'])
+    expect(sent.every((o) => String(o.value).startsWith(PREFIX_V2) && stampOf(String(o.value)) === o.ts)).toBe(true)
+    const row = (await db.tasks.get('t1'))!
+    const t2 = (await db.tasks.get('t2'))!
+    expect([row.description, row._e2ee?.v2?.description, t2.title, t2._e2ee?.v2?.title]).toEqual(['Its note', true, 'From an older app', true])
+    expect(await getMeta('e2ee.coveredFormat', 1)).toBe(2)
+    // Idempotent: nothing more is written.
+    const after = server.calls.length
+    await syncNow()
+    await syncNow()
+    expect(sentContent(after)).toEqual([])
+    expect(await catchUpEncryption()).toBe(false)
+  })
+
+  it('a second device writes nothing', async () => {
+    await heldAsV1()
+    await syncNow()
+    await syncNow()
+    await on('B')
+    await unlock(PASS, 'passphrase')
+    const mark = server.calls.length
+    await syncNow()
+    await syncNow()
+    expect((await db.tasks.get('t2'))?.title).toBe('From an older app')
+    expect(sentContent(mark)).toEqual([])
+    expect(await getMeta('e2ee.coveredFormat', 1)).toBe(2)
+  })
+
+  it('v1 refused after the re-seal', async () => {
+    const { key, t0 } = await heldAsV1()
+    // A value sealed for another task: it cannot be opened, so it stays as served.
+    serve('location', await encryptValue(key, 'task', 't9', 'location', 'Elsewhere'), t0, 'old')
+    await syncNow()
+    await syncNow()
+    expect((await db.tasks.get('t1'))?._e2ee?.raw?.location).toBeTruthy()
+    const v1 = async (id: string): Promise<Op> => ({ id, entity: 'task', entityId: 't1', field: 'location', value: await encryptValue(key, 'task', 't1', 'location', 'Older'), ts: t0 + 5000, device: 'W' })
+    // Re-sealed: v1 is refused over any value the device holds…
+    expect((await decryptIncoming([await v1('after')])).refused.map((r) => r.op)).toEqual(['after'])
+    // …and still applies to a field it never held.
+    const fresh: Op = { id: 'fresh', entity: 'task', entityId: 't5', field: 'title', value: await encryptValue(key, 'task', 't5', 'title', 'New'), ts: t0 + 5000, device: 'W' }
+    expect((await decryptIncoming([fresh])).ops.map((o) => o.id)).toEqual(['fresh'])
+    // Before the re-seal finished, only a value held as v2 refused it.
+    await setMeta('e2ee.coveredFormat', 1)
+    expect((await decryptIncoming([await v1('before')])).ops.map((o) => o.id)).toEqual(['before'])
   })
 })
 
