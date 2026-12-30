@@ -11,5 +11,5 @@
 
 ## 3. Records
 
-- [ ] 3.1 Decision in `docs/design-decisions.md`, changelog fragment `changelog.d/Added/native-day-picker.md`
+- [x] 3.1 Decision in `docs/design-decisions.md`, changelog fragment `changelog.d/Added/native-day-picker.md`
 - [ ] 3.2 Android follow-up (named in the pull request)
