@@ -5,7 +5,7 @@ Some tasks wait for the owner's items in the proposal: 6.2 (items 1 to 4), 7.4 (
 ## 1. Protocol and fixtures
 
 - [x] 1.1 Write the protocol (handle layout with the key id in the AAD, signature string, payloads, error codes, limits) as `internal/pushrelay/PROTOCOL.md`. Verify: `go test ./internal/pushrelay -run TestProtocolDoc` (the routes, codes and limits in the document equal the code's).
-- [ ] 1.2 Add the `apple-push` methods and capability to `OpenTodoShell` in `web/src/lib/shell.ts`, and their request, state and error shapes to the shared bridge fixtures. Verify: `npm test` in `web/` (the fixture test).
+- [x] 1.2 Add the `apple-push` methods and capability to `OpenTodoShell` in `web/src/lib/shell.ts`, and their request, state and error shapes to the shared bridge fixtures. Verify: `npm test` in `web/` (the fixture test).
 
 ## 2. The relay
 
@@ -28,8 +28,8 @@ Some tasks wait for the owner's items in the proposal: 6.2 (items 1 to 4), 7.4 (
 
 ## 4. The web app
 
-- [ ] 4.1 `web/src/lib/applePush.ts` (lazy): enable, report the schedule after every hand-over, renew on `renew` or `tokenChanged`, re-register on 404, and disable on off, sign-out, lock and server change. Verify: `npm test` (each path), `npm run build`, `make bundle-budget`.
-- [ ] 4.2 The iPhone row in `ShellNotifications` and the owner row in Settings → Notifications (the switch, with the address under it while on), with translations. Verify: `npm test` (each state; the Android row's iPhone scenario), `make i18n-check`, the Settings stories.
+- [x] 4.1 `web/src/lib/applePush.ts` (lazy): enable, report the schedule after every hand-over, renew on `renew` or `tokenChanged`, re-register on 404, and disable on off, sign-out, lock and server change. Verify: `npm test` (each path), `npm run build`, `make bundle-budget`.
+- [x] 4.2 The iPhone row in `ShellNotifications` and the owner row in Settings → Notifications (the switch, with the address under it while on), with translations. Verify: `npm test` (each state; the Android row's iPhone scenario), `make i18n-check`, the Settings stories.
 
 ## 5. The iPhone app
 
@@ -44,8 +44,8 @@ Some tasks wait for the owner's items in the proposal: 6.2 (items 1 to 4), 7.4 (
 
 ## 7. Docs and threat model
 
-- [ ] 7.1 `docs/push-relay.md`: what the relay is, who sees what (design D1 in plain words), what it logs, its host, that its limits reset on restart, how to turn it on, and how to run your own. Say that the notification extension shows generic text unless a login wall in front of the server lets `/api/v1/push/apple/due` through, and that titles arrive as plain text, truncated. Also `docs/push-notifications.md` (On iPhone and iPad), `docs/ios-app.md`, `mobile/README.md` (the bridge table, the extension) and `RELEASING.md` (the relay image). Verify: `make docs`, `make docs-check`.
-- [ ] 7.2 `docs/security/threat-model.md`: the additions of design D13. Verify: `make docs-check`; every test named there exists (`go test ./...`).
+- [x] 7.1 `docs/push-relay.md`: what the relay is, who sees what (design D1 in plain words), what it logs, its host, that its limits reset on restart, how to turn it on, and how to run your own. Say that the notification extension shows generic text unless a login wall in front of the server lets `/api/v1/push/apple/due` through, and that titles arrive as plain text, truncated. Also `docs/push-notifications.md` (On iPhone and iPad), `docs/ios-app.md`, `mobile/README.md` (the bridge table, the extension) and `RELEASING.md` (the relay image). Verify: `make docs`, `make docs-check`.
+- [x] 7.2 `docs/security/threat-model.md`: the additions of design D13. Verify: `make docs-check`; every test named there exists (`go test ./...`).
 - [ ] 7.3 `ROADMAP.md` and `changelog.d/Added/ios-push-relay.md`. Verify: `make docs`, `make repo-check`.
 - [ ] 7.4 `mobile/ios/store/`: the review notes point at a test server with the relay on (owner item 5), and the App Privacy answer stays "Data Not Collected". Verify: `make repo-check` (the store files' check).
 - [ ] 7.5 Run `make check`. Verify: it passes.

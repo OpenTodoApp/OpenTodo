@@ -38,7 +38,7 @@ Only pages the sign-in leads through stay in the app; a link to another site on 
 
 Your server's reminders arrive as notifications with the task's name, without setting anything up; iOS asks to allow notifications when your first reminder is there, never at launch. They are scheduled on the phone from the web app's own data: the next seven days, with **Done**, **Snooze 10 min** and **Dismiss** on the notification. They work without opening the app: the app completes the task or moves the reminder in the background, as if you had done it in the app. On the Lock Screen iOS asks for Face ID, Touch ID or your passcode first. If the phone can't do it right then, it keeps the action and does it at its next background refresh or when you open the app. No push service is involved and nothing leaves the phone. Once a task is completed, on any device or by someone you share it with, its notification goes away when the app has synced: when you open it, or at its next background refresh. **Settings → Notifications** in the app turns them off, and turns the task names off.
 
-Two limits come from iOS. A WKWebView cannot receive web push, so unlike the [installed web app](push-notifications.md) the app has no immediate push; it refreshes the schedule whenever you open it, and iOS lets it refresh in the background about hourly when it decides to. Reminders that change while the app is closed can therefore arrive late, and notifications further away than seven days are not scheduled at all. If you want push per reminder, use the installed web app on iOS 16.4 or later; both can be on the same phone, and they share the same account.
+Two limits come from iOS. A WKWebView cannot receive web push, so unlike the [installed web app](push-notifications.md) the app has no push of its own; it refreshes the schedule whenever you open it, and iOS lets it refresh in the background about hourly when it decides to. Reminders that change while the app is closed can therefore arrive late, and notifications further away than seven days are not scheduled at all. To get those on time too, turn on **Deliver on time** in **Settings → Notifications**, once your server's owner allows it: your server then wakes the phone through [a relay that never sees a task](push-relay.md).
 
 ### App icon badge
 
@@ -179,15 +179,15 @@ Running it in the simulator needs nothing more than Xcode. For your own iPhone y
 
 ### On your own iPhone
 
-**Everything but the widget and the share sheet: a free Apple ID is enough.** Those two are app extensions, and they share their data with the app through an App Group, which is a paid capability, so a personal team cannot sign them. Remove them for a local build — these edits stay on your Mac, do not commit them:
+**Everything but the widget, the share sheet and push: a free Apple ID is enough.** The widget, the share sheet and the notification extension share their data with the app through an App Group. That and push are paid capabilities, so a personal team cannot sign them. Remove them for a local build — these edits stay on your Mac, do not commit them:
 
-1. Select the `OpenTodo` target ▸ **General** ▸ *Frameworks, Libraries, and Embedded Content*, select `OpenTodoWidget.appex` and `OpenTodoShare.appex` and remove them with −.
-2. Delete the `OpenTodoWidget` and `OpenTodoShare` targets in the project navigator.
-3. On `OpenTodo` ▸ **Signing & Capabilities**, remove **App Groups** with −, then pick your personal team.
+1. Select the `OpenTodo` target ▸ **General** ▸ *Frameworks, Libraries, and Embedded Content*, select `OpenTodoWidget.appex`, `OpenTodoShare.appex` and `OpenTodoNotify.appex` and remove them with −.
+2. Delete the `OpenTodoWidget`, `OpenTodoShare` and `OpenTodoNotify` targets in the project navigator.
+3. On `OpenTodo` ▸ **Signing & Capabilities**, remove **App Groups** and **Push Notifications** with −, then pick your personal team.
 
 Reminders, Face ID, the certificate and local-network behaviour and the background refresh all work in that build. A free build stops launching after seven days; run it again from Xcode to renew it.
 
-**Widget and share sheet included: a paid Apple Developer Program membership.** Add your account in Xcode ▸ Settings ▸ Accounts, select the team on all three targets, and keep **App Groups** on each of them with one group name — `group.app.open-todo`, or your own if the name is taken. Xcode registers it in the developer portal on the first signing attempt.
+**Widget and share sheet included: a paid Apple Developer Program membership.** Add your account in Xcode ▸ Settings ▸ Accounts, select the team on every target, and keep **App Groups** on each of them with one group name — `group.app.open-todo`, or your own if the name is taken. Xcode registers it in the developer portal on the first signing attempt. **Deliver on time** needs [a relay of your own](push-relay.md#run-your-own-relay), because the project's relay wakes only the project's app.
 
 Either way the first run on a device needs **Developer Mode** on (iPhone ▸ Settings ▸ Privacy & Security) and, for a free team, trusting the developer under Settings ▸ General ▸ VPN & Device Management. If Xcode reports that the bundle identifier is taken, change the `app.open-todo.ios` prefix in `mobile/ios/project.yml` for every target and run `xcodegen generate`.
 

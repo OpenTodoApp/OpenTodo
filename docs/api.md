@@ -1215,7 +1215,7 @@ It answers 201 `{"subscription": {"id", "deviceId", "includeContent", "notify", 
 {"outcome": "failed", "status": 500, "error": "push service answered 500", "subscription": {…, "failures": 1}}
 ```
 
-An iPhone registered with the [push relay](push-notifications.md) has no subscription of its own: the test sends it one `due` wake, under the relay's limits, and answers `{"outcome": "relay", "relay": "sent"}`, or `limited`, `gone` (register again), `renew` (register again) or `failed` instead of `sent`.
+An iPhone registered with the [push relay](push-relay.md) has no subscription of its own: the test sends it one `due` wake, under the relay's limits, and answers `{"outcome": "relay", "relay": "sent"}`, or `limited`, `gone` (register again), `renew` (register again) or `failed` instead of `sent`.
 
 `gone` means the push service reported the subscription expired and the server removed it; enable notifications again on that device. `failed` without `status` means the push service could not be reached. Errors: 400 `bad_request` without `deviceId`, 401 `unauthorized`, 403 `insufficient_scope` for read and agent tokens, 429 `rate_limited` after 5 tests per account in 10 minutes (counted before anything is sent), 404 `not_found` with `OPENTODO_PUSH=off`, 403 `demo_restricted` on a demo instance.
 
