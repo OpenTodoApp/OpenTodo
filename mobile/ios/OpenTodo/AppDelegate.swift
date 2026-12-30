@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         OpenQuickAddIntent.open = { ShortcutRoute.quickAdd(AppModel.shared) }
         // A tick on an iPhone widget runs here, in the background, and reaches the server at once (widget-tick-now D1).
         if #available(iOS 17.0, *) { CompleteTaskIntent.apply = { await WidgetCompletions.applyNow() } }
+        // Reminders through the push relay (ios-push-relay D9): only while the person turned them on.
+        ApplePush.shared.start()
         // The Apple Watch companion (watch-companion-ios D1): the phone is its only way in.
         WatchSessionHost.shared.activate()
         // The Today widget's ticks wait for the app (ios-widget-complete D3). A scene-based
@@ -27,6 +29,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             }
         }
         return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        ApplePush.shared.received(deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        ApplePush.shared.refused()
+    }
+
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
+        await RemoteWake.received(userInfo)
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {

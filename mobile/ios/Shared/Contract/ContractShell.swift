@@ -42,6 +42,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case workspaceLists = "workspace-lists"
     case addTile = "add-tile"
     case addWidget = "add-widget"
+    case applePush = "apple-push"
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.

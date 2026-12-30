@@ -444,6 +444,8 @@ export const SETTINGS_COPY = {
       shellOnTime: { label: msg('Ring on time'), description: msg('For phones that hold reminders back. Android lists them as alarms.') },
       // shell-push: the Android app as a push subscriber through the user's UnifiedPush app.
       shellPush: { label: msg('Deliver instantly through UnifiedPush') },
+      // ios-push-relay D9: the iPhone's own switch, offered while the owner's is on.
+      applePush: { label: msg('Deliver on time'), description: msg('Also for reminders set on another device while the app is closed.') },
     },
     notices: {
       noUnifiedPush: msg('Needs a UnifiedPush app such as ntfy'),
@@ -497,6 +499,17 @@ export const SETTINGS_COPY = {
       offline: msg('Changing delivery channels needs a connection. You are seeing the last loaded list.'),
       encrypted: msg('With end-to-end encryption, messages never name a task or a person.'),
     },
+  },
+  // Settings → Notifications → Delivery channels → iPhone app (ios-push-relay D8): the owner's opt-in.
+  'iphone-push': {
+    title: msg('iPhone app'),
+    icon: 'bell',
+    description: msg('Reminders on time, also while the app is closed.'),
+    learnMore: 'settings/iphone-push',
+    rows: {
+      relay: { label: msg('Push through OpenTodo\'s relay'), description: msg('It wakes the iPhone and never learns a task, a name or an account.') },
+    },
+    notices: { offline: msg('Changing this needs a connection.') },
   },
   'email-digest': {
     title: msg('Weekly digest'),
@@ -1239,6 +1252,7 @@ export const SHOWN_LINES: ReadonlySet<string> = new Set([
   'workspace-danger.transfer', 'workspace-danger.delete', 'workspace-danger.leave',
   'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
   'assistants.relay', 'assistants.relayConfirmReads', 'e2ee.routines',
+  'iphone-push', 'iphone-push.relay',
   // A rule the label cannot carry.
   'date-time.dayStart', 'branding.name', 'branding.logo',
   // How to use it: the syntax, the drag, the shortcut.

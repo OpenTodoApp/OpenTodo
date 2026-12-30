@@ -646,7 +646,7 @@ export interface ShellGeofencePayload {
 /** The answer of `scheduleGeofences`: whether the shell may watch the regions in the background. */
 export type ShellLocationPermission = "granted" | "foreground-only" | "denied" | "unavailable"
 
-// push: Reminders by push through UnifiedPush (shell-push D5).
+// push: Reminders by push: through UnifiedPush (shell-push D5) and, on the iPhone, through the push relay (ios-push-relay D9).
 
 /** What a shell with `push` hands over: a Web Push subscription. The private key stays on the phone. */
 export interface ShellPushSubscription {
@@ -668,6 +668,36 @@ export interface ShellPushState {
   endpoint?: string
   p256dh?: string
   auth?: string
+}
+
+/** Apple's push service the build uses. */
+export type ShellApplePushEnvironment = "production" | "development"
+
+/** The answer of `applePushRegister`: the phone's address and, this once, the token its notification extension reads due reminders with. */
+export interface ShellApplePushRegistration {
+  /** Apple's address of this phone, in hex. */
+  token: string
+  environment: ShellApplePushEnvironment
+  /** base64url of 32 random bytes. The web app hands it to the user's server and keeps no copy. */
+  dueToken: string
+}
+
+/** The answer of `applePushRenew`: the phone's address of today, never the due token. */
+export interface ShellApplePushToken {
+  /** Apple's address of this phone, in hex. */
+  token: string
+  environment: ShellApplePushEnvironment
+}
+
+/** Why `applePushRegister` or `applePushRenew` gave no token. */
+export type ShellApplePushError = "denied" | "unavailable" | "failed"
+
+/** The answer of `applePushState`: whether the build can register, notifications are allowed, a due token is stored, and Apple gave another address since the last one handed over. */
+export interface ShellApplePushState {
+  available: boolean
+  authorized: boolean
+  registered: boolean
+  tokenChanged: boolean
 }
 
 // reminders: Reminders scheduled on the device (native-shells "Reminders scheduled on the device").
@@ -705,7 +735,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -1094,6 +1124,11 @@ export const SINCE = {
   ShellPushSubscription: 0,
   ShellPushError: 0,
   ShellPushState: 0,
+  ShellApplePushEnvironment: 5,
+  ShellApplePushRegistration: 5,
+  ShellApplePushToken: 5,
+  ShellApplePushError: 5,
+  ShellApplePushState: 5,
   ShellReminder: 0,
   ShellReminderSchedule: 0,
   ShellReminderWithdrawal: 1,

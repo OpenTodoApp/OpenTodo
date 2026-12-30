@@ -501,6 +501,13 @@ func (a *Apple) Delete(ctx context.Context, uid, id string) error {
 	return nil
 }
 
+// DeleteByDueToken removes the registration a due token belongs to, and never
+// one the same device made since with another token.
+func (a *Apple) DeleteByDueToken(ctx context.Context, token string) error {
+	_, err := a.db.ExecContext(ctx, `DELETE FROM apple_devices WHERE due_token_hash = ?`, DueTokenHash(token))
+	return err
+}
+
 // DeviceForDueToken finds the registration a due token belongs to.
 func (a *Apple) DeviceForDueToken(ctx context.Context, token string) (*AppleDevice, error) {
 	if b, err := base64.RawURLEncoding.DecodeString(token); err != nil || len(b) != dueTokenSize {
