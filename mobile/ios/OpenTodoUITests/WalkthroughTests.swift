@@ -48,6 +48,9 @@ final class WalkthroughTests: XCTestCase {
         let connect = app.buttons["Connect"]
         if connect.exists && connect.isHittable { connect.tap() } else { app.typeText("\n") }
 
+        // The first load keeps the app's main thread busy: a query asked at once can time out
+        // ("Failed to get matching snapshots") on a loaded Mac. Let it settle first.
+        sleep(8)
         let web = app.webViews.firstMatch
         let emailField = web.textFields.firstMatch
         guard emailField.waitForExistence(timeout: 40) else { step("connect-failed"); return note("no sign-in form") }
