@@ -8951,5 +8951,15 @@
   "Pause…": "Pauzeren…",
   "Swipe right after being in touch. Hold for more.": "Veeg naar rechts na contact. Houd ingedrukt voor meer.",
   "A day in touch…": "Een dag contact…",
-  "No days in touch yet.": "Nog geen dagen met contact."
+  "No days in touch yet.": "Nog geen dagen met contact.",
+  "Select people": "Personen selecteren",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# persoon gearchiveerd} other {# personen gearchiveerd}}",
+  "Same as circles|several people": "Zoals hun kringen",
+  "In People: the next person": "Personen: volgende persoon",
+  "In People: the previous person": "Personen: vorige persoon",
+  "In People: open the focused person's page": "Personen: de pagina van de gefocuste persoon openen",
+  "In People: you were in touch with the focused person today": "Personen: vandaag contact gehad met de gefocuste persoon",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Iedereen: de gefocuste persoon aanvinken (Shift+↑ / ↓ breidt uit, Ctrl+A vinkt alles aan, . kiest een kring, e archiveert, Esc stopt)",
+  "In Everyone: end the selection": "Iedereen: de selectie beëindigen",
+  "focused person": "gefocuste persoon"
 }

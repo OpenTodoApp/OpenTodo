@@ -10,7 +10,7 @@ import type { UserPrefs } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 
 /** The places that are not a saved view or a project, in the order the picker lists them. */
-export const BUILTIN_PLACES = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'projects', 'notes', 'habits', 'nearby'] as const
+export const BUILTIN_PLACES = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'projects', 'notes', 'habits', 'people', 'nearby'] as const
 export type BuiltinPlace = (typeof BUILTIN_PLACES)[number]
 /** A place: a built-in one, `view:<id>` for a saved view or `project:<id>` for a project. */
 export type TabPlace = BuiltinPlace | `view:${string}` | `project:${string}`
@@ -25,6 +25,8 @@ type PlaceFeature = 'calendar' | 'notes' | 'habits' | 'locations'
 export interface PlaceContext {
   /** Whether a workspace feature is on. */
   on: (feature: PlaceFeature) => boolean
+  /** Whether the person has People on (their own preference, not the workspace's). */
+  people: boolean
   /** Ids of the saved views that exist. */
   views: ReadonlySet<string>
   /** Ids of the projects shown in the sidebar (neither deleted nor archived). */
@@ -41,6 +43,7 @@ export function placeAvailable(place: string, ctx: PlaceContext): place is TabPl
   if (place.startsWith('view:')) return ctx.views.has(place.slice(5))
   if (place.startsWith('project:')) return ctx.projects.has(place.slice(8))
   if (!(BUILTIN_PLACES as readonly string[]).includes(place)) return false
+  if (place === 'people') return ctx.people
   const feature = PLACE_FEATURE[place as BuiltinPlace]
   return !feature || ctx.on(feature)
 }

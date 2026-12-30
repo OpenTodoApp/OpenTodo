@@ -630,7 +630,8 @@ function useFrameBox(active: boolean): { left: number; width: number } | null {
  */
 export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPicker, onDone, menu }: {
   ids: readonly string[]
-  onClear: () => void
+  /** Without it the bar has no Clear: its Close clears too (people-in-bulk D1). */
+  onClear?: () => void
   menuOpen: boolean
   onMenuOpenChange: (open: boolean) => void
   startPicker?: string | null
@@ -669,7 +670,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
           ? menu(<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
           : <BulkActionsMenu ids={ids} open={menuOpen} onOpenChange={onMenuOpenChange} startPicker={startPicker}
             trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
-        {ids.length > 0 && (
+        {ids.length > 0 && onClear && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
             <Button variant="ghost" size="sm" icon="x" className="px-2 py-1 text-body" onClick={onClear}>{t('Clear', { context: 'selection' })}</Button>
           </Tooltip>
