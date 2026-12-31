@@ -14,6 +14,9 @@
 // run, which saves the task with that id (android-quick-add-notification D4); the
 // visible app only ever prefills. A task's address with `complete`, `/task/<id>?complete`
 // (complete-link: an NFC tag, a shortcut), asks in the visible app whether to complete it.
+// The iPhone Next task widget's Tomorrow opens `/?tomorrow=<taskId>` in a background run
+// (iphone-widgets-glance D3), beside any ticks, and moves the task to tomorrow as the app's
+// own Tomorrow does; never in the visible app.
 import { localDueOf } from './dates'
 import { db } from './db'
 import { completeTask } from './ops'
@@ -37,7 +40,7 @@ export type FocusAction = 'pause' | 'resume'
 
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
-  | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
+  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; tomorrow?: string[] }
   | { kind: 'add'; text: string; id?: string; list?: AddList }
   | { kind: 'focus'; action: FocusAction }
   | { kind: 'ask-complete'; id: string }
@@ -83,7 +86,12 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
     ids.push(id)
     if (m) on[id] = m[2]
   }
-  if (ids.length) return Object.keys(on).length ? { kind: 'complete', ids, on } : { kind: 'complete', ids }
+  // Tomorrow from a widget (iphone-widgets-glance D3), in the same run as the ticks.
+  const tomorrow: string[] = []
+  for (const id of p.getAll('tomorrow')) if (id && !ids.includes(id) && !tomorrow.includes(id) && tomorrow.length < 50) tomorrow.push(id)
+  if (ids.length || tomorrow.length) {
+    return { kind: 'complete', ids, ...(Object.keys(on).length ? { on } : {}), ...(tomorrow.length ? { tomorrow } : {}) }
+  }
   if (pathname === '/focus' && !id && (action === 'pause' || action === 'resume')) return { kind: 'focus', action }
   // `add` may be empty: the widget's button opens quick add (Android widgets hold no text field).
   const add = p.get('add')
@@ -200,6 +208,19 @@ export async function applyWidgetComplete(id: string, now = Date.now(), on?: str
 }
 
 /**
+ * A widget's Tomorrow (iphone-widgets-glance D3): moves the open tasks among `ids` to tomorrow,
+ * as the app's own Tomorrow does (applyGroupDue: a time is kept, a series is never put on one of
+ * its own records). A task already completed, deleted or unknown is left alone.
+ */
+export async function applyWidgetTomorrow(ids: readonly string[]): Promise<void> {
+  const rows = await db.tasks.bulkGet([...ids])
+  const open = rows.filter((task): task is Task => !!task && !task.deleted_at && !task.completed_at).map((task) => task.id)
+  if (!open.length) return
+  const { applyGroupDue } = await import('./bulk')
+  await applyGroupDue(open, 'tomorrow')
+}
+
+/**
  * Pause or Resume from the shell, through the same transitions as Space; a session
  * already in that state (a stale notification) is left alone and nothing is written.
  */
@@ -262,7 +283,7 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   const action = shellUrlAction(search, loc.pathname)
   if (!action) return null
   const p = new URLSearchParams(search)
-  for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
+  for (const k of ['reminder', 'action', 'add', 'complete', 'tomorrow']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
   // Strip preset fields before loading their reader. Plain Add opens synchronously.
   let preset = false
@@ -292,6 +313,7 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
       await counted(async () => {
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
+        if (action.tomorrow) await applyWidgetTomorrow(action.tomorrow).catch(() => { ok = false })
         return ok
       })
     }

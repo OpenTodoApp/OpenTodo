@@ -19,6 +19,8 @@ enum WidgetPublication {
     static let projectKind = "ProjectWidget"
     /// The Calendar widget (calendar-widget-titles).
     static let calendarKind = "CalendarWidget"
+    /// The Next task widget (iphone-widgets-glance D2), drawn from the same publication.
+    static let nextKind = "NextTaskWidget"
 
     struct Task: Decodable, Equatable {
         let id: String
@@ -34,6 +36,10 @@ enum WidgetPublication {
         var subtasks: Subtasks? = nil
         /// The day an Upcoming row is listed under, `YYYY-MM-DD` (widget-list-choice D2); nil elsewhere.
         var date: String? = nil
+        /// The task's project and its colour as `0xRRGGBB` (iphone-widgets-glance D1); nil for the
+        /// Inbox, for a project without a colour the widget can draw, and from an older web app.
+        var project: String? = nil
+        var projectColor: UInt32? = nil
 
         /// Priorities run 1 (highest) to 4, which means "no priority"; only 1-3 get a flag.
         var flagged: Bool { (1...3).contains(priority) }
@@ -118,8 +124,10 @@ enum WidgetPublication {
             let deadline: String?
             let subtasks: Subtasks?
             let projected: Bool?
+            let project: String?
+            let projectColor: String?
 
-            private enum CodingKeys: String, CodingKey { case id, title, date, time, due, priority, deadline, subtasks, projected }
+            private enum CodingKeys: String, CodingKey { case id, title, date, time, due, priority, deadline, subtasks, projected, project, projectColor }
 
             /// The details are read leniently: one that cannot be read is left out, not the row.
             init(from decoder: Decoder) throws {
@@ -133,6 +141,8 @@ enum WidgetPublication {
                 deadline = try? c.decodeIfPresent(String.self, forKey: .deadline)
                 subtasks = try? c.decodeIfPresent(Subtasks.self, forKey: .subtasks)
                 projected = try? c.decodeIfPresent(Bool.self, forKey: .projected)
+                project = try? c.decodeIfPresent(String.self, forKey: .project)
+                projectColor = try? c.decodeIfPresent(String.self, forKey: .projectColor)
             }
         }
 
@@ -153,7 +163,8 @@ enum WidgetPublication {
             tasks = rows.map {
                 Task(id: $0.id, title: $0.title, time: $0.time.flatMap { WidgetPublication.isTime($0) ? $0 : nil }, priority: $0.priority ?? 4, overdue: false,
                      due: $0.due.flatMap { WidgetPublication.isDay($0) ? $0 : nil },
-                     deadline: $0.deadline.flatMap { WidgetPublication.isDay($0) ? $0 : nil }, subtasks: Subtasks.valid($0.subtasks), date: $0.date)
+                     deadline: $0.deadline.flatMap { WidgetPublication.isDay($0) ? $0 : nil }, subtasks: Subtasks.valid($0.subtasks), date: $0.date,
+                     project: $0.project.map { String($0.prefix(100)) }, projectColor: WidgetPublication.colour($0.projectColor))
             }
             count = max(tasks.count, (try? c.decodeIfPresent(Int.self, forKey: .count)) ?? tasks.count)
         }
@@ -519,6 +530,8 @@ enum WidgetPublication {
         /// The completion circle (ios-widget-complete D1): a web app that applies `?complete=`, and an unlocked account.
         var canComplete: Bool { !locked && (actions ?? []).contains("complete") }
         var canCompleteOn: Bool { canComplete && (actions ?? []).contains("complete-on") }
+        /// The Next task widget's Tomorrow (iphone-widgets-glance D3): the web app moves a task to tomorrow at `/?tomorrow=<id>`.
+        var canTomorrow: Bool { canComplete && (actions ?? []).contains("tomorrow") }
 
         /// What a run sends for a tick on `task`: `<id>@<due>` when the web app reads it, so an
         /// occurrence is completed once (Android's WidgetModel.completion).
@@ -622,8 +635,9 @@ enum WidgetPublication {
         }
     }
 
-    /// The task of a queued completion: `a@2026-10-23` is the task `a`.
+    /// The task of a queued completion: `a@2026-10-23` is the task `a`; `tomorrow:a` too.
     static func taskID(_ completion: String) -> String {
+        if completion.hasPrefix(tomorrowPrefix) { return String(completion.dropFirst(tomorrowPrefix.count)) }
         if let at = completion.lastIndex(of: "@"), isDay(String(completion[completion.index(after: at)...])) {
             return String(completion[..<at])
         }
@@ -676,6 +690,26 @@ enum WidgetPublication {
         return true
     }
 
+    /// A queued Tomorrow (iphone-widgets-glance D3) is `tomorrow:<id>` in the same queue as the ticks.
+    static let tomorrowPrefix = "tomorrow:"
+
+    /// The Next task widget's Tomorrow: hides the row now and queues the move for the web app, as a
+    /// tick is queued; false, with nothing changed, when the web app cannot move it or does not list it.
+    @discardableResult
+    static func tomorrow(taskID id: String, now: Date = Date()) -> Bool {
+        guard let publication = load(), publication.canTomorrow,
+              publication.allRows.contains(where: { $0.id == id }) else { return false }
+        var pending = loadPending()
+        pending[id] = now.timeIntervalSince1970 * 1000
+        savePending(pending)
+        var queue = loadQueue()
+        let entry = tomorrowPrefix + id
+        if !queue.contains(entry) && queue.count < maxQueued { queue.append(entry) }
+        saveQueue(queue)
+        reload()
+        return true
+    }
+
     /// The address one hidden run completes every queued task at (shared fixture
     /// bridge/actions.json `completePaths`), emptying the queue so each is sent once; nil when
     /// nothing is queued. The 30 minutes of the rows it hid start now (ios-widget-complete D3).
@@ -695,8 +729,36 @@ enum WidgetPublication {
     private static let formSafe = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-*_ ")
 
     static func completePath(_ completions: [String]) -> String {
-        "/?" + completions.map { "complete=" + ($0.addingPercentEncoding(withAllowedCharacters: formSafe) ?? "").replacingOccurrences(of: " ", with: "+") }
-            .joined(separator: "&")
+        "/?" + completions.map { entry in
+            let tomorrow = entry.hasPrefix(tomorrowPrefix)
+            let value = tomorrow ? String(entry.dropFirst(tomorrowPrefix.count)) : entry
+            return (tomorrow ? "tomorrow=" : "complete=") + (value.addingPercentEncoding(withAllowedCharacters: formSafe) ?? "").replacingOccurrences(of: " ", with: "+")
+        }
+        .joined(separator: "&")
+    }
+
+    /// `#RRGGBB` as `0xRRGGBB`, nil for anything else (iphone-widgets-glance D1).
+    static func colour(_ hex: String?) -> UInt32? {
+        guard let hex, hex.count == 7, hex.hasPrefix("#") else { return nil }
+        let digits = hex.dropFirst()
+        guard digits.allSatisfy(\.isHexDigit) else { return nil }
+        return UInt32(digits, radix: 16)
+    }
+
+    // MARK: The Today list widget's list (iphone-widgets-glance D2)
+
+    static let todayListModeFileName = "widget-today-list-mode"
+
+    /// Whether the Today list widgets show Upcoming instead of Today: the switch at their top.
+    static func todayListShowsUpcoming() -> Bool {
+        Store.read(todayListModeFileName).flatMap { String(data: $0, encoding: .utf8) } == "upcoming"
+    }
+
+    static func setTodayListShowsUpcoming(_ upcoming: Bool) {
+        if upcoming { Store.write(Data("upcoming".utf8), todayListModeFileName) } else { Store.remove(todayListModeFileName) }
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadTimelines(ofKind: todayListKind)
+        #endif
     }
 
     /// The old server's ticks go with its widget data.
@@ -776,6 +838,7 @@ enum WidgetPublication {
         WidgetCenter.shared.reloadTimelines(ofKind: inboxKind)
         WidgetCenter.shared.reloadTimelines(ofKind: projectKind)
         WidgetCenter.shared.reloadTimelines(ofKind: calendarKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: nextKind)
         #endif
     }
 }
@@ -814,7 +877,7 @@ extension WidgetPublication.Publication {
 /// (widget-rows-like-app D1) are read leniently, so one that cannot be read is left out
 /// and never costs the publication.
 extension WidgetPublication.Task {
-    private enum CodingKeys: String, CodingKey { case id, title, time, priority, overdue, due, deadline, subtasks }
+    private enum CodingKeys: String, CodingKey { case id, title, time, priority, overdue, due, deadline, subtasks, project, projectColor }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -825,7 +888,10 @@ extension WidgetPublication.Task {
                   overdue: try c.decode(Bool.self, forKey: .overdue),
                   due: try c.decodeIfPresent(String.self, forKey: .due),
                   deadline: (try? c.decodeIfPresent(String.self, forKey: .deadline)).flatMap { WidgetPublication.isDay($0) ? $0 : nil },
-                  subtasks: WidgetPublication.Subtasks.valid(try? c.decodeIfPresent(WidgetPublication.Subtasks.self, forKey: .subtasks)))
+                  subtasks: WidgetPublication.Subtasks.valid(try? c.decodeIfPresent(WidgetPublication.Subtasks.self, forKey: .subtasks)),
+                  // The project beside the details (iphone-widgets-glance D1), read leniently too.
+                  project: (try? c.decodeIfPresent(String.self, forKey: .project)).map { String($0.prefix(100)) },
+                  projectColor: WidgetPublication.colour((try? c.decodeIfPresent(String.self, forKey: .projectColor)) ?? nil))
     }
 }
 

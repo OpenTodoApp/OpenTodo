@@ -1052,6 +1052,8 @@ export interface ShellWidgetTodayRow {
   date?: string
   due?: string
   project?: string
+  /** The project's colour, `#RRGGBB`, beside `project` (iphone-widgets-glance D1). */
+  projectColor?: string
   priority: number
   overdue: boolean
   deadline?: string
@@ -1066,6 +1068,8 @@ export interface ShellWidgetUpcomingRow {
   time?: string
   due?: string
   project?: string
+  /** The project's colour, `#RRGGBB`, beside `project` (iphone-widgets-glance D1). */
+  projectColor?: string
   priority: number
   deadline?: string
   subtasks?: ShellWidgetSubtasks
@@ -1182,8 +1186,8 @@ export interface ShellWidgetBadge {
   counts: Record<string, number>
 }
 
-/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`. */
-export type ShellWidgetAction = "complete" | "complete-on"
+/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3). */
+export type ShellWidgetAction = "complete" | "complete-on" | "tomorrow"
 
 /** The argument of `publishWidget`: everything every widget and the badge draw, on every change. */
 export interface ShellWidgetData {

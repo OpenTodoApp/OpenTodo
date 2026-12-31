@@ -34,6 +34,7 @@ data class ShellWidgetTodayRow(
     val date: String? = null,
     val due: String? = null,
     val project: String? = null,
+    val projectColor: String? = null,
     val priority: Long,
     val overdue: Boolean,
     val deadline: String? = null,
@@ -46,6 +47,7 @@ data class ShellWidgetTodayRow(
         date?.let { put("date", it) }
         due?.let { put("due", it) }
         project?.let { put("project", it) }
+        projectColor?.let { put("projectColor", it) }
         put("priority", priority)
         put("overdue", overdue)
         deadline?.let { put("deadline", it) }
@@ -61,6 +63,7 @@ data class ShellWidgetTodayRow(
             date = o.opt("date")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.date", 0, Int.MAX_VALUE) },
             due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.due", 0, Int.MAX_VALUE) },
             project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.project", 0, Int.MAX_VALUE) },
+            projectColor = o.opt("projectColor")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.projectColor", 0, 7) },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetTodayRow.priority"), "ShellWidgetTodayRow.priority"),
             overdue = ContractJson.bool(ContractJson.need(o, "overdue", "ShellWidgetTodayRow.overdue"), "ShellWidgetTodayRow.overdue"),
             deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetTodayRow.deadline", 0, Int.MAX_VALUE) },
@@ -79,6 +82,7 @@ data class ShellWidgetUpcomingRow(
     val time: String? = null,
     val due: String? = null,
     val project: String? = null,
+    val projectColor: String? = null,
     val priority: Long,
     val deadline: String? = null,
     val subtasks: ShellWidgetSubtasks? = null,
@@ -91,6 +95,7 @@ data class ShellWidgetUpcomingRow(
         time?.let { put("time", it) }
         due?.let { put("due", it) }
         project?.let { put("project", it) }
+        projectColor?.let { put("projectColor", it) }
         put("priority", priority)
         deadline?.let { put("deadline", it) }
         subtasks?.let { put("subtasks", it.toJson()) }
@@ -106,6 +111,7 @@ data class ShellWidgetUpcomingRow(
             time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.time", 0, Int.MAX_VALUE) },
             due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.due", 0, Int.MAX_VALUE) },
             project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.project", 0, Int.MAX_VALUE) },
+            projectColor = o.opt("projectColor")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.projectColor", 0, 7) },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetUpcomingRow.priority"), "ShellWidgetUpcomingRow.priority"),
             deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetUpcomingRow.deadline", 0, Int.MAX_VALUE) },
             subtasks = o.opt("subtasks")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetSubtasks.fromJson(ContractJson.obj(it, "ShellWidgetUpcomingRow.subtasks")) },
@@ -476,10 +482,11 @@ data class ShellWidgetBadge(
     }
 }
 
-/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`. */
+/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3). */
 enum class ShellWidgetAction(val wire: String) {
     COMPLETE("complete"),
     COMPLETE_ON("complete-on"),
+    TOMORROW("tomorrow"),
     ;
 
     companion object {

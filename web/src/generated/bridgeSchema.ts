@@ -3372,6 +3372,11 @@ export const DEFS: Record<string, Node> = {
       "project": {
         "type": "string"
       },
+      "projectColor": {
+        "type": "string",
+        "maxLength": 7,
+        "x-since": 6
+      },
       "priority": {
         "type": "integer"
       },
@@ -3414,6 +3419,11 @@ export const DEFS: Record<string, Node> = {
       },
       "project": {
         "type": "string"
+      },
+      "projectColor": {
+        "type": "string",
+        "maxLength": 7,
+        "x-since": 6
       },
       "priority": {
         "type": "integer"
@@ -3794,7 +3804,8 @@ export const DEFS: Record<string, Node> = {
     "type": "string",
     "enum": [
       "complete",
-      "complete-on"
+      "complete-on",
+      "tomorrow"
     ],
     "x-since": 0
   },

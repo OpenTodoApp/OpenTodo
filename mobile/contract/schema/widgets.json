@@ -42,6 +42,12 @@
         "project": {
           "type": "string"
         },
+        "projectColor": {
+          "description": "The project's colour, `#RRGGBB`, beside `project` (iphone-widgets-glance D1).",
+          "type": "string",
+          "maxLength": 7,
+          "x-since": 6
+        },
         "priority": {
           "type": "integer"
         },
@@ -85,6 +91,12 @@
         },
         "project": {
           "type": "string"
+        },
+        "projectColor": {
+          "description": "The project's colour, `#RRGGBB`, beside `project` (iphone-widgets-glance D1).",
+          "type": "string",
+          "maxLength": 7,
+          "x-since": 6
         },
         "priority": {
           "type": "integer"
@@ -453,11 +465,12 @@
       "x-since": 0
     },
     "ShellWidgetAction": {
-      "description": "What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`.",
+      "description": "What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3).",
       "type": "string",
       "enum": [
         "complete",
-        "complete-on"
+        "complete-on",
+        "tomorrow"
       ],
       "x-since": 0
     },

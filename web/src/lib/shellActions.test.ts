@@ -84,6 +84,14 @@ describe('shell address actions', () => {
     expect(shellUrlAction('?complete=a%40soon')).toEqual({ kind: 'complete', ids: ['a@soon'] })
   })
 
+  it('a widget\'s Tomorrow is read beside the ticks (iphone-widgets-glance D3)', () => {
+    expect(shellUrlAction('?tomorrow=t1')).toEqual({ kind: 'complete', ids: [], tomorrow: ['t1'] })
+    expect(shellUrlAction('?complete=a&tomorrow=b&tomorrow=b&tomorrow=')).toEqual({ kind: 'complete', ids: ['a'], tomorrow: ['b'] })
+    // A task ticked and moved in one run is ticked only.
+    expect(shellUrlAction('?complete=a&tomorrow=a')).toEqual({ kind: 'complete', ids: ['a'] })
+    expect(shellUrlAction('?tomorrow=')).toBeNull()
+  })
+
   describe('the widget\'s completion (android-widget-list D2)', () => {
     const replaced: string[] = []
     const hist = { state: null, replaceState: (_s: unknown, _t: string, url: string) => void replaced.push(url) } as unknown as History
@@ -116,6 +124,25 @@ describe('shell address actions', () => {
         expect((await db.tasks.get(id))!.completed_at).toBeNull()
         await handleShellUrl(() => false, at(`?complete=${id}@2026-10-23`), hist)
         expect((await db.tasks.get(id))!.completed_at).not.toBeNull()
+      } finally { delete window.opentodoShell }
+    })
+
+    it('Tomorrow moves an open task to tomorrow and keeps its time, in a background run only (iphone-widgets-glance D3)', async () => {
+      const { logicalToday } = await import('./dates')
+      const { addDaysISO } = await import('./dates')
+      const today = logicalToday()
+      shellWith(['reminders', 'widgets', 'share'])
+      try {
+        const id = await createTask({ title: 'Call the plumber', due: { date: today, time: '09:00' } })
+        await handleShellUrl(() => false, at(`?tomorrow=${id}`), hist)
+        expect((await db.tasks.get(id))!.due).toMatchObject({ date: today, time: '09:00' })
+        expect(replaced.at(-1)).toBe('/')
+        shellWith(['reminders', 'widgets', 'background'])
+        const done = await createTask({ title: 'Water the plants', due: { date: today } })
+        await completeTask(done)
+        await handleShellUrl(() => false, at(`?tomorrow=${id}&tomorrow=${done}&tomorrow=gone`), hist)
+        expect((await db.tasks.get(id))!.due).toMatchObject({ date: addDaysISO(today, 1), time: '09:00' })
+        expect((await db.tasks.get(done))!.due).toMatchObject({ date: today })
       } finally { delete window.opentodoShell }
     })
 

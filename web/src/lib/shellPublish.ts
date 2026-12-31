@@ -164,14 +164,16 @@ function rowOverdue(task: Task, date: string | undefined, today: string): boolea
  * D6); `due` is a row's due date, the occurrence the widget names. `progress`: every parent's
  * subtasks, for the rows' details (widget-rows-like-app D1).
  */
-export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = []): ShellWidgetData {
+export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly WidgetProject[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = []): ShellWidgetData {
   // The saved view Today also shows (today-also-shows) leads, as on the page.
   const list = withPicked(todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me), picked)
   const names = new Map(projects.map((p) => [p.id, p.name]))
+  const colours = projectColours(projects)
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
     const overdue = rowOverdue(task, due?.date, today)
     const project = task.project_id ? names.get(task.project_id) : undefined
+    const projectColor = project && task.project_id ? colours.get(task.project_id) : undefined
     return {
       id: task.id,
       ...(locked ? {} : { title: task.title }),
@@ -179,12 +181,26 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       ...(overdue && due && !locked ? { date: due.date } : {}),
       ...(due && !locked ? { due: due.date } : {}),
       ...(project && !locked ? { project } : {}),
+      ...(projectColor && !locked ? { projectColor } : {}),
       ...(locked ? {} : widgetDetails(task, progress)),
       priority: task.priority,
       overdue,
     }
   })
-  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on'] }
+  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on', 'tomorrow'] }
+}
+
+/** A project as the widgets' rows name it: its name and, when the widget can draw it, its colour (iphone-widgets-glance D1). */
+type WidgetProject = Pick<Project, 'id' | 'name'> & { color?: string }
+
+/** The projects' colours as `#RRGGBB`, by id; a project without one the widget can draw is left out. */
+function projectColours(projects: readonly WidgetProject[]): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const p of projects) {
+    const colour = widgetColour(p.color)
+    if (colour) out.set(p.id, colour)
+  }
+  return out
 }
 
 /**
@@ -243,7 +259,7 @@ export interface UpcomingWidgetOptions {
  * `projected` and outside `count`. At most 50 rows. Titles, times and projects only while
  * readable; locked, the count alone. `progress` as shellWidget's.
  */
-export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, opts: UpcomingWidgetOptions = {}): NonNullable<ShellWidgetData['upcoming']> {
+export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly WidgetProject[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, opts: UpcomingWidgetOptions = {}): NonNullable<ShellWidgetData['upcoming']> {
   const viewer = opts.othersShown ? null : me
   const open = tasks.filter((task) => !task.deleted_at && !task.completed_at)
   const days = groupUpcoming(upcomingList(open, today, viewer), today)
@@ -254,9 +270,11 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
   const all = [...lead, ...listed]
   if (locked) return { count: all.length, tasks: [] }
   const names = new Map(projects.map((p) => [p.id, p.name]))
+  const colours = projectColours(projects)
   const rows: ShellWidgetUpcomingRow[] = all.map(({ task, date }) => {
     const due = localDueOf(task.due)
     const project = task.project_id ? names.get(task.project_id) : undefined
+    const projectColor = project && task.project_id ? colours.get(task.project_id) : undefined
     return {
       id: task.id,
       title: task.title,
@@ -265,6 +283,7 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
       ...(due?.time && due.date === date ? { time: due.time } : {}),
       ...(due ? { due: due.date } : {}),
       ...(project ? { project } : {}),
+      ...(projectColor ? { projectColor } : {}),
       ...widgetDetails(task, progress),
       priority: task.priority,
     }

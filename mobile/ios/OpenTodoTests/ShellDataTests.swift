@@ -798,6 +798,26 @@ final class WidgetPublicationTests: XCTestCase {
         }
     }
 
+    /// Tomorrow from the Next task widget rides the ticks' address as `tomorrow=` (iphone-widgets-glance D3).
+    func testTomorrowHidesTheRowAndRidesTheTicksAddress() throws {
+        try publishFixture()
+        let now = Date(timeIntervalSince1970: 1_792_670_400)
+        XCTAssertTrue(try XCTUnwrap(WidgetPublication.load()).canTomorrow)
+        XCTAssertTrue(WidgetPublication.tomorrow(taskID: "call", now: now))
+        XCTAssertTrue(WidgetPublication.complete(taskID: "late", now: now))
+        XCTAssertEqual(WidgetPublication.hidden(now: now), ["call", "late"])
+        XCTAssertEqual(WidgetPublication.takeCompletePath(now: now), "/?tomorrow=call&complete=late%402026-10-20")
+        XCTAssertEqual(WidgetPublication.completePath(["tomorrow:t 1/ü"]), "/?tomorrow=t+1%2F%C3%BC")
+    }
+
+    func testAProjectColourIsSixHexDigits() {
+        XCTAssertEqual(WidgetPublication.colour("#1A2B3C"), 0x1A2B3C)
+        XCTAssertNil(WidgetPublication.colour("1A2B3C"))
+        XCTAssertNil(WidgetPublication.colour("#12345"))
+        XCTAssertNil(WidgetPublication.colour("#GGGGGG"))
+        XCTAssertNil(WidgetPublication.colour(nil))
+    }
+
     func testATickHidesTheRowLowersTheCountsAndQueuesTheOccurrence() throws {
         try publishFixture()
         let now = Date(timeIntervalSince1970: 1_792_670_400)
