@@ -186,3 +186,25 @@ export const PasteOffer: StoryObj = {
     )
   },
 }
+
+/** From 768 px the list's add field is the bar at the bottom of the column (bottom-bar D1): its raised surface over the page's fade. */
+function BarFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-72 max-w-3xl flex-col rounded-card border border-default bg-surface px-6">
+      <div className="mt-auto bottom-bar" data-quick-add-row data-bottom-bar><div className="bottom-bar-inner">{children}</div></div>
+    </div>
+  )
+}
+export const InTheBar: StoryObj = {
+  render: () => <BarFrame><QuickAdd placeholder="Add a task for today…" projects={projects} labels={labels} onAdd={noop} hideHint /></BarFrame>,
+}
+
+/** The bar with a typed line: the chips sit above the field inside the bar's surface. */
+export const InTheBarWithChips: StoryObj = {
+  render: () => (
+    <BarFrame>
+      <QuickAdd placeholder="Add a task for today…" projects={projects} labels={labels} onAdd={noop} hideHint
+        initialValue="Send the invoice friday #Work @errand p1" />
+    </BarFrame>
+  ),
+}
