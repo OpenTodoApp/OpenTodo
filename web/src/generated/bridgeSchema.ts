@@ -3774,6 +3774,24 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 5
   },
+  "ShellWidgetNoteTemplate": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
   "ShellWidgetBadge": {
     "type": "object",
     "properties": {
@@ -3881,6 +3899,14 @@ export const DEFS: Record<string, Node> = {
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellWidgetLabel"
+        },
+        "maxItems": 200
+      },
+      "noteTemplates": {
+        "x-since": 6,
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetNoteTemplate"
         },
         "maxItems": 200
       },

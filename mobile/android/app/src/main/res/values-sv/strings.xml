@@ -58,6 +58,13 @@
     <string name="shortcut_voice_note">Röstanteckning</string>
     <string name="shortcut_voice_note_long">Ny röstanteckning</string>
     <string name="widget_quick_add_description">Öppnar OpenTodo för att lägga till en uppgift</string>
+    <string name="widget_note">Ny anteckning</string>
+    <string name="widget_note_label">Ny anteckning</string>
+    <string name="widget_note_description">Öppnar OpenTodo för att skriva en ny anteckning</string>
+    <string name="note_widget_blank">Tom anteckning</string>
+    <string name="note_widget_template">Mall</string>
+    <string name="note_widget_save">Spara</string>
+    <string name="note_widget_unlock">Lås upp OpenTodo för att välja dina mallar.</string>
     <string name="widget_updated">Uppdaterad %1$s</string>
     <string name="widget_open_app">Öppna OpenTodo en gång för att fylla den här widgeten.</string>
     <string name="widget_locked">Låst. Uppgifter: %1$d, försenade: %2$d</string>

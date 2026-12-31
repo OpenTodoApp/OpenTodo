@@ -278,6 +278,25 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_add" />
         </receiver>
+        <receiver android:name=".NoteWidget" android:exported="false" android:label="@string/widget_note">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_note" />
+        </receiver>
+        <!-- android-note-widget: configures a New note widget (template and theme). Exported so launchers reach it. -->
+        <activity
+            android:name=".NoteConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/widget_note_label"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTodo.Picker">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- android-quick-add-presets: configures a Quick add widget or creates a launcher-bindable
              Add task shortcut (e.g. swipe-up gesture). Exported so launchers reach it. -->
         <activity

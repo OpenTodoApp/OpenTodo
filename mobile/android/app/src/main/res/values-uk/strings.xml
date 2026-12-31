@@ -47,6 +47,13 @@
     <string name="shortcut_voice_note">Голосова нотатка</string>
     <string name="shortcut_voice_note_long">Нова голосова нотатка</string>
     <string name="widget_quick_add_description">Відкривається OpenTodo для додавання завдання</string>
+    <string name="widget_note">Нова нотатка</string>
+    <string name="widget_note_label">Нова нотатка</string>
+    <string name="widget_note_description">Відкриває OpenTodo, щоб написати нову нотатку</string>
+    <string name="note_widget_blank">Порожня нотатка</string>
+    <string name="note_widget_template">Шаблон</string>
+    <string name="note_widget_save">Зберегти</string>
+    <string name="note_widget_unlock">Розблокуйте OpenTodo, щоб вибрати свої шаблони.</string>
     <string name="widget_updated">Оновлено %1$s</string>
     <string name="widget_open_app">Відкрийте OpenTodo один раз, щоб заповнити цей віджет.</string>
     <string name="widget_locked">Заблоковано. Завдання: %1$d, прострочені: %2$d</string>

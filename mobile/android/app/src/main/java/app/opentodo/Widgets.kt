@@ -57,6 +57,7 @@ object WidgetStore {
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()
         prefs.clearWidgetQuickAdds()
+        prefs.clearWidgetNoteTemplates()
         redraw(context)
     }
 
@@ -88,6 +89,8 @@ object WidgetStore {
         if (calendar.isNotEmpty()) CalendarWidget.draw(context, m, calendar)
         val quickAdd = m.getAppWidgetIds(ComponentName(context, QuickAddWidget::class.java))
         if (quickAdd.isNotEmpty()) QuickAddWidget.draw(context, m, quickAdd)
+        val note = m.getAppWidgetIds(ComponentName(context, NoteWidget::class.java))
+        if (note.isNotEmpty()) NoteWidget.draw(context, m, note)
         // Day headings, the calendar's ring and the rows' deadline countdowns move at the start of the
         // app's next day (D7, widget-rows-like-app D2).
         if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty()) CalendarWidget.scheduleNextDay(context)

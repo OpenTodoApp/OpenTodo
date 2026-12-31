@@ -58,6 +58,13 @@
     <string name="shortcut_voice_note">语音笔记</string>
     <string name="shortcut_voice_note_long">新建语音笔记</string>
     <string name="widget_quick_add_description">打开 OpenTodo 以添加任务</string>
+    <string name="widget_note">新建笔记</string>
+    <string name="widget_note_label">新建笔记</string>
+    <string name="widget_note_description">打开 OpenTodo 以撰写新笔记</string>
+    <string name="note_widget_blank">空白笔记</string>
+    <string name="note_widget_template">模板</string>
+    <string name="note_widget_save">保存</string>
+    <string name="note_widget_unlock">解锁 OpenTodo 以选择你的模板。</string>
     <string name="widget_updated">更新于 %1$s</string>
     <string name="widget_open_app">打开一次 OpenTodo，以填充此小组件。</string>
     <string name="widget_locked">已锁定。任务：%1$d，已逾期：%2$d</string>

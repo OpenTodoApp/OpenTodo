@@ -8,7 +8,7 @@ import { setCurrentUserId } from './sharing'
 import { publishToday } from './shellPublish'
 import { switchTo } from './workspaces'
 import { widgetJson, type ShellWidgetData } from './shell'
-import type { Project, Task, UserPrefs, View, Workspace } from './types'
+import type { Note, Project, Task, UserPrefs, View, Workspace } from './types'
 import { validate } from '../generated/bridgeSchema'
 
 const day = '2026-10-22'
@@ -98,6 +98,24 @@ it('trims the workspace lists first, so the other widgets keep their rows', () =
   const tight = JSON.parse(widgetJson(data, 2_500)) as ShellWidgetData
   expect(tight.count).toBe(3)
   expect(tight.tasks.length).toBeLessThan(3)
+})
+
+it('publishes the note templates for the New note widget (android-note-widget D2)', async () => {
+  await db.notes.bulkPut([
+    { id: 'n-meeting', title: 'Meeting', description: '', template: true, deleted_at: null } as Note,
+    { id: 'n-plain', title: 'Plain', description: '', deleted_at: null } as Note,
+    { id: 'n-gone', title: 'Gone', description: '', template: true, deleted_at: 5 } as Note,
+  ])
+  const data = await publish(6)
+  expect(data.noteTemplates?.[0]).toEqual({ id: 'n-meeting', title: 'Meeting' })
+  expect(data.noteTemplates?.slice(1).map((t) => t.id)).toEqual(['builtin:daily', 'builtin:one-on-one', 'builtin:meeting', 'builtin:trip', 'builtin:weekly-review'])
+  expect(data.noteTemplates?.some((t) => t.id === 'n-plain' || t.id === 'n-gone')).toBe(false)
+
+  publishEncryption({ enabled: true, unlocked: false })
+  const locked = await publish(6)
+  expect(locked.locked).toBe(true)
+  expect(locked.noteTemplates?.[0]).toEqual({ id: 'n-meeting' })
+  expect(locked.noteTemplates?.slice(1).every((t) => typeof t.title === 'string' && t.title.length > 0)).toBe(true)
 })
 
 it('keeps the occurrence date separate from the overdue flag on Today and saved views', async () => {

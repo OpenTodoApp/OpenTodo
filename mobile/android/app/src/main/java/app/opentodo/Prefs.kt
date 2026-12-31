@@ -160,6 +160,15 @@ class Prefs(context: Context) {
     /** Every Quick add widget's preset (WidgetStore.clear: signing out). */
     fun clearWidgetQuickAdds() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetQuickAdd:") }.forEach { remove(it) } }.apply()
 
+    /** The template of a NoteWidget instance (android-note-widget D2); null removes it. */
+    fun widgetNoteTemplate(widgetId: Int): String? = p.getString("widgetNoteTemplate:$widgetId", null)
+
+    fun setWidgetNoteTemplate(widgetId: Int, templateId: String?) =
+        p.edit().apply { if (templateId == null) remove("widgetNoteTemplate:$widgetId") else putString("widgetNoteTemplate:$widgetId", templateId) }.apply()
+
+    /** Every New note widget's template (WidgetStore.clear: signing out). */
+    fun clearWidgetNoteTemplates() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetNoteTemplate:") }.forEach { remove(it) } }.apply()
+
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()
 

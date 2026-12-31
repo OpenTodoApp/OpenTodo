@@ -3,9 +3,9 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellLabels, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, shellWorkspaces, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellLabels, shellNoteTemplates, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, shellWorkspaces, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
-import type { Label, Project, Reminder, Task, View, Workspace } from './types'
+import type { Label, Note, Project, Reminder, Task, View, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -636,6 +636,44 @@ describe('workspaces and labels for Quick add presets (android-quick-add-presets
       { id: 'p1', workspaceId: 'w-def' },
       { id: 'p2', workspaceId: 'w-work' },
     ])
+  })
+})
+
+describe('note templates for the New note widget (android-note-widget D2)', () => {
+  const builtins = [{ slug: 'daily', title: 'Daily' }, { slug: 'weekly-review', title: 'Weekly review' }]
+
+  it('the user\'s templates by title, then the built-ins in the interface language; locked: ids only', () => {
+    const notes = [
+      { id: 'n2', title: 'Retro', template: true, deleted_at: null } as Note,
+      { id: 'n1', title: 'Meeting', template: true, deleted_at: null } as Note,
+      { id: 'n3', title: 'Gone', template: true, deleted_at: NOW } as Note,
+      { id: 'n4', title: 'Plain', deleted_at: null } as Note,
+      { id: 'n5', title: '  ', template: true, deleted_at: null } as Note,
+    ]
+    expect(shellNoteTemplates(notes, builtins, false)).toEqual([
+      { id: 'n5', title: 'Untitled note' },
+      { id: 'n1', title: 'Meeting' },
+      { id: 'n2', title: 'Retro' },
+      { id: 'builtin:daily', title: 'Daily' },
+      { id: 'builtin:weekly-review', title: 'Weekly review' },
+    ])
+    expect(shellNoteTemplates(notes, [{ slug: 'daily', title: 'Täglich' }], false)[3]).toEqual({ id: 'builtin:daily', title: 'Täglich' })
+    expect(shellNoteTemplates(notes, builtins, true)).toEqual([
+      { id: 'n5' },
+      { id: 'n1' },
+      { id: 'n2' },
+      { id: 'builtin:daily', title: 'Daily' },
+      { id: 'builtin:weekly-review', title: 'Weekly review' },
+    ])
+  })
+
+  it('at most 200 entries in all, the built-ins kept', () => {
+    const notes = Array.from({ length: 210 }, (_, i) => ({ id: `n${String(i).padStart(3, '0')}`, title: `T${String(i).padStart(3, '0')}`, template: true, deleted_at: null }) as Note)
+    const list = shellNoteTemplates(notes, builtins, false)
+    expect(list).toHaveLength(200)
+    expect(list.slice(-2).map((e) => e.id)).toEqual(['builtin:daily', 'builtin:weekly-review'])
+    expect(list[0]).toEqual({ id: 'n000', title: 'T000' })
+    expect(list[197]).toEqual({ id: 'n197', title: 'T197' })
   })
 })
 

@@ -58,6 +58,13 @@
     <string name="shortcut_voice_note">Sprachnotiz</string>
     <string name="shortcut_voice_note_long">Neue Sprachnotiz</string>
     <string name="widget_quick_add_description">Öffnet OpenTodo, um eine Aufgabe hinzuzufügen</string>
+    <string name="widget_note">Neue Notiz</string>
+    <string name="widget_note_label">Neue Notiz</string>
+    <string name="widget_note_description">Öffnet OpenTodo, um eine neue Notiz zu schreiben</string>
+    <string name="note_widget_blank">Leere Notiz</string>
+    <string name="note_widget_template">Vorlage</string>
+    <string name="note_widget_save">Speichern</string>
+    <string name="note_widget_unlock">Entsperre OpenTodo, um deine Vorlagen auszuwählen.</string>
     <string name="widget_updated">Aktualisiert %1$s</string>
     <string name="widget_open_app">Öffne OpenTodo einmal, um dieses Widget zu füllen.</string>
     <string name="widget_locked">Gesperrt. Aufgaben: %1$d, überfällig: %2$d</string>

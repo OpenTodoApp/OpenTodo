@@ -58,6 +58,13 @@
     <string name="shortcut_voice_note">Nota vocale</string>
     <string name="shortcut_voice_note_long">Nuova nota vocale</string>
     <string name="widget_quick_add_description">Apre OpenTodo per aggiungere un’attività</string>
+    <string name="widget_note">Nuova nota</string>
+    <string name="widget_note_label">Nuova nota</string>
+    <string name="widget_note_description">Apre OpenTodo per scrivere una nuova nota</string>
+    <string name="note_widget_blank">Nota vuota</string>
+    <string name="note_widget_template">Modello</string>
+    <string name="note_widget_save">Salva</string>
+    <string name="note_widget_unlock">Sblocca OpenTodo per scegliere i tuoi modelli.</string>
     <string name="widget_updated">Aggiornato alle %1$s</string>
     <string name="widget_open_app">Apri OpenTodo una volta per riempire questo widget.</string>
     <string name="widget_locked">Bloccato. Attività: %1$d, scadute: %2$d</string>

@@ -435,6 +435,25 @@
       "additionalProperties": false,
       "x-since": 5
     },
+    "ShellWidgetNoteTemplate": {
+      "description": "A note template the Android New note widget may choose (android-note-widget D2): `id` is the note's id, or `builtin:<slug>` for a library template. Locked: a user template has an id only, no title; a built-in keeps its title.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "x-since": 6
+    },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",
       "type": "object",
@@ -543,6 +562,15 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/ShellWidgetLabel"
+          },
+          "maxItems": 200
+        },
+        "noteTemplates": {
+          "description": "The note templates the New note widget may choose (android-note-widget D2): the user's by title, then the built-in ones; absent from an older web app.",
+          "x-since": 6,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetNoteTemplate"
           },
           "maxItems": 200
         },

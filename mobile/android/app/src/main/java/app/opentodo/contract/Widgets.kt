@@ -458,6 +458,27 @@ data class ShellWidgetLabel(
     }
 }
 
+/** A note template the Android New note widget may choose (android-note-widget D2): `id` is the note's id, or `builtin:<slug>` for a library template. Locked: a user template has an id only, no title; a built-in keeps its title. */
+data class ShellWidgetNoteTemplate(
+    val id: String,
+    val title: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        title?.let { put("title", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetNoteTemplate = ShellWidgetNoteTemplate(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetNoteTemplate.id"), "ShellWidgetNoteTemplate.id", 0, 200),
+            title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetNoteTemplate.title", 0, 200) },
+        )
+
+        fun parse(json: String): ShellWidgetNoteTemplate = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetNoteTemplate"))
+    }
+}
+
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
 data class ShellWidgetBadge(
     val counts: Map<String, Long>,
@@ -510,6 +531,7 @@ data class ShellWidgetData(
     val workspaceLists: List<ShellWorkspaceLists>? = null,
     val workspaces: List<ShellWidgetWorkspace>? = null,
     val labels: List<ShellWidgetLabel>? = null,
+    val noteTemplates: List<ShellWidgetNoteTemplate>? = null,
     val deadlineDates: Boolean? = null,
     val badge: ShellWidgetBadge? = null,
 ) {
@@ -531,6 +553,7 @@ data class ShellWidgetData(
         workspaceLists?.let { put("workspaceLists", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         workspaces?.let { put("workspaces", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         labels?.let { put("labels", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        noteTemplates?.let { put("noteTemplates", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         deadlineDates?.let { put("deadlineDates", it) }
         badge?.let { put("badge", it.toJson()) }
     }
@@ -555,6 +578,7 @@ data class ShellWidgetData(
             workspaceLists = o.opt("workspaceLists")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.workspaceLists", 50) { v, a -> ShellWorkspaceLists.fromJson(ContractJson.obj(v, a)) } },
             workspaces = o.opt("workspaces")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.workspaces", 50) { v, a -> ShellWidgetWorkspace.fromJson(ContractJson.obj(v, a)) } },
             labels = o.opt("labels")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.labels", 200) { v, a -> ShellWidgetLabel.fromJson(ContractJson.obj(v, a)) } },
+            noteTemplates = o.opt("noteTemplates")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.noteTemplates", 200) { v, a -> ShellWidgetNoteTemplate.fromJson(ContractJson.obj(v, a)) } },
             deadlineDates = o.opt("deadlineDates")?.let { if (ContractJson.same(it, true)) true else null },
             badge = o.opt("badge")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetBadge.fromJson(ContractJson.obj(it, "ShellWidgetData.badge")) },
         )

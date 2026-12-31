@@ -8,7 +8,7 @@ import { db, useDatabase } from './db'
 import { setDateTime } from './dates'
 import { createNote } from './noteOps'
 import { createProject, mutate, resetDeviceId } from './ops'
-import { builtinNoteTemplates, createFromTemplate, fillTemplate, type FillContext } from './noteTemplates'
+import { builtinNoteTemplates, createFromTemplate, fillTemplate, widgetTemplate, type FillContext } from './noteTemplates'
 import { undoBatch } from './undo'
 
 describe('placeholders (shared with internal/templatelib)', () => {
@@ -66,5 +66,29 @@ describe('creating a note from a template', () => {
     const weekly = list.find((b) => b.slug === 'weekly-review')!
     const made = await createFromTemplate({ kind: 'builtin', template: weekly })
     expect((await db.notes.get(made.id))!.title).toBe('Weekly review')
+  })
+})
+
+describe('the template an address names (android-note-widget D3)', () => {
+  it('a user template resolves while it is one; a plain note, a trashed template or nothing do not', async () => {
+    const id = await createNote({ title: 'Meeting' })
+    await mutate('note', id, { template: true })
+    const src = await widgetTemplate(id)
+    expect(src?.kind).toBe('note')
+    expect(src?.kind === 'note' && src.note.title).toBe('Meeting')
+
+    const plain = await createNote({ title: 'Plain' })
+    expect(await widgetTemplate(plain)).toBeUndefined()
+    await mutate('note', plain, { template: true })
+    await mutate('note', plain, { deleted_at: Date.now() })
+    expect(await widgetTemplate(plain)).toBeUndefined()
+    expect(await widgetTemplate('no-such-note')).toBeUndefined()
+    expect(await widgetTemplate('')).toBeUndefined()
+  })
+
+  it('a built-in slug resolves; an unknown slug does not', async () => {
+    const src = await widgetTemplate('builtin:daily')
+    expect(src?.kind === 'builtin' && src.template.slug).toBe('daily')
+    expect(await widgetTemplate('builtin:nothing')).toBeUndefined()
   })
 })

@@ -58,7 +58,8 @@ import { NoteMenu, NoteRow } from './NoteRow'
 import { NoteSheet, sheetToward, useWall } from './NoteSheet'
 import { ProjectChips } from './ProjectChips'
 import { StreamComposer, StreamView, StreamEntry, useMounted } from './NotesStream'
-import { TemplatePicker } from './TemplatePicker'
+import { TemplatePicker, makeFromTemplate } from './TemplatePicker'
+import { widgetTemplate } from '../../lib/noteTemplates'
 import { mutate } from '../../lib/ops'
 import { shelveTickedNotes, useNoteBulk } from './NoteBulkActions'
 import { NoteTasks, TodayCard, useTodayNoteId } from './NotesHome'
@@ -587,14 +588,7 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
     navigate({ view: 'notes', id: created })
   })
   const togglePin = (noteId: string) => act(setFavourite('note', noteId, !isFavourite(prefs, 'note', noteId)))
-  // /notes?new=1 (the palette's New note): create one, open it, drop the parameter.
-  useEffect(() => {
-    if (new URLSearchParams(location.search).get('new') !== '1') return
-    history.replaceState(history.state, '', graphMode ? '/notes?view=graph' : streamMode ? '/notes?view=stream' : '/notes')
-    // In the Stream the add button writes in the composer (notes-stream D2).
-    if (streamMode) composer.current?.focus()
-    else newNote()
-  })
+  useNewNoteAddress(graphMode, streamMode, composer, placeOfNew, newNote)
 
   useShortcutScope('view', {
     // In the Stream, New note is the composer (notes-stream D2).
@@ -722,6 +716,35 @@ function useCollectionOpened(apply: (tokens: NoteToken[]) => void) {
     window.addEventListener(COLLECTION_EVENT, on)
     return () => window.removeEventListener(COLLECTION_EVENT, on)
   }, [])
+}
+
+/**
+ * /notes?new=1 (the palette's New note): create one, open it, drop the parameters.
+ * `template=<id>` starts from that template as From template… does (android-note-widget D3).
+ */
+function useNewNoteAddress(
+  graphMode: boolean,
+  streamMode: boolean,
+  composer: RefObject<HTMLTextAreaElement | null>,
+  placeOfNew: () => { project_id: string | null },
+  newNote: () => void,
+): void {
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (params.get('new') !== '1') return
+    const templateId = params.get('template')
+    history.replaceState(history.state, '', graphMode ? '/notes?view=graph' : streamMode ? '/notes?view=stream' : '/notes')
+    if (templateId) {
+      void widgetTemplate(templateId).then((src) => {
+        if (!src) { if (streamMode) composer.current?.focus(); else newNote(); return }
+        void makeFromTemplate(src, placeOfNew().project_id).then((created) => { if (created) { focusBodyOnOpen(created); navigate({ view: 'notes', id: created }) } })
+      })
+      return
+    }
+    // In the Stream the add button writes in the composer (notes-stream D2).
+    if (streamMode) composer.current?.focus()
+    else newNote()
+  })
 }
 
 /** From template… (note-templates): the split part of New note, and Shift+Q; the new note opens with the caret in its body. */
