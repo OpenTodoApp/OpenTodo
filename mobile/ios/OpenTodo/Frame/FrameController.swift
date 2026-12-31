@@ -923,7 +923,12 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         wanted?.start()
         if let wanted, layer.current !== wanted { layer.current = wanted }
         let waiting = wanted?.waiting == true
-        let shown = wanted.map { ($0.drawable || waiting) && !covered } ?? false
+        // The pane: a task beside its list; on the list itself, the pane is empty (D3).
+        let paneTask = detail && (stack.top?.depth ?? 0) > 0
+        // A sheet or a dialog of the task in the pane opens inside the pane: the list stays, and the
+        // page keeps its width, which would otherwise grow to the whole window and draw the page
+        // anew without the sheet (#3881).
+        let shown = wanted.map { ($0.drawable || waiting) && (!covered || paneTask) } ?? false
         // Still waiting for its first view: the page shows if none comes in time.
         listWaitDue?.cancel()
         listWaitDue = nil
@@ -931,9 +936,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
         }
         view.list?.isHidden = !shown
+        // Beside a pane task's sheet or dialog the list stays in view, under the panel's scrim for a
+        // tap (which closes the pane), and VoiceOver leaves it out until the sheet closes (#3881).
+        view.list?.accessibilityElementsHidden = paneTask && covered
         applyTablet(listShown: shown)
-        // The pane: a task beside its list; on the list itself, the pane is empty (D3).
-        let paneTask = detail && (stack.top?.depth ?? 0) > 0
         webView.alpha = detail && shown && !paneTask ? 0 : 1
         webView.accessibilityElementsHidden = shown && !paneTask
         let open = paneTask ? stack.top?.route : nil

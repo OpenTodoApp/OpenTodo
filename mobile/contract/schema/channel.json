@@ -446,6 +446,7 @@
         "priority": { "type": "integer" },
         "depth": { "type": "integer" },
         "contextual": { "type": "boolean" },
+        "waiting": { "description": "A step waiting in sequence (project-flow-modes D6): the title drawn muted, its first fact saying after which step. Absent: not waiting.", "type": "boolean", "x-since": 6 },
         "fold": { "$ref": "#/$defs/ShellRowFold" },
         "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 12 },
         "detailed": { "type": "boolean" },

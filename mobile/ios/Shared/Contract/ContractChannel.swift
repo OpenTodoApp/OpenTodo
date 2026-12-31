@@ -762,6 +762,8 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var priority: Int
     public var depth: Int?
     public var contextual: Bool?
+    /// A step waiting in sequence (project-flow-modes D6): the title drawn muted, its first fact saying after which step. Absent: not waiting.
+    public var waiting: Bool?
     public var fold: ShellRowFold?
     public var facts: [ShellRowFact]
     public var detailed: Bool?
@@ -776,7 +778,7 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var route: String
     public var a11y: String
 
-    public init(id: String, title: String, done: Bool, wontDo: Bool? = nil, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, fullTitle: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], swipeRight: ShellSwipeSide? = nil, swipeLeft: ShellSwipeSide? = nil, route: String, a11y: String) {
+    public init(id: String, title: String, done: Bool, wontDo: Bool? = nil, priority: Int, depth: Int? = nil, contextual: Bool? = nil, waiting: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, fullTitle: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], swipeRight: ShellSwipeSide? = nil, swipeLeft: ShellSwipeSide? = nil, route: String, a11y: String) {
         self.id = id
         self.title = title
         self.done = done
@@ -784,6 +786,7 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         self.priority = priority
         self.depth = depth
         self.contextual = contextual
+        self.waiting = waiting
         self.fold = fold
         self.facts = facts
         self.detailed = detailed

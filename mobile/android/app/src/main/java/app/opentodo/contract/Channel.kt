@@ -699,6 +699,7 @@ data class ShellRowView(
     val priority: Long,
     val depth: Long? = null,
     val contextual: Boolean? = null,
+    val waiting: Boolean? = null,
     val fold: ShellRowFold? = null,
     val facts: List<ShellRowFact>,
     val detailed: Boolean? = null,
@@ -718,6 +719,7 @@ data class ShellRowView(
         put("priority", priority)
         depth?.let { put("depth", it) }
         contextual?.let { put("contextual", it) }
+        waiting?.let { put("waiting", it) }
         fold?.let { put("fold", it.toJson()) }
         put("facts", org.json.JSONArray().also { a -> facts.forEach { a.put(it.toJson()) } })
         detailed?.let { put("detailed", it) }
@@ -740,6 +742,7 @@ data class ShellRowView(
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellRowView.priority"), "ShellRowView.priority"),
             depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellRowView.depth") },
             contextual = o.opt("contextual")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.contextual") },
+            waiting = o.opt("waiting")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.waiting") },
             fold = o.opt("fold")?.takeIf { it != JSONObject.NULL }?.let { ShellRowFold.fromJson(ContractJson.obj(it, "ShellRowView.fold")) },
             facts = ContractJson.list(ContractJson.need(o, "facts", "ShellRowView.facts"), "ShellRowView.facts", 12) { v, a -> ShellRowFact.fromJson(ContractJson.obj(v, a)) },
             detailed = o.opt("detailed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.detailed") },
