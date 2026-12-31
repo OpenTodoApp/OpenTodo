@@ -40,7 +40,7 @@ describe('bottom bar', () => {
     const row = document.querySelector('li')!
     expect(announced).toBe(false)
     expect(row.hasAttribute('data-just-added')).toBe(true)
-    vi.advanceTimersByTime(2000)
+    vi.advanceTimersByTime(2500)
     expect(row.hasAttribute('data-just-added')).toBe(false)
   })
 })

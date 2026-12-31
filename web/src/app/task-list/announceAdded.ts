@@ -22,8 +22,12 @@ export const JUST_ADDED_MS = 1700
 /** Marks `row` as just added for a moment; index.css draws the glow. */
 function glow(row: HTMLElement) {
   row.setAttribute('data-just-added', '')
-  setTimeout(() => row.removeAttribute('data-just-added'), JUST_ADDED_MS)
+  setTimeout(() => row.setAttribute('data-just-added', 'fading'), JUST_ADDED_MS)
+  setTimeout(() => row.removeAttribute('data-just-added'), JUST_ADDED_MS + GLOW_FADE_MS)
 }
+
+/** How long the glow takes to fade, in ms: index.css's `--duration-moment`. */
+const GLOW_FADE_MS = 400
 
 /**
  * The rendered row of a task, as soon as the list shows it; null when it does not

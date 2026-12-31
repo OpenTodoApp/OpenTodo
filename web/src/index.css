@@ -2938,6 +2938,5 @@ html:root[data-contrast="high"] .bottom-bar .quick-add-surface { box-shadow: non
 /* While tasks are selected the selection bar takes the add bar's place (bottom-bar D1). */
 :root[data-selection-docked] .bottom-bar-inner { visibility: hidden; }
 /* The new row the add bar created glows for a moment (bottom-bar D3). */
-[data-just-added] { animation: just-added 1.7s var(--ease-calm) both; }
-@keyframes just-added { 0%, 30% { background-color: color-mix(in oklab, var(--ot-accent) 16%, transparent); } 100% { background-color: transparent; } }
-@media (prefers-reduced-motion: reduce) { [data-just-added] { animation: none; background-color: color-mix(in oklab, var(--ot-accent) 12%, transparent); } }
+[data-just-added] { background-color: color-mix(in oklab, var(--ot-accent) 14%, transparent); }
+[data-just-added="fading"] { background-color: transparent; transition: background-color var(--duration-moment) var(--ease-calm); }
