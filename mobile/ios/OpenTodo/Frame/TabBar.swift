@@ -513,7 +513,8 @@ private struct FrameGlassGroup<Content: View>: View {
 
 /// What scrolls under the glass bar fades into the page's background (ios-liquid-glass-bar D4), as
 /// the system's bars soften the scroll edge: without it a row's text reads through the clear glass.
-/// It starts a little above the bar and is the page's colour from the bar's middle down; it takes no
+/// It starts a little above the bar and is the page's colour from the bar's top edge down, across the
+/// whole width (also between the bar and the add button); it takes no
 /// touches and is not read by VoiceOver.
 private struct FrameEdgeFade: View {
     @Environment(\.kit) private var kit
@@ -522,10 +523,11 @@ private struct FrameEdgeFade: View {
         let canvas = kit.color("canvas")
         LinearGradient(stops: [
             .init(color: canvas.opacity(0), location: 0),
-            .init(color: canvas.opacity(0.88), location: 0.4),
-            .init(color: canvas, location: 0.7),
+            .init(color: canvas.opacity(0.7), location: 0.16),
+            .init(color: canvas, location: 0.3),
         ], startPoint: .top, endPoint: .bottom)
-            .padding(.top, -20)
+            // Full strength from about the bar's top edge: the glass bends in what lies just beyond it.
+            .padding(.top, -36)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
