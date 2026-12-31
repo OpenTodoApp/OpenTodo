@@ -196,6 +196,7 @@ struct SearchScreen: View {
             Button { surface.close() } label: {
                 Text(words?.cancel ?? "").kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("accentText"))
                     .frame(minHeight: Tokens.Size.hitTarget)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("search-cancel")
