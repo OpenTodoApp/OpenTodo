@@ -19,8 +19,15 @@ afterEach(() => {
 const quickAdd = () => renderToStaticMarkup(<QuickAdd placeholder="Add a task" onAdd={() => undefined} voiceShortcut />)
 
 describe('voice capture UI', () => {
-  it('shows no microphone button by default, even where recognition exists', () => {
+  it('offers the microphone before it is turned on, where recognition exists (spec "Opt-in per device")', () => {
     g.SpeechRecognition = FakeRecognition
+    expect(quickAdd()).toContain('data-voice-button')
+  })
+
+  it('shows no microphone once it was turned off on this device, or where recognition is missing', () => {
+    expect(quickAdd()).not.toContain('data-voice-button')
+    g.SpeechRecognition = FakeRecognition
+    store.set('opentodo.voice', JSON.stringify({ enabled: false, decided: true, lang: null }))
     expect(quickAdd()).not.toContain('data-voice-button')
   })
 

@@ -1,15 +1,24 @@
 // Quick add's dictation controls (voice-capture), kept out of the QuickAdd body: the
 // microphone button at the end of the line, and the status and message under it.
+import { useState } from 'react'
 import { keysOf } from '../../lib/shortcuts'
+import { useEncryption } from '../../lib/e2ee'
 import { t } from '../../lib/i18n'
+import { lazy } from '../../lib/lazy'
 import { Icon, Tooltip } from '../../ui'
 import type { useDictation } from '../useDictation'
+
+// The statement loads with the microphone's first press, not with quick add.
+const VoiceConsentDialog = lazy(() => import('../VoiceConsent'))
 
 type Voice = ReturnType<typeof useDictation>
 
 /** The microphone button; it never takes focus, since the transcript goes where the caret is. */
 export function VoiceButton({ voice, shortcut, label = t('Dictate a task') }: { voice: Voice; shortcut?: boolean; label?: string }) {
+  const [asking, setAsking] = useState(false)
+  const encrypted = useEncryption().enabled
   return (
+    <>
     <Tooltip label={voice.listening ? t('Stop dictation') : label} shortcut={voice.listening ? 'Esc' : shortcut ? keysOf('list.dictate') : undefined}>
       <button
         type="button"
@@ -18,12 +27,18 @@ export function VoiceButton({ voice, shortcut, label = t('Dictate a task') }: { 
         aria-label={voice.listening ? t('Stop dictation') : label}
         data-voice-button
         onMouseDown={(e) => e.preventDefault()}
-        onClick={voice.toggle}
+        // Before the person answered on this device, the first press shows the statement (spec "Opt-in per device").
+        onClick={voice.offer ? () => setAsking(true) : voice.toggle}
       >
         {voice.listening && <span className="absolute inset-0 animate-ping rounded-full bg-danger/40 motion-reduce:hidden" aria-hidden="true" />}
         <Icon name="mic" className="relative" />
       </button>
     </Tooltip>
+    {asking && voice.offer && (
+      <VoiceConsentDialog confirming={{ recognizer: voice.offer, enable: true }} host={voice.host} encrypted={encrypted}
+        onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); voice.accept() }} />
+    )}
+    </>
   )
 }
 

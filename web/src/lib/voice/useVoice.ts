@@ -3,7 +3,7 @@
 // can, with one controller that is disposed on unmount.
 import { useEffect, useRef, useState } from 'react'
 import type { VoiceController, VoiceView } from './controller'
-import { loadVoiceSettings, onVoiceSettingsChange } from './settings'
+import { loadVoiceSettings, onVoiceSettingsChange, type Recognizer } from './settings'
 import { canRecord, useSpeechService } from './speechService'
 import { isSupported } from './support'
 
@@ -14,10 +14,14 @@ export function useVoiceRecognizer() {
   const [voice, setVoice] = useState(loadVoiceSettings)
   useEffect(() => onVoiceSettingsChange(() => setVoice(loadVoiceSettings())), [])
   // Only a device that chose the server's service asks the server about it.
+  const undecided = !voice.enabled && !voice.decided
+  // Before the person answered, the server's service is offered only when this app already knows it is connected: no request for it.
   const service = useSpeechService(voice.enabled && voice.recognizer === 'server')
   // The server's service needs a connected service and a recorder; the browser's needs recognition.
   const server = voice.recognizer === 'server' && service.connected && canRecord()
-  return { voice, server, enabled: voice.enabled && (server || (voice.recognizer === 'browser' && isSupported())) }
+  // What the microphone offers before the person answered: the browser's recogniser first, as Settings does.
+  const offer: Recognizer | null = !undecided ? null : isSupported() ? 'browser' : service.connected && canRecord() ? 'server' : null
+  return { voice, server, enabled: voice.enabled && (server || (voice.recognizer === 'browser' && isSupported())), offer, host: service.host ?? '' }
 }
 
 /** One controller from the engine while `enabled`, made again when the recogniser changes. */
