@@ -9,5 +9,5 @@
 
 ## 2. Check
 
-- [ ] 2.1 `make check` green; visual baselines updated for the stories with the row
-- [ ] 2.2 Shots at 1280 and 390 px, light and dark, before and after, in the pull request
+- [x] 2.1 `make check` green; visual baselines updated for the stories with the row
+- [x] 2.2 Shots at 1280 and 390 px, light and dark, before and after, in the pull request
