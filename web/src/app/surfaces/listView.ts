@@ -7,12 +7,12 @@ import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { flatRow, type ListGroup } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
-import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionOf, type SectionInput, headingA11y } from './listParts'
+import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionOf, selectOf, type SectionInput, headingA11y } from './listParts'
 
 /** The lists the `list` view draws (design D5). */
 export type NativeList = 'inbox' | 'upcoming' | 'project' | 'label'
 
-/** The id of a project's completed tasks as a section (design D2). */
+/** The id of the list's completed tasks as a section (design D2). */
 export const COMPLETED_SECTION = 'completed'
 
 export interface ListInput extends SectionInput {
@@ -23,10 +23,12 @@ export interface ListInput extends SectionInput {
   groups: readonly ListGroup[]
   /** The list's colour (a project's or a label's). */
   color?: string | null
-  /** A project's completed tasks while it shows them: folded unless open. */
+  /** The list's completed tasks while it shows them: folded unless open. */
   completed?: { tasks: readonly Task[]; open: boolean }
   /** A project's note, as its first line, opening the project's page (absent: no note). */
   note?: { title: string; route: string }
+  /** A project's standalone notes under its tasks (project-notes-native D1): each opens its note; `all` opens Notes on the project. */
+  notes?: { rows: readonly { title: string; summary: string; route: string }[]; all?: { title: string; route: string } }
   /** The Inbox's routines since the last visit (RoutinesInboxSlot), when it shows some. */
   routines?: { title: string; summary?: string; route: string }
   /** The header's button before the menu: the Inbox's Process (native-lists-polish D1). */
@@ -41,6 +43,8 @@ export interface ListInput extends SectionInput {
   addSection?: string
   /** Upcoming: whether the option shows the events, while the menu offers it (absent: not offered). */
   eventsShown?: boolean
+  /** The shell selects on the native screen (native-list-select): the view carries the selection's words. */
+  select?: boolean
   /** The words of the empty list, when the phone shows them. */
   empty?: string
   locked: boolean
@@ -84,13 +88,17 @@ export function listView(input: ListInput): ShellListView {
   const mark = hueHex(input.mark)
   const base = { view: 'list', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}), words: listWords(), ...(hue ? { hue } : {}), ...(mark ? { mark } : {}), native: true }
   if (input.locked) return { ...base, menu: [], tiles: [], cards: [], sections: [], locked: true }
-  const sections = input.groups.slice(0, SECTIONS_MAX).map((g) => sectionOf(g, input))
+  const sections = input.groups.filter((g) => !g.hiddenEmpty).slice(0, SECTIONS_MAX).map((g) => sectionOf(g, input))
   const done = input.completed && completedSection(input.completed, input)
   if (done && sections.length < SECTIONS_MAX) sections.push(done)
   const cards: ShellListCard[] = []
   if (input.note) cards.push({ kind: 'note', title: input.note.title, route: input.note.route })
+  // The project's notes after its tasks, as the web page's Notes group (project-notes-native D1): plain cards, drawn by every app version.
+  for (const n of input.notes?.rows ?? []) cards.push({ kind: 'project-note', title: n.title, summary: n.summary, end: true, route: n.route })
+  if (input.notes?.all) cards.push({ kind: 'project-notes-all', title: input.notes.all.title, end: true, route: input.notes.all.route })
   if (input.routines) cards.push({ kind: 'routines', title: input.routines.title, ...(input.routines.summary ? { summary: input.routines.summary } : {}), end: true, route: input.routines.route })
-  // Selection is web (native-today-android D5): the web list in selection mode, over which the frame shows the page.
+  // Select: on the native screen in a shell that lists `list-select` (native-list-select), else the web list in
+  // selection mode, over which the frame shows the page (native-today-android D5).
   const menu: ShellRowAction[] = input.readOnly ? [] : [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: input.list }) }]
   if (input.displayOptions) menu.push({ id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: input.list }) })
   if (input.list === 'upcoming') menu.push(...eventsItem('upcoming', input.eventsShown))
@@ -106,6 +114,7 @@ export function listView(input: ListInput): ShellListView {
     cards,
     sections,
     ...(input.list === 'upcoming' ? { strip: stripOf(input.today, input.groups) } : {}),
+    ...(input.select && !input.readOnly ? { select: selectOf(input.list) } : {}),
     ...(input.empty ? { empty: { title: input.empty } } : {}),
     locked: false,
   }

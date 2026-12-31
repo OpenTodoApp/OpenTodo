@@ -49,6 +49,27 @@ final class ListScreenTests: XCTestCase {
         return (window, controller.view)
     }
 
+    func testSwipeDefaultsDisabledSidesAndMissingPrimary() throws {
+        let s = try surface("today-seeded.json")
+        var row = try XCTUnwrap(s.view?.sections[1].rows[0])
+        XCTAssertEqual(RowSwipes(row, leading: true).actions.first?.id, "complete")
+        XCTAssertEqual(RowSwipes(row, leading: false).actions.first?.id, "schedule")
+        row.swipeRight = ShellSwipeSide(more: [])
+        XCTAssertTrue(RowSwipes(row, leading: true).actions.isEmpty)
+        let trash = ShellSwipeAction(id: "delete", label: "Trash", action: "delete", destructive: true)
+        row.swipeLeft = ShellSwipeSide(primary: trash, more: [])
+        XCTAssertFalse(RowSwipes(row, leading: false).allowsFullSwipe)
+        XCTAssertEqual(RowSwipes(row, leading: false).actions.first?.id, "delete")
+        row.swipeLeft = ShellSwipeSide(more: [trash])
+        XCTAssertFalse(RowSwipes(row, leading: false).allowsFullSwipe)
+        row.swipeLeft?.primary = ShellSwipeAction(id: "labels", label: "Choose labels", action: "sheet", sheet: .labels)
+        let side = RowSwipes(row, leading: false)
+        XCTAssertTrue(side.allowsFullSwipe)
+        XCTAssertEqual(side.actions.map(\.id), ["labels", "delete"])
+        XCTAssertEqual(side.actions.first?.task.ids, [row.id])
+        XCTAssertEqual(side.actions.first?.task.sheet, .labels)
+    }
+
     func testARowCarriesTheViewsWordsAndActions() throws {
         let s = try surface("today-seeded.json")
         let call = try XCTUnwrap(s.view?.sections[1].rows[0])
@@ -59,6 +80,20 @@ final class ListScreenTests: XCTestCase {
         XCTAssertEqual(model.facts.map(\.text), call.facts.map(\.text))
         XCTAssertEqual(model.readOnly, call.contextual == true)
         XCTAssertEqual(ListLook.more(try XCTUnwrap(s.view?.words), 50), s.view?.words.more.replacingOccurrences(of: "{count}", with: "50"))
+    }
+
+    /// Search sits in the header of the tab bar's three lists only (#3793), as on the web phone's bar.
+    func testSearchIsInTheHeaderOfTheThreeLists() {
+        for route in ["/", "/today", "/upcoming"] { XCTAssertTrue(ListScreen.headerSearch.contains(FrameUi.tabOf(route)), route) }
+        for route in ["/project/p1", "/label/l1", "/anytime"] { XCTAssertFalse(ListScreen.headerSearch.contains(FrameUi.tabOf(route)), route) }
+    }
+
+    /// Show full task titles (full-task-titles): the rows the view marks let their title wrap.
+    func testShowFullTaskTitlesLetsTheTitleWrap() throws {
+        let rows = try XCTUnwrap(try surface("list-detailed.json").view?.sections.flatMap(\.rows))
+        XCTAssertEqual(rows.map { ListLook.rowModel($0).fullTitle }, [true, true])
+        let plain = try XCTUnwrap(try surface("list-inbox.json").view?.sections.flatMap(\.rows))
+        XCTAssertFalse(plain.contains { ListLook.rowModel($0).fullTitle })
     }
 
     /// Earlier's card and Today's, one after the other, keep apart; a heading already parts them.
@@ -101,6 +136,7 @@ final class ListScreenTests: XCTestCase {
             ("list-upcoming", "list-upcoming.json", []),
             ("list-project", "list-project.json", []),
             ("list-detailed", "list-detailed.json", []),
+            ("list-projects", "list-projects.json", []),
         ]
         var written = 0
         for (name, fixture, opened) in states {

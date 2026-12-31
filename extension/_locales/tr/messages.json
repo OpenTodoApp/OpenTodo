@@ -135,7 +135,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Yakalama ekranını aç",
+    "message": "OpenTodo’da gözden geçir",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -185,12 +185,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Yakalama ekranı",
-    "description": "The Capture screen mode."
+    "message": "OpenTodo’da gözden geçir",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Kaydet, görevi kontrol edip kaydettiğiniz sunucunuzun yakalama ekranını açar. Uzantı belirteç tutmaz ve kendisi hiçbir şey göndermez.",
-    "description": "What the Capture screen mode does."
+    "message": "Kaydet, görevi kontrol edip kaydettiğiniz sunucunuzdaki OpenTodo’yu açar. Uzantı belirteç tutmaz ve kendisi hiçbir şey göndermez.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Hızlı kaydetme",
@@ -268,6 +268,10 @@
     "message": "Önce sunucu adresini kaydedin.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Önce bir belirteç yapıştırın.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Belirteçler yalnızca https üzerinden iletilir. Bir https adresi (veya localhost) kullanın; yakalama ekranı çalışmaya devam eder.",
     "description": "A token for a plain http address."
@@ -275,5 +279,13 @@
   "tokenAccess": {
     "message": "Hızlı kaydetme sunucu adresinize erişim gerektirir; tarayıcı bu izni vermedi.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Listelerinizi burada görmek için sunucunuzun adresini girin.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

@@ -9,6 +9,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/persons"
 )
 
 // Calendar event commands (OpenSpec change calendar-event-edits, design D8):
@@ -25,13 +27,14 @@ type eventTime struct {
 }
 
 type eventRow struct {
-	ID             string    `json:"id"`
-	SubscriptionID string    `json:"subscriptionId"`
-	Summary        string    `json:"summary"`
-	Start          eventTime `json:"start"`
-	End            eventTime `json:"end"`
-	AllDay         bool      `json:"allDay"`
-	Rev            string    `json:"rev"`
+	ID             string          `json:"id"`
+	SubscriptionID string          `json:"subscriptionId"`
+	Summary        string          `json:"summary"`
+	Start          eventTime       `json:"start"`
+	End            eventTime       `json:"end"`
+	AllDay         bool            `json:"allDay"`
+	Rev            string          `json:"rev"`
+	Guests         []persons.Guest `json:"guests"`
 	Access         *struct {
 		Update bool   `json:"update"`
 		Delete bool   `json:"delete"`
@@ -159,6 +162,22 @@ func eventClock(e eventRow) string {
 		s += " " + zoneCity(*e.Start.TZ)
 	}
 	return s
+}
+
+// over reports whether an event has ended: a floating one by the machine's clock.
+func (e eventRow) over(now time.Time) bool {
+	loc := now.Location()
+	if e.End.TZ != nil {
+		if l, err := time.LoadLocation(*e.End.TZ); err == nil {
+			loc = l
+		}
+	}
+	clock := "00:00" // an all-day end is the day after the last
+	if e.End.Time != nil {
+		clock = *e.End.Time
+	}
+	end, err := time.ParseInLocation("2006-01-02 15:04", e.End.Date+" "+clock, loc)
+	return err == nil && !end.After(now)
 }
 
 func accessLabel(e eventRow) string {

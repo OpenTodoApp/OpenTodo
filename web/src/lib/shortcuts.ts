@@ -8,7 +8,7 @@
 // the same keys in one scope, or in a scope and an ancestor scope, without an
 // explicit `overrides`.
 
-export type ShortcutSection = 'everywhere' | 'go' | 'tasks' | 'board' | 'calendar' | 'filter' | 'arrange' | 'trash' | 'triage' | 'focus' | 'notes' | 'habits' | 'routines' | 'review' | 'display' | 'comments' | 'settings' | 'vim'
+export type ShortcutSection = 'everywhere' | 'go' | 'tasks' | 'board' | 'calendar' | 'filter' | 'arrange' | 'trash' | 'triage' | 'focus' | 'notes' | 'habits' | 'people' | 'routines' | 'review' | 'display' | 'comments' | 'settings' | 'vim'
 
 /**
  * Where a shortcut applies. The dispatcher runs the innermost active scope first:
@@ -73,6 +73,7 @@ export const SHORTCUT_SECTIONS: { id: ShortcutSection; title: string }[] = [
   { id: 'focus', title: 'Focus' },
   { id: 'notes', title: 'Notes' },
   { id: 'habits', title: 'Habits' },
+  { id: 'people', title: 'People' },
   { id: 'routines', title: 'Routine editor' },
   { id: 'review', title: 'Reviews' },
   { id: 'display', title: 'Display mode' },
@@ -110,6 +111,8 @@ export const VIEW_SCOPES: Record<string, ShortcutScope[]> = {
   'theme-editor': [],
   // Habits (habits-home D9): the habit rows, not a task list; Space, Shift+Space and Enter are local to a row.
   habits: [],
+  // People (people-in-bulk D4): its own rows, not a task list.
+  people: [],
 }
 
 /** The scopes an entry in `scope` shadows when it binds the same keys (`vim` shadows every scope). @internal */
@@ -190,6 +193,15 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'go.close', keys: ['g Shift+D'], label: 'Close the day', description: 'Close the day: how it went, carry over what is left, a line for tomorrow', section: 'go', scope: 'global' },
   // Habits (habits-home D9): `g h` is Updates, so the screen takes the shifted H; it does nothing while Habits is off.
   { id: 'go.habits', keys: ['g Shift+H'], label: 'Habits', description: 'Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on)', section: 'go', scope: 'global' },
+  // Goals and People (space-switch-keys D1): every space of the sidebar's switch has a key; `g g` is vim's first task and `g p` Process Inbox. Off, they do nothing.
+  { id: 'go.goals', keys: ['g Shift+G'], label: 'Goals', description: 'Go to Goals (while Goals is on)', section: 'go', scope: 'global' },
+  { id: 'go.people', keys: ['g Shift+O'], label: 'People', description: 'Go to People (while People is on)', section: 'go', scope: 'global' },
+  // The space switch by position (space-switch-digits D1): `g 1` is the first space that is on, `g 5` the fifth; a position with no space does nothing.
+  { id: 'go.space1', keys: ['g 1'], label: 'Space 1', description: 'Go to the first space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space2', keys: ['g 2'], label: 'Space 2', description: 'Go to the second space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space3', keys: ['g 3'], label: 'Space 3', description: 'Go to the third space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space4', keys: ['g 4'], label: 'Space 4', description: 'Go to the fourth space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space5', keys: ['g 5'], label: 'Space 5', description: 'Go to the fifth space of the sidebar’s switch', section: 'go', scope: 'global' },
   { id: 'go.focus', keys: ['g Shift+F'], label: 'Focus', description: 'Go to Focus: one task, a timer, a break when you need one', section: 'go', scope: 'global' },
   // Daily notes (daily-notes D5): `j` for journal; it does nothing while Daily notes is off.
   { id: 'go.dailyNote', keys: ['g j'], label: 'Today\'s note', description: 'Open today\'s note (while Daily notes is on)', section: 'go', scope: 'global' },
@@ -416,6 +428,15 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'habits.check', keys: ['Space'], description: 'On the Habits screen: check in the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
   { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits', 'today'], local: true, when: 'focused habit' },
   { id: 'habits.open', keys: ['Enter'], description: "On the Habits screen: open the focused habit's page", section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
+  { id: 'habits.move', keys: ['Alt+↑', 'Alt+↓'], description: 'On the Habits screen: move the focused habit one place up / down within its part of the day', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit', overrides: ['list.move-up', 'list.move-down'] },
+
+  // ---- People (people-in-bulk D4): moving over the rows; the focused row takes the rest itself.
+  { id: 'people.down', keys: ['j', '↓'], description: 'In People: the next person', section: 'people', scope: 'view', views: ['people'] },
+  { id: 'people.up', keys: ['k', '↑'], description: 'In People: the previous person', section: 'people', scope: 'view', views: ['people'] },
+  { id: 'people.open', keys: ['Enter'], description: "In People: open the focused person's page", section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.heard', keys: ['c'], description: 'In People: you were in touch with the focused person today', section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.tick', keys: ['x', 'Space'], description: 'In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)', section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.clear', keys: ['Esc'], description: 'In Everyone: end the selection', section: 'people', scope: 'view', views: ['people'], hidden: true },
   // The routine editor (routines-editor D13): handled by the editor itself, only while it is open.
   { id: 'routines.move-up', keys: ['Alt+↑'], description: 'In the routine editor: move the focused step up (Alt+↓ moves it down)', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step' },
   { id: 'routines.move-down', keys: ['Alt+↓'], description: 'In the routine editor: move the focused step down', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step', hidden: true },
@@ -531,7 +552,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'vim.open-below', keys: ['o'], description: 'Quick add; in project lists and the Inbox the new task lands after the selection', section: 'vim', scope: 'vim', overrides: ['dashboard.open-view'] },
   { id: 'vim.insert', keys: ['i'], description: 'Open the selected task and edit its title (Insert mode)', section: 'vim', scope: 'vim' },
   { id: 'vim.priority', keys: ['1', '2', '3', '4'], description: 'Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)', section: 'vim', scope: 'vim', overrides: ['list.priority', 'panel.priority'] },
-  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'resurface.escape', 'focus.escape', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
+  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'resurface.escape', 'focus.escape', 'people.clear', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
   { id: 'vim.command', keys: [':'], description: 'Open the command line (Tab completes, Enter runs, Esc cancels)', section: 'vim', scope: 'vim' },
 ]
 
@@ -576,7 +597,7 @@ const SPOTLIGHT_GROUPS: Record<string, SpotlightGroup> = {
   'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.start': 'views', 'go.trash': 'views', 'go.feed': 'views',
   'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar',
   'go.triage': 'method', 'go.review': 'method', 'go.waiting': 'method',
-  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.dailyNote': 'views', 'go.resurface': 'views',
+  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.goals': 'method', 'go.people': 'views', 'go.space1': 'views', 'go.space2': 'views', 'go.space3': 'views', 'go.space4': 'views', 'go.space5': 'views', 'go.dailyNote': 'views', 'go.resurface': 'views',
 }
 export function spotlightGroup(id: string): SpotlightGroup {
   if (id.startsWith('arrange.group-')) return 'group'
@@ -611,6 +632,15 @@ export function listedShortcuts(vim = false): Shortcut[] {
 }
 
 // ---------------------------------------------------------------- chords
+
+/** Time a key sequence waits for its next chord. */
+export const SHORTCUT_SEQUENCE_MS = 800
+
+/** A text entry control has focus: single-key shortcuts stay out of it. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  const t = target as HTMLElement | null
+  return !!t && typeof t.tagName === 'string' && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || !!t.isContentEditable)
+}
 
 export interface Chord {
   /** `e.key`, lower-cased for letters and named keys; symbols as typed. */

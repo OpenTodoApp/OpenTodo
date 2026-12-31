@@ -17,6 +17,15 @@
       "uploaded_at",
       "url"
     ],
+    "circle": [
+      "color",
+      "created_at",
+      "deleted_at",
+      "every",
+      "name",
+      "position",
+      "rule"
+    ],
     "comment": [
       "anchor",
       "author_id",
@@ -124,6 +133,7 @@
     ],
     "label": [
       "color",
+      "completed",
       "created_at",
       "deleted_at",
       "group_by",
@@ -166,6 +176,57 @@
       "position",
       "title"
     ],
+    "person": [
+      "about",
+      "archived",
+      "card",
+      "circle_ids",
+      "cover",
+      "created_at",
+      "dates",
+      "deleted_at",
+      "details",
+      "died_on",
+      "distinct_ids",
+      "every",
+      "gifts",
+      "heard_on",
+      "lives_in",
+      "merged_ids",
+      "name",
+      "nickname",
+      "photo",
+      "pinned",
+      "position",
+      "private",
+      "quiet_until",
+      "remember",
+      "timezone",
+      "ways"
+    ],
+    "person_link": [
+      "created_at",
+      "deleted_at",
+      "name",
+      "person_id",
+      "role",
+      "task_id"
+    ],
+    "person_tie": [
+      "created_at",
+      "deleted_at",
+      "kind",
+      "other_id",
+      "person_id"
+    ],
+    "person_touch": [
+      "created_at",
+      "deleted_at",
+      "how",
+      "on",
+      "person_id",
+      "what"
+    ],
     "place": [
       "address",
       "created_at",
@@ -189,6 +250,7 @@
       "name",
       "no_next_action",
       "notes_doc",
+      "out_of_anytime",
       "parent_id",
       "position",
       "reusable",
@@ -196,7 +258,11 @@
       "workspace_id"
     ],
     "project_prefs": [
+      "card_covers",
       "card_notes",
+      "completed",
+      "completed_in_place",
+      "empty_sections",
       "feed_seen_at",
       "group_by",
       "hidden_props",
@@ -283,8 +349,10 @@
       "billable",
       "billing_text",
       "blocked_by",
+      "co_assignees",
       "completed_at",
       "completed_by",
+      "cover",
       "created_at",
       "created_by",
       "day_part",
@@ -295,6 +363,8 @@
       "energy",
       "estimate_minutes",
       "evening",
+      "event_at",
+      "event_link",
       "flow_mode",
       "habit",
       "habit_amount",
@@ -302,6 +372,7 @@
       "habit_ask",
       "habit_color",
       "habit_graduated_at",
+      "habit_mode",
       "habit_period",
       "habit_step",
       "habit_target",
@@ -328,12 +399,16 @@
       "sector",
       "series_id",
       "skipped",
+      "slipped",
       "span",
       "split_from",
       "start",
       "start_time",
+      "time_blocks",
       "tiny",
       "title",
+      "waiting_on",
+      "waiting_since",
       "workspace_id"
     ],
     "theme": [
@@ -358,8 +433,11 @@
     "user_prefs": [
       "add_position",
       "all_workspaces_hidden",
+      "anytime_done",
       "anytime_subtasks",
       "app_link_schemes",
+      "apps",
+      "assigned_done",
       "assigned_subtasks",
       "away",
       "bento_order",
@@ -367,6 +445,7 @@
       "billing_snippets",
       "briefing",
       "calendars_hidden",
+      "complete_parent",
       "complete_subtasks",
       "completion_sound",
       "daily_notes",
@@ -378,6 +457,7 @@
       "deadline_dates",
       "density",
       "energy",
+      "energy_own",
       "favourites",
       "first_run",
       "focus_alert",
@@ -398,7 +478,9 @@
       "full_titles",
       "goals",
       "habits",
+      "habits_manual_order",
       "haptics",
+      "inbox_done",
       "inbox_group_by",
       "inbox_hidden_props",
       "inbox_row_layout",
@@ -411,6 +493,8 @@
       "notes_per_day",
       "objectives",
       "panel_page",
+      "people",
+      "place_done",
       "priority_circle_style",
       "priority_name_1",
       "priority_name_2",
@@ -429,10 +513,12 @@
       "sidebar_counts",
       "sidebar_destinations",
       "sidebar_order",
+      "someday_done",
       "someday_subtasks",
       "start_checklist",
       "start_time_hold",
       "tab_bar",
+      "task_fields",
       "task_open",
       "theme_accent",
       "theme_accent_custom",
@@ -455,6 +541,7 @@
       "today_subtasks",
       "today_view",
       "unlinked_mentions",
+      "upcoming_done",
       "upcoming_events",
       "upcoming_hidden_props",
       "upcoming_later",
@@ -464,7 +551,10 @@
       "upcoming_subtasks",
       "upcoming_today",
       "week_start",
-      "welcome"
+      "welcome",
+      "workspace_priority_names",
+      "workspace_themes",
+      "workspace_titles"
     ],
     "view": [
       "card_notes",
@@ -510,6 +600,10 @@
       "name",
       "url"
     ],
+    "circle": [
+      "name",
+      "rule"
+    ],
     "comment": [
       "anchor",
       "body",
@@ -551,6 +645,32 @@
     "objective": [
       "title"
     ],
+    "person": [
+      "about",
+      "card",
+      "cover",
+      "dates",
+      "details",
+      "died_on",
+      "gifts",
+      "lives_in",
+      "name",
+      "nickname",
+      "photo",
+      "remember",
+      "timezone",
+      "ways"
+    ],
+    "person_link": [
+      "name"
+    ],
+    "person_tie": [
+      "kind"
+    ],
+    "person_touch": [
+      "how",
+      "what"
+    ],
     "place": [
       "address",
       "geo",
@@ -584,7 +704,8 @@
       "notes_doc",
       "origin",
       "requester",
-      "title"
+      "title",
+      "waiting_on"
     ],
     "time_entry": [
       "note"
@@ -592,11 +713,13 @@
     "user_prefs": [
       "app_link_schemes",
       "billing_snippets",
+      "energy_own",
       "priority_name_1",
       "priority_name_2",
       "priority_name_3",
       "priority_name_4",
-      "quick_queries"
+      "quick_queries",
+      "workspace_priority_names"
     ],
     "view": [
       "name",

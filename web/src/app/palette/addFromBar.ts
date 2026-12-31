@@ -14,7 +14,7 @@ import { preferredPlacement } from '../../lib/userPrefs'
 import { canEditTasks, currentUserId, membershipMap, roleOf } from '../../lib/sharing'
 import { dayPartsPreferred } from '../../lib/dayParts'
 import { timeSectorsPreferred } from '../../lib/sectorPrefs'
-import { energyLevelsPreferred } from '../../lib/energy'
+import { energyLevelsPreferred, ownEnergy } from '../../lib/energy'
 import { VIEW_SCOPES } from '../../lib/shortcuts'
 import { addedWhere } from '../addedWhere'
 import { ACTION_TOAST_MS, showBulkToast } from '../bulk/toastStore'
@@ -109,11 +109,11 @@ export async function lineToInput(line: string, projects: readonly ProjectRef[],
   const langs = preferredLanguages()
   const parsed = parse(line, {
     ...parseClock(), languages: resolveLanguages(settings, langs), dayMonthOrder: resolveDayMonthOrder(settings, langs, null),
-    weekStart: currentDateTime().weekStart, projects, dismissed: [],
+    weekStart: currentDateTime().weekStart, projects, labels, dismissed: [],
     // Part phrases only while the account uses day parts (day-parts D5).
     dayParts: await dayPartsPreferred(),
     // The `~deep` tokens only while the account offers energy (task-energy D3).
-    energy: await energyLevelsPreferred(),
+    energy: await energyLevelsPreferred(), energyOwn: ownEnergy(),
     // Sector phrases only while the account uses time sectors (time-sectors D8).
     sectors: await timeSectorsPreferred(),
     // Links become link attachments, as in quick add (quick-add-links), once signed in.

@@ -40,16 +40,16 @@ const field = (root: ParentNode) => root.querySelector<HTMLTextAreaElement>('[da
 const entries = (root: ParentNode) => [...root.querySelectorAll('[data-stream-entry]')]
 
 describe('the Stream', () => {
-  it('a phone and a computer open Notes in the List with its home (notes-atlas D2)', async () => {
+  it('a phone and a computer open Notes as Sheets (notes-sheets D1)', async () => {
     await createNote({ title: 'Wi-Fi' })
     for (const w of [390, 1280]) {
       width = w
       navigate({ view: 'notes' })
       const r = await render(<NotesPage />)
       await flush()
-      await waitFor(() => !!r.container.querySelector('[data-notes-home]'), 'the home')
+      await waitFor(() => !!r.container.querySelector('[data-notes-wall]'), 'the wall')
       expect(field(r.container)).toBeNull()
-      expect(r.container.querySelector('[data-page="notes"]')?.getAttribute('data-notes-mode')).toBe('list')
+      expect(r.container.querySelector('[data-page="notes"]')?.getAttribute('data-notes-mode')).toBe('sheets')
       await r.unmount()
     }
   })

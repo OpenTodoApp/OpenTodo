@@ -14,10 +14,13 @@ import { AddFactMenu } from './AddFactMenu'
 import { PartEditor, type PropertiesProps } from './Facets'
 import { type Fact, useTaskFacts } from './useTaskFacts'
 import { RotationLine } from './RotationLine'
+import { EventLine } from './EventLine'
+import { WithLine } from './WithLine'
+import { TimeBlocksLine } from './TimeBlocksLine'
 
 export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?: string }) {
   const { task, readOnly, userId } = props
-  const { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add } = useTaskFacts(props)
+  const { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add, ordered } = useTaskFacts(props)
   const row = (f: Fact) => {
     const fixed = readOnly || f.fixed || (f.id === 'origin' && parts.get('origin')?.fixed)
     const content = f.value ?? f.empty
@@ -51,7 +54,7 @@ export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?:
   )
   const scheduled = schedule.filter(shows), detailed = details.filter(shows), placed = where.filter(shows)
   const labelRow = (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-2" data-fact="labels">
+    <div key="labels" className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-2" data-fact="labels">
       <span className="truncate text-meta text-muted">{t('Labels')}</span>
       {readOnly ? (
         <span className="flex min-h-8 min-w-0 flex-wrap items-center gap-1 px-1.5">{m.labels.map((l) => <LabelChip key={l.id} label={l} />)}</span>
@@ -68,11 +71,14 @@ export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?:
 
   return (
     <section ref={m.section} aria-label={t('Properties')} className="space-y-4" data-facts>
-      {scheduled.length > 0 && group(t('Schedule'), 'schedule', scheduled.map(row))}
-      {(detailed.length > 0 || shownLocation) && group(t('Details'), 'details', <>{detailed.map(withTurns(row, (n) => <RotationLine key={n} as="div" className="ps-[7rem]" task={task} userId={userId} />))}<LocationPreview shown={shownLocation} /></>)}
-      {labelsShown && group(t('Labels'), 'labels', labelRow)}
-      {placed.length > 0 && group(t('Project'), 'where', placed.map(row))}
-      {!readOnly && <div className="-ms-1.5"><AddFactMenu groups={offers} onPick={add} attachTo={attachTo} /></div>}
+      {/* The person's layout (task-fields D4): one group in their order. */}
+      {ordered && group(t('Fields'), 'layout', <>{ordered.map((f) => (f === 'labels' ? labelRow : withTurns(row, (n) => <RotationLine key={n} as="div" className="ps-[7rem]" task={task} userId={userId} />)(f)))}<EventLine task={task} readOnly={readOnly} className="ps-[7rem]" /><TimeBlocksLine task={task} readOnly={readOnly} className="ps-1.5" /><LocationPreview shown={shownLocation} /></>)}
+      {!ordered && (scheduled.length > 0 || task.event_link) && group(t('Schedule'), 'schedule', <>{scheduled.map(row)}<EventLine task={task} readOnly={readOnly} className="ps-[7rem]" />{scheduled.length > 0 && <TimeBlocksLine task={task} readOnly={readOnly} className="ps-1.5" />}</>)}
+      {!ordered && (detailed.length > 0 || shownLocation) && group(t('Details'), 'details', <>{detailed.map(withTurns(row, (n) => <RotationLine key={n} as="div" className="ps-[7rem]" task={task} userId={userId} />))}<LocationPreview shown={shownLocation} /></>)}
+      {!ordered && labelsShown && group(t('Labels'), 'labels', labelRow)}
+      {!ordered && placed.length > 0 && group(t('Project'), 'where', placed.map(row))}
+      <WithLine task={task} readOnly={readOnly} labelled />
+      {!readOnly && <div className="-ms-1.5"><AddFactMenu groups={offers} onPick={add} attachTo={attachTo} customise /></div>}
       {editor}
     </section>
   )

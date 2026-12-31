@@ -38,8 +38,8 @@ func planningProps() map[string]any {
 		"span":    map[string]any{"type": "boolean", "description": "true draws the task across the days from its start date to its do-on date, both included (a trip, a conference); needs a start date before the due date. false draws it on its do-on date only."},
 		"day_part": map[string]any{"type": []string{"string", "null"}, "enum": []any{"morning", "afternoon", "evening", nil},
 			"description": "The part of the day the task belongs to: morning, afternoon or evening (This Evening); null for any time. Sets evening too; wins over evening when both are sent."},
-		"energy": map[string]any{"type": []string{"string", "null"}, "enum": []any{"deep", "medium", "low", nil},
-			"description": "The energy the task asks for: deep (focused work), medium or low (routine); null for none."},
+		"energy": map[string]any{"type": []string{"string", "null"}, "enum": []any{"deep", "medium", "low", "minimal", nil},
+			"description": "The energy the task asks for: deep (focused work), medium, low (routine) or minimal (below low: the bare minimum); null for none."},
 		// Billing (OpenSpec change billable-tasks, design D9).
 		"billable":        map[string]any{"type": "boolean", "description": "true marks the task billable; false takes its own flag off (a task of a billable project stays billable)."},
 		"reopen_subtasks": map[string]any{"type": "boolean", "description": "On a repeating task: true reopens its completed subtasks each time it moves to its next occurrence (a recurring checklist)."},
@@ -51,11 +51,11 @@ func planningProps() map[string]any {
 		"blocked_by": map[string]any{"type": "array", "maxItems": opsync.MaxBlockedBy, "items": map[string]any{"type": "string"},
 			"description": "Ids of tasks this one waits for (same project sharing, never itself, no cycles); an empty array removes every blocker."},
 		"location": map[string]any{"type": []string{"object", "null"}, "additionalProperties": false,
-			"description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon; null removes it.",
+			"description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it.",
 			"properties": map[string]any{
 				"place_id": map[string]any{"type": "string", "description": "Id of one of the user's saved locations."},
 				"name":     map[string]any{"type": "string", "maxLength": location.MaxName, "description": "Place name."},
-				"address":  map[string]any{"type": "string", "maxLength": location.MaxAddress, "description": "Street address."},
+				"address":  map[string]any{"type": "string", "maxLength": location.MaxAddress, "description": "Full street address with house number, postcode and town, as written on an invitation."},
 				"lat":      map[string]any{"type": "number", "minimum": -90, "maximum": 90, "description": "Latitude."},
 				"lon":      map[string]any{"type": "number", "minimum": -180, "maximum": 180, "description": "Longitude."},
 			}},
@@ -131,7 +131,7 @@ func (snap *snapshot) planningPatch(p string, it args, c Caller, patch map[strin
 	if v, ok := it["energy"]; ok {
 		var e string
 		if string(v) != "null" && (json.Unmarshal(v, &e) != nil || (e != "" && !slices.Contains(opsync.EnergyLevels, e))) {
-			return argErr(p + "energy: must be deep, medium, low or null")
+			return argErr(p + "energy: must be deep, medium, low, minimal or null")
 		}
 		patch["energy"] = raw(e)
 	}
@@ -201,6 +201,10 @@ func (snap *snapshot) locationValue(p string, v json.RawMessage, c Caller) (json
 	l, err := decodeLocationArg(v)
 	if err != nil {
 		return nil, argErr(p + err.Error())
+	}
+	if l.PlaceID == "" && l.Lat == nil {
+		// A saved location named or addressed as written (agent-locations).
+		l.PlaceID = snap.savedPlaceFor(l.Name, l.Address)
 	}
 	if l.PlaceID != "" {
 		pl, ok := snap.places[l.PlaceID]

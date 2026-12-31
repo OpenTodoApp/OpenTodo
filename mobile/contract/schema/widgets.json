@@ -137,7 +137,7 @@
       "x-since": 0
     },
     "ShellWidgetProjectRow": {
-      "description": "A row of the Project widget.",
+      "description": "A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586).",
       "type": "object",
       "properties": {
         "id": {
@@ -147,11 +147,19 @@
         "title": {
           "type": "string"
         },
+        "project": {
+          "type": "string"
+        },
         "due": {
           "type": "string"
         },
         "time": {
           "type": "string"
+        },
+        "overdue": {
+          "description": "Use the same overdue date treatment as Today. Sent to workspace-lists.",
+          "type": "boolean",
+          "x-since": 4
         },
         "priority": {
           "type": "integer"
@@ -335,6 +343,11 @@
         "name": {
           "type": "string"
         },
+        "workspaceId": {
+          "x-since": 5,
+          "type": "string",
+          "maxLength": 200
+        },
         "count": {
           "type": "integer"
         },
@@ -353,6 +366,74 @@
       ],
       "additionalProperties": false,
       "x-since": 0
+    },
+    "ShellWidgetSlice": {
+      "description": "One workspace's built-in list, in web order, with the full count even when rows are limited.",
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer" },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/ShellWidgetProjectRow" }, "maxItems": 20 }
+      },
+      "required": ["count", "tasks"],
+      "additionalProperties": false,
+      "x-since": 4
+    },
+    "ShellWorkspaceLists": {
+      "description": "Today and Inbox for an Android Project widget. Hidden means excluded from All workspaces. Omitted while locked.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string" },
+        "hidden": { "const": true },
+        "today": { "$ref": "#/$defs/ShellWidgetSlice" },
+        "inbox": { "$ref": "#/$defs/ShellWidgetSlice" }
+      },
+      "required": ["id", "name", "today", "inbox"],
+      "additionalProperties": false,
+      "x-since": 4
+    },
+    "ShellWidgetWorkspace": {
+      "description": "One workspace for Quick add presets (android-quick-add-presets D1). Locked: id only, no name.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string"
+        },
+        "default": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "x-since": 5
+    },
+    "ShellWidgetLabel": {
+      "description": "One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "x-since": 5
     },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",
@@ -445,6 +526,25 @@
             "$ref": "#/$defs/ShellWidgetProject"
           },
           "maxItems": 50
+        },
+        "workspaceLists": {
+          "type": "array", "items": { "$ref": "#/$defs/ShellWorkspaceLists" }, "maxItems": 50, "x-since": 4
+        },
+        "workspaces": {
+          "x-since": 5,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetWorkspace"
+          },
+          "maxItems": 50
+        },
+        "labels": {
+          "x-since": 5,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetLabel"
+          },
+          "maxItems": 200
         },
         "deadlineDates": {
           "const": true,

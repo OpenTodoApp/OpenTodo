@@ -2,10 +2,12 @@
 // task-list-presentation "Completion feedback", "Single-action undo"): the list,
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
-import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { assigneeUndoable, peopleUndoable, togglePersonUndoable, waitingOnUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { addDaysISO, logicalToday, quickChoices } from '../lib/dates'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
-import type { Task } from '../lib/types'
+import type { Person, Task } from '../lib/types'
+import type { PersonRole } from '../lib/persons'
 import { hideBulkToast, showActionToast, showBulkToast, showUndoToast, TIP_TOAST_MS } from './bulk/toastStore'
 import { habitsChoice } from '../lib/habits'
 import { trackAsHabit } from '../lib/habitPrefs'
@@ -74,6 +76,39 @@ function refuse(label: string): void {
   showActionToast(label)
 }
 
+async function moveLateOccurrence(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string) {
+  if (!task.recurrence || task.completed_at || task.deleted_at || !task.due || task.due.date >= today) return null
+  const [{ seriesRule }, { actsOnFuture }, { actOnOccurrenceUndoable }] = await Promise.all([import('../lib/recurring'), import('../lib/seriesPlan'), import('../lib/occurrenceActions')])
+  if (!actsOnFuture(seriesRule(task as Task))) return null
+  return actOnOccurrenceUndoable(task.id, null, { kind: 'move', due }, { today })
+}
+
+/** A date picked from the row keeps the time and brings back a parked task. */
+export async function scheduleRowUndoable(task: Task, date: string): Promise<UndoableResult> {
+  const due = { ...task.due, date }
+  if (task.start === 'someday') return calendarEditUndoable(task.id, { due, start: null })
+  return await moveLateOccurrence(task, due, logicalToday()) ?? calendarEditUndoable(task.id, { due })
+}
+
+export function quickScheduleUndoable(task: Task, choice: 'today' | 'tomorrow' | 'next-week') {
+  const today = logicalToday()
+  const date = choice === 'today' ? today : choice === 'tomorrow' ? addDaysISO(today, 1)
+    : quickChoices('start', today).find((c) => c.id === 'next-week')?.date ?? addDaysISO(today, 7)
+  return scheduleRowUndoable(task, date)
+}
+
+/**
+ * A new day for a series that repeats on calendar dates and is overdue (GitHub issue 3650):
+ * only the late occurrence moves, so the series keeps its dates. False when the task is not
+ * such a series, or its occurrence cannot move; the caller then writes the due as usual.
+ */
+export async function moveLateOccurrenceWithUndo(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string): Promise<boolean> {
+  const r = await moveLateOccurrence(task, due, today)
+  if (!r) return false
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+  return true
+}
+
 export async function setDueWithUndo(id: string, due: Task['due']): Promise<void> {
   const r = await withListTransition(1, () => dueUndoable(id, due))
   if (r.refused) refuse(r.label)
@@ -104,6 +139,43 @@ export async function deadlineWithUndo(id: string, deadline: string | null): Pro
 export async function assigneeWithUndo(id: string, assignee: string | null): Promise<void> {
   const r = await assigneeUndoable(id, assignee)
   if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** A task's people (multiple-assignees): the assignee and the co-assignees as one change with Undo. */
+export async function peopleWithUndo(id: string, people: readonly string[]): Promise<void> {
+  const r = await peopleUndoable(id, people)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** Wait on someone outside the app (people-outside-the-app D2), or with null stop, as one change with Undo. */
+export async function waitingOnWithUndo(id: string, name: string | null): Promise<void> {
+  const r = await waitingOnUndoable(id, name)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** The task waits on somebody new, who is saved in People too (#3911); the code loads on use. */
+export async function waitOnNewPersonWithUndo(id: string, name: string): Promise<void> {
+  const { waitOnNewPerson } = await import('../lib/personActions')
+  const r = await waitOnNewPerson(id, name)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** The task waits on a person the user keeps (OpenSpec change people): the name, and the link that says which one. */
+export async function waitingOnPersonWithUndo(id: string, person: Person): Promise<void> {
+  await personRoleWithUndo(id, person, 'waiting')
+}
+
+/** Links a task to a person of People, or with null takes it off them; the code loads on use. */
+export async function personRoleWithUndo(id: string, person: Person, role: PersonRole | null): Promise<void> {
+  const { setPersonRole } = await import('../lib/personActions')
+  const r = await setPersonRole(id, person, role)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** A person picked in the people picker (multiple-assignees): added, or taken off; null clears everyone. */
+export async function togglePersonWithUndo(id: string, person: string | null): Promise<void> {
+  const r = await togglePersonUndoable(id, person)
+  if (r?.entry) showUndoToast(r.label, r.entry.id)
 }
 
 /** A calendar block's new length (its lower edge), as one change with Undo, like the block's other edits. */

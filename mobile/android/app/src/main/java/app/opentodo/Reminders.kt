@@ -16,6 +16,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -309,20 +310,37 @@ object Notifier {
      * one goes with it, and an alarm screen showing one closes. Other notifications stay.
      * True when one was showing.
      */
-    fun withdraw(context: Context, taskIds: Set<String>): Boolean {
+    fun withdraw(context: Context, taskIds: Set<String>): Boolean = close(context) { shown ->
+        shown.filter { it.taskId in taskIds }
+    }
+
+    /**
+     * android-withdraw-without-push: the same for the completed tasks' reminders the web app hands
+     * over with the schedule ([ReminderSchedule.withdrawn]), so a phone without UnifiedPush closes
+     * them too. Compared by the reminder's firing time, which a late alarm does not move.
+     */
+    fun withdraw(context: Context, json: String) {
+        close(context) { shown ->
+            val gone = ReminderSchedule.withdrawn(json, shown.map { it.reminderId to it.sbn.notification.`when` })
+            shown.filter { it.reminderId in gone }
+        }
+    }
+
+    private class Shown(val sbn: StatusBarNotification, val reminderId: String, val taskId: String)
+
+    /** Closes the reminder notifications [pick] chooses from those showing, with their alarms; true when there was one. */
+    private fun close(context: Context, pick: (List<Shown>) -> List<Shown>): Boolean {
         val nm = context.getSystemService(NotificationManager::class.java)
         val shown = try { nm.activeNotifications } catch (e: RuntimeException) { return false }
-        var closed = false
-        for (sbn in shown) {
-            val extras = sbn.notification.extras ?: continue
-            val reminderId = extras.getString(EXTRA_REMINDER) ?: continue
-            val taskId = extras.getString(EXTRA_TASK) ?: continue
-            if (taskId !in taskIds) continue
-            nm.cancel(sbn.tag, sbn.id)
-            AlarmActivity.answered(reminderId)
-            closed = true
+        val gone = pick(shown.mapNotNull { sbn ->
+            val extras = sbn.notification.extras ?: return@mapNotNull null
+            Shown(sbn, extras.getString(EXTRA_REMINDER) ?: return@mapNotNull null, extras.getString(EXTRA_TASK) ?: return@mapNotNull null)
+        })
+        for (s in gone) {
+            nm.cancel(s.sbn.tag, s.sbn.id)
+            AlarmActivity.answered(s.reminderId)
         }
-        return closed
+        return gone.isNotEmpty()
     }
 
     fun test(context: Context): Boolean {
@@ -389,6 +407,7 @@ object ReminderActions {
 /**
  * Alarms do not survive a reboot or a change of the exact-alarm permission, and proximity
  * alerts and the quick-add notification not a reboot or an app update: arm them again.
+ * A change of time zone starts a refresh of the web app.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -409,6 +428,9 @@ class BootReceiver : BroadcastReceiver() {
                 Geofences.rearm(context)
                 QuickAddNotification.restore(context)
             }
+            // A new time zone: the web app moves floating reminders to the new wall time and
+            // hands the schedule over again (reminders-follow-zone).
+            Intent.ACTION_TIMEZONE_CHANGED -> HiddenRun.enqueueRefresh(context)
         }
     }
 }

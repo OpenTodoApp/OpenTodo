@@ -1,6 +1,9 @@
 package app.opentodo.surfaces
 
 import app.opentodo.contract.ShellListView
+import app.opentodo.contract.ShellSwipeAction
+import app.opentodo.contract.ShellSwipeSide
+import app.opentodo.surfaces.list.RowSwipes
 import app.opentodo.SurfaceChannel
 import app.opentodo.surfaces.list.ListSurface
 import app.opentodo.surfaces.list.Overlay
@@ -29,6 +32,31 @@ class ListModelTest {
         is org.json.JSONArray -> (0 until v.length()).joinToString(",", "[", "]") { canon(v.get(it)).toString() }
         is String -> JSONObject.quote(v)
         else -> v.toString()
+    }
+
+    @Test
+    fun swipesFollowTheRowAndNeverPromoteASecondaryAction() {
+        val row = view("today-seeded.json").sections[1].rows.first()
+        val legacy = RowSwipes(row)
+        assertEquals("complete", legacy.release(70f).single().id)
+        assertEquals("schedule", legacy.release(-70f).single().id)
+        val tomorrow = ShellSwipeAction("tomorrow", "Tomorrow", "swipe-tomorrow")
+        val trash = ShellSwipeAction("delete", "Trash", "delete", destructive = true)
+        val custom = RowSwipes(row.copy(swipeRight = ShellSwipeSide(more = emptyList()), swipeLeft = ShellSwipeSide(tomorrow, listOf(trash))))
+        assertTrue(custom.release(120f).isEmpty())
+        assertTrue(custom.release(-40f).isEmpty())
+        assertEquals(listOf("tomorrow", "delete"), custom.release(-70f).map { it.id })
+        assertEquals("swipe-tomorrow", custom.release(-110f).single().task.action)
+        assertEquals(listOf(row.id), custom.release(-110f).single().task.ids)
+        for (others in listOf(emptyList(), listOf(tomorrow))) {
+            val destructive = RowSwipes(row.copy(swipeLeft = ShellSwipeSide(primary = trash, more = others)))
+            assertTrue(destructive.asks(-60f))
+            assertTrue(destructive.asks(-125f))
+            assertEquals("delete", destructive.release(-125f).first().id)
+        }
+        val noFirst = RowSwipes(row.copy(swipeLeft = ShellSwipeSide(more = listOf(trash))))
+        assertTrue(noFirst.asks(-120f))
+        assertEquals("delete", noFirst.release(-120f).single().id)
     }
 
     @Test
@@ -139,6 +167,14 @@ class ListModelTest {
         assertEquals(listOf("card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"), keys(ListModel.items(v)))
     }
 
+    /** A project's notes (project-notes-native D1): plain end cards after its tasks, each opening its route. */
+    @Test
+    fun aProjectsNotesComeAfterItsTasks() {
+        val v = view("list-project-notes.json")
+        assertEquals(listOf("head:section:", "row:plain", "card:project-note:Questions for the movers", "card:project-note:Paint ideas", "card:project-notes-all:Show all (7)"), keys(ListModel.items(v)))
+        assertEquals(listOf("/notes/n-movers", "/notes/n-paint", "/notes?project=home"), v.cards.map { it.route })
+    }
+
     @Test
     fun aProjectHasItsDotItsSectionsAddsItsLayoutsAndItsFolds() {
         val v = view("list-project.json")
@@ -168,6 +204,14 @@ class ListModelTest {
             assertEquals(if (w.isNull("notes")) null else w.getString("notes"), r.notes)
             assertEquals(w.getInt("facts"), RowLook.factLines(r).sumOf { it.size })
         }
+    }
+
+    @Test
+    fun showFullTaskTitlesLetsTheTitleWrap() {
+        val want = fixture("list-detailed.json").getJSONObject("expect").getJSONArray("fullTitle")
+        val rows = ListModel.items(view("list-detailed.json")).filterIsInstance<ListItem.Row>().map { rowModel(it.row) }
+        assertEquals((0 until want.length()).map { want.getString(it) }, rows.filter { it.fullTitle }.map { it.id })
+        assertEquals(false, ListModel.items(view("list-inbox.json")).filterIsInstance<ListItem.Row>().any { rowModel(it.row).fullTitle })
     }
 
     @Test
@@ -226,6 +270,122 @@ class ListModelTest {
         // Above its section's heading: nowhere; a section that does not say `across`: the plain reorder.
         assertEquals(null, ListModel.landed(items, call, -1, across))
         assertEquals(null, ListModel.landed(items, call, 2, emptySet()))
+    }
+
+    @Test
+    fun aRowDraggedToTheTopOfARunWithNoHeadingLandsFirst() {
+        // Today: its first part has no heading, and the Overdue card above is not part of the run (#4116).
+        val j = across()
+        val sections = j.getJSONArray("sections")
+        for (i in 0 until sections.length()) sections.getJSONObject(i).takeIf { it.getString("id") == "section:" }?.remove("title")
+        val items = ListModel.items(ShellListView.fromJson(j))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        val late = items.indexOfFirst { it.key == "row:late" }
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, call, late - call, across))
+        // The second row dragged to the very top: first, not back where it was.
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, late, call - late, across))
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, late, ListModel.Aim.Line(call), across))
+    }
+
+    @Test
+    fun theLineFollowsTheItemUnderTheFingerAndAHeadingTakesTheRow() {
+        val items = ListModel.items(ShellListView.fromJson(across()))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        val late = items.indexOfFirst { it.key == "row:late" }
+        val later = items.indexOfFirst { it.key == "head:section:s-later" }
+        // Over its own place: it stays.
+        assertEquals(null, ListModel.aim(items, call, call, lower = false, across))
+        assertEquals(null, ListModel.aim(items, call, call, lower = true, across))
+        // The lower half of the row below: the line under it, the row second in its section.
+        val under = ListModel.aim(items, call, late, lower = true, across)
+        assertEquals(ListModel.Aim.Line(late + 1), under)
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, call, under!!, across))
+        // Later's folded heading takes it, last there (its rows are folded away).
+        val into = ListModel.aim(items, call, later, lower = true, across)
+        assertEquals(ListModel.Aim.Into("section:s-later"), into)
+        assertEquals("section:s-later" to listOf("call"), ListModel.dropped(items, call, into!!, across))
+        // A section that is not `across`: its own rows only, past them the line stays under its last.
+        assertEquals(ListModel.Aim.Line(late + 1), ListModel.aim(items, call, later, lower = false, emptySet()))
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, call, ListModel.Aim.Line(late + 1), emptySet()))
+        // Upwards: the line above the first row.
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, late, ListModel.Aim.Line(call), emptySet()))
+    }
+
+    /** A project whose sections take ticked rows together while it selects (native-list-select). */
+    private fun selectable(): JSONObject = across().also { j ->
+        val sections = j.getJSONArray("sections")
+        for (i in 0 until sections.length()) sections.getJSONObject(i).takeIf { it.getString("id").startsWith("section:") }?.put("together", true)
+        val none = { action: String -> JSONObject().put("action", action).put("ids", org.json.JSONArray()) }
+        j.put("select", JSONObject().put("title", "{count} selected").put("done", "Done").put("actions", org.json.JSONArray()
+            .put(JSONObject().put("id", "complete").put("label", "Complete").put("task", none("complete")))
+            .put(JSONObject().put("id", "delete").put("label", "Move to Trash").put("destructive", true).put("task", none("delete")))))
+    }
+
+    @Test
+    fun tickedRowsDraggedTogetherGatherWhereTheDraggedRowLanded() {
+        val items = ListModel.items(ShellListView.fromJson(selectable()))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        val late = items.indexOfFirst { it.key == "row:late" }
+        val later = items.indexOfFirst { it.key == "head:section:s-later" }
+        // "call" dropped on Later's heading carries "late": both there, in the list's order.
+        assertEquals(
+            app.opentodo.surfaces.list.Gathered("section:s-later", listOf("call", "late"), null, null),
+            ListModel.gathered(items, call, ListModel.Aim.Into("section:s-later"), listOf("call", "late"), across),
+        )
+        // A row that is not ticked carries nothing.
+        assertEquals(null, ListModel.gathered(items, late, ListModel.Aim.Into("section:s-later"), listOf("call"), across))
+        // "late" ticked alone, dropped above "call": before it, with "call" below.
+        val up = ListModel.gathered(items, late, ListModel.Aim.Line(call), listOf("late"), across)
+        assertEquals(listOf("late", "call"), up?.ids)
+        assertEquals("call", up?.below)
+        assertEquals(null, up?.above)
+        assertTrue(later > late)
+    }
+
+    @Test
+    fun theListSelectsOnTheNativeScreenAndItsBarActsOnTheTickedRows() {
+        val sent = ArrayList<JSONObject>()
+        val ch = SurfaceChannel().apply { connect { sent += JSONObject(it) } }
+        val s = ListSurface("/project/home")
+        s.attach(ch)
+        s.start()
+        s.received(selectable())
+        // The menu's Select starts the selection here, and sends nothing.
+        val before = sent.size
+        s.act(s.view!!.menu.first { it.id == "select" })
+        assertTrue(s.selecting)
+        assertEquals(before, sent.size)
+        s.tick("late")
+        s.tick("call")
+        assertEquals("2 selected", s.selectTitle)
+        val items = ListModel.items(s.view!!)
+        assertEquals(listOf("call", "late"), s.tickedIds(items))
+        // Dragged together under Later: they show there, and one reorder names them all.
+        s.gather(app.opentodo.surfaces.list.Gathered("section:s-later", listOf("call", "late"), null, null), s.tickedIds(items))
+        assertEquals(mapOf("section:s-later" to listOf("call", "late")), s.order)
+        var args = sent.last().getJSONObject("args")
+        assertEquals("reorder", args.getString("action"))
+        assertEquals(listOf("call", "late"), (0 until args.getJSONArray("ids").length()).map { args.getJSONArray("ids").getString(it) })
+        assertEquals("section:s-later", args.getString("section"))
+        assertEquals("/project/home", args.getString("route"))
+        // Complete: every ticked row, and the selection ends.
+        s.actOnTicked(s.view!!.select!!.actions.first(), items)
+        args = sent.last().getJSONObject("args")
+        assertEquals("complete", args.getString("action"))
+        assertEquals(2, args.getJSONArray("ids").length())
+        assertFalse(s.selecting)
+        // Back ends a selection.
+        s.act(s.view!!.menu.first { it.id == "select" })
+        assertTrue(s.closeMenu())
+        assertFalse(s.selecting)
+        // A web app without the selection: Select sends its intent, as before, and a view without it ends one.
+        s.received(across())
+        s.act(s.view!!.menu.first { it.id == "select" })
+        assertFalse(s.selecting)
+        assertEquals("select", sent.last().getJSONObject("args").getString("sheet"))
     }
 
     @Test

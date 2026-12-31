@@ -70,7 +70,7 @@ The app SHALL apply the active theme's tokens, radius scale and type to the whol
 - **THEN** the first frame shows the default theme and the app then applies the synced choice
 
 ### Requirement: Theme choice per light and dark side, synced
-Each user SHALL have a theme choice for the light side and one for the dark side, empty by default, meaning OpenTodo Light and OpenTodo Dark. The light side's theme SHALL apply whenever the app is light and the dark side's whenever it is dark; with mode `system` the app SHALL switch between them when the operating system switches. A side SHALL accept only a theme of its kind. A choice naming an unknown, unavailable or invalid theme, or a theme of the other kind, SHALL read as that side's default without writing an op, and SHALL apply once the theme becomes available. The choices SHALL be written as operations on the user's personal data, editable offline with effect at once, converge per side by last writer wins, never apply to another user, and be part of the JSON export and import. Theme choices and theme documents are not user content and SHALL NOT be end-to-end encrypted; the documentation SHALL say so.
+Each user SHALL have a theme choice for the light side and one for the dark side, empty by default, meaning OpenTodo Light and OpenTodo Dark. The light side's theme SHALL apply whenever the app is light and the dark side's whenever it is dark; with mode `system` the app SHALL switch between them when the operating system switches. A side SHALL accept only a theme of its kind. A choice naming an unknown, unavailable or invalid theme, or a theme of the other kind, SHALL read as that side's default without writing an op, and SHALL apply once the theme becomes available. Except on a device with its own colours (`appearance-preferences` "Own colours on one device"), the choices SHALL be written as operations on the user's personal data, editable offline with effect at once, converge per side by last writer wins, never apply to another user, and be part of the JSON export and import. Theme choices and theme documents are not user content and SHALL NOT be end-to-end encrypted; the documentation SHALL say so.
 
 #### Scenario: Day and night palettes
 - **WHEN** the mode is `system`, the light side is a light palette and the dark side a dark palette, and the operating system turns dark at sunset
@@ -328,3 +328,10 @@ A theme document MAY carry a top-level `groupTint`, a whole number from 5 to 50:
 #### Scenario: An older app
 - **WHEN** an app from before this key receives a theme with `"groupTint": 35`
 - **THEN** it applies the theme with the default header tint, and the key is still in the document when it exports or syncs it
+
+### Requirement: Theme cards wrap
+The theme cards of Settings › Appearance › Theme and the accent tiles SHALL wrap in rows, two a row below 640 px and three (accents four) from 640 px, and the page SHALL NOT scroll sideways inside itself or cut a card at its edge.
+
+#### Scenario: Themes on a phone
+- **WHEN** the Theme page opens at 390 px
+- **THEN** the Light themes and the Dark themes each show their cards two a row, every card whole, with nothing to scroll sideways

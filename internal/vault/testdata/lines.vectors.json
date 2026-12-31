@@ -8,6 +8,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Call the plumber",
         "trailing": "",
         "due": "",
@@ -31,6 +33,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -68,6 +71,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "",
         "trailing": "",
         "due": "",
@@ -91,6 +96,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -113,6 +119,8 @@
       "parse": {
         "indent": "",
         "done": true,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Paid rent",
         "trailing": "",
         "due": "",
@@ -136,6 +144,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "true",
@@ -159,6 +168,8 @@
       "parse": {
         "indent": "",
         "done": true,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Paid rent",
         "trailing": "",
         "due": "",
@@ -182,6 +193,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "true",
@@ -204,6 +216,8 @@
       "parse": {
         "indent": "    ",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Nested twice",
         "trailing": "",
         "due": "",
@@ -227,6 +241,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -249,6 +264,8 @@
       "parse": {
         "indent": "\t",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Nested by tab",
         "trailing": "",
         "due": "",
@@ -272,6 +289,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -294,6 +312,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Renew passport",
         "trailing": "",
         "due": "2026-11-05",
@@ -317,6 +337,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -339,6 +360,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Renew passport",
         "trailing": "",
         "due": "2026-11-05",
@@ -362,6 +385,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -384,6 +408,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Renew passport",
         "trailing": "",
         "due": "2026-13-40",
@@ -407,6 +433,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -431,6 +458,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Odd soon",
         "trailing": "",
         "due": "",
@@ -454,6 +483,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -476,6 +506,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Plan trip",
         "trailing": "",
         "due": "",
@@ -499,6 +531,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -521,6 +554,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Plan trip",
         "trailing": "",
         "due": "",
@@ -544,6 +579,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -568,6 +604,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Learn Rust",
         "trailing": "",
         "due": "",
@@ -591,6 +629,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -613,6 +652,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Water plants",
         "trailing": "",
         "due": "",
@@ -636,6 +677,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -658,6 +700,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Fire drill",
         "trailing": "",
         "due": "",
@@ -681,6 +725,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -703,6 +748,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Renew passport",
         "trailing": "",
         "due": "2026-11-05",
@@ -728,6 +775,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -750,6 +798,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Tidy desk",
         "trailing": "",
         "due": "",
@@ -773,6 +823,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -795,6 +846,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Sort photos",
         "trailing": "",
         "due": "",
@@ -818,6 +871,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -840,6 +894,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Sort socks",
         "trailing": "",
         "due": "",
@@ -863,6 +919,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -885,6 +942,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Buy milk",
         "trailing": "",
         "due": "",
@@ -912,6 +971,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -934,6 +994,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Review PR #42",
         "trailing": "",
         "due": "",
@@ -957,6 +1019,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -979,6 +1042,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Ask about C#sharp",
         "trailing": "",
         "due": "",
@@ -1002,6 +1067,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1024,6 +1090,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Dentist",
         "trailing": "",
         "due": "2026-11-03",
@@ -1047,6 +1115,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1069,6 +1138,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Dentist",
         "trailing": "",
         "due": "2026-11-03",
@@ -1092,6 +1163,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1116,6 +1188,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Dentist",
         "trailing": "",
         "due": "",
@@ -1139,6 +1213,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1163,6 +1238,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Call Tokyo",
         "trailing": "",
         "due": "2026-11-03",
@@ -1186,6 +1263,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1208,6 +1286,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Call Tokyo",
         "trailing": "",
         "due": "2026-11-03",
@@ -1231,6 +1311,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1255,6 +1336,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Tax return",
         "trailing": "",
         "due": "",
@@ -1278,6 +1361,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "2027-01-31",
         "done": "false",
@@ -1300,6 +1384,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Tax return",
         "trailing": "",
         "due": "",
@@ -1323,6 +1409,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "done": "false",
         "due": "",
@@ -1347,6 +1434,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Write report",
         "trailing": "",
         "due": "",
@@ -1370,6 +1459,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1392,6 +1482,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Write report",
         "trailing": "",
         "due": "",
@@ -1415,6 +1507,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1437,6 +1530,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Write report",
         "trailing": "",
         "due": "",
@@ -1460,6 +1555,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1484,6 +1580,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Write report",
         "trailing": "",
         "due": "",
@@ -1507,6 +1605,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1531,6 +1630,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Read",
         "trailing": "",
         "due": "",
@@ -1554,6 +1655,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1576,6 +1678,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Run",
         "trailing": "",
         "due": "",
@@ -1599,6 +1703,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "morning",
         "deadline": "",
         "done": "false",
@@ -1621,6 +1726,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Call",
         "trailing": "",
         "due": "",
@@ -1644,6 +1751,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1666,6 +1774,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Run",
         "trailing": "",
         "due": "",
@@ -1689,6 +1799,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "deadline": "",
         "done": "false",
         "due": "",
@@ -1713,6 +1824,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Conference",
         "trailing": "",
         "due": "2026-11-12",
@@ -1736,6 +1849,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1758,6 +1872,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Conference",
         "trailing": "",
         "due": "",
@@ -1781,6 +1897,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1805,6 +1922,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Draft essay",
         "trailing": "",
         "due": "",
@@ -1828,6 +1947,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1850,6 +1970,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Plan the offsite",
         "trailing": "",
         "due": "",
@@ -1873,6 +1995,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1895,6 +2018,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Plan the offsite",
         "trailing": "",
         "due": "",
@@ -1918,6 +2043,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1942,6 +2068,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Draft essay",
         "trailing": "",
         "due": "",
@@ -1965,6 +2093,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -1978,7 +2107,7 @@
         "title": "Draft essay"
       },
       "problems": [
-        "energy huge is not deep, medium or low"
+        "energy huge is not deep, medium, low or minimal"
       ],
       "printed": "- [ ] Draft essay [energy:: huge]"
     },
@@ -1989,6 +2118,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Water plants",
         "trailing": "",
         "due": "2026-11-02",
@@ -2012,6 +2143,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2034,6 +2166,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Already synced",
         "trailing": "",
         "due": "",
@@ -2057,6 +2191,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2079,6 +2214,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Ship",
         "trailing": "",
         "due": "",
@@ -2105,6 +2242,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2127,6 +2265,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Pay bill",
         "trailing": "⏳ 2026-10-24",
         "due": "",
@@ -2150,6 +2290,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2172,6 +2313,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Prepare",
         "trailing": "[[Kick-off]] agenda",
         "due": "",
@@ -2195,6 +2338,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2217,6 +2361,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Call Bob",
         "trailing": "[opentodo:: https://todo.example.com/?task=8c2a]",
         "due": "",
@@ -2240,6 +2386,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2262,6 +2409,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "From mail",
         "trailing": "",
         "due": "",
@@ -2287,6 +2436,7 @@
         }
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2309,6 +2459,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Stage it",
         "trailing": "",
         "due": "",
@@ -2334,6 +2486,7 @@
         }
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2356,6 +2509,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Use #hashtag literally",
         "trailing": "",
         "due": "",
@@ -2379,6 +2534,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "",
         "done": "false",
@@ -2401,6 +2557,8 @@
       "parse": {
         "indent": "",
         "done": false,
+        "cancelled": false,
+        "cancelDate": "",
         "title": "Big one",
         "trailing": "",
         "due": "2026-11-05",
@@ -2426,6 +2584,7 @@
         "readOnly": {}
       },
       "fields": {
+        "cancelled": "false",
         "daypart": "",
         "deadline": "2026-11-30",
         "done": "false",
@@ -2440,6 +2599,299 @@
         "title": "Big one"
       },
       "printed": "- [ ] Big one 📅 2026-11-05 [time:: 14:00] 🛫 2026-11-01 [deadline:: 2026-11-30] [estimate:: 2h] ⏫ #work 🆔 t-big"
+    },
+    {
+      "name": "cancelled line with its date",
+      "line": "- [-] Repaint the fence ❌ 2026-12-27 🆔 t-fence",
+      "task": true,
+      "parse": {
+        "indent": "",
+        "done": true,
+        "cancelled": true,
+        "cancelDate": "2026-12-27",
+        "title": "Repaint the fence",
+        "trailing": "",
+        "due": "",
+        "start": "",
+        "doneDate": "",
+        "created": "",
+        "recur": "",
+        "priority": 0,
+        "id": "t-fence",
+        "blocked": [],
+        "tags": [],
+        "time": "",
+        "tz": "",
+        "deadline": "",
+        "estimate": "",
+        "evening": false,
+        "span": "",
+        "dayPart": "",
+        "energy": "",
+        "sector": "",
+        "readOnly": {}
+      },
+      "fields": {
+        "cancelled": "true",
+        "daypart": "",
+        "deadline": "",
+        "done": "true",
+        "donedate": "2026-12-27",
+        "due": "",
+        "energy": "",
+        "estimate": "",
+        "evening": "false",
+        "priority": "4",
+        "sector": "",
+        "span": "false",
+        "start": "",
+        "title": "Repaint the fence"
+      },
+      "printed": "- [-] Repaint the fence ❌ 2026-12-27 🆔 t-fence"
+    },
+    {
+      "name": "cancelled line without a date",
+      "line": "- [-] Call Anna",
+      "task": true,
+      "parse": {
+        "indent": "",
+        "done": true,
+        "cancelled": true,
+        "cancelDate": "",
+        "title": "Call Anna",
+        "trailing": "",
+        "due": "",
+        "start": "",
+        "doneDate": "",
+        "created": "",
+        "recur": "",
+        "priority": 0,
+        "id": "",
+        "blocked": [],
+        "tags": [],
+        "time": "",
+        "tz": "",
+        "deadline": "",
+        "estimate": "",
+        "evening": false,
+        "span": "",
+        "dayPart": "",
+        "energy": "",
+        "sector": "",
+        "readOnly": {}
+      },
+      "fields": {
+        "cancelled": "true",
+        "daypart": "",
+        "deadline": "",
+        "done": "true",
+        "due": "",
+        "energy": "",
+        "estimate": "",
+        "evening": "false",
+        "priority": "4",
+        "sector": "",
+        "span": "false",
+        "start": "",
+        "title": "Call Anna"
+      },
+      "printed": "- [-] Call Anna"
+    },
+    {
+      "name": "cancelled date on an open line stays a field",
+      "line": "- [ ] Old idea ❌ 2026-03-01",
+      "task": true,
+      "parse": {
+        "indent": "",
+        "done": false,
+        "cancelled": false,
+        "cancelDate": "2026-03-01",
+        "title": "Old idea",
+        "trailing": "",
+        "due": "",
+        "start": "",
+        "doneDate": "",
+        "created": "",
+        "recur": "",
+        "priority": 0,
+        "id": "",
+        "blocked": [],
+        "tags": [],
+        "time": "",
+        "tz": "",
+        "deadline": "",
+        "estimate": "",
+        "evening": false,
+        "span": "",
+        "dayPart": "",
+        "energy": "",
+        "sector": "",
+        "readOnly": {}
+      },
+      "fields": {
+        "cancelled": "false",
+        "daypart": "",
+        "deadline": "",
+        "done": "false",
+        "due": "",
+        "energy": "",
+        "estimate": "",
+        "evening": "false",
+        "priority": "4",
+        "sector": "",
+        "span": "false",
+        "start": "",
+        "title": "Old idea"
+      },
+      "printed": "- [ ] Old idea ❌ 2026-03-01"
+    },
+    {
+      "name": "cross alone is text",
+      "line": "- [ ] Fix ❌ the bug",
+      "task": true,
+      "parse": {
+        "indent": "",
+        "done": false,
+        "cancelled": false,
+        "cancelDate": "",
+        "title": "Fix",
+        "trailing": "❌ the bug",
+        "due": "",
+        "start": "",
+        "doneDate": "",
+        "created": "",
+        "recur": "",
+        "priority": 0,
+        "id": "",
+        "blocked": [],
+        "tags": [],
+        "time": "",
+        "tz": "",
+        "deadline": "",
+        "estimate": "",
+        "evening": false,
+        "span": "",
+        "dayPart": "",
+        "energy": "",
+        "sector": "",
+        "readOnly": {}
+      },
+      "fields": {
+        "cancelled": "false",
+        "daypart": "",
+        "deadline": "",
+        "done": "false",
+        "due": "",
+        "energy": "",
+        "estimate": "",
+        "evening": "false",
+        "priority": "4",
+        "sector": "",
+        "span": "false",
+        "start": "",
+        "title": "Fix"
+      },
+      "printed": "- [ ] Fix ❌ the bug"
+    },
+    {
+      "name": "cancelled subtask",
+      "line": "  - [-] Buy paint ❌ 2026-12-27",
+      "task": true,
+      "parse": {
+        "indent": "  ",
+        "done": true,
+        "cancelled": true,
+        "cancelDate": "2026-12-27",
+        "title": "Buy paint",
+        "trailing": "",
+        "due": "",
+        "start": "",
+        "doneDate": "",
+        "created": "",
+        "recur": "",
+        "priority": 0,
+        "id": "",
+        "blocked": [],
+        "tags": [],
+        "time": "",
+        "tz": "",
+        "deadline": "",
+        "estimate": "",
+        "evening": false,
+        "span": "",
+        "dayPart": "",
+        "energy": "",
+        "sector": "",
+        "readOnly": {}
+      },
+      "fields": {
+        "cancelled": "true",
+        "daypart": "",
+        "deadline": "",
+        "done": "true",
+        "donedate": "2026-12-27",
+        "due": "",
+        "energy": "",
+        "estimate": "",
+        "evening": "false",
+        "priority": "4",
+        "sector": "",
+        "span": "false",
+        "start": "",
+        "title": "Buy paint"
+      },
+      "printed": "  - [-] Buy paint ❌ 2026-12-27"
+    },
+    {
+      "name": "cancelled date that is not a date",
+      "line": "- [-] Call Anna ❌ 2026-13-45",
+      "task": true,
+      "parse": {
+        "indent": "",
+        "done": true,
+        "cancelled": true,
+        "cancelDate": "2026-13-45",
+        "title": "Call Anna",
+        "trailing": "",
+        "due": "",
+        "start": "",
+        "doneDate": "",
+        "created": "",
+        "recur": "",
+        "priority": 0,
+        "id": "",
+        "blocked": [],
+        "tags": [],
+        "time": "",
+        "tz": "",
+        "deadline": "",
+        "estimate": "",
+        "evening": false,
+        "span": "",
+        "dayPart": "",
+        "energy": "",
+        "sector": "",
+        "readOnly": {}
+      },
+      "fields": {
+        "cancelled": "true",
+        "daypart": "",
+        "deadline": "",
+        "done": "true",
+        "due": "",
+        "energy": "",
+        "estimate": "",
+        "evening": "false",
+        "priority": "4",
+        "sector": "",
+        "span": "false",
+        "start": "",
+        "title": "Call Anna"
+      },
+      "problems": [
+        "❌ 2026-13-45 is not a date"
+      ],
+      "printed": "- [-] Call Anna ❌ 2026-13-45"
     }
   ]
 }

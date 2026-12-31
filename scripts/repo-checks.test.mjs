@@ -21,6 +21,7 @@ import { readFragments, unreleasedProblems } from './release/fragments.mjs'
 import { gateProblems, latestRelease, tableProblems, verificationProblems, VERIFICATION_TABLES } from './release/verificationTables.mjs'
 import { finishedProblems, gitLastTouched, openChanges, staleWarnings, taskCounts } from './openspec-hygiene.mjs'
 import { unguardedHover } from './css-hover.mjs'
+import { configVariables } from './deploy/common.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(path.join(root, p), 'utf8')
@@ -80,6 +81,9 @@ const table = [
 const tiers = [
   [['web/src/app/App.tsx'], { ui: 'true', layout: 'true', extension: 'false', skill: 'false' }],
   [['web/src/ui/Button.stories.tsx'], { ui: 'true', layout: 'true' }],
+  // A visual baseline alone runs the comparison and no more (ci-less-waste D2).
+  [['web/src/ui/__screenshots__/button.png'], { code: 'false', docs: 'false', ui: 'true', layout: 'false', a11y: 'false', obsidian: 'false', mobile: 'false' }],
+  [['web/src/ui/__screenshots__/button.png', 'web/src/ui/Button.tsx'], { code: 'true', ui: 'true', layout: 'true' }],
   [['web/src/lib/sync.ts'], { ui: 'true', layout: 'true' }],
   [['web/vitest.contract.config.ts'], { ui: 'false', layout: 'true' }],
   [['internal/sync/ops.go'], { ui: 'false', layout: 'true', extension: 'false', skill: 'false' }],
@@ -128,6 +132,7 @@ test('go.mod pins a patched toolchain that the Dockerfile and every setup-go ste
   }
   assert.ok(ci.includes('actions/setup-go@'))
   assert.match(ci, /go run golang\.org\/x\/vuln\/cmd\/govulncheck@v\d+\.\d+\.\d+ \.\/\.\.\./, 'CI runs a pinned govulncheck')
+  assert.equal(ci.match(/govulncheck@(v[\d.]+)/)[1], read('Makefile').match(/^GOVULNCHECK_VERSION := (v[\d.]+)$/m)?.[1], 'the server job and the security scan run the same govulncheck')
 })
 
 test('the root docker-compose.yml publishes on every interface unless OPENTODO_BIND says otherwise', () => {
@@ -136,6 +141,26 @@ test('the root docker-compose.yml publishes on every interface unless OPENTODO_B
   assert.equal(ports[2], '${OPENTODO_BIND:-0.0.0.0}:${OPENTODO_PORT:-8080}:8080')
   assert.match(ports[1], /OPENTODO_BIND=127\.0\.0\.1/, 'the comment explains the safer setting behind a proxy')
   assert.match(read('.env.example'), /^#? ?OPENTODO_BIND=/m)
+})
+
+test('the root docker-compose.yml forwards every server OPENTODO_* variable', () => {
+  // Set by the Dockerfile or used on the host side of ports: in docker-compose.yml.
+  const containerOwned = new Set(['OPENTODO_ADDR', 'OPENTODO_PORT', 'OPENTODO_DATA_DIR'])
+  const serverVars = new Set([...configVariables(root)].filter((v) => !containerOwned.has(v)))
+  const compose = read('docker-compose.yml')
+  const forwarded = new Set()
+  for (const m of compose.matchAll(/^\s+- (OPENTODO_[A-Z0-9_]+)=/gm)) {
+    assert.ok(!forwarded.has(m[1]), `docker-compose.yml lists ${m[1]} twice`)
+    forwarded.add(m[1])
+  }
+  const missing = [...serverVars].filter((v) => !forwarded.has(v)).sort()
+  const unknown = [...forwarded].filter((v) => !serverVars.has(v)).sort()
+  assert.deepEqual(missing, [], `docker-compose.yml does not forward: ${missing.join(', ')}`)
+  assert.deepEqual(unknown, [], `docker-compose.yml forwards variables internal/config does not read: ${unknown.join(', ')}`)
+  for (const m of read('.env.example').matchAll(/^#?\s*(OPENTODO_[A-Z0-9_]+)=/gm)) {
+    if (m[1] === 'OPENTODO_BIND' || m[1] === 'OPENTODO_PORT') continue
+    assert.ok(forwarded.has(m[1]), `.env.example lists ${m[1]}, which docker-compose.yml does not forward`)
+  }
 })
 
 test('SECURITY.md names the X-Forwarded-For hop the code uses (the nearest untrusted one)', () => {
@@ -245,6 +270,8 @@ test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request an
   assert.match(sec, /language: go\n/)
   assert.match(sec, /language: javascript-typescript\n/)
   assert.match(sec, /run: make gosec-sarif/)
+  // ci-less-waste D3: the code scanning rule holds a pull request without any one of these results.
+  for (const id of ['codeql', 'gosec']) assert.doesNotMatch(jobsOf(sec)[id], /^ {4}if:|pull_request/m, `${id} runs on every pull request`)
   assert.match(read('Makefile'), /^GOSEC_VERSION := v\d+\.\d+\.\d+$/m, 'gosec runs at one exact version')
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
 })
@@ -343,11 +370,12 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   assert.match(ci, /types: \[opened, synchronize, reopened\]/, 'drafts and ready pull requests run the same tier, so marking one ready starts no run')
   const jobs = jobsOf(ci)
   assert.match(jobs.changes, /full: \$\{\{ steps\.filter\.outputs\.full \}\}/)
-  assert.match(jobs.changes, /git diff --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
-  assert.match(jobs.changes, /git diff --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
-  assert.match(jobs.changes, /git diff --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
   // ci-pr-visual: a pull request that changes `ui` paths compares the screenshots; the workbench's accessibility waits for the queue.
-  for (const id of ['ui-storybook', 'ui-visual']) assert.match(jobs[id], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, `${id} runs on every event that changes the interface, pull requests included`)
+  assert.match(jobs['ui-storybook'], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, 'ui-storybook runs on every event that changes the interface, pull requests included')
+  assert.match(jobs['ui-visual'], /^ {4}if: needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.light == 'true'$/m, 'ui-visual runs wherever the interface changed, but not again in a run by hand for the heavy jobs')
   assert.match(jobs['ui-a11y'], /^ {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.ui == 'true'$/m, 'ui-a11y runs in the merge queue, not on pull requests')
   for (const id of ['ui-storybook', 'ui-visual']) assert.ok(needsOf(jobs.result).includes(id), `CI result, the required check, must need ${id}`)
   assert.doesNotMatch(jobs.changes, /DRAFT/, 'a draft is no longer a tier of its own')
@@ -358,6 +386,30 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   for (const id of ['cli', 'site-bundle']) assert.doesNotMatch(jobs[id].match(/^ {4}if: .*$/m)[0], /merge_group|github\.event_name == /, `${id} is skipped on no other event`)
 })
 
+// ci-shorter-pr: a pull request compares the stories it can change; every other run all of them.
+test('the visual comparison leaves stories out only on a pull request, and the static Go checks run beside the server', () => {
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  assert.match(jobs['ui-storybook'], /if \[ "\$EVENT" = pull_request \]; then[\s\S]*?affected\.mjs web\/storybook-static < changed\.txt[\s\S]*?else\n\s+echo "stories=all" >> "\$GITHUB_OUTPUT"\n\s+echo "shards=\[1,2,3\]" >> "\$GITHUB_OUTPUT"/)
+  assert.match(jobs['ui-visual'], /\[ "\$STORIES" = all \] \|\| export ONLY="\$STORIES"/)
+  for (const step of ['go vet ./...', 'make staticcheck', 'govulncheck@']) {
+    assert.ok(jobs['go-checks'].includes(step), `go-checks runs ${step}`)
+    assert.ok(!jobs.server.includes(step), `the server job does not wait for ${step}`)
+  }
+  for (const [file, want] of [['internal/sync/ops.go', 'true'], ['go.mod', 'true'], ['Makefile', 'true'], ['.github/workflows/ci.yml', 'true'], ['web/src/app/App.tsx', 'false'], ['docs/api.md', 'false']]) assert.equal(changes([file]).go, want, file)
+})
+
+// ci-less-waste: a run by hand with a base runs only what the pull request left out.
+test('a run by hand with a base runs only the heavy jobs and never reports as the required check', () => {
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  const byHand = String.raw`github\.event_name != 'workflow_dispatch' \|\| inputs\.base == '' \|\| inputs\.whole`
+  assert.match(jobs.changes, new RegExp(String.raw`^ {6}light: \$\{\{ ${byHand} \}\}$`, 'm'), 'every other event runs the light jobs')
+  assert.match(jobs.checks, new RegExp(String.raw`^ {4}if: \$\{\{ ${byHand} \}\}$`, 'm'))
+  const light = Object.keys(jobs).filter((id) => / && needs\.changes\.outputs\.light == 'true'/.test(jobs[id].match(/^ {4}if: .*$/m)?.[0] ?? ''))
+  assert.deepEqual(light.sort(), ['docs-site', 'extension', 'go-checks', 'image', 'obsidian', 'server', 'skill', 'ui-visual', 'web', 'web-scale'], 'the jobs a pull request already runs')
+  assert.match(jobs.result, /^ {4}name: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.base != '' && !inputs\.whole && 'Heavy jobs result' \|\| 'CI result' \}\}$/m, 'a run without the tests must not satisfy the required "CI result"')
+  assert.match(read('.github/workflows/ui-baselines.yml'), /gh workflow run ci\.yml --ref "\$BRANCH" -f base=main -f whole=true$/m, 'the fold has no pull request run, so it needs the whole tier')
+})
+
 test('the image, stable tag and release are published only after every gate', () => {
   const jobs = jobsOf(read('.github/workflows/ci.yml'))
   // claude-plugin publishes the Claude Code marketplace after the release (claude-plugin D5).
@@ -365,13 +417,15 @@ test('the image, stable tag and release are published only after every gate', ()
   // obsidian-plugin publishes the Obsidian plugin's release repository after the release (obsidian-plugin D1).
   // ios-testflight uploads the iPhone app to TestFlight after the release (ios-distribution D5).
   // packages publishes ot to the package managers after the release (ot-package-managers D4).
-  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight', 'packages']
+  // extension-stores sends the browser extension to addons.mozilla.org and the Chrome Web Store after the release.
+  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight', 'packages', 'extension-stores']
   for (const p of publishing) assert.ok(jobs[p], `ci.yml has a ${p} job`)
   assert.deepEqual(needsOf(jobs['claude-plugin']), ['release'], 'the plugin is published only after the release')
   assert.deepEqual(needsOf(jobs.play), ['release'], 'the Play upload runs only after the release')
   assert.deepEqual(needsOf(jobs['obsidian-plugin']), ['release'], 'the Obsidian plugin is published only after the release')
   assert.deepEqual(needsOf(jobs['ios-testflight']), ['release'], 'the TestFlight upload runs only after the release')
   assert.deepEqual(needsOf(jobs.packages), ['release'], 'the package managers are published only after the release')
+  assert.deepEqual(needsOf(jobs['extension-stores']), ['release'], 'the extension goes to the stores only after the release')
   assert.match(jobs['ios-testflight'], /^ {4}secrets: inherit$/m, 'the called TestFlight workflow gets the release secrets')
   const gates = Object.keys(jobs).filter((j) => !publishing.includes(j))
   for (const g of gates) {
@@ -777,6 +831,19 @@ test('the Play upload runs only for final tags, after the release, with its secr
   }
 })
 
+test('the extension goes to the stores only for final tags, after the release, with its secrets in the release environment', () => {
+  const job = jobsOf(read('.github/workflows/ci.yml'))['extension-stores']
+  assert.match(job, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(job, /^ {4}environment: release$/m)
+  assert.match(job, /^ {6}contents: read$/m)
+  assert.match(job, /node scripts\/release\/extension-stores\.mjs "\$GITHUB_REF_NAME" dist/)
+  for (const f of workflowFiles()) {
+    for (const [id, block] of Object.entries(jobsOf(read(f)))) {
+      if (/secrets\.(AMO_|CHROME_WEBSTORE_)/.test(block)) assert.ok(f.endsWith('ci.yml') && id === 'extension-stores', `${f}: only the extension-stores job reads the store secrets`)
+    }
+  }
+})
+
 // The package managers of `ot` (OpenSpec change ot-package-managers D4, D7): final tags only,
 // after the release, every publish job in the release environment reading only its own
 // secrets, and the check run after publishing even when a publish job failed or was skipped.
@@ -795,6 +862,7 @@ test('the package managers are published for final tags after the release, each 
     homebrew: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
     scoop: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
     'linux-repo': ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
+    'server-repo': ['PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
     aur: ['AUR_SSH_KEY'],
     winget: ['WINGET_TOKEN'],
     chocolatey: ['CHOCOLATEY_API_KEY'],
@@ -807,11 +875,25 @@ test('the package managers are published for final tags after the release, each 
     assert.match(job, /^ {4}environment: release$/m, `${id} runs in the release environment`)
     assert.match(job, /::warning::[^\n]* skipped: /, `${id} warns and succeeds without its secrets`)
     assert.match(job, /^ {6}configured: \$\{\{ steps\.secrets\.outputs\.configured \}\}$/m, `${id} tells the check whether it had its secrets`)
-    const used = [...new Set([...job.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1]))].sort()
+    const used = [...new Set([...job.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]))].sort()
     assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
   }
+  // The Home Assistant add-on: the release starts its repository's Follow OpenTodo workflow,
+  // which builds the add-on's image before offering it; a missing App only warns.
+  const ha = jobs.homeassistant
+  assert.ok(ha, 'packages.yml has a homeassistant job')
+  assert.deepEqual(needsOf(ha), ['release'], 'the add-on is started only after the release')
+  assert.match(ha, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, 'the add-on is started only when asked')
+  assert.match(ha, /^ {4}environment: release$/m)
+  assert.deepEqual([...new Set([...ha.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]))].sort(), ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'])
+  assert.match(ha, /^ {10}repositories: opentodo-homeassistant-addons$/m, 'the token reaches the add-on repository only')
+  assert.match(ha, /^ {10}permission-contents: write$/m, 'the token gets Contents write, which the dispatch needs')
+  assert.doesNotMatch(ha, /permission-(?!contents)/, 'the token asks for no other permission')
+  assert.match(ha, /::warning::Home Assistant add-on skipped: /, 'without the App the job warns and succeeds')
+  assert.match(ha, /^ {8}continue-on-error: true$/m, 'a token the App cannot mint never fails the release')
+  assert.match(ha, /\[ -n "\$GH_TOKEN" \] && gh api/, 'no token, no dispatch')
   assert.match(jobs.aur, /SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11\+4/, "the AUR host key is checked against its published fingerprint")
-  assert.match(jobs['linux-repo'], /sha256sum -c -/, 'the Linux repository takes only files that match SHA256SUMS')
+  for (const id of ['linux-repo', 'server-repo']) assert.match(jobs[id], /sha256sum -c -/, `${id} takes only files that match SHA256SUMS`)
   assert.deepEqual(needsOf(jobs.check), ['release', ...Object.keys(secretsOf)], 'the check runs after every publish job')
   assert.match(jobs.check, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.release\.result == 'success' \}\}$/m, 'a failed publish job does not skip the check')
   assert.doesNotMatch(jobs.check, /secrets\./, 'the check reads no secret')
@@ -1354,7 +1436,7 @@ test('no two importable web modules differ only in letter case', () => {
 // shows up as an edit to this file and gets the review that the most sensitive paths get.
 const workflowTrust = {
   'ci.yml': {
-    secrets: ['ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD', 'CLAUDE_PLUGIN_DEPLOY_KEY', 'GITHUB_TOKEN', 'OBSIDIAN_DEPLOY_KEY', 'PLAY_SERVICE_ACCOUNT_JSON', 'PLAY_UPLOAD_KEYSTORE_BASE64', 'PLAY_UPLOAD_KEYSTORE_PASSWORD', 'PLAY_UPLOAD_KEY_ALIAS', 'PLAY_UPLOAD_KEY_PASSWORD', 'WEB_SIGNING_KEY'],
+    secrets: ['AMO_JWT_ISSUER', 'AMO_JWT_SECRET', 'ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD', 'CHROME_WEBSTORE_PUBLISHER_ID', 'CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON', 'CLAUDE_PLUGIN_DEPLOY_KEY', 'GITHUB_TOKEN', 'OBSIDIAN_DEPLOY_KEY', 'PLAY_SERVICE_ACCOUNT_JSON', 'PLAY_UPLOAD_KEYSTORE_BASE64', 'PLAY_UPLOAD_KEYSTORE_PASSWORD', 'PLAY_UPLOAD_KEY_ALIAS', 'PLAY_UPLOAD_KEY_PASSWORD', 'WEB_SIGNING_KEY'],
     write: ['docker:id-token', 'docker:packages', 'release:attestations', 'release:contents', 'release:id-token'],
     environments: ['release', 'signing', 'web-signing'],
     // ios-testflight and packages: the called workflows read their own secrets, listed below.
@@ -1365,7 +1447,7 @@ const workflowTrust = {
   'ios-testflight.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release'] },
   'nightly-retry.yml': { secrets: ['GITHUB_TOKEN'], write: ['retry:actions'] },
   'nightly.yml': { secrets: ['GITHUB_TOKEN'], write: ['alert:issues'] },
-  'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
+  'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
   'post-reply.yml': { secrets: ['BOT_PRIVATE_KEY'] },
   'promote-stable.yml': { secrets: ['GITHUB_TOKEN'], write: ['promote:packages'], environments: ['promote'] },
   'scorecard.yml': { write: ['analysis:id-token', 'analysis:security-events'] },

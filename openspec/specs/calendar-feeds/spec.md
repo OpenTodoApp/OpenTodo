@@ -216,23 +216,23 @@ A device SHALL keep the occurrences and subscriptions it last fetched in local s
 - **THEN** the device requests 1 January to 2 April, 3 April to 3 July, 4 July to 3 October and 4 October to 31 December, stores each event once, and the cache covers the year
 
 ### Requirement: Events drawn in Day and Week
-The Day and Week views SHALL draw each timed occurrence as a block between its start and end in the viewer's zone, and each all-day or multi-day occurrence as a chip in an all-day strip above the day's unscheduled lane, on each day it covers. An event block SHALL be told apart from a task block by its shape and texture, never by colour alone: it SHALL use the sunken surface as its fill, a hatched 3 px edge on its leading side, the muted text tone for its summary, and its calendar's colour only as a small dot before the summary, while task blocks use a solid edge and a hue fill. A block SHALL show the summary and, on hover or focus, the time, location and calendar name. A free (transparent) occurrence SHALL be drawn as a dashed outline only. The all-day strip SHALL show at most three chips per day; a day with more SHALL show the first three and a "+N" control that expands that day's strip on this device, remembered per device and never synced.
+The Day and Week views SHALL draw each timed occurrence as a block between its start and end in the viewer's zone, and each all-day or multi-day occurrence as a chip in the all-day row, on each day it covers. An event block SHALL be told apart from a task block by its shape, never by colour alone: it SHALL use the surface as its fill with a 1 px outline in its calendar's colour meeting 3:1 against the surface, its summary in the strong text tone, and no completion circle, while task blocks use a hue fill and begin with their completion circle. A block SHALL show the summary and, on hover or focus, the time, location and calendar name. A free (transparent) occurrence SHALL be drawn as a dashed outline in the muted tone only. The all-day row SHALL show at most three chips and rows per day; a day with more SHALL show the first three and a "+N more" control that expands that day's row on this device, remembered per device and never synced.
 
 #### Scenario: Meeting next to a task
 - **WHEN** a "Team sync" event runs 10:00 to 11:00 and a task block sits at 10:30
-- **THEN** both are drawn side by side with the overlap marker, the event on the sunken fill with a hatched edge and its calendar's dot, the task with its project's hue fill and solid edge
+- **THEN** both are drawn side by side with the overlap marker, the event as an outline in its calendar's colour on the surface, the task with its project's hue fill and its completion circle
 
 #### Scenario: Told apart without colour
 - **WHEN** a task of a green project and an event of a green calendar sit side by side
-- **THEN** a viewer who cannot see the colour still tells them apart by the hatched edge and the dot of the event against the solid edge and fill of the task
+- **THEN** a viewer who cannot see the colour still tells them apart by the circle and fill of the task against the empty outline of the event
 
 #### Scenario: All-day event
 - **WHEN** a subscription holds a two-day all-day "Offsite" event
-- **THEN** an "Offsite" chip appears in the all-day strip of both days and nothing is added to the grid or the planned total
+- **THEN** an "Offsite" chip appears in the all-day row of both days and nothing is added to the grid or the planned total
 
 #### Scenario: Crowded all-day strip
 - **WHEN** a day holds five all-day events
-- **THEN** its strip shows three chips and "+2", activating it shows all five on this device until collapsed, and the other days' strips are unchanged
+- **THEN** its row shows three chips and "+2 more", activating it shows all five on this device until collapsed, and the other days are unchanged
 
 #### Scenario: Free events
 - **WHEN** an occurrence is marked transparent (free) in its source
@@ -582,4 +582,35 @@ A user with a feed URL SHALL be able to keep habits out of the task feed through
 
 #### Scenario: Unauthenticated
 - **WHEN** `PATCH /api/v1/calendar-feeds/feed` is sent without credentials
+- **THEN** the response is a 401 `unauthorized` error
+
+### Requirement: Guests of cached events
+The server SHALL keep the guests of a cached event (the name and the address of each attendee and of the organiser, without rooms and resources, at most 50, a name of at most 200 characters and an address of at most 254, without control characters) only while the person whose calendar it is has People on. After People is turned on, the next refresh of a calendar SHALL read it in full even when it has not changed; after it is turned off, the guests SHALL not be served and the next refresh SHALL delete them. `GET /api/v1/calendar-feeds/events` SHALL serve them as `guests: [{name, email}]` to that person's sessions and full-access tokens only: never to a member the calendar is shared with, to a `read` or `agent` token, or to a token limited to workspaces. They SHALL never be an operation nor part of an export.
+
+#### Scenario: Someone who uses People
+- **WHEN** a user with People on reads an event with the attendees Marco and a meeting room
+- **THEN** the event has `guests` with Marco and the organiser, and not the room
+
+#### Scenario: People off
+- **WHEN** a user who never turned People on refreshes a calendar whose events have attendees
+- **THEN** no guest is stored and no event has `guests`
+
+#### Scenario: Turned on later
+- **WHEN** a user turns People on and the calendar answers that it has not changed since the last read
+- **THEN** the refresh asked for it without conditions and its guests are stored
+
+#### Scenario: Turned off
+- **WHEN** the user turns People off
+- **THEN** the next answer has no `guests`, and the next refresh deletes the stored ones
+
+#### Scenario: A calendar shared with a workspace
+- **WHEN** a member with People on reads the events of a calendar somebody else shared with the workspace
+- **THEN** its events have no `guests`
+
+#### Scenario: An AI tool's token
+- **WHEN** a `read` or an `agent` token reads the events
+- **THEN** no event has `guests`
+
+#### Scenario: Not signed in
+- **WHEN** the events are requested without credentials
 - **THEN** the response is a 401 `unauthorized` error

@@ -31,6 +31,9 @@ import { CatalogueIcon, Icon } from '../../ui'
 import { currentFilter, listState } from '../listActions'
 import { NamePrompt } from '../NamePrompt'
 import { moveTargets } from '../ProjectHeader'
+import { anytimeDecidedBy } from '../../lib/anytimeProjects'
+import { usePeopleEnabled } from '../../lib/peoplePrefs'
+import { PersonFace } from '../people/PersonFace'
 import { useRoute } from '../router'
 import { useStartView, useToday, useViews } from '../useViews'
 import { useVimEnabled } from '../vim/prefs'
@@ -103,6 +106,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const reviewEvery = useReviewEvery()
   const missedBlocks = useMissedBlocks().length
   const habitsOn = useHabitsEnabled()
+  const peopleOn = usePeopleEnabled()
   const features = useFeatures()
   const history = useUndoHistory()
   // Today's earlier tasks, once per data change: ctx follows the text typed, and this
@@ -128,6 +132,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
         pinned: isFavourite(prefs, 'project', project.id),
         keptAway: agentExclusions.has(project.id),
         reviewEvery: reviewEvery.get(project.id),
+        anytimeDecidedBy: anytimeDecidedBy(project, projects),
       } : undefined,
       view: view ? { row: view, peers: sorted, isStart: startView === `view:${view.id}` } : undefined,
       label: label ? { row: label, labels: [...labels].sort((a, b) => a.position - b.position), pinned: isFavourite(prefs, 'label', label.id) } : undefined,
@@ -137,6 +142,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       dayParts: dayPartsOn(prefs),
       timeSectors: timeSectorsOn(prefs),
       habits: habitsOn,
+      people: peopleOn,
       dailyNotes: prefs?.daily_notes === true,
       slot: task ? slotStateOf(task.id) : null,
       todayFocus: task ? focusMenuState(task, review, prefs, today) : null,
@@ -144,7 +150,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       history,
       features,
     }
-  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features, review])
+  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, peopleOn, history, features, review])
 
   const taskEntry = useMemo(() => makeTaskEntry(projects, today), [projects, today])
   const entities = usePaletteEntities(user, today, projects, labels, views, tasks)
@@ -262,6 +268,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
             placeholder={bar === 'commands' ? t('Type a command…') : t('Search or type a command…')} expanded autoFocus />
           <ComboboxList state={state} look="palette" label={t('Results')} emptyText={t('Nothing matches. Try fewer letters, or a filter query.')}
             renderLeading={(e) => {
+              if (e.face) return <PersonFace person={e.face} size="xs" />
               const plain = <Icon name={e.icon ?? KIND_ICON[e.kind]} className="text-faint" />
               return e.catalogueIcon ? <CatalogueIcon name={e.catalogueIcon} className="text-faint" fallback={plain} /> : plain
             }}

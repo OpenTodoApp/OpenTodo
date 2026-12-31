@@ -3,8 +3,12 @@ import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
 import { ROUTE_FEATURES } from './screens'
 import { useHabitsEnabled } from '../lib/habitPrefs'
+import { isOpenHabit } from '../lib/habits'
 import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
+import { setPersonAdd, setPersonForm } from './people/personFormStore'
+import { usePeopleEnabled } from '../lib/peoplePrefs'
+import { useGoalsEnabled } from '../lib/goalPrefs'
 import { useNoteComposer } from './notes/noteComposer'
 import { takeRecordLaunch, useVoiceNote } from './notes/voiceNote'
 import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
@@ -12,10 +16,11 @@ import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
 import type { User } from '../lib/types'
-import { openStartView, recordList } from './startView'
+import { useSpacePositionKeys } from './SpaceSwitch'
+import { launchRoute, openStartView, recordList } from './startView'
 import { describeRejected } from '../lib/sharing'
 import { useSyncStatus } from '../lib/sync'
-import { canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from './router'
+import { canonicalPath, navigate, offersQuickAdd, parseRoute, useRoute, type Route } from './router'
 import { useProjectViewMode } from '../lib/liveData'
 import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_COLLAPSED_REM, SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
@@ -35,7 +40,7 @@ import { notificationsOpen, sidebarFind } from './signals'
 import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
 import { closePanelIfStale, panelTaskId, usePanel, usePanelCovering } from './panel'
 import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
-import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar, TabletRail } from './TabBar'
+import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar, TabletRail, type ScreenAdd } from './TabBar'
 import { useFrameState } from './nativeFrame'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
@@ -44,9 +49,10 @@ import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAd
 import { PanelHost, preloadTaskDetail } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
 import { useTabletUi } from './tablet'
-import { preloadTaskPage, TaskPage } from './TaskPage'
-import { logicalToday, watchViewerZone } from '../lib/dates'
-import { useReusableProject, useUserPrefsRow } from '../lib/localData'
+import { preloadHabitPage, preloadTaskPage, TaskPage } from './TaskPage'
+import { logicalToday, onViewerZoneChange, watchViewerZone } from '../lib/dates'
+import { followDeviceZone } from '../lib/reminders'
+import { getTask, useReusableProject, useUserPrefsRow } from '../lib/localData'
 import { ActionToasts } from './ActionToasts'
 import { showActionToast } from './bulk/toastStore'
 import { PanelBoundary } from './PanelBoundary'
@@ -62,6 +68,8 @@ import { closeHelp, useHelpRequest } from '../lib/helpRequest'
 import { closeConnections, useConnectionsRequest } from './signals'
 import { assistantStatus, openAssistant, refreshAssistantStatus, showLauncher, useAssistantOpen, useAssistantStatus } from '../lib/assistantStatus'
 import { t } from '../lib/i18n'
+import { preferredLanguages } from '../lib/i18n/locale'
+import { loadQuickAddSettings, resolveLanguages } from '../lib/nlp/settings'
 import { onRootBack } from '../lib/shell'
 import { useRunningRepair } from '../lib/timeEntries'
 import { TrackingPill } from './TrackingIndicator'
@@ -82,7 +90,7 @@ const AskScreen = lazy(() => import('./assistant/AskEntry').then((m) => ({ defau
 const VimLayer = lazy(() => import('./vim/VimLayer'))
 const WorkspaceActivity = lazy(() => import('./WorkspaceActivity'))
 // The phone UI's screens (phone-ui-trial D2): their own chunks, fetched only below 768 px.
-const PhoneChrome = lazy(() => import('../phone/PhoneChrome').then((m) => ({ default: m.PhoneChrome })))
+const PhoneChrome = preloadable(() => import('../phone/PhoneChrome').then((m) => ({ default: m.PhoneChrome })))
 const PhoneList = lazy(() => import('../phone/screens/PhoneList').then((m) => ({ default: m.PhoneList })))
 const PhoneTaskPage = preloadable(() => import('../phone/screens/PhoneTaskPage').then((m) => ({ default: m.PhoneTaskPage })))
 // Fetched once the phone UI is idle: the first task opened draws at once, not a blank page while its
@@ -90,9 +98,21 @@ const PhoneTaskPage = preloadable(() => import('../phone/screens/PhoneTaskPage')
 const preloadPhoneTask = () => Promise.all([PhoneTaskPage.preload(), import('./task-detail/TaskNotes').then((m) => m.preloadNotesEditor()), import('./linkedRefsChunk').then((m) => m.loadLinkedReferences()), import('./task-detail/RichComposerField')])
 const noLoad = () => Promise.resolve()
 // The Habits screen drawn for the phone (habits-complete D1): its chunk loads only below 768 px.
-const PhoneHabits = lazy(() => import('../phone/screens/PhoneHabits').then((m) => ({ default: m.PhoneHabits })))
+const PhoneHabits = preloadable(() => import('../phone/screens/PhoneHabits').then((m) => ({ default: m.PhoneHabits })))
 // The Projects tab drawn for the phone (calm-mobile): cards; its archived tab stays the desktop page's.
 const PhoneProjects = lazy(() => import('../phone/screens/PhoneProjects').then((m) => ({ default: m.PhoneProjects })))
+// A phone link already names its screen. Start that chunk with the chrome while the
+// local copy opens, so the first render need not wait for two successive lazy imports.
+export function preloadPhoneLink() {
+  if (window.matchMedia?.(DESKTOP_HEADER_QUERY).matches) return
+  if (location.pathname.startsWith('/habits')) return Promise.all([PhoneChrome.preload(), PhoneHabits.preload()])
+  const id = location.pathname.startsWith('/task/') ? location.pathname.slice(6) : new URLSearchParams(location.search).get('task')
+  if (!id) return
+  // Task links can open a habit. This only warms the likely screen. TaskPage decides what to show.
+  return Promise.all([PhoneChrome.preload(), getTask(id).then((task) =>
+    task && isOpenHabit(task) ? preloadHabitPage() : PhoneTaskPage.preload())])
+}
+
 /** A task list: the phone UI's list below 768 px (phone-lists D7); a project in another layout keeps the present screen. */
 function ListScreen({ route, user, phoneUi, onMenu }: { route: ListRoute; user: User; phoneUi: boolean; onMenu: () => void }) {
   const layout = useProjectViewMode(phoneUi && route.view === 'project' ? route.id : null)
@@ -157,6 +177,7 @@ const FirstRunGuide = lazy(() => import('./FirstRun').then((m) => ({ default: m.
 // Habits (habits-home D9): the screen and the New habit form load on first use.
 const HabitsScreen = lazy(() => import('./habits/HabitsScreen'))
 const GoalsScreen = lazy(() => import('./goals/GoalsScreen'))
+const PeopleScreen = lazy(() => import('./people/PeopleScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
 // The question of a complete link (complete-link D2), loaded when a link asks.
 const CompleteLinkConfirm = lazy(() => import('./CompleteLinkConfirm'))
@@ -171,6 +192,9 @@ function NoteComposerHost() {
   const composer = useNoteComposer()
   const voice = useVoiceNote()
   useEffect(takeRecordLaunch, [])
+  // Quick add's vocabularies load with their language (lazy-quick-add-vocabularies): start them
+  // with the shell, so the first line typed or handed over by a native shell reads them.
+  useEffect(() => { resolveLanguages(loadQuickAddSettings(), preferredLanguages()) }, [])
   return <>
     {composer && <PanelBoundary><Suspense fallback={null}><NoteComposerDialog /></Suspense></PanelBoundary>}
     {voice && <PanelBoundary><Suspense fallback={null}><VoiceNoteDialog /></Suspense></PanelBoundary>}
@@ -205,6 +229,7 @@ function useIdleLoad(load: () => Promise<unknown>) {
 // shortcut or a click opens them at once, with the rows skeleton until then.
 const FilterView = preloadable(() => import('./FilterView').then((m) => ({ default: m.FilterView })))
 const PlacesView = preloadable(() => import('./locations/PlacesView').then((m) => ({ default: m.PlacesView })))
+const NearbyView = lazy(() => import('./locations/NearbyView').then((m) => ({ default: m.NearbyView })))
 const ProjectsView = preloadable(() => import('./ProjectsView').then((m) => ({ default: m.ProjectsView })))
 const TrashView = preloadable(() => import('./TrashView').then((m) => ({ default: m.TrashView })))
 const FeedView = preloadable(() => import('./FeedView').then((m) => ({ default: m.FeedView })))
@@ -246,7 +271,7 @@ function usePhoneDrawer(sidebarOpen: boolean) {
  * Android's Back on the app's first screen (android-back-opens-sidebar): a closed phone drawer opens,
  * with no history entry, so the shell still has nowhere to go back to and the next Back asks again;
  * with the drawer open (or a dialog, or the sidebar a column) the page declines and the app leaves,
- * closing the drawer behind it. True while the open drawer is the one Back opened.
+ * closing the drawer behind it and going to the start view, so the app comes back there. True while the open drawer is the one Back opened.
  */
 function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen: (open: boolean) => void): boolean {
   const [byBack, setByBack] = useState(false)
@@ -257,6 +282,8 @@ function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen:
     if (document.querySelector('[aria-modal="true"]')) return false
     if (now.current.closed) { setByBack(true); setSidebarOpen(true); return true }
     if (now.current.open) setSidebarOpen(false)
+    // The app leaves: it comes back on the start view, as a launch would (android-back-tab-start-over).
+    void launchRoute().then((path) => { if (path !== 'last') navigate(parseRoute(path), { replace: true }) }, () => {})
     return false
   }), [setSidebarOpen])
   return byBack && drawer.open
@@ -273,18 +300,18 @@ function CommandBar({ palette, user, showShortcuts }: { palette: ReturnType<type
 }
 
 /**
- * `?task=`, `?note=` and `?project=<id>` in the address (a notification, a link in a
+ * `?task=`, `?note=`, `?project=` and `?person=<id>` in the address (a notification, a link in a
  * note, note-links D7): the item opens and the parameter goes. True when one did.
  */
 function openAddressItem(): boolean {
   const params = new URLSearchParams(location.search)
-  for (const kind of ['task', 'note', 'project'] as const) {
+  for (const kind of ['task', 'note', 'project', 'person'] as const) {
     const id = params.get(kind)
     if (!id) continue
     params.delete(kind)
     history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''))
     if (kind === 'task') openTaskPage(id)
-    else navigate(kind === 'note' ? { view: 'notes', id } : { view: 'project', id }, { replace: true })
+    else navigate(kind === 'note' ? { view: 'notes', id } : { view: kind === 'person' ? 'people' : 'project', id }, { replace: true })
     return true
   }
   return false
@@ -295,13 +322,15 @@ function scrollerRoom(phoneChrome: boolean, addRoom: boolean): CSSProperties | u
   return phoneChrome ? { paddingBottom: addRoom ? `calc(${TAB_BAR_ROOM} + var(--add-room))` : TAB_BAR_ROOM } : undefined
 }
 
-/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits; with Habits off, Habits offers no add. */
-function screenAddOf(route: Route): 'note' | 'habit' | null {
-  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : null
+/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People, something with them on their page; with the feature off, its screen offers no add. */
+function screenAddOf(route: Route): ScreenAdd | null {
+  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? (route.id ? 'with' : 'person') : null
 }
-function startAdd(kind: 'note' | 'habit' | null): void {
+function startAdd(kind: ScreenAdd | null): void {
   if (kind === 'note') navigate({ view: 'notes', create: true })
   else if (kind === 'habit') openHabitForm()
+  else if (kind === 'person') setPersonForm(true)
+  else if (kind === 'with') setPersonAdd(true)
 }
 
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
@@ -329,9 +358,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     if (!rejected) return
     showActionToast(t('{rejected}. The server\'s values are shown again.', { rejected: describeRejected(rejected) }))
   }, [rejected])
-  // A travelling device: re-read the time zone whenever the app becomes visible
-  // (absolute-datetimes), so zoned dues re-render in the new zone.
-  useEffect(() => watchViewerZone(), [])
+  // A travelling device: re-read the time zone whenever the app becomes visible (absolute-datetimes), so zoned dues re-render in the new zone and floating reminders follow it (reminders-follow-zone).
+  useEffect(() => { const off = onViewerZoneChange(() => void followDeviceZone().catch(() => undefined)); const stop = watchViewerZone(); return () => { off(); stop() } }, [])
   // Offline doubles converge: one running time entry (time-tracking D2), one item per title in a reusable list (reusable-lists D4).
   useRunningRepair(); useDuplicateCollapse(); const launching = useRef(false) // the root shown while the start view resolves
   // Start view (per device, OpenSpec `custom-views`): applied once per launch, and only
@@ -340,10 +368,10 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     // `?task=<id>` (a notification click, an older shared link, a link in a note):
     // the task opens as its page over the page in the address, so Esc returns there
     // (task-full-page D4). Old and alias addresses (/activity, /calendar, earlier
-    // settings ids) are replaced in place.
+    // settings ids) are replaced in place. Quick add consumes its own project parameter.
     const canonical = canonicalPath(location.pathname)
     if (canonical && canonical !== location.pathname) history.replaceState(null, '', `${canonical}${location.search}`)
-    if (openAddressItem()) return
+    if (new URLSearchParams(location.search).has('add') || openAddressItem()) return
     if (location.pathname !== '/') return
     let cancelled = false
     launching.current = true; void openStartView({ replace: true, still: () => !cancelled && location.pathname === '/' }).finally(() => { launching.current = false })
@@ -378,14 +406,14 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const [showHelp, setShowHelp] = useState(false)
   const consentPending = useConsentPending()
   // Phone navigation (app-shell): the tab bar and the add button hide while a sheet or the panel is open, and on the task page (its own bar).
-  const { open: addOpen, context: addRequest, close: closeAdd, defaultsRoute: addRoute } = useQuickAddSheet(route)
+  const { open: addOpen, context: addRequest, id: editorId, prefill, close: closeAdd, defaultsRoute: addRoute } = useQuickAddSheet(route)
   const addButton = useRef<HTMLButtonElement>(null)
   const sheetOpen = useOverlayDepth() > 0
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
   const phoneChrome = !sheetOpen && !panelOpen && hasPhoneChrome(route)
   // The add button's room at the end of the page: only where the button is.
-  const habitsOn = useHabitsEnabled(), dailyOn = useUserPrefsRow()?.daily_notes === true
-  const addRoom = phoneChrome && offersQuickAdd(route) && (route.view !== 'habits' || habitsOn), screenAdd = screenAddOf(route), reusableHere = useReusableProject(route.view === 'project' ? route.id : null)
+  const habitsOn = useHabitsEnabled(), goalsOn = useGoalsEnabled(), peopleOn = usePeopleEnabled(), dailyOn = useUserPrefsRow()?.daily_notes === true
+  const addRoom = phoneChrome && offersQuickAdd(route) && (route.view !== 'habits' || habitsOn) && (route.view !== 'people' || peopleOn), screenAdd = screenAddOf(route), reusableHere = useReusableProject(route.view === 'project' ? route.id : null)
   // The one keydown listener (keyboard-shortcuts "One shortcut registry with
   // scopes"); the shell owns the `global` scope: the palette, `g` navigation, the
   // cheat sheet, the sidebar toggle and the assistant.
@@ -396,6 +424,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
   // Off means off (habits-home D2, daily-notes D5): `g Shift+H` and `g j` do nothing unless Habits or Daily notes is on (habitsOn, dailyOn above).
   const habitForm = useHabitForm()
+  useSpacePositionKeys()
   useShortcutScope('global', {
     'go.inbox': go({ view: 'inbox' }), 'go.today': go({ view: 'today' }), 'go.upcoming': go({ view: 'upcoming' }), 'go.someday': go({ view: 'someday' }),
     'go.anytime': go({ view: 'anytime' }), 'go.completed': go({ view: 'completed' }), 'go.assigned': go({ view: 'assigned' }), 'go.labels': go({ view: 'labels' }), 'go.projects': go({ view: 'projects' }),
@@ -404,7 +433,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     // Weekly review and Statistics (stats-and-review).
     'go.review': go({ view: 'review' }), 'go.stats': go({ view: 'stats' }), 'go.waiting': go({ view: 'waiting' }),
     'go.focus': go({ view: 'focus' }), 'go.notes': go({ view: 'notes' }), 'go.resurface': go({ view: 'notes', resurface: true }), 'go.close': go({ view: 'review', step: 'close' }),
-    'go.habits': () => (habitsOn ? navigate({ view: 'habits' }) : false), 'go.dailyNote': () => (dailyOn && on('notes') ? navigate({ view: 'notes', day: logicalToday() }) : false),
+    'go.habits': () => (habitsOn ? navigate({ view: 'habits' }) : false), 'go.goals': () => (goalsOn ? navigate({ view: 'goals' }) : false), 'go.people': () => (peopleOn ? navigate({ view: 'people' }) : false), 'go.dailyNote': () => (dailyOn && on('notes') ? navigate({ view: 'notes', day: logicalToday() }) : false),
     // `g /` (sidebar-groups): the sidebar's find field; the rail expands and the drawer opens first.
     'go.find': () => sidebarFind.request('open'),
     'global.help': () => setShowHelp((v) => !v),
@@ -473,8 +502,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={SCREEN_LOADING}><ImportScreen /></Suspense>
           ) : route.view === 'labels' ? (
             <Suspense fallback={SCREEN_LOADING}><LabelsView route={route} /></Suspense>
-          ) : route.view === 'places' ? (
-            <Suspense fallback={SCREEN_LOADING}><PlacesView /></Suspense>
+          ) : route.view === 'places' || route.view === 'nearby' ? (
+            <Suspense fallback={SCREEN_LOADING}>{route.view === 'nearby' ? <NearbyView /> : <PlacesView />}</Suspense>
           ) : route.view === 'rules' ? (
             <Suspense fallback={null}>{route.id || route.create ? <RoutinePage route={route} /> : <RoutinesView route={route} />}</Suspense>
           ) : route.view === 'projects' ? (
@@ -497,7 +526,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={null}><NextActions /></Suspense>
           ) : route.view === 'waiting' ? (
             <Suspense fallback={null}><WaitingView /></Suspense>
-          ) : route.view === 'habits' ? <Suspense fallback={null}>{phoneUi ? <PhoneHabits id={route.id} partner={route.partner} /> : <HabitsScreen id={route.id} partner={route.partner} />}</Suspense> : route.view === 'goals' ? <Suspense fallback={null}><GoalsScreen id={route.id} /></Suspense> : route.view === 'stats' ? (
+          ) : route.view === 'habits' ? <Suspense fallback={null}>{phoneUi ? <PhoneHabits id={route.id} partner={route.partner} /> : <HabitsScreen id={route.id} partner={route.partner} />}</Suspense> : route.view === 'goals' ? <Suspense fallback={null}><GoalsScreen id={route.id} /></Suspense> : route.view === 'people' ? <Suspense fallback={SCREEN_LOADING}><PeopleScreen id={route.id} /></Suspense> : route.view === 'stats' ? (
             <Suspense fallback={<p className="px-4 py-6 text-body text-muted" role="status">{t('Loading statistics…')}</p>}><StatsView /></Suspense>
           ) : route.view === 'focus' ? (
             <Suspense fallback={null}><FocusView id={route.id} /></Suspense>
@@ -530,7 +559,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} withAdd={addRoom || addOpen} />}{tabletUi && !framed.sidebar && !framed.hosted && <TabletRail route={route} onMenu={openDrawer} onSearch={openPalette} onAdd={palette.quickAdd} />}
       {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} kind={addOpen ? 'task' : screenAdd ?? 'task'}
         onClick={() => (screenAdd && !addOpen ? startAdd(screenAdd) : addOpen ? closeAdd() : requestQuickAddSheet())} />}
-      <QuickAddSheet open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
+      <QuickAddSheet key={editorId} prefill={prefill} open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}
         context={{ view: route.view, board: hasScope('board') || hasScope('timeline'), panelOpen: hasScope('panel') || !!panelTaskId() }} /></Suspense></PanelBoundary>}
       {helpRequest && <PanelBoundary><Suspense fallback={null}><HelpPanel key={helpRequest.screen} screen={helpRequest.screen} trigger={helpRequest.trigger} onClose={closeHelp} /></Suspense></PanelBoundary>}

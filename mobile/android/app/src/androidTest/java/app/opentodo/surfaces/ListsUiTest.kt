@@ -10,6 +10,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
@@ -139,6 +142,18 @@ class ListsUiTest {
         compose.waitForIdle()
         val nav = sent.last { it.optString("kind") == "intent" && it.optString("name") == "navigate" }
         assertEquals("/triage", nav.getJSONObject("args").getString("route"))
+    }
+
+    /** A project's notes after its tasks (project-notes-native D1): drawn plain by this version, a tap opens the note. */
+    @Test
+    fun aProjectsNotesShowAfterItsTasksAndOpenTheNote() {
+        show("/project/home", "list-project-notes.json")
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Show all (7)"))
+        compose.onNodeWithText("Note · 2 h ago").assertIsDisplayed()
+        compose.onNodeWithText("Questions for the movers").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        val nav = sent.last { it.optString("kind") == "intent" && it.optString("name") == "navigate" }
+        assertEquals("/notes/n-movers", nav.getJSONObject("args").getString("route"))
     }
 
     @Test

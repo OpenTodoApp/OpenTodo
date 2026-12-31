@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  TEXT_MAX, TITLE_MAX, TRUNCATED_NOTE, bookmarklet, isEmptyShare, lastUrlIn, parseShare, proposedDescription, proposedOrigin, proposedTitle, safeUrl,
+  TEXT_MAX, TITLE_MAX, TRUNCATED_NOTE, bookmarklet, isEmptyShare, lastUrlIn, outlookMessageOrigin, parseShare, proposedDescription, proposedOrigin, proposedTitle, safeUrl,
 } from './share'
 
 const q = (o: Record<string, string>) => new URLSearchParams(o).toString()
@@ -123,5 +123,21 @@ describe('proposedOrigin (task-origin 3.5)', () => {
   })
   it('a URL without a shared title gives no title', () => {
     expect(proposedOrigin(parseShare(q({ url: 'https://example.org/a' })))).toEqual({ kind: 'url', url: 'https://example.org/a' })
+  })
+})
+
+describe('outlookMessageOrigin (outlook-add-in D4)', () => {
+  it('reads the message id from a deep link and a reading-pane link', () => {
+    expect(outlookMessageOrigin('https://outlook.office.com/mail/deeplink/read/AAMk%2F1', 'Invoice')).toEqual({ kind: 'email', provider: 'outlook', id: 'AAMk/1', url: 'https://outlook.office.com/mail/deeplink/read/AAMk%2F1', title: 'Invoice' })
+    expect(outlookMessageOrigin('https://outlook.live.com/mail/0/inbox/id/AQQk9')?.id).toBe('AQQk9')
+    expect(outlookMessageOrigin('https://outlook.cloud.microsoft/mail/id/X1')?.provider).toBe('outlook')
+  })
+  it('leaves anything else alone', () => {
+    expect(outlookMessageOrigin('https://outlook.office.com/mail/inbox')).toBeNull()
+    expect(outlookMessageOrigin('https://outlook.office.com/calendar/id/X')).toBeNull()
+    expect(outlookMessageOrigin('https://evil.example/mail/id/X')).toBeNull()
+    expect(outlookMessageOrigin('http://outlook.office.com/mail/id/X')).toBeNull()
+    expect(outlookMessageOrigin('https://outlook.office.com/mail/id/%E0%A4%A')).toBeNull()
+    expect(outlookMessageOrigin(`https://outlook.office.com/mail/id/${'a'.repeat(600)}`)).toBeNull()
   })
 })

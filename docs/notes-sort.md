@@ -9,7 +9,7 @@ order: 16
 ---
 # Sort notes
 
-<picture><source srcset="images/notes-sort-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/notes-sort-light.webp" alt="The Notes page with its menu open on Sort: Last changed, Created and Title, Title checked with an arrow, and the notes listed A to Z under the heading A–Z."></picture>
+<picture><source srcset="images/notes-sort-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/notes-sort-light.webp" alt="The Notes page with its menu open on Sort: Last changed, Created and Title, Title checked with an arrow, and the notes from A to Z behind it."></picture>
 
 Choose **Sort** in the **⋯** menu of the Notes page header:
 
@@ -17,7 +17,7 @@ Choose **Sort** in the **⋯** menu of the Notes page header:
 - **Created**: the newest note first. A task's or project's note counts from when the task or project was created.
 - **Title**: A to Z in your language's order, with numbers in order ("Week 2" before "Week 10"). Untitled notes come last.
 
-Choose the checked order again to reverse it; the arrow beside it shows the direction, and the heading over the list names the order (**Newest**, **A–Z**, **Z–A**…).
+Choose the checked order again to reverse it; the arrow beside it shows the direction. In the List, the heading over the notes names the order (**Newest**, **A–Z**, **Z–A**…).
 
 Pinned notes keep the order you pinned them in. Tokens such as `in:Renovation` keep the order you chose. While you search with words, results are ranked by how well they match; clear the words and the list is sorted again. Graph mode is not affected.
 

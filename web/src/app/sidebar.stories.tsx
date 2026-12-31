@@ -3,9 +3,9 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
 import { seedInbox, seedToday, seedTracking, seeded, storyUser, withSeed } from './stories/fixtures'
-import { createProject, createTask } from '../lib/ops'
+import { appsValue } from '../lib/apps'
+import { createProject, createTask, mutate } from '../lib/ops'
 import { ALL_WORKSPACES, storeWorkspaces, switchTo } from '../lib/workspaces'
-import { setBranding } from '../lib/branding'
 
 // Core screen: the sidebar (OpenSpec change ux-overhaul, task 8.7; app-shell
 // "Sidebar structure", "Resizable sidebar", "No desktop top bar"). The real
@@ -78,6 +78,22 @@ export const PhoneDrawer: StoryObj = {
       <aside className="absolute inset-y-0 inset-s-0 flex w-64 max-w-[85vw] border-e border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)]" aria-label="Navigation">
         <div className="min-w-0 flex-1"><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></div>
       </aside>
+    </div>
+  ),
+}
+
+/** The person's other apps of the family (your-apps): their marks above the account row, and stacked on the icon rail. */
+async function seedApps() {
+  await seedInbox()
+  await mutate('user_prefs', 'me', { apps: appsValue([{ app: 'read', url: 'https://read.example.com', by: '' }, { app: 'family', url: 'https://family.example.com', by: '' }]) })
+}
+export const YourApps: StoryObj = {
+  ...withSeed(seedApps),
+  render: () => (
+    <div className="flex gap-6">
+      {[false, true].map((rail) => (
+        <Column key={String(rail)} width={rail ? 'w-14' : 'w-64'}><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} collapsed={rail} /></Column>
+      ))}
     </div>
   ),
 }
@@ -314,31 +330,11 @@ export const SwitcherOpen: StoryObj = {
   ),
 }
 
-/** One workspace (the account never created one): the header shows the picture "P" and Personal on one line; the brand line ends the sidebar. */
+/** One workspace (the account never created one): the header shows the picture "P" and Personal on one line. */
 export const OneWorkspace: StoryObj = {
   ...withSeed(async () => {
     await seedInbox()
     await storeWorkspaces([{ id: 'ws-personal', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: storyUser.id, members: [], groups: [] }])
   }),
   render: () => <Column><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column>,
-}
-
-/** The instance's name for one story, put back when the story unmounts (branding is device state shared by every story). */
-function Branded({ name, children }: { name: string; children: ReactNode }) {
-  useState(() => { setBranding({ name }); return name })
-  useEffect(() => () => setBranding(undefined), [])
-  return <>{children}</>
-}
-
-/** One workspace on a branded instance with a long name: the header shows the workspace; the brand line ends with the instance's name, cut if it must be, and the version. */
-export const OneWorkspaceBranded: StoryObj = {
-  ...withSeed(async () => {
-    await seedInbox()
-    await storeWorkspaces([{ id: 'ws-personal', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: storyUser.id, members: [], groups: [] }])
-  }),
-  render: () => (
-    <Branded name="Acme Family Tasks Server">
-      <Column><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column>
-    </Branded>
-  ),
 }

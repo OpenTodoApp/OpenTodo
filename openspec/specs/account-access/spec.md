@@ -277,7 +277,7 @@ A state-changing request authenticated by a session cookie SHALL be refused when
 - **THEN** it is processed normally
 
 ### Requirement: Agent content routes
-An `agent` token SHALL write only on `POST /api/v1/tasks|projects|labels|sections|reminders`, `POST /api/v1/tasks/{id}/comments`, `PATCH /api/v1/tasks/{id}` (not `assignee_id`, `parent_id`, `position` or a restore), `PATCH /api/v1/projects/{id}` (`name`, `color`, `icon`, `parent_id`, `description`, or `archived` alone), `PATCH /api/v1/sections/{id}` (`name`, `color`, `icon`, `position`), `PATCH /api/v1/labels/{id}` (`name`, `color`, `position`), `PATCH /api/v1/reminders/{id}` (`offset_minutes`, `fire_at` of an absolute reminder), `DELETE /api/v1/reminders/{id}`, `POST /api/v1/time-entries`, `POST /api/v1/time-entries/stop`, `PATCH /api/v1/time-entries/{id}` (entries the same token created) and `DELETE /api/v1/tasks/{id}` (own creations), while both assistant switches are on, through the agent tool registry with MCP's limits, audit, E2EE refusal and mention suppression. On the task routes the accepted fields SHALL be `title`, `description`, `project_id`, `section_id`, `parent_id` (create only), `priority`, `due`, `labels`, `estimate_minutes`, `recurrence`, `fields`, `origin`, `deadline`, `start`, `evening`, `blocked_by` and `location`, plus `completed_at` and `deleted_at` on PATCH, each validated by the registry exactly as the sync path validates it and answered with the registry's codes (400 `invalid_input` naming the field, 404 `not_found`, 403 `forbidden`, 409 `encryption_enabled`). A project PATCH carrying `archived` together with another field SHALL be 400 `invalid_input`. `POST /api/v1/time-entries` with `taskId` alone SHALL start a timer and SHALL answer 409 `timer_running` while another entry of the user runs, unless the body carries `stopRunning: true`. Other write routes and fields, including `DELETE` of sections, labels, projects and time entries, SHALL answer 403 `insufficient_scope`. A task in a project kept away from AI assistants (OpenSpec `agent-project-exclusion`) SHALL be `not_found` on these routes, as SHALL its sections, reminders and time entries, and a create into such a project SHALL be refused the same way.
+An `agent` token SHALL write only on `POST /api/v1/tasks|projects|labels|sections|reminders`, `POST /api/v1/tasks/{id}/comments`, `PATCH /api/v1/tasks/{id}` (not `assignee_id`, `parent_id`, `position` or a restore), `PATCH /api/v1/projects/{id}` (`name`, `color`, `icon`, `parent_id`, `description`, or `archived` alone), `PATCH /api/v1/sections/{id}` (`name`, `color`, `icon`, `position`), `PATCH /api/v1/labels/{id}` (`name`, `color`, `position`), `PATCH /api/v1/reminders/{id}` (`offset_minutes`, `fire_at` of an absolute reminder), `DELETE /api/v1/reminders/{id}`, `POST /api/v1/time-entries`, `POST /api/v1/time-entries/stop`, `PATCH /api/v1/time-entries/{id}` (entries the same token created) and `DELETE /api/v1/tasks/{id}` (own creations), while both assistant switches are on, through the agent tool registry with MCP's limits, audit, E2EE refusal and mention suppression. On the task routes the accepted fields SHALL be `title`, `description`, `project_id`, `section_id`, `parent_id` (create only), `priority`, `due`, `labels`, `estimate_minutes`, `recurrence`, `fields`, `origin`, `deadline`, `start`, `evening`, `blocked_by` and `location`, plus `completed_at` and `deleted_at` on PATCH (a non-null `completed_at` completes the task at the server's time, and on a task already completed SHALL answer 403 `insufficient_scope` rather than change nothing), each validated by the registry exactly as the sync path validates it and answered with the registry's codes (400 `invalid_input` naming the field, 404 `not_found`, 403 `forbidden`, 409 `encryption_enabled`). A project PATCH carrying `archived` together with another field SHALL be 400 `invalid_input`. `POST /api/v1/time-entries` with `taskId` alone SHALL start a timer and SHALL answer 409 `timer_running` while another entry of the user runs, unless the body carries `stopRunning: true`. Other write routes and fields, including `DELETE` of sections, labels, projects and time entries, SHALL answer 403 `insufficient_scope`. A task in a project kept away from AI assistants (OpenSpec `agent-project-exclusion`) SHALL be `not_found` on these routes, as SHALL its sections, reminders and time entries, and a create into such a project SHALL be refused the same way.
 
 #### Scenario: Agent creates a task through REST
 - **WHEN** both switches are on and an `agent` token POSTs `{"title":"Water plants"}` to `/api/v1/tasks`
@@ -354,6 +354,10 @@ An `agent` token SHALL write only on `POST /api/v1/tasks|projects|labels|section
 #### Scenario: Reminder on a project kept away
 - **WHEN** an `agent` token POSTs a reminder for a task of a project kept away from AI assistants
 - **THEN** the response is 404 `not_found` and no reminder is created
+
+#### Scenario: An agent token cannot move a completion
+- **WHEN** an agent token sends `PATCH /api/v1/tasks/{id}` with a past `completed_at` for a task completed yesterday
+- **THEN** the answer is 403 `insufficient_scope` naming `completed_at`, and the completion time stays as it was
 
 ### Requirement: Credential introspection
 `GET /api/v1/me` SHALL include `auth: {method, scope}` where `method` is `session` or `token` and `scope` is `full`, `read` or `agent`, plus `token_id` and `token_name` for tokens and, for `agent` tokens, `writes_allowed` and (when false) `writes_denied` naming the switch that is off. The field is additive and SHALL never include the secret. It is server state and needs a connection.
@@ -599,7 +603,7 @@ When sessions are ended by **Sign out everywhere**, by deactivating the account 
 - **THEN** it keeps its local copy, as the security limits state
 
 ### Requirement: Tokens limited to chosen workspaces
-Creating an API token (Settings, `POST /api/v1/tokens`, `ot token create --limit-to`) SHALL accept an optional list of workspaces the person belongs to; without one the token covers all workspaces as before. The list SHALL be fixed for the token's life and shown in the token list. A restricted token SHALL read and change only the projects, tasks, sections, custom fields, notes, labels, views and automation rules of those workspaces and the reminders, comments, attachments and time entries of their tasks; anything else SHALL answer as not found. A create without a workspace or project SHALL land in the token's first workspace, and a create or move into another workspace SHALL be refused with 403 `token_restricted`. `GET /api/v1/me` SHALL be workspace-aware and SHALL answer a restricted token with only the user, the credential (`auth`), the encryption state, the minimum client version and the person's own preferences, leaving out everything that may describe other workspaces or the whole account. Every other route not declared workspace-aware, including `/api/v1/sync`, export, import, settings, members, workspace management, tokens and backups, SHALL refuse a restricted token with 403 `token_restricted`. An unknown workspace id at creation SHALL be refused with 400 `invalid_input`.
+Creating an API token (Settings, `POST /api/v1/tokens`, `ot token create --limit-to`) SHALL accept an optional list of workspaces the person belongs to; without one the token covers all workspaces as before. The list SHALL be fixed for the token's life and shown in the token list. A restricted token SHALL read and change only the projects, tasks, sections, custom fields, notes, labels, views and automation rules of those workspaces and the reminders, comments, attachments and time entries of their tasks; anything else SHALL answer as not found. A create without a workspace or project SHALL land in the token's first workspace, and a create or move into another workspace SHALL be refused with 403 `token_restricted`. `GET /api/v1/me` SHALL be workspace-aware and SHALL answer a restricted token with only the user, the credential (`auth`), the encryption state, the minimum client version and the person's own preferences, leaving out everything that may describe other workspaces or the whole account. The routes of the person's apps (see your-apps) SHALL accept a restricted token, which SHALL read the list and change only its own entry in it. Every other route not declared workspace-aware, including `/api/v1/sync`, export, import, settings, members, workspace management, tokens and backups, SHALL refuse a restricted token with 403 `token_restricted`. An unknown workspace id at creation SHALL be refused with 400 `invalid_input`.
 
 #### Scenario: Work only
 - **WHEN** a person creates a `full` token limited to the workspace Work and lists tasks with it
@@ -621,6 +625,10 @@ Creating an API token (Settings, `POST /api/v1/tokens`, `ot token create --limit
 - **WHEN** an `agent` token limited to Work calls `GET /api/v1/me`
 - **THEN** the answer carries the user, the token's scope, the encryption state and the preferences, and no kept-away projects, closed list, attachment usage or MFA state
 - **AND** `ot mcp --decrypt` with that token and a key unlocked earlier starts and decrypts only Work's items
+
+#### Scenario: Its own entry among the person's apps
+- **WHEN** the restricted token puts its app's address and then tries to change the person's favourites through `POST /api/v1/sync`
+- **THEN** the address is stored, and the second write is refused and the favourites are unchanged
 
 ### Requirement: App sign-in through the system browser
 The server SHALL let the OpenTodo app sign in through the system's authentication sheet with an authorization code and PKCE (S256). `GET /app/sign-in` SHALL require a session, redirecting to sign-in first when there is none, and SHALL ask the user to confirm signing in the app on the named device. On confirmation it SHALL redirect to `opentodo://signed-in` with a single-use code that expires after 60 seconds and is bound to the challenge and `state`. `POST /api/v1/app/token` SHALL exchange the code and verifier for an access token valid for one hour and a refresh token. The same route SHALL exchange a refresh token for a new pair, rotating the refresh token on every use and revoking the grant when a used refresh token is presented again. The token route SHALL be rate limited and refused on a demo instance. App tokens SHALL carry the `app` scope, which is accepted wherever a `full` token is, and refused like a `full` token on credential and administration routes. App sign-in SHALL NOT depend on the owner's MCP switch.
@@ -668,3 +676,27 @@ App grants SHALL be listed with the user's sessions, showing "OpenTodo app", the
 #### Scenario: Sign out everywhere
 - **WHEN** the user chooses Sign out everywhere on the web
 - **THEN** the app's grant is revoked with the other sessions
+
+### Requirement: Signing out at an old address
+`POST /api/v1/auth/logout` with a session cookie SHALL be accepted when its `Origin` is the request's own host (over http or https), even when `OPENTODO_BASE_URL` names another host, so an app still open at a server's former address can sign out after a domain move. An `Origin` of any other site, and `Sec-Fetch-Site` other than `same-origin` without an `Origin`, SHALL still be refused with 403 `bad_origin`. Every other cookie write SHALL keep "Cross-site request protection" unchanged.
+
+#### Scenario: A domain move
+- **WHEN** the base URL became `https://todo.new.example` and the app still open at the old address signs out
+- **THEN** the session ends and the cookie is cleared
+
+#### Scenario: Another site
+- **WHEN** a page on another site sends the sign-out with the session cookie
+- **THEN** it is refused with 403 `bad_origin` and the session stays
+
+### Requirement: A code to connect an app
+
+Settings SHALL show this server's address as text and as a QR code, for an app or a companion to connect to. It carries no
+secret, and it is shown only to a signed-in member. It touches no synced data, so it has no offline or convergence behaviour.
+
+#### Scenario: Scanned
+- **WHEN** Ari opens Settings → Sessions → Connect an app and scans the code with OpenTodo Family
+- **THEN** OpenTodo Family has the server's address and asks Ari to sign in
+
+#### Scenario: Signed out
+- **WHEN** someone who is not signed in opens the settings address
+- **THEN** they see the sign-in screen and no address code

@@ -4,7 +4,7 @@ import { Skeleton } from '../../ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { findTopic, helpSections, loadHelp, searchHelp, type HelpBundle } from '../../lib/help'
 import type { SearchEntry } from '../../../scripts/docs/search-core.mjs'
-import { navigate } from '../router'
+import { navigate, routePath, useRouteBeforeGuide } from '../router'
 import { HelpContent } from './HelpContent'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { useResetOnChange } from '../../lib/useResetOnChange'
@@ -34,7 +34,8 @@ export const HELP_TASKS: readonly HelpTask[] = translatedList<HelpTask, 'label'>
  * The Help view (OpenSpec change `user-documentation`, design D5; ux-overhaul
  * "Help inside the app"): the user guide of this version, offline, with search
  * first. `/help` lists the task entries and the guides, `/help/<guide>` shows one
- * with its "On this page" list, `/help?q=` starts with a search. `load` swaps the
+ * with its "On this page" list and a Back to the page it was opened from
+ * (help-back-to-origin), `/help?q=` starts with a search. `load` swaps the
  * guide for a fixed catalogue in the workbench (stories/helpFixture.ts).
  */
 export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?: string; load?: typeof loadHelp }) {
@@ -57,7 +58,10 @@ export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?
   const results = useMemo(() => (data && query.trim() ? searchHelp(data.entries, query) : []), [data, query])
   const page = data && slug ? data.bundle.pages.find((p) => p.slug === slug) : undefined
   const open = (s: string, a?: string) => { setQuery(''); setAnchor(a); navigate({ view: 'help', page: s }) }
-  const back = { label: t('Help'), href: '/help', onClick: () => { setQuery(''); navigate({ view: 'help' }) } }
+  const origin = useRouteBeforeGuide()
+  const back = origin
+    ? { label: origin.view === 'settings' ? t('Settings') : t('Back'), href: routePath(origin), onClick: () => navigate(origin) }
+    : { label: t('Help'), href: '/help', onClick: () => { setQuery(''); navigate({ view: 'help' }) } }
   const slugs = useMemo(() => new Set(data?.bundle.pages.map((p) => p.slug) ?? []), [data])
 
   if (failed) {

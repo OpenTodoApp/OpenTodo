@@ -18,8 +18,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.opentodo.SurfaceChannel
@@ -58,12 +61,12 @@ class ListScreenUiTest {
     private fun intents(name: String) = sent.filter { it.optString("kind") == "intent" && it.optString("name") == name }
     private fun checkNamed(label: String) = SemanticsMatcher("the check named $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
-    private fun show(scale: Float = 1f) {
+    private fun show(scale: Float = 1f, search: (() -> Unit)? = null) {
         surface.start()
         compose.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
-                ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp) }
+                ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp, search = search) }
             }
         }
         compose.runOnIdle { surface.received(JSONObject(seeded)) }
@@ -86,6 +89,22 @@ class ListScreenUiTest {
         compose.onNodeWithContentDescription("Earlier, ", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Close the day").assertExists()
+    }
+
+    @Test
+    fun searchSitsBesideTheMenuOnlyWhenTheFrameGivesIt() {
+        var searched = 0
+        show(search = { searched++ })
+        compose.onNodeWithContentDescription("Open menu").assertExists()
+        compose.onNodeWithContentDescription("Search").assertExists().performClick()
+        compose.waitForIdle()
+        assertEquals(1, searched)
+    }
+
+    @Test
+    fun noSearchInTheHeaderWithoutIt() {
+        show()
+        compose.onNodeWithContentDescription("Search").assertDoesNotExist()
     }
 
     @Test
@@ -113,6 +132,47 @@ class ListScreenUiTest {
         compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).assertDoesNotExist()
         answer("task", null)
         compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun customSwipesStayNativeAndOnlyRunOnReleaseOrPick() {
+        show()
+        val data = JSONObject(seeded)
+        val rows = data.getJSONArray("sections").getJSONObject(1).getJSONArray("rows")
+        val task = (0 until rows.length()).map(rows::getJSONObject).first { it.getString("title") == "Water the plants" }
+        task.put("swipeRight", JSONObject("""{"more":[]}"""))
+        task.put("swipeLeft", JSONObject("""{"primary":{"id":"tomorrow","label":"Tomorrow","action":"swipe-tomorrow"},"more":[{"id":"labels","label":"Change labels","action":"sheet","sheet":"labels"}]}"""))
+        compose.runOnIdle { surface.received(data) }
+        val row = compose.onNodeWithContentDescription("Water the plants", substring = true)
+        row.performTouchInput { swipeRight() }
+        row.performTouchInput { down(centerRight); moveTo(centerLeft); cancel() }
+        compose.waitForIdle()
+        assertTrue(intents("task").isEmpty())
+        row.performTouchInput { swipe(center, center - Offset(80.dp.toPx(), 0f), 250) }
+        compose.onNodeWithText("Change labels").performClick()
+        compose.waitForIdle()
+        assertEquals("labels", intents("task").single().getJSONObject("args").getString("sheet"))
+        row.performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        val args = intents("task").last().getJSONObject("args")
+        assertEquals("swipe-tomorrow", args.getString("action"))
+        assertEquals(task.getString("id"), args.getJSONArray("ids").getString(0))
+    }
+
+    @Test
+    fun fullSwipeWithDeleteFirstNeedsAnExplicitTap() {
+        show()
+        val data = JSONObject(seeded)
+        val rows = data.getJSONArray("sections").getJSONObject(1).getJSONArray("rows")
+        val task = (0 until rows.length()).map(rows::getJSONObject).first { it.getString("title") == "Water the plants" }
+        task.put("swipeRight", JSONObject("""{"primary":{"id":"delete","label":"Confirm trash","action":"delete","destructive":true},"more":[]}"""))
+        compose.runOnIdle { surface.received(data) }
+        compose.onNodeWithContentDescription("Water the plants", substring = true).performTouchInput { swipeRight() }
+        compose.waitForIdle()
+        assertTrue(intents("task").isEmpty())
+        compose.onNodeWithText("Confirm trash").performClick()
+        compose.waitForIdle()
+        assertEquals("delete", intents("task").single().getJSONObject("args").getString("action"))
     }
 
     @Test
@@ -144,6 +204,39 @@ class ListScreenUiTest {
         assertEquals("select", select.getString("sheet"))
         assertEquals("today", select.getString("view"))
         assertTrue(sent.none { it.optString("kind") == "unsubscribe" })
+    }
+
+    /** android-list-drag: a hold then a move drops the row where the line shows; a hold alone opens its menu. */
+    @Test
+    fun aHeldRowDropsUnderTheRowItIsMovedOver() {
+        show()
+        val call = compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true)
+        val water = compose.onNodeWithContentDescription("Water the plants", substring = true).fetchSemanticsNode().boundsInRoot
+        val from = call.fetchSemanticsNode().boundsInRoot
+        call.performTouchInput { down(center) }
+        // The hold: the long press fires on the clock, before the finger moves.
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        call.performTouchInput {
+            advanceEventTime(1_000)
+            // Down to the lower half of the next row, in steps, as a finger moves.
+            val by = water.bottom - water.height / 4 - from.center.y
+            repeat(8) { moveBy(Offset(0f, by / 8), delayMillis = 16) }
+        }
+        compose.waitForIdle()
+        call.performTouchInput { up() }
+        compose.waitForIdle()
+        val drop = intents("task").last().getJSONObject("args")
+        assertEquals("reorder", drop.getString("action"))
+        assertEquals("call", drop.getJSONArray("ids").getString(0))
+        assertEquals("plain", drop.getString("before"))
+
+        // A hold and a release where it was: the row's menu, nothing written.
+        val writes = intents("task").size
+        compose.onNodeWithContentDescription("Water the plants", substring = true).performTouchInput { longClick() }
+        compose.waitForIdle()
+        assertEquals(writes, intents("task").size)
+        assertTrue(surface.closeMenu())
     }
 
     /** 2.5: the screen reader reads each row by its name and offers the view's actions; tiles and cards are buttons with their summaries. */

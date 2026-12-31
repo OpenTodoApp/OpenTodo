@@ -4,7 +4,7 @@
     "ShellCapability": {
       "description": "A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called.",
       "type": "string",
-      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back", "app-lock", "withdraw-reminders", "list-reorder", "list-move", "row-details", "capture", "battery-settings"],
+      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back", "app-lock", "withdraw-reminders", "list-reorder", "list-move", "list-select", "row-details", "capture", "battery-settings", "workspace-lists", "add-tile", "add-widget", "apple-push", "projects-native"],
       "x-since": 0
     },
     "ShellPermission": {
@@ -47,6 +47,18 @@
       "enum": ["on", "off", "denied"],
       "x-since": 0
     },
+    "ShellPlace": {
+      "description": "What `addToPhone` asks the system to add (fastest-capture D3): the Add task quick settings tile (`add-tile`) or the Quick add widget (`add-widget`).",
+      "type": "string",
+      "enum": ["tile", "widget"],
+      "x-since": 5
+    },
+    "ShellPlaced": {
+      "description": "The answer of `addToPhone`: `not-added` when the person refused or the system could not ask.",
+      "type": "string",
+      "enum": ["added", "not-added"],
+      "x-since": 5
+    },
     "ShellCaptureSource": {
       "description": "Where a capture was made (apple-shortcuts D1).",
       "type": "string",
@@ -84,6 +96,7 @@
   "x-methods": {
     "setSystemBars": "ShellSystemBars",
     "quickAddNotification": "ShellQuickAddRequest",
+    "addToPhone": "ShellPlace",
     "ackCaptures": "ShellCaptureIds"
   }
 }

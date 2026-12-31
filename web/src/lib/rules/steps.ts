@@ -62,7 +62,7 @@ export const STEPS: StepKind[] = [
       inp('archived', [], 'bool')] },
   { kind: 'create_tasks', group: 'tasks', output: 'tasks', content: true, tool: 'create_tasks', oneOf: [['text', 'title']],
     inputs: [inp('text', ['text', 'lines'], 'text', C), inp('title', ['text'], 'text', { ...C, max: 500 }), inp('project', ['project'], 'project'), inp('section', [], 'id'),
-      inp('due', ['date'], 'date'), inp('priority', ['number'], 'number', { max: 4 }), inp('labels', [], 'ids'), en('energy', ['deep', 'medium', 'low']),
+      inp('due', ['date'], 'date'), inp('priority', ['number'], 'number', { max: 4 }), inp('labels', [], 'ids'), en('energy', ['deep', 'medium', 'low', 'minimal']),
       // parent: subtasks of a task (routines-dynamic-data D5); the project comes from it.
       inp('parent', ['task'], ''),
       // link_back: each task's note starts with a link to the note its lines came from (note-checklist-tasks D4).
@@ -172,6 +172,8 @@ export function triggerOutput(trigger: { kind: string; on?: string } | string, h
   if (isNoteTrigger(trigger)) return 'note'
   const kind = typeof trigger === 'string' ? trigger : trigger.kind
   if (kind === 'schedule') return hasCondition ? 'tasks' : 'date'
+  // A webhook's trigger is the day of the call (routine-webhook-trigger D1).
+  if (kind === 'webhook') return 'date'
   return 'task'
 }
 

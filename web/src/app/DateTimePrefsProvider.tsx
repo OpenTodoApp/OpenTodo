@@ -7,17 +7,19 @@
 // snapshot (setDayStart) that logicalToday() and logicalDay() read by default.
 // The names of the priority levels (priority-names D3) follow the same path: a
 // rename bumps the resolved value, so whatever re-renders for a date format
-// change re-renders for a new name.
+// change re-renders for a new name, and so does a workspace switch when the
+// workspaces name the levels differently (priority-names-per-workspace D2).
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
-import { useUserPrefsRow } from '../lib/localData'
+import { useUserPrefsRow, useWorkspaceStateLoaded } from '../lib/localData'
 import {
   currentDateTime, currentDayStart, formatDate, formatHour, formatInstant, formatTime, setDateTime, setDayStart, weekDays, weekStartOf,
   type DateStyle, type InstantStyle, type ResolvedDateTime,
 } from '../lib/dates'
+import { readOwnEnergy, setOwnEnergy } from '../lib/energy'
 import { useEncryption } from '../lib/e2ee'
 import { readAppLinkSchemes, setAppLinkSchemes } from '../lib/appLinks'
 import { useLanguageVersion } from '../lib/i18n'
-import { readPriorityNames, setPriorityNames } from '../lib/priority'
+import { resolvePriorityNames, setPriorityNames } from '../lib/priority'
 import { rowTimeWidth } from '../lib/rowTime'
 import { readDayStart, readUserPrefs, type DateTimePrefs } from '../lib/userPrefs'
 
@@ -38,15 +40,20 @@ export function DateTimePrefsProvider({ children }: { children: ReactNode }) {
   const lang = useLanguageVersion()
   // A locked device shows the default names until it is unlocked (priority-names D7).
   const enc = useEncryption()
-  const names = readPriorityNames(row, enc.enabled && !enc.unlocked)
+  // The current workspace's own names, the general ones in All workspaces (priority-names-per-workspace D2).
+  const ws = useWorkspaceStateLoaded()
+  const names = resolvePriorityNames(row, ws && !ws.all ? ws.current || null : null, enc.enabled && !enc.unlocked)
   // The viewer's own list of app link schemes (app-links D1), for every renderer.
   const appLinks = readAppLinkSchemes(row, enc.enabled && !enc.unlocked).join(' ')
   useEffect(() => setAppLinkSchemes(appLinks ? appLinks.split(' ') : []), [appLinks])
-  const key = `${prefs.date_format}|${prefs.time_format}|${prefs.week_start}|${lang}|${dayStart}|${names.join('\n')}`
+  // The person's name for the energy level below Low (own-energy-level D2).
+  const energy = readOwnEnergy(row, enc.enabled && !enc.unlocked)
+  const key = `${prefs.date_format}|${prefs.time_format}|${prefs.week_start}|${lang}|${dayStart}|${names.join('\n')}|${energy}`
   // The snapshot is updated during render, before any child formats a date.
   const value = useMemo<DateTimeContextValue>(() => {
     setDayStart(dayStart)
     setPriorityNames(names)
+    setOwnEnergy(energy)
     return { prefs, resolved: setDateTime(prefs), dayStart }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- prefs is a new object every render; key holds every field it is made of
   }, [key])

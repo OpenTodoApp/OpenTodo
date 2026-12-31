@@ -82,6 +82,11 @@ func (s *Store) ReplaceManagedEvent(ctx context.Context, subID, uid, instance st
 	if _, err := tx.ExecContext(ctx, `DELETE FROM calendar_event_remote WHERE subscription_id = ? AND uid = ? AND instance = ?`, subID, uid, instance); err != nil {
 		return err
 	}
+	if occ == nil {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM calendar_event_guests WHERE subscription_id = ? AND uid = ? AND instance = ?`, subID, uid, instance); err != nil {
+			return err
+		}
+	}
 	if occ != nil {
 		sd, st, sz := pointParts(occ.Start)
 		ed, et, ez := pointParts(occ.End)
@@ -97,7 +102,13 @@ func (s *Store) ReplaceManagedEvent(ctx context.Context, subID, uid, instance st
 	if _, err := tx.ExecContext(ctx, `UPDATE calendar_subscriptions SET etag = '', updated_at = ? WHERE id = ?`, s.now().UnixMilli(), subID); err != nil {
 		return err
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	if occ != nil {
+		s.changed(ctx, subID)
+	}
+	return nil
 }
 
 // LockManagedEvent marks one cached event as not changeable, for reason,

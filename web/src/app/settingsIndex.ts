@@ -3,13 +3,14 @@
 // SETTINGS_SECTIONS so every settings card and row is findable without a second
 // hand-kept list. The settings search field and the command palette read the
 // same index.
+import { CAPTURE_WAYS, captureWays } from '../lib/captureWays'
 import { getHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
 import { SETTINGS_COPY, type CardCopyEntry, type CopyText, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
 import { prepare, prepareQuery } from '../ui'
 import { navigate, type Route, type SettingsSectionId } from './router'
-import { resolveSection, SETTINGS_SECTIONS, type SettingsSection, visiblePages, visibleSections } from './settingsSections'
+import { resolvePage, resolveSection, SETTINGS_SECTIONS, type SettingsSection, visiblePages, visibleSections } from './settingsSections'
 
 export interface SettingsEntry {
   section: SettingsSectionId
@@ -54,17 +55,17 @@ const owner = (u: User) => u.role === 'owner'
 export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null>> = {
   // Account
   profile: { section: 'account', page: 'profile', keywords: 'avatar photo picture rename name email address' },
-  'your-day': { section: 'account', page: 'profile', keywords: 'daily focus bento frog summit features start guide setup welcome' },
+  'your-day': { section: 'account', page: 'profile', keywords: 'features start guide setup welcome' },
   'how-you-work': {
     section: 'account', page: 'profile',
-    keywords: 'open loops gtd method mode loop home simple lists companion hints daily focus bento frog summit',
+    keywords: 'open loops gtd method mode loop home simple lists companion hints',
     rowAnchors: {
       guide: 'start-guide',
-      focus: 'daily-focus',
-      order: 'bento-order',
       features: 'how-you-work-features',
     },
   },
+  // settings-see-and-try: the Today page holds the start view, the briefing, day parts, the Today limit and the daily focus.
+  'daily-focus': { section: 'today', anchor: 'daily-focus', keywords: 'bento frog summit three tasks', rowAnchors: { focus: 'daily-focus', order: 'bento-order' } },
   features: {
     section: 'features', page: 'all',
     keywords: 'features switches toggles optional',
@@ -73,8 +74,10 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       sectors: 'time-sectors',
       objectives: 'objectives',
       goals: 'goals',
+      people: 'people',
       energy: 'energy-levels',
       billing: 'billing',
+      ownEnergy: 'own-energy',
       snippets: 'billing-snippets',
       unlinked: 'unlinked-mentions',
       formatting: 'formatting-button',
@@ -91,7 +94,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   },
   'features-plan': { section: 'features', page: 'all', keywords: 'planning calendar routines reviews objectives goals sectors workspace turn on' },
   'features-work': { section: 'features', page: 'all', keywords: 'focus timer time tracking energy billing locations workspace turn on' },
-  'features-notes': { section: 'features', page: 'all', keywords: 'notes habits mentions formatting workspace turn on' },
+  'features-notes': { section: 'features', page: 'all', keywords: 'notes habits people contacts mentions formatting workspace turn on' },
   invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },
   session: { section: 'account', page: 'security', keywords: 'logout log out sign out' },
   password: { section: 'account', page: 'security' },
@@ -104,15 +107,18 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   // Workspaces
   'workspaces-list': { section: 'workspaces', keywords: 'workspace team' },
   'workspace-identity': { section: 'workspaces', keywords: 'workspace name colour color' },
+  'workspace-priorities': { section: 'workspaces', keywords: 'workspace priority priorities rename names levels' },
+  'workspace-look': { section: 'workspaces', keywords: 'workspace theme background picture wallpaper tab title' },
   'workspace-members': { section: 'workspaces' },
   'workspace-groups': { section: 'workspaces' },
   'workspace-invites': { section: 'workspaces' },
   'workspace-danger': { section: 'workspaces' },
   // Appearance
   appearance: {
-    section: 'appearance', page: 'theme',
+    section: 'appearance',
     keywords: 'dark light theme palette colours colors look accent compact rows',
     rowAnchors: {
+      ownColours: 'appearance-own-colours',
       mode: 'appearance-mode',
       themes: 'appearance-themes',
       accent: 'appearance-theme',
@@ -128,23 +134,23 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
   },
   'tab-bar': { section: 'appearance', page: 'layout', keywords: 'tab bar bottom bar navigation phone calendar view' },
-  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details' },
+  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details fields inspector always hidden order', rowAnchors: { fields: 'task-fields' } },
   // General
-  'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
-  briefing: { section: 'general', page: 'start', keywords: 'briefing summary sentence today upcoming hide' },
-  'day-parts': { section: 'general', page: 'start', keywords: 'morning afternoon evening' },
-  'today-limit': { section: 'general', page: 'start', keywords: 'closed list limit' },
+  'start-view': { section: 'today', anchor: 'start-view', keywords: 'launch open on' },
+  briefing: { section: 'today', anchor: 'briefing-show', keywords: 'briefing summary sentence today upcoming hide' },
+  'day-parts': { section: 'today', anchor: 'day-parts', keywords: 'morning afternoon evening' },
+  'today-limit': { section: 'today', anchor: 'today-limit', keywords: 'closed list limit', rowAnchors: { limit: 'today-limit', done: 'today-done' } },
   keyboard: {
-    section: 'general', page: 'keyboard',
+    section: 'general',
     keywords: 'keyboard shortcuts kbd badges vim hjkl',
     rowAnchors: { hints: 'shortcut-hints' },
   },
   focus: { section: 'features', page: 'focus', keywords: 'focus pomodoro flowtime countdown timer session break reminder sound tone' },
-  priorities: { section: 'general', page: 'priorities', keywords: 'priority priorities rename name level flag p1 p2 p3 p4 must should' },
-  tasks: { section: 'general', page: 'tasks', keywords: 'subtask subtasks parent complete keep open done cascade' },
+  priorities: { section: 'general', keywords: 'priority priorities rename name level flag p1 p2 p3 p4 must should' },
+  tasks: { section: 'general', keywords: 'subtask subtasks parent complete keep open done cascade' },
   'daily-notes': { section: 'features', page: 'notes', keywords: 'daily note journal diary day template g j' },
   'resurface': { section: 'features', page: 'notes', keywords: 'resurface older notes per day bring back remember g b' },
-  'maps-user': { section: 'features', page: 'maps', keywords: 'map location address places' },
+  'maps-user': { section: 'features', page: 'maps', keywords: 'map location address places open in maps google apple openstreetmap link' },
   // Language and region
   language: { section: 'account', page: 'language', keywords: 'language locale translation sprache langue idioma lingua' },
   'date-time': { section: 'account', page: 'language', keywords: 'time zone timezone clock week start monday sunday day start night owl midnight' },
@@ -158,13 +164,18 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },
   'routine-runs': { section: 'notifications', page: 'push', keywords: 'routine notification' },
   'notification-channels': { section: 'notifications', page: 'channels', keywords: 'ntfy pushover gotify webhook phone' },
+  'iphone-push': { section: 'notifications', page: 'channels', visible: owner, keywords: 'ios ipad apple apns push relay' },
   'email-digest': { section: 'notifications', page: 'digest', keywords: 'email summary review statistics' },
   // Capture
   'quick-add': { section: 'capture', page: 'quick-add', keywords: 'natural language parsing' },
   'add-position': { section: 'capture', page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
-  'quick-add-notification': { section: 'capture', page: 'quick-add', keywords: 'android notification' },
+  'fastest-capture': {
+    section: 'capture', page: 'quick-add', keywords: 'fast quick anywhere',
+    visible: () => captureWays().length > 0,
+    rowVisible: Object.fromEntries(CAPTURE_WAYS.map((way) => [way, () => captureWays().includes(way)])),
+  },
   'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
-  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension' },
+  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension outlook add-in' },
   'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
   // About
   about: {
@@ -193,6 +204,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'assistant-settings': { section: 'ai', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini this device clear conversations' },
   'assistant-routines': { section: 'ai', page: 'routines', keywords: 'routines ai steps ask summarise consent scheduled' },
   'assistant-memory': { section: 'ai', page: 'routines', keywords: 'memory remember facts' },
+  'your-apps': { section: 'integrations', page: 'your-apps', keywords: 'opentodo family read other apps switch icons sidebar address' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
   assistants: { section: 'ai', page: 'apps', keywords: 'mcp claude chatgpt cursor connected apps ai apps' },
   'agent-accounts': { section: 'ai', page: 'agents', keywords: 'agent agents bot a2a delegate delegation token' },
@@ -207,6 +219,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'project-invite-policy': { section: 'people', page: 'access-policies', visible: owner, keywords: 'invite policy' },
   // Server
   backups: { section: 'server', page: 'backups', hosted: 'managed', keywords: 's3 webdav restore backup' },
+  'backup-download': { section: 'server', page: 'backups', hosted: 'managed', keywords: 'archive export download backup move copy' },
   'database-storage': { section: 'server', page: 'backups', hosted: 'managed', keywords: 'disk size vacuum compaction space' },
   'attachments-settings': { section: 'server', page: 'attachments', hosted: 'managed', keywords: 'files upload limit quota' },
   'outgoing-email': { section: 'server', page: 'outgoing-email', hosted: 'managed', keywords: 'smtp mail sender send test email forgot password' },
@@ -225,8 +238,9 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
 function firstCopyText(text: CopyText | undefined): string {
   if (!text) return ''
   if (typeof text === 'string') return text
-  const first = Object.values(text)[0]
-  return first ?? ''
+  // A variant with a placeholder ("OpenTodo {version} · …") has nothing to fill it here: the plain one reads right (#4106).
+  const all = Object.values(text)
+  return all.find((v) => !v.includes('{')) ?? all[0] ?? ''
 }
 
 function joinKeywords(...parts: (string | readonly string[] | undefined)[]): string | undefined {
@@ -366,6 +380,8 @@ export function searchSettingsRanked(query: string, user: User): RankedSettingHi
   const pageLabels = new Map<string, string>()
   for (const s of sections) {
     for (const p of visiblePages(user, s)) pageLabels.set(`${s.id}/${p.id}`, p.label)
+    // A detail view keeps its name in the path, though the pane does not list it (settings-see-and-try D1).
+    for (const p of s.pages ?? []) if (p.detail && (!p.visible || p.visible(user, false))) pageLabels.set(`${s.id}/${p.id}`, p.label)
   }
   const entries = visibleEntries(user)
   const hits: (RankedSettingHit & { index: number })[] = []
@@ -393,7 +409,8 @@ export function searchSettingsRanked(query: string, user: User): RankedSettingHi
 /** Where an entry lives for this viewer: its sub-page, or the section when it has no overview (settings-subpages D1). */
 export function entryRoute(user: User, e: Pick<SettingsEntry, 'section' | 'page'>): Route & { view: 'settings' } {
   const section = resolveSection(user, e.section)
-  const page = section && e.page && visiblePages(user, section).some((p) => p.id === e.page) ? e.page : undefined
+  // A detail view keeps its own address even when its section has no overview (settings-see-and-try D1).
+  const page = section && e.page && (visiblePages(user, section).some((p) => p.id === e.page) || resolvePage(user, section, e.page)?.detail) ? e.page : undefined
   return { view: 'settings', section: e.section, ...(page ? { page } : {}) }
 }
 

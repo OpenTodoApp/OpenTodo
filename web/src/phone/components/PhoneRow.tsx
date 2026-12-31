@@ -27,9 +27,13 @@ export interface PhoneRowModel {
   /** The full title when `title` shows a web address short (inbox-row-polish D3): the open control's description. */
   fullTitle?: string
   done?: boolean
+  /** Closed as Won't do (wont-do D4): faint without a strike, a dash in the circle. */
+  wontDo?: boolean
   /** 1 is the highest, 4 none. */
   priority: 1 | 2 | 3 | 4
   facts?: PhoneRowFact[]
+  /** The plain-text start of the notes, on a Detailed row (#3523). */
+  notes?: string
 }
 
 /** The row shows at most this many facts (the interface budget counts the check and the title too). */
@@ -106,18 +110,23 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
           </span>
         </button>
       ) : (
-        <button type="button" aria-pressed={!!row.done} disabled={readOnly} aria-label={row.done ? t('Reopen task') : t('Complete task')}
+        <button type="button" aria-pressed={!!row.done} disabled={readOnly} aria-label={row.wontDo ? t("Reopen task, marked Won't do") : row.done ? t('Reopen task') : t('Complete task')}
           onClick={() => onToggle(row.id)} data-phone-check
           className="press-selected flex h-(--phone-row) w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-(--phone-row-pad) focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
           <span aria-hidden data-check-mark className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${row.done ? 'border-transparent bg-faint text-on-accent' : PRIORITY_RING[row.priority]}`}>
-            {row.done && <Icon name="check" size="xs" />}
+            {row.done && <Icon name={row.wontDo ? 'minus' : 'check'} size="xs" />}
           </span>
         </button>
       )}
       {inline ? <div className="flex min-h-(--phone-row) min-w-0 flex-1 items-center py-1 pe-2" data-phone-inline>{inline}</div> : (
         <button type="button" onClick={() => (tickable ? onTick?.(row.id) : selecting ? undefined : onOpen(row.id))} data-phone-open data-row-open aria-description={row.fullTitle}
           className="press-selected flex min-h-(--phone-row)! min-w-0 flex-1 flex-col justify-center py-2 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
-          <span data-row-title className={`line-clamp-2 break-words text-prose ${row.done ? (strike ? 'text-faint line-through' : 'text-muted') : dim ? 'text-muted' : 'text-strong'}`}>{row.title}</span>
+          <span data-row-title className={`line-clamp-2 break-words text-prose ${row.done ? (strike && !row.wontDo ? 'text-faint line-through' : row.wontDo ? 'text-faint' : 'text-muted') : dim ? 'text-muted' : 'text-strong'}`}>{row.title}</span>
+          {row.notes && (
+            <span className="user-text mt-0.5 line-clamp-2 break-words text-meta text-muted" data-phone-notes>
+              <span className="sr-only">{t('Notes:')} </span>{row.notes}
+            </span>
+          )}
           {facts.length > 0 && (
             <span className="mt-0.5 flex min-w-0 items-center gap-x-2 text-meta text-muted" data-phone-facts>
               {facts.map((f) => (

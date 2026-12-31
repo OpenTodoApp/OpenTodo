@@ -38,10 +38,23 @@ export type FocusAction = 'pause' | 'resume'
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
-  | { kind: 'add'; text: string; id?: string }
+  | { kind: 'add'; text: string; id?: string; list?: AddList }
   | { kind: 'focus'; action: FocusAction }
   | { kind: 'ask-complete'; id: string }
   | null
+
+/**
+ * The list a widget's + adds to (widget-list-choice D4): `today`, `upcoming`, `inbox` or
+ * `project:<id>`. A new task takes that list's defaults, as the list's own quick add gives them.
+ */
+export type AddList = 'today' | 'upcoming' | 'inbox' | `project:${string}`
+
+/** `list` as the address gave it, or undefined for anything else. */
+export function addList(value: string | null): AddList | undefined {
+  if (value === 'today' || value === 'upcoming' || value === 'inbox') return value
+  if (value?.startsWith('project:') && value.length > 8 && value.length <= 208) return value as AddList
+  return undefined
+}
 
 /** Reads the action a shell put in the address, or null. */
 export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
@@ -76,7 +89,8 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   const add = p.get('add')
   // A quick-add notification's reply also names the task's id (android-quick-add-notification D4).
   const addId = p.get('id')
-  if (add != null) return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}) }
+  const list = addList(p.get('list'))
+  if (add != null) return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}), ...(list ? { list } : {}) }
   return null
 }
 
@@ -199,7 +213,7 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+resettable('shellActions', () => { pendingAdd = null; added = []; stopped = false })
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -243,13 +257,24 @@ export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] 
 }
 
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
-export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location = location, hist: History = history, synced: () => Promise<void> = afterFirstSync): Promise<ShellUrlAction> {
-  const action = shellUrlAction(loc.search, loc.pathname)
+export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, loc: Location = location, hist: History = history, synced: () => Promise<void> = afterFirstSync): Promise<ShellUrlAction> {
+  const search = loc.search
+  const action = shellUrlAction(search, loc.pathname)
   if (!action) return null
-  const p = new URLSearchParams(loc.search)
+  const p = new URLSearchParams(search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  if (action.kind === 'add') p.delete('id')
+  // Strip preset fields before loading their reader. Plain Add opens synchronously.
+  let preset = false
+  if (action.kind === 'add') {
+    p.delete('id')
+    p.delete('list')
+    for (const key of ['workspace', 'project', 'label', 'priority', 'due']) {
+      if (!p.has(key)) continue
+      preset = true
+      p.delete(key)
+    }
+  }
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -289,8 +314,11 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
     }
   }
   else {
-    pendingAdd = { text: action.text, dismissed: [] }
-    if (!openQuickAdd()) pendingAdd = null
+    const text = preset
+      ? await import('./shellQuickAddPreset').then((m) => m.presetText(action.text, search))
+      : action.text
+    setQuickAddPrefill(text)
+    if (!openQuickAdd(action.list)) pendingAdd = null
   }
   return action
 }

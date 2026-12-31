@@ -32,6 +32,11 @@ data class WidgetModel(
     val projects: List<Project>? = null,
     /** The saved list views with their first rows (widget-saved-view), ids prefixed [VIEW_PREFIX]; empty from an older web app. */
     val views: List<Project> = emptyList(),
+    val workspaceLists: List<WorkspaceLists> = emptyList(),
+    /** Workspaces for Quick add presets (android-quick-add-presets D1); null when the web app publishes none. */
+    val workspaces: List<Workspace>? = null,
+    /** Labels across workspaces for Quick add presets (android-quick-add-presets D1); null when the web app publishes none. */
+    val labels: List<Label>? = null,
 ) {
     data class Row(
         val id: String,
@@ -64,7 +69,15 @@ data class WidgetModel(
     data class Inbox(val count: Int, val rows: List<Row>, val more: Int)
 
     /** A project of the Project widget (android-project-widget D1): [name] null while locked; rows in the project's order. */
-    data class Project(val id: String, val name: String?, val count: Int, val rows: List<Row>, val more: Int)
+    data class WorkspaceLists(val id: String, val name: String, val hidden: Boolean, val today: Project, val inbox: Project)
+
+    data class Project(val id: String, val name: String?, val count: Int, val rows: List<Row>, val more: Int, val workspaceId: String? = null)
+
+    /** A workspace for Quick add presets (android-quick-add-presets D1): [name] null while locked. */
+    data class Workspace(val id: String, val name: String?, val isDefault: Boolean = false)
+
+    /** A label for Quick add presets (android-quick-add-presets D1): [name] null while locked. */
+    data class Label(val id: String, val name: String?, val workspaceId: String? = null)
 
     /** One line of a list: a group heading, a day heading (Upcoming) or a task (android-widget-list D1). */
     sealed interface Item {
@@ -142,10 +155,32 @@ data class WidgetModel(
     }
 
     /** The project a Project widget chose (android-project-widget D2); null when none is chosen or the publication no longer lists it. */
-    fun project(id: String?): Project? = if (id == null) null else projects?.firstOrNull { it.id == id } ?: views.firstOrNull { it.id == id }
+    fun project(id: String?, workspaceIds: Set<String>? = null): Project? {
+        if (id == null) return null
+        if (id != TODAY && id != INBOX) return projects?.firstOrNull { it.id == id } ?: views.firstOrNull { it.id == id }
+        if (locked || workspaceLists.isEmpty()) return null
+        val selected = workspaceLists.filter { workspaceIds?.contains(it.id) ?: !it.hidden }
+        if (selected.isEmpty() && workspaceIds != null) return null
+        val parts = selected.map { if (id == TODAY) it.today else it.inbox }
+        val count = parts.sumOf { it.count }
+        val rows = parts.flatMap { it.rows }.take(MAX_ROWS)
+        val names = if (workspaceIds == null) null else selected.joinToString(", ") { it.name }
+        return Project(id, names, count, rows, (count - rows.size).coerceAtLeast(0))
+    }
 
     /** The projects the picker offers (D3), then the saved views (widget-saved-view): every published one with its name; none while locked. */
     fun pickable(): List<Project> = if (locked) emptyList() else (projects.orEmpty() + views).filter { it.name != null }
+
+    /** Workspaces available in the Quick add preset picker; none while locked. */
+    fun pickableWorkspaces(): List<Workspace> = if (locked) emptyList() else workspaces.orEmpty().filter { it.name != null }
+
+    /** Projects available for [workspaceId] (all projects when [workspaceId] is null or projects have no workspaceId). */
+    fun pickableProjects(workspaceId: String?): List<Project> =
+        if (locked) emptyList() else projects.orEmpty().filter { it.name != null && (workspaceId == null || it.workspaceId == null || it.workspaceId == workspaceId) }
+
+    /** Labels available for [workspaceId] (all labels when [workspaceId] is null or labels have no workspaceId); none while locked. */
+    fun pickableLabels(workspaceId: String?): List<Label> =
+        if (locked) emptyList() else labels.orEmpty().filter { it.name != null && (workspaceId == null || it.workspaceId == null || it.workspaceId == workspaceId) }
 
     /** A project's header count once the [pending] completions are hidden. */
     fun projectCount(project: Project, pending: Set<String>): Int {
@@ -166,6 +201,9 @@ data class WidgetModel(
         if (date == null) rows.firstOrNull { it.id == taskId } ?: inbox?.rows?.firstOrNull { it.id == taskId }
             ?: projects?.firstNotNullOfOrNull { p -> p.rows.firstOrNull { it.id == taskId } }
             ?: views.firstNotNullOfOrNull { p -> p.rows.firstOrNull { it.id == taskId } }
+            ?: workspaceLists.firstNotNullOfOrNull { w ->
+                w.today.rows.firstOrNull { it.id == taskId } ?: w.inbox.rows.firstOrNull { it.id == taskId }
+            }
         else upcoming?.rows?.firstOrNull { it.id == taskId && it.date == date }
 
     fun lists(taskId: String, date: String?): Boolean = row(taskId, date) != null
@@ -183,7 +221,11 @@ data class WidgetModel(
         const val MAX_PROJECTS = 50
         /** A saved view's id in the Project widget's choice, so it opens at /views/<id> (widget-saved-view). */
         const val VIEW_PREFIX = "view:"
+        const val TODAY = "list:today"
+        const val INBOX = "list:inbox"
         const val MAX_PROJECT_ROWS = 20
+        const val MAX_WORKSPACES = 50
+        const val MAX_LABELS = 200
         private val TIME = Regex("""\d\d:\d\d""")
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
@@ -260,37 +302,72 @@ data class WidgetModel(
                 Inbox(inCount, shown, (inCount - shown.size).coerceAtLeast(0))
             }
             // android-project-widget D1: each project's rows carry their due date (the occurrence a tick names) and time.
+            fun projectRows(p: JSONObject, id: String): Project {
+                val tasksOf = p.optJSONArray("tasks")
+                val pRows = ArrayList<Row>()
+                if (!locked && tasksOf != null) for (i in 0 until tasksOf.length()) {
+                    val t = tasksOf.optJSONObject(i) ?: continue
+                    pRows += Row(
+                        id = t.optString("id"),
+                        title = text(t, "title", 200),
+                        time = text(t, "time", 5)?.takeIf { TIME.matches(it) },
+                        date = null,
+                        // A saved view's row names its project (widget-view-project, #3586); a project's rows don't.
+                        project = text(t, "project", 100),
+                        priority = t.optInt("priority", 4).coerceIn(1, 4),
+                        overdue = t.optBoolean("overdue"),
+                        due = text(t, "due", 10)?.takeIf { DATE.matches(it) },
+                        deadline = deadline(t),
+                        subtasks = subtasks(t),
+                    )
+                }
+                val shown = pRows.filter { it.id.isNotEmpty() }.take(MAX_PROJECT_ROWS)
+                val pCount = p.optInt("count", shown.size).coerceAtLeast(0)
+                val wsId = if (locked) null else text(p, "workspaceId", 200)
+                return Project(id, if (locked) null else text(p, "name", 100), pCount, shown, (pCount - shown.size).coerceAtLeast(0), wsId)
+            }
             fun listsOf(key: String, prefix: String) = o.optJSONArray(key)?.let { list ->
                 val out = ArrayList<Project>()
                 for (n in 0 until list.length()) {
                     val p = list.optJSONObject(n) ?: continue
                     val id = p.optString("id").takeIf { it.isNotEmpty() } ?: continue
-                    val tasksOf = p.optJSONArray("tasks")
-                    val pRows = ArrayList<Row>()
-                    if (!locked && tasksOf != null) for (i in 0 until tasksOf.length()) {
-                        val t = tasksOf.optJSONObject(i) ?: continue
-                        pRows += Row(
-                            id = t.optString("id"),
-                            title = text(t, "title", 200),
-                            time = text(t, "time", 5)?.takeIf { TIME.matches(it) },
-                            date = null,
-                            project = null,
-                            priority = t.optInt("priority", 4).coerceIn(1, 4),
-                            overdue = false,
-                            due = text(t, "due", 10)?.takeIf { DATE.matches(it) },
-                            deadline = deadline(t),
-                            subtasks = subtasks(t),
-                        )
-                    }
-                    val shown = pRows.filter { it.id.isNotEmpty() }.take(MAX_PROJECT_ROWS)
-                    val pCount = p.optInt("count", shown.size).coerceAtLeast(0)
-                    out += Project(prefix + id, if (locked) null else text(p, "name", 100), pCount, shown, (pCount - shown.size).coerceAtLeast(0))
+                    out += projectRows(p, prefix + id)
                     if (out.size == MAX_PROJECTS) break
                 }
                 out
             }
             val projects = listsOf("projects", "")
             val views = listsOf("views", VIEW_PREFIX).orEmpty()
+            val workspaceLists = mutableListOf<WorkspaceLists>()
+            val lists = o.optJSONArray("workspaceLists")
+            if (!locked && lists != null) for (n in 0 until minOf(lists.length(), MAX_PROJECTS)) {
+                val w = lists.optJSONObject(n) ?: continue
+                val id = text(w, "id", 200) ?: continue
+                val name = text(w, "name", 100) ?: continue
+                val today = w.optJSONObject("today") ?: continue
+                val inbox = w.optJSONObject("inbox") ?: continue
+                workspaceLists += WorkspaceLists(id, name, w.optBoolean("hidden"), projectRows(today, TODAY), projectRows(inbox, INBOX))
+            }
+            val workspaces = o.optJSONArray("workspaces")?.let { list ->
+                val out = ArrayList<Workspace>()
+                for (n in 0 until list.length()) {
+                    val w = list.optJSONObject(n) ?: continue
+                    val id = w.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                    out += Workspace(id, if (locked) null else text(w, "name", 100), w.optBoolean("default", false))
+                    if (out.size == MAX_WORKSPACES) break
+                }
+                out
+            }
+            val labels = o.optJSONArray("labels")?.let { list ->
+                val out = ArrayList<Label>()
+                for (n in 0 until list.length()) {
+                    val l = list.optJSONObject(n) ?: continue
+                    val id = l.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                    out += Label(id, if (locked) null else text(l, "name", 100), if (locked) null else text(l, "workspaceId", 200))
+                    if (out.size == MAX_LABELS) break
+                }
+                out
+            }
             return WidgetModel(
                 updatedAt = o.optLong("updatedAt", 0),
                 locked = locked,
@@ -307,6 +384,9 @@ data class WidgetModel(
                 deadlineDates = o.optBoolean("deadlineDates", false),
                 projects = projects,
                 views = views,
+                workspaceLists = workspaceLists,
+                workspaces = workspaces,
+                labels = labels,
             )
         }
 
@@ -371,6 +451,7 @@ object WidgetPending {
         val listed = (published?.rows?.map { it.id }.orEmpty() + published?.inbox?.rows?.map { it.id }.orEmpty() +
             published?.projects?.flatMap { p -> p.rows.map { it.id } }.orEmpty() +
             published?.views?.flatMap { p -> p.rows.map { it.id } }.orEmpty() +
+            published?.workspaceLists?.flatMap { w -> (w.today.rows + w.inbox.rows).map { it.id } }.orEmpty() +
             published?.upcoming?.rows?.map { key(it.id, it.date) }.orEmpty()).toSet()
         return pending.filter { (id, at) -> id in listed && now - at in 0 until HIDE_MS }
     }

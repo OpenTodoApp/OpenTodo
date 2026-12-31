@@ -10,7 +10,7 @@ import type { DateFormatPref, LanguagePref, TimeFormatPref, UserPrefs, WeekStart
 
 export const USER_PREFS_ID = 'me'
 
-export const DATE_FORMATS: readonly DateFormatPref[] = ['system', 'day-month', 'month-day', 'iso']
+export const DATE_FORMATS: readonly DateFormatPref[] = ['system', 'day-month', 'day-month-dots', 'month-day', 'iso']
 export const TIME_FORMATS: readonly TimeFormatPref[] = ['system', '12h', '24h']
 export const WEEK_STARTS: readonly WeekStartPref[] = ['system', 'mon', 'sun', 'sat']
 
@@ -121,6 +121,11 @@ export function setOthersTasksShown(shown: boolean): Promise<void> {
 /** Keeps or completes a parent's open subtasks when it is completed (keep-open-subtasks D1); an ordinary op, so it works offline and syncs. */
 export function setKeepOpenSubtasks(keep: boolean): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { complete_subtasks: keep ? 'keep' : '' })
+}
+
+/** Completes a parent with its last open subtask, or offers it (#3731); an ordinary op, so it works offline and syncs. */
+export function setCompleteParentWithLast(on: boolean): Promise<void> {
+  return mutate('user_prefs', USER_PREFS_ID, { complete_parent: on ? 'auto' : '' })
 }
 
 /** Upcoming's calendar events (today-agenda): off unless the account chose "shown". */

@@ -109,5 +109,23 @@ describe('the theme event', () => {
     expect(nativeTheme({ ...base, density: 'compact' }).id).not.toBe(a.id)
     expect(nativeTheme({ ...base, mode: 'light' }).id).not.toBe(a.id)
     expect(nativeTheme({ ...base, probe: (s) => ({ ...probe(s), accent: '#123456' }) }).id).not.toBe(a.id)
+    expect(nativeTheme({ ...base, textScale: 1.25 }).id).not.toBe(a.id)
+  })
+
+  it("carries this device's text size, and leaves it out when the device follows the system", () => {
+    const base = { themes: {}, mode: 'system' as const, density: 'comfortable' as const, shown: 'light' as const, probe }
+    expect(nativeTheme(base)).not.toHaveProperty('textScale')
+    const t = nativeTheme({ ...base, textScale: 1.5 })
+    expect(t.textScale).toBe(1.5)
+    expect(validate('ShellTheme', t)).toBeNull()
+  })
+
+  it('says when priority circles are outlined, and leaves it out when they are filled (#4109)', () => {
+    const base = { themes: {}, mode: 'system' as const, density: 'comfortable' as const, shown: 'light' as const, probe }
+    expect(nativeTheme(base)).not.toHaveProperty('priorityOutline')
+    const t = nativeTheme({ ...base, priorityOutline: true })
+    expect(t.priorityOutline).toBe(true)
+    expect(t.id).not.toBe(nativeTheme(base).id)
+    expect(validate('ShellTheme', t)).toBeNull()
   })
 })

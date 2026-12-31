@@ -383,6 +383,9 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 	if err := s.annotateBody(ctx, entity, list...); err != nil {
 		return err
 	}
+	if entity == "note" {
+		return s.annotatePins(ctx, list...)
+	}
 	if entity == "rule" {
 		if u := userFrom(ctx); u != nil {
 			s.annotateRules(ctx, u.ID, list...)
@@ -441,7 +444,7 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 	for _, e := range list {
 		defaultFlowMode(e)
 		defaultProjectStatus(e)
-		defaultNoNextAction(e)
+		defaultProjectFlags(e)
 		presentReusable(e)
 	}
 	shared, err := s.sync.SharedProjects(ctx, userFrom(ctx).ID)
@@ -469,6 +472,9 @@ func stripAnnotations(entity string, body map[string]json.RawMessage) {
 	delete(body, "body_version")
 	if entity == "task" || entity == "note" {
 		delete(body, "appends")
+	}
+	if entity == "note" {
+		delete(body, "pinned") // the caller's own mark: PUT and DELETE .../pin change it
 	}
 	if entity == "task" {
 		delete(body, "reused") // the answer of a create with reuse (reusable-lists)

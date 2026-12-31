@@ -163,15 +163,15 @@ describe('attribute tokens', () => {
 describe('vocabularies', () => {
   const codes = Object.keys(VOCABULARIES)
 
-  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca and sv', () => {
-    expect(codes.sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr'])
+  it('bundles every configured vocabulary', () => {
+    expect(codes.sort()).toEqual(['ca', 'da', 'de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk'])
   })
 
   it('every vocabulary defines the same keys and table shapes', () => {
     const shape = (v: object) => Object.keys(v).sort()
     // Optional grammar switches default to false/empty; required vocabulary tables stay identical.
     const vocabShape = (v: object) => shape({
-      dottedIntervalCounts: false, bareWeekdaysAfterWeeks: false, cardinalMonthDays: false, monthDayAfter: [], ...v,
+      dottedIntervalCounts: false, dottedClockMeridiem: false, bareWeekdaysAfterWeeks: false, cardinalMonthDays: false, monthDayAfter: [], implicitOneUnits: [], ...v,
     })
     const reference = vocabShape(VOCABULARIES.en)
     for (const code of codes) {
@@ -595,7 +595,7 @@ describe('parse: energy (task-energy D4)', () => {
 describe('parse: precedence and passthrough', () => {
   it('no match passes the line through, whitespace collapsed', () => {
     const r = parse('  Buy   oat milk  ', ctx())
-    expect(r).toEqual({ title: 'Buy oat milk', due: null, dueTimeOnly: false, deadline: null, start: null, startDate: null, startTime: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], assigneeId: null, chips: [], unmatched: [] })
+    expect(r).toEqual({ title: 'Buy oat milk', due: null, dueTimeOnly: false, deadline: null, start: null, startDate: null, startTime: null, sector: null, evening: false, dayPart: null, projectId: null, labels: [], priority: null, energy: null, estimateMinutes: null, spentMinutes: null, recurrence: null, reminders: [], links: [], assigneeId: null, personId: null, chips: [], unmatched: [] })
   })
 
   it('first match of each attribute wins; later ones stay in the title', () => {

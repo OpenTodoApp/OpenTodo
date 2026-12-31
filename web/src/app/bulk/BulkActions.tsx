@@ -14,7 +14,7 @@ import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign,
 import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
 import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable } from '../../lib/undoActions'
-import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
+import { energyLevelsOn, energyName, energyOf, offeredEnergies, type Energy } from '../../lib/energy'
 import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
 import type { WorkspaceState } from '../../lib/workspaces'
@@ -23,14 +23,17 @@ import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
-import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
+import { currentPeople, type Persons } from '../../lib/persons'
+import { PersonFace } from '../people/PersonFace'
+import { usePersons } from '../people/usePeopleModel'
+import type { Label, Membership, Person, Priority, Project, Section, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
 import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
 import { RowPreviewContext } from '../task-list/rowDraw'
 import { showBulkToast, showUndoToast } from './toastStore'
-import { moveToNewProjectWithUndo, unparkWithUndo } from '../undoable'
+import { moveToNewProjectWithUndo, personRoleWithUndo, unparkWithUndo } from '../undoable'
 import { navigate } from '../router'
 import { createStore } from '../../lib/store'
 import { startFocusOn } from '../focus/startFocus'
@@ -131,7 +134,9 @@ interface Data { tasks: Task[]; labels: Label[]; projects: Project[]; sections: 
   everyProject?: Project[]
   /** The current workspace has Time tracking and Focus off (workspace-feature-switches D4): no Start tracking or Start focus. */
   trackingOff?: boolean
-  focusOff?: boolean }
+  focusOff?: boolean
+  /** The people the user keeps and their links, while People is on (OpenSpec change people): Person. */
+  persons?: Persons }
 
 /**
  * Start or Stop tracking for one task (time-tracking D5): Stop while its entry runs,
@@ -211,7 +216,7 @@ export function energyItem(ids: readonly string[], d: Pick<Data, 'tasks' | 'memb
     const r = await energyUndoable(ids, e)
     if (r.entry) showUndoToast(r.label, r.entry.id)
   }
-  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...ENERGY_LEVELS, null] as (Energy | null)[]).map((e) => ({
+  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...offeredEnergies(common), null] as (Energy | null)[]).map((e) => ({
     kind: 'check' as const, id: `energy-${e ?? 'none'}`, label: e ? energyName(e) : t('No energy'), checked: common === e, onSelect: set(e),
   })) }]
 }
@@ -331,6 +336,8 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   const members = shared ? d.memberships.get(shared)?.members ?? [] : []
   const run = (action: BulkAction) => () => runBulk(ids, action)
   const complete: ActionItem = { kind: 'action', id: 'complete', label: reopen ? t('Reopen') : t('Complete'), icon: 'check', shortcut: keysOf('list.complete'), onSelect: run({ kind: 'complete' }) }
+  // Won't do (wont-do D3): closed without counting as done, offered while a chosen task is open.
+  const wontDo: ActionItem[] = reopen || !d.tasks.some((task) => canEditTask(task, d.memberships)) ? [] : [{ kind: 'action', id: 'wont-do', label: t("Won't do"), icon: 'minus', onSelect: run({ kind: 'wont-do' }) }]
   // On touch, one task's menu starts with the two swipe actions (phone-v2 D3, WCAG 2.2 2.5.7).
   const swipeTwins = n === 1 && a.schedule
   const editTitle = n === 1 && a.editTitle && d.tasks[0] && canEditTask(d.tasks[0], d.memberships) ? a.editTitle : null
@@ -356,7 +363,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
     ...(n === 1 ? [{ items: [...whyItem(a.why), ...slotItem(d.tasks[0], d.slot), ...todayFocusItem(d.tasks[0], d.focus), ...(d.trackingOff ? [] : trackingItem(d.tasks[0], d.runningTask, d.memberships)), ...(d.focusOff ? [] : focusItem(d.tasks[0], d.memberships)), ...makeHabitItem(d.tasks[0], d)] }] : []),
-    ...(swipeTwins ? [] : [{ items: [complete] }]),
+    ...(swipeTwins ? (wontDo.length ? [{ items: wontDo }] : []) : [{ items: [complete, ...wontDo] }]),
     ...(editItems.length ? [{ items: editItems }] : []),
     // Beside a row its own Priority and Schedule buttons already offer these.
     // Priority and Date are one row each (a submenu), so the menu fits on the screen;
@@ -399,6 +406,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
         // "Create “…”": a new project named as typed, with the tasks in it (move-to-new-project).
         onCreate: (name: string) => moveToNewProjectWithUndo(ids, name),
       } },
+      ...(n === 1 ? personItem(d.tasks[0], d.persons) : []),
       ...(d.subtasks ? [copySubtasksItem(ids, d)] : []),
       ...removeOriginItem(ids, d),
       { kind: 'picker', id: 'section', label: t('Move to section'), icon: 'kanban', disabled: !oneProject || !projectId, reason: t('The tasks must be in one project'), picker: {
@@ -415,6 +423,18 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
     ] },
     { items: [{ kind: 'action', id: 'trash', label: t('Move to Trash'), icon: 'trash-2', shortcut: keysOf('list.delete'), tone: 'danger', onSelect: run({ kind: 'trash' }) }] },
   ]
+}
+
+/** The people one task is linked to (OpenSpec change people, D3): picking one links them, picking a linked one takes the task off them. */
+function personItem(task: Task, persons: Persons | undefined): ActionItem[] {
+  if (!persons?.people.length) return []
+  const linked = persons.of(task)
+  return [{ kind: 'picker', id: 'person', label: t('Person'), icon: 'users', picker: {
+    title: t('Person'), placeholder: t('Find people'), source: currentPeople(persons.people), selected: [...linked.keys()], rankContext: 'person',
+    getKey: (p: Person) => p.id, getLabel: (p: Person) => p.name, getSecondary: (p: Person) => p.nickname || undefined,
+    renderLeading: (p: Person) => <PersonFace person={p} size="sm" />,
+    onPick: (p: Person) => { act(personRoleWithUndo(task.id, p, linked.has(p.id) ? null : 'about')) },
+  } }]
 }
 
 /** The ticked tasks as text on the clipboard (#3472), said in a toast; the code loads on use. */
@@ -493,11 +513,12 @@ function useBulkData(ids: readonly string[]): Data {
   const slot = useSlotState(ids.length === 1 ? ids[0] : '')
   const review = useReviewRow()
   const today = useToday()
+  const persons = usePersons()
   const focus = tasks.length === 1 ? focusMenuState(tasks[0], review, prefs, today) : null
   // The one task's items (focus, tracking, slot, Energy, Day part) and the Labels item's
   // reason come from these reads: a menu shown before them grows under the pointer.
   const ready = read?.key === key && labelsLoaded && memberMap !== undefined && prefs !== undefined && review !== undefined
-  return { tasks, subtasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
+  return { tasks, subtasks, labels, projects, everyProject, workspaces, sections, memberships, runningTask, dayParts, energy, habits, slot, focus, persons, ready, trackingOff: !onForTasks(of, tasks, 'time-tracking', on('time-tracking')), focusOff: !onForTasks(of, tasks, 'focus', on('focus')) }
 }
 
 /**
@@ -609,7 +630,8 @@ function useFrameBox(active: boolean): { left: number; width: number } | null {
  */
 export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPicker, onDone, menu }: {
   ids: readonly string[]
-  onClear: () => void
+  /** Without it the bar has no Clear: its Close clears too (people-in-bulk D1). */
+  onClear?: () => void
   menuOpen: boolean
   onMenuOpenChange: (open: boolean) => void
   startPicker?: string | null
@@ -648,7 +670,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
           ? menu(<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
           : <BulkActionsMenu ids={ids} open={menuOpen} onOpenChange={onMenuOpenChange} startPicker={startPicker}
             trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
-        {ids.length > 0 && (
+        {ids.length > 0 && onClear && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
             <Button variant="ghost" size="sm" icon="x" className="px-2 py-1 text-body" onClick={onClear}>{t('Clear', { context: 'selection' })}</Button>
           </Tooltip>

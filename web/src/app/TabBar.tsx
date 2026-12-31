@@ -13,8 +13,10 @@ import { Icon } from '../ui'
 import { forwardRef, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { t } from '../lib/i18n'
 import { playHaptic } from '../lib/haptics'
+import { useArchivedIds, useProjects } from '../lib/localData'
 import { useOpenTasks } from '../lib/liveTasks'
-import { logicalToday } from '../lib/dates'
+import { useMe } from '../lib/sharing'
+import { useToday } from './useViews'
 import { requestQuickAddSheet } from './QuickAddSheet'
 import { nextTimedToday, useTabCounts } from './tabCounts'
 import { openTaskPage } from './taskTrail'
@@ -82,19 +84,22 @@ function useTabHold() {
  * quick add. The web tab bar and the native frame's (native-chrome-android D4) share it.
  */
 export function useTabActions(onSearch: () => void): { tap: (id: string) => void; holds: Record<string, (() => void) | undefined> } {
+  const projects = useProjects()
   const open = useOpenTasks()
+  const today = useToday()
+  const selection = { archived: useArchivedIds(), me: useMe() }
   return {
     // A place of the bar (tab-bar-places): its screen; Search, from a native frame before calm-mobile, the palette.
-    tap: (id) => { const route = placeRoute(id); if (route) navigate(route); else onSearch() },
+    tap: (id) => { const route = placeRoute(id, projects); if (route) navigate(route); else onSearch() },
     holds: {
-      today: () => { const next = nextTimedToday(open, logicalToday(), new Date()); if (next) openTaskPage(next.id, { from: '/today', label: t('Today') }); else navigate({ view: 'today' }) },
+      today: () => { const next = nextTimedToday(open, today, new Date(), selection); if (next) openTaskPage(next.id, { from: '/today', label: t('Today') }); else navigate({ view: 'today' }) },
       inbox: () => { navigate({ view: 'inbox' }); setTimeout(() => requestQuickAddSheet(), 0) },
     },
   }
 }
 
 export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onSearch: () => void; withAdd?: boolean }) {
-  // The person's four places, else the three lists in their order, then Projects (tab-bar-places); Search is in the page's bar.
+  // In All workspaces the combined destinations replace the person's usual places.
   const tabs = useTabBarPlaces()
   const current = currentPlace(tabs, route)
   const nav = useRef<HTMLElement>(null)
@@ -134,13 +139,14 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
 
 /**
  * The touch tablet's rail (calm-mobile, "Tablet bar and panel"): the menu that opens the
- * sidebar as a drawer, Search, the tab bar's four destinations and Add, as one floating
+ * sidebar as a drawer, Search, the tab bar's destinations and Add, as one floating
  * pill on the leading edge. The tabs are the tab bar's, in the person's order.
  */
 export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; onMenu: () => void; onSearch: () => void; onAdd: () => void }) {
   const tabs = useTabBarPlaces()
   const current = currentPlace(tabs, route)
   const counts = useTabCounts()
+  const projects = useProjects()
   const button = 'flex size-12 items-center justify-center rounded-full press-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
   return (
     <nav aria-label={t('Primary destinations')} data-tablet-rail
@@ -152,7 +158,7 @@ export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; o
         const active = item.id === current
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
         return (
-          <button key={item.id} type="button" onClick={() => { const r = placeRoute(item.id); if (r) navigate(r) }} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
+          <button key={item.id} type="button" onClick={() => { const r = placeRoute(item.id, projects); if (r) navigate(r) }} data-rail-tab={item.id} aria-current={active ? 'page' : undefined}
             className={`${button} relative ${active ? 'bg-raised text-accent shadow-2 dark:bg-surface' : 'text-muted'}`}>
             <Icon name={item.icon} size="md" />
             {count > 0 && <span aria-hidden data-dot className="absolute top-2.5 end-2.5 h-1.5 w-1.5 rounded-full bg-accent" />}
@@ -166,11 +172,13 @@ export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; o
 }
 
 /** The floating add button above the tab bar; the sheet it opens is anchored to it. */
-/** On Notes it starts a note (`note`, notes-home) and on Habits a habit (`habit`, phone-steady-places D1): the one add of that phone screen. */
-export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; kind?: 'task' | 'note' | 'habit' }>(function AddButton({ onClick, open, kind = 'task' }, ref) {
+/** On Notes it starts a note (`note`, notes-home), on Habits a habit (`habit`, phone-steady-places D1) on People a person (`person`, people D6) and on a person's page the menu of what is added with them (`with`, person-page D2): the one add of that phone screen. */
+export type ScreenAdd = 'note' | 'habit' | 'person' | 'with'
+const ADD_LABEL: Record<ScreenAdd | 'task', () => string> = { task: () => t('Add task'), note: () => t('New note'), habit: () => t('New habit'), person: () => t('New person'), with: () => t('Add') }
+export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; kind?: 'task' | ScreenAdd }>(function AddButton({ onClick, open, kind = 'task' }, ref) {
   const task = kind === 'task'
   return (
-    <button ref={ref} type="button" onClick={onClick} aria-label={kind === 'note' ? t('New note') : kind === 'habit' ? t('New habit') : t('Add task')} aria-haspopup={task ? 'dialog' : undefined} aria-expanded={task ? open : undefined} data-add-button={kind === 'task' ? '' : kind} data-focus-key="add-button"
+    <button ref={ref} type="button" onClick={onClick} aria-label={ADD_LABEL[kind]()} aria-haspopup={task ? 'dialog' : kind === 'with' ? 'menu' : undefined} aria-expanded={task ? open : undefined} data-add-button={kind === 'task' ? '' : kind} data-focus-key="add-button"
       className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover md:hidden`}
       style={{ bottom: `calc(${TAB_BAR_LIFT_REM}rem + var(--safe-bottom))` }}>
       <Icon name="plus" size="lg" />

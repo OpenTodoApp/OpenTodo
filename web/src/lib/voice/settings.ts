@@ -1,7 +1,7 @@
 // Per-device voice capture preferences (OpenSpec `voice-capture`, D4/D5). Stored only
 // in this browser's localStorage, like the quick-add parsing settings: never an op,
 // never synced, so turning dictation on for a phone does not turn it on elsewhere.
-import { VOCABULARIES } from '../nlp/vocab'
+import { hasVocabulary } from '../nlp/vocab'
 import { createStoredValue, jsonCodec } from '../deviceStorage'
 
 export interface VoiceSettings {
@@ -26,7 +26,7 @@ const stored = createStoredValue('opentodo.voice', jsonCodec<VoiceSettings>(DEFA
   const v = raw as Partial<VoiceSettings>
   return {
     enabled: v.enabled === true,
-    lang: typeof v.lang === 'string' && v.lang in VOCABULARIES ? v.lang : null,
+    lang: typeof v.lang === 'string' && hasVocabulary(v.lang) ? v.lang : null,
     recognizer: v.recognizer === 'server' ? 'server' : 'browser',
   }
 }), { crossTab: true })
@@ -40,7 +40,7 @@ export const saveVoiceSettings: (s: VoiceSettings) => void = stored.set
 export const onVoiceSettingsChange: (fn: () => void) => () => void = stored.subscribe
 
 /** Region used when the browser's own languages name none for the chosen language. */
-const DEFAULT_REGION: Record<string, string> = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', es: 'es-ES', pt: 'pt-BR' }
+const DEFAULT_REGION: Record<string, string> = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', es: 'es-ES', pt: 'pt-BR', uk: 'uk-UA' }
 
 /** Primary subtag of the recognition language: the override, else the first quick-add language. */
 export function recognitionLanguage(s: Pick<VoiceSettings, 'lang'> & Partial<VoiceSettings>, quickAddLanguages: readonly string[]): string {

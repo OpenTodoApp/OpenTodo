@@ -81,7 +81,9 @@ describe('featureOn', () => {
       'projects', 'filter', 'views', 'view', 'settings', 'theme-editor', 'import', 'triage', 'trash', 'feed', 'workspace-activity', 'ask', 'display',
       'waiting', 'invite', 'project-invite', 'workspace-invite', 'reset', 'confirm-email', 'forgot', 'verify', 'public', 'share', 'help',
       // Goals is a personal preference (user_prefs.goals), not a workspace feature: its space hides while off.
-      'goals']
+      'goals',
+      // People likewise (user_prefs.people).
+      'people']
     expect([...Object.keys(ROUTE_FEATURES), ...alwaysOn].sort()).toEqual(Object.keys(ROUTE_SCREENS).sort())
     // Routes that share a guide screen share a feature (Day to Plan, Locations and a place).
     const byScreen = new Map<string, Set<string | undefined>>()

@@ -2,6 +2,7 @@
 // as it is; app/Markdown.tsx adds images and live task links from the device).
 import { type ComponentType, Fragment, type ReactNode, useMemo } from 'react'
 import { type Block, type Inline, LINK_REL, parseMarkdown } from '../lib/markdown'
+import type { LinkKind } from '../lib/noteLinkGrammar'
 import { originFromUrl } from '../lib/taskOrigin'
 import { allowsAppLink, appLinkActivation, useAppLinkSchemes } from '../lib/appLinks'
 import { t } from '../lib/i18n'
@@ -13,7 +14,7 @@ import { CodeBlock } from './CodeBlock'
 /** What the app resolves on the device: embedded attachments and links to tasks. */
 export interface MarkdownEmbeds {
   Image: ComponentType<{ id: string; alt: string; taskId: string | null }>
-  RefLink: ComponentType<{ kind: 'task' | 'note' | 'project'; id: string; children: ReactNode }>
+  RefLink: ComponentType<{ kind: LinkKind; id: string; children: ReactNode }>
   /** Another note shown in place (note-embeds); without it the embed reads as a link. */
   Note?: ComponentType<{ id: string; label: string }>
 }

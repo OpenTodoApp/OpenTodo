@@ -7,8 +7,10 @@ import { Notice, SettingRow, StatusIndicator, Switch } from '../ui'
 import { api } from '../lib/api'
 import { aiAccess, loadAiAccess, publishAiAccess, useAiAccess, type AiAccessState } from '../lib/aiAccess'
 import { describeAssistantsError } from '../lib/assistants'
+import { useEncryption } from '../lib/e2ee'
 import { t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
+import { usePeopleEnabled } from '../lib/peoplePrefs'
 import { useAction } from '../lib/useAction'
 
 export interface AiAccessLineProps {
@@ -30,6 +32,9 @@ export function AiAccessLine({ isOwner, ownerSwitches = true, load = true, state
   const online = useOnline()
   const fromStore = useAiAccess()
   const shared = state ?? fromStore
+  // An encrypted account's people are readable on its devices only.
+  const encrypted = useEncryption().enabled
+  const people = usePeopleEnabled() && !encrypted
   const { busy, error, run } = useAction({ describe: describeAssistantsError })
   useEffect(() => { if (load) void loadAiAccess(online).catch(() => {}) }, [load, online])
   const { answer, missing } = aiAccess(shared)
@@ -43,6 +48,7 @@ export function AiAccessLine({ isOwner, ownerSwitches = true, load = true, state
 
   const setEndpoint = (on: boolean) => void run(async () => publishAiAccess({ status: await api.setMcpSettings(on) }))
   const setOwnerWrites = (on: boolean) => void run(async () => publishAiAccess({ status: await api.setMcpWrites(on) }))
+  const setPeople = (on: boolean) => void run(async () => publishAiAccess({ access: await api.setAgentPeople(on) }))
   const setMine = onMine ?? ((on: boolean) => void run(async () => publishAiAccess({ access: await api.setAgentAccess(on) })))
 
   return (
@@ -60,6 +66,10 @@ export function AiAccessLine({ isOwner, ownerSwitches = true, load = true, state
       {shared.status?.enabled && (
         <SettingRow label={t('Let AI apps and agents change my tasks')}
           control={<Switch checked={!!shared.access?.allow_writes} disabled={disabled || !shared.access} onChange={setMine} label={t('Let AI apps and agents change my tasks')} hideLabel />} />
+      )}
+      {people && shared.status?.enabled && shared.access?.allow_people !== undefined && (
+        <SettingRow label={t('Let AI apps see my people')}
+          control={<Switch checked={shared.access.allow_people} disabled={disabled} onChange={setPeople} label={t('Let AI apps see my people')} hideLabel />} />
       )}
       {error && <Notice tone="danger">{error}</Notice>}
     </div>

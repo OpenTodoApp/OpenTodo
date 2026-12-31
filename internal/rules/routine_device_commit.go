@@ -14,6 +14,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 	"github.com/OpenTodoApp/opentodo/internal/ruleval"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // The device run routes' engine side (routines-ai-step D8): a device commits
@@ -289,6 +290,14 @@ func (e *Engine) CommitDeviceRun(ctx context.Context, uid, runID, session string
 		}
 		f.AIAuto = true
 	}
+	// A sealed value whose stamp would not win: nothing is written and the
+	// run still waits, so the device seals again past currentTs and commits
+	// once more (e2ee-rollback D3).
+	if cur, err := st.staleStamps(); err != nil {
+		return Result{}, err
+	} else if cur > 0 {
+		return Result{}, &StaleCiphertextError{CurrentTs: cur}
+	}
 	// The run still waits (devicePass, under e.work, which every pass that
 	// closes waiting runs holds too), so this commit is its only finish.
 	wrote, n, refused, err := st.commit(run.Depth)
@@ -477,4 +486,38 @@ func (e *Engine) ApplyEncryptedProposal(ctx context.Context, uid, id string, a E
 		out.State = ProposalPartly
 	}
 	return out, e.Store.closeProposal(ctx, p.ID, out.State, out.Applied, out.Skipped+refused)
+}
+
+// StaleCiphertextError refuses a device commit with a sealed value whose stamp
+// would not win over its field's current op (e2ee-rollback D3); CurrentTs is
+// the latest such op's timestamp.
+type StaleCiphertextError struct{ CurrentTs int64 }
+
+func (e *StaleCiphertextError) Error() string {
+	return "a sealed value is stamped before its field's current value; seal it again with a later stamp"
+}
+
+// staleStamps returns the latest current timestamp of a field that a v2 value
+// of the commit would not win over, or 0.
+func (st *runState) staleStamps() (int64, error) {
+	var cur int64
+	for _, m := range mergeChanges(st.overlay) {
+		if m.create {
+			continue
+		}
+		for f, v := range m.patch {
+			stamp, ok := opsync.StampOf(opsync.Op{Entity: m.entity, EntityID: m.id, Field: f, Value: v})
+			if !ok {
+				continue
+			}
+			ts, err := st.e.Sync.FieldTS(st.ctx, st.w.uid, m.entity, m.id, f)
+			if err != nil {
+				return 0, err
+			}
+			if ts >= stamp {
+				cur = max(cur, ts)
+			}
+		}
+	}
+	return cur, nil
 }

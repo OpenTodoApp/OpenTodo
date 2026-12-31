@@ -425,6 +425,8 @@ type taskText struct {
 	Assignee    string   `json:"assignee,omitempty"`
 	// Rotation names the people who take turns, in order (chore-rotation).
 	Rotation []string `json:"rotation,omitempty"`
+	// CoAssignees names the other people assigned, in the order of co_assignees.
+	CoAssignees []string `json:"co_assignees,omitempty"`
 	// Fields holds the string custom field values (text, link, date, choice)
 	// keyed by definition id: people wrote them (custom-fields).
 	Fields map[string]string `json:"fields,omitempty"`
@@ -482,8 +484,11 @@ type taskOut struct {
 	AssigneeID *string  `json:"assignee_id,omitempty"`
 	// Rotation is the account ids of the people who take turns on a recurring
 	// task, in order; completing it assigns the next (chore-rotation).
-	Rotation   []string `json:"rotation,omitempty"`
-	Recurrence *string  `json:"recurrence,omitempty"`
+	Rotation []string `json:"rotation,omitempty"`
+	// CoAssignees is the account ids of the other people assigned besides the
+	// assignee (multiple-assignees).
+	CoAssignees []string `json:"co_assignees,omitempty"`
+	Recurrence  *string  `json:"recurrence,omitempty"`
 	// NextOccurrences are the next three projected dates of an open recurring
 	// task (floating YYYY-MM-DD), from the calculator every device draws
 	// with (OpenSpec change series-occurrences, design D7).
@@ -540,7 +545,7 @@ type taskOut struct {
 	// DayPart is "morning", "afternoon" or null (OpenSpec change day-parts);
 	// Evening stays the evening flag.
 	DayPart *string `json:"day_part"`
-	// Energy is "deep", "medium", "low" or null (OpenSpec change task-energy).
+	// Energy is "deep", "medium", "low", "minimal" or null (OpenSpec change task-energy).
 	Energy *string `json:"energy"`
 	// Billable is true when the task is billable by its own flag or its
 	// project's, BillableByProject when the project's flag makes it so
@@ -621,6 +626,14 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 	if aid := str(t, "assignee_id"); aid != "" {
 		out.AssigneeID = &aid
 		out.Untrusted.Assignee = snap.people[aid]
+	}
+	if people := opsync.RowPeople(t); out.AssigneeID != nil {
+		out.CoAssignees = people[1:]
+	} else {
+		out.CoAssignees = people
+	}
+	for _, id := range out.CoAssignees {
+		out.Untrusted.CoAssignees = append(out.Untrusted.CoAssignees, snap.people[id])
 	}
 	snap.rotationView(t, &out)
 	if m := int(t.Number("estimate_minutes")); m > 0 {
@@ -734,7 +747,7 @@ func (snap *snapshot) renderFields(pid string) []fieldOut {
 		} else if owner := d.String("project_id"); owner != pid {
 			f.InheritedFrom = owner
 		}
-		if f.Type == "choice" {
+		if opsync.HasOptions(f.Type) {
 			if opts := rawStr(d, "options"); e2ee.IsCiphertext(opts) {
 				f.Untrusted.Options = []string{e2ee.Placeholder}
 			} else {

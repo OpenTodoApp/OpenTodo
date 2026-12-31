@@ -164,7 +164,7 @@ var Steps = []StepKind{
 	{Kind: "create_tasks", Group: GroupTasks, Out: TTasks, Content: true, Tool: "create_tasks", OneOf: [][]string{{"text", "title"}},
 		Inputs: []Input{content(in("text", []Type{TText, TLines}, LitText)), content(bound(in("title", textIn, LitText), 500)),
 			in("project", []Type{TProject}, LitProject), in("section", nil, LitID), in("due", []Type{TDate}, LitDate),
-			bound(in("priority", []Type{TNumber}, LitNumber), 4), in("labels", nil, LitIDs), enum("energy", "deep", "medium", "low"),
+			bound(in("priority", []Type{TNumber}, LitNumber), 4), in("labels", nil, LitIDs), enum("energy", "deep", "medium", "low", "minimal"),
 			// parent: subtasks of a task (routines-dynamic-data D5); the project comes from it.
 			in("parent", []Type{TTask}, LitNone),
 			// link_back: each task's note starts with a link to the note its lines came from (note-checklist-tasks D4).
@@ -316,10 +316,14 @@ func (k *StepKind) input(name string) (*Input, bool) {
 // TriggerOutput is the type the reference "trigger" has (design D3): the task
 // for event, due and overdue triggers and for a manual run; the note for a note
 // trigger and a manual run on a note (notes-in-routines D2); for a schedule the
-// matching open tasks when the routine has a condition, the firing day otherwise.
+// matching open tasks when the routine has a condition, the firing day otherwise;
+// for a webhook the day of the call (routine-webhook-trigger D1).
 func TriggerOutput(t Trigger, hasCondition bool) Type {
 	if t.IsNote() {
 		return TNote
+	}
+	if t.Kind == Webhook {
+		return TDate
 	}
 	if t.Kind == Schedule {
 		if hasCondition {

@@ -80,13 +80,14 @@
     <string name="widget_inbox_empty">收件箱是空的。</string>
     <string name="widget_inbox_locked">已锁定。收件箱任务：%1$d</string>
     <string name="widget_project">项目</string>
-    <string name="widget_project_description">一个项目的任务</string>
-    <string name="widget_project_choose">选择一个项目。</string>
+    <string name="widget_project_description">今天、收件箱、项目或已保存的视图</string>
+    <string name="widget_project_choose">选择列表。</string>
     <string name="widget_project_empty">此项目中没有剩余任务。</string>
-    <string name="widget_project_locked">已锁定。项目任务：%1$d</string>
-    <string name="widget_project_pick">选择项目</string>
-    <string name="widget_project_pick_label">选择项目，当前为 %1$s</string>
-    <string name="widget_project_unlock">解锁 OpenTodo 以选择项目。</string>
+    <string name="widget_project_locked">已锁定。任务：%1$d</string>
+    <string name="widget_project_pick">选择列表</string>
+    <string name="widget_project_pick_label">选择列表，当前为 %1$s</string>
+    <string name="widget_project_unlock">解锁 OpenTodo 以选择列表。</string>
+    <string name="widget_all_workspaces">所有工作区</string>
     <string name="widget_project_views">视图</string>
     <string name="widget_tomorrow">明天</string>
     <string name="widget_calendar">日历</string>
@@ -147,4 +148,15 @@
     <string name="widget_menu_refreshing">正在刷新小组件…</string>
     <string name="widget_menu_configure">小组件设置</string>
     <string name="widget_menu_open">在 OpenTodo 中打开</string>
+    <string name="quick_add_preset_title">快速添加预设</string>
+    <string name="quick_add_preset_workspace">工作区</string>
+    <string name="quick_add_preset_project">项目</string>
+    <string name="quick_add_preset_labels">标签</string>
+    <string name="quick_add_preset_priority">优先级</string>
+    <string name="quick_add_preset_due">截止日期</string>
+    <string name="quick_add_preset_current">当前工作区</string>
+    <string name="quick_add_preset_none">无</string>
+    <string name="quick_add_preset_default">默认</string>
+    <string name="quick_add_preset_save">保存</string>
+    <string name="quick_add_preset_unlock">解锁 OpenTodo 以选择工作区、项目或标签。</string>
 </resources>

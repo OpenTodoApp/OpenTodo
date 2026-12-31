@@ -60,7 +60,7 @@ export function checkSkillNames(name, text, { tools, resources, prompts }) {
 /** Strings that look like a credential or a real server address. */
 export function checkSecrets(rel, text) {
   const errors = []
-  if (/\bot_[A-Za-z0-9]{8,}|\botap_[A-Za-z0-9]{8,}/.test(text)) errors.push(`${rel} contains something shaped like an OpenTodo token`)
+  if (/\bot_[A-Za-z0-9]{8,}|\botap_[A-Za-z0-9_-]{8,}/.test(text)) errors.push(`${rel} contains something shaped like an OpenTodo token`)
   for (const [, value] of text.matchAll(/Bearer\s+([^\s"'`]+)/g)) {
     if (!value.startsWith('${user_config.') && !value.startsWith('<')) errors.push(`${rel} has a Bearer value that is not \${user_config.…}: ${value}`)
   }

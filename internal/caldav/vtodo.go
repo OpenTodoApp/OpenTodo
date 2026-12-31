@@ -67,9 +67,12 @@ type Task struct {
 	DependsOn   []string
 	CreatedAt   int64
 	CompletedAt *int64
-	Recurrence  string // canonical rule or ""
-	Extra       string // ical_extra: unmapped content lines, unfolded, CRLF separated
-	Modified    int64  // greatest field timestamp: LAST-MODIFIED and DTSTAMP
+	// Skipped marks a completed task closed as won't do (OpenSpec change
+	// wont-do, D6): served as STATUS:CANCELLED.
+	Skipped    bool
+	Recurrence string // canonical rule or ""
+	Extra      string // ical_extra: unmapped content lines, unfolded, CRLF separated
+	Modified   int64  // greatest field timestamp: LAST-MODIFIED and DTSTAMP
 	// EstimateMinutes is served as ESTIMATED-DURATION when positive, and
 	// Reminders as VALARMs (OpenSpec change caldav-interop).
 	EstimateMinutes int
@@ -153,9 +156,12 @@ type Inbound struct {
 	// Energy comes from X-OPENTODO-ENERGY (task-energy): a known level, else
 	// nil. EnergySent is true when the property was there at all, so a VTODO
 	// without it can clear a served energy while an unknown value leaves it.
-	Energy      *string
-	EnergySent  bool
-	Completed   bool
+	Energy     *string
+	EnergySent bool
+	Completed  bool
+	// Cancelled is STATUS:CANCELLED (wont-do D6): Completed too, closed as
+	// won't do.
+	Cancelled   bool
 	CompletedAt *int64 // the COMPLETED time when the client sent one
 	Categories  []string
 	ParentUID   string
@@ -403,19 +409,25 @@ func Encode(t Task) []byte {
 	} else if t.DayPart == "morning" || t.DayPart == "afternoon" {
 		add("X-OPENTODO-DAY-PART", strings.ToUpper(t.DayPart))
 	}
-	if t.Energy == "deep" || t.Energy == "medium" || t.Energy == "low" {
+	if t.Energy == "deep" || t.Energy == "medium" || t.Energy == "low" || t.Energy == "minimal" {
 		add("X-OPENTODO-ENERGY", strings.ToUpper(t.Energy))
 	}
 	if p := AppToICalPriority(t.Priority); p != 0 {
 		add("PRIORITY", strconv.Itoa(p))
 	}
 	completed := t.CompletedAt != nil
-	if completed {
+	switch {
+	case completed && t.Skipped:
+		// Won't do (wont-do D6): cancelled, with the time it was closed.
+		add("STATUS", "CANCELLED")
+		add("COMPLETED", utcStamp(*t.CompletedAt))
+		extra = dropTopLevel(extra, "STATUS", "COMPLETED", "PERCENT-COMPLETE")
+	case completed:
 		add("STATUS", "COMPLETED")
 		add("COMPLETED", utcStamp(*t.CompletedAt))
 		add("PERCENT-COMPLETE", "100")
 		extra = dropTopLevel(extra, "STATUS", "COMPLETED", "PERCENT-COMPLETE")
-	} else if !hasTopLevel(extra, "STATUS") {
+	case !hasTopLevel(extra, "STATUS"):
 		add("STATUS", "NEEDS-ACTION")
 	}
 	if len(t.Categories) > 0 {

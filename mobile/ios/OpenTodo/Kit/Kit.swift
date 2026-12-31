@@ -9,6 +9,10 @@ struct KitValues {
     let radius: ShellRadius
     let density: ShellDensity
     let typeface: ShellTypeface
+    /// The text size this device picked in Settings → Appearance, over Dynamic Type; nil follows Dynamic Type.
+    let textScale: CGFloat?
+    /// Priority circles is Filled: the P1 and P2 open rings over a faint fill of their colour (#4109).
+    var priorityFilled = true
 
     init(theme: KitTheme, systemDark: Bool) {
         roles = theme.roles(systemDark: systemDark)
@@ -16,6 +20,18 @@ struct KitValues {
         radius = theme.radius
         density = theme.density
         typeface = theme.typeface
+        textScale = theme.textScale
+        priorityFilled = theme.priorityFilled
+    }
+
+    /// The Dynamic Type size nearest [textScale] (by the body's 17 pt), for system type and the
+    /// layouts that change with the size; nil follows the system's.
+    var typeSize: DynamicTypeSize? { textScale.map(Self.typeSize) }
+
+    static func typeSize(_ scale: CGFloat) -> DynamicTypeSize {
+        let body = 17 * scale
+        let steps: [(CGFloat, DynamicTypeSize)] = [(17, .large), (19, .xLarge), (21, .xxLarge), (23, .xxxLarge), (28, .accessibility1)]
+        return steps.min { abs($0.0 - body) < abs($1.0 - body) }!.1
     }
 
     /// The colour of a role (`canvas`, `textStrong`, `accent`, ...).
@@ -66,7 +82,8 @@ struct KitValues {
     }
 }
 
-/// Sets a step of the kit's type scale, scaled with Dynamic Type like [style] (`kitFont`).
+/// Sets a step of the kit's type scale, scaled with Dynamic Type like [style] (`kitFont`), or by
+/// the app's own text size when this device picked one, like the web app's root font size.
 private struct KitFont: ViewModifier {
     @Environment(\.kit) private var kit
     @ScaledMetric private var scaled: CGFloat
@@ -82,7 +99,7 @@ private struct KitFont: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.font(kit.font(step, weight: weight, scale: scaled / 100, tabular: tabular))
+        content.font(kit.font(step, weight: weight, scale: kit.textScale ?? scaled / 100, tabular: tabular))
     }
 }
 
@@ -142,6 +159,7 @@ extension EnvironmentValues {
 struct ProvideKit<Content: View>: View {
     @ObservedObject var model: KitModel
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var systemSize
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -149,5 +167,6 @@ struct ProvideKit<Content: View>: View {
         content()
             .environment(\.kit, values)
             .environment(\.colorScheme, values.dark ? .dark : .light)
+            .environment(\.dynamicTypeSize, values.typeSize ?? systemSize)
     }
 }

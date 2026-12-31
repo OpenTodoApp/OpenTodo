@@ -3,7 +3,7 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
+import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellLabels, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, shellWorkspaces, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
 import type { Label, Project, Reminder, Task, View, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
@@ -184,6 +184,17 @@ describe('the widgets\' Today list', () => {
     expect(w.count).toBe(3)
     expect(w.tasks.map((r) => r.id).sort()).toEqual(['late', 'mine', 'now'])
   })
+
+  it('never lists an avoidance habit, which would otherwise read as overdue (habit-avoidance)', () => {
+    const avoid = task('avoid', { habit: true, habit_mode: 'avoid', recurrence: 'every day', due: { date: '2026-10-14' } })
+    const build = task('build', { habit: true, recurrence: 'every day', due: { date: today } })
+    const rows = [...tasks, avoid, build]
+    const w = shellWidget(widgetTasks(rows, []), today, NOW, false)
+    expect(w.tasks.map((r) => r.id)).not.toContain('avoid')
+    expect(w.tasks.map((r) => r.id)).toContain('build')
+    expect(w.count).toBe(3)
+    expect(w.overdue).toBe(1)
+  })
 })
 
 describe('the Completed widget (completed-widget D1)', () => {
@@ -224,6 +235,7 @@ describe('the widgets\' task set (android-upcoming-calendar-widgets D2)', () => 
       task('trashed', { project_id: 'bin' }),
       task('live', { project_id: 'live' }),
       task('gone', { deleted_at: NOW }),
+      task('avoid', { habit: true, habit_mode: 'avoid', recurrence: 'every day', due: { date: '2026-10-14' } }),
     ]
     expect(widgetTasks(rows, projects).map((t) => t.id)).toEqual(['child', 'open', 'live'])
   })
@@ -577,6 +589,41 @@ describe('the Calendar widget (android-upcoming-calendar-widgets D1)', () => {
   })
 })
 
+describe('workspaces and labels for Quick add presets (android-quick-add-presets D1)', () => {
+  const wsPersonal = { id: 'w-def', name: 'Personal', default: true } as Workspace
+  const wsWork = { id: 'w-work', name: 'Work', default: false } as Workspace
+  const wsState: WorkspaceState = { current: 'w-def', defaultId: 'w-def', list: [wsPersonal, wsWork] }
+
+  it('publishes workspaces default-first and labels with workspaceId, omitting names while locked', () => {
+    expect(shellWorkspaces([wsWork, wsPersonal], false)).toEqual([
+      { id: 'w-def', name: 'Personal', default: true },
+      { id: 'w-work', name: 'Work' },
+    ])
+    expect(shellWorkspaces([wsWork, wsPersonal], true)).toEqual([{ id: 'w-def' }, { id: 'w-work' }])
+
+    const labels: Label[] = [
+      { id: 'l2', name: 'urgent', workspace_id: 'w-work', deleted_at: null } as Label,
+      { id: 'l1', name: 'errands', workspace_id: null, deleted_at: null } as Label,
+      { id: 'l3', name: 'gone', workspace_id: null, deleted_at: NOW } as Label,
+    ]
+    expect(shellLabels(labels, false, wsState)).toEqual([
+      { id: 'l1', name: 'errands', workspaceId: 'w-def' },
+      { id: 'l2', name: 'urgent', workspaceId: 'w-work' },
+    ])
+    expect(shellLabels(labels, true, wsState)).toEqual([{ id: 'l1' }, { id: 'l2' }])
+
+    const projects = [
+      { id: 'p1', name: 'Home', parent_id: null, position: 1, archived: false, deleted_at: null, workspace_id: null },
+      { id: 'p2', name: 'Backend', parent_id: null, position: 2, archived: false, deleted_at: null, workspace_id: 'w-work' },
+    ]
+    const pub = shellProjects([], projects, false, new Map(), undefined, wsState)
+    expect(pub.map((p) => ({ id: p.id, workspaceId: p.workspaceId }))).toEqual([
+      { id: 'p1', workspaceId: 'w-def' },
+      { id: 'p2', workspaceId: 'w-work' },
+    ])
+  })
+})
+
 describe('external links in a shell', () => {
   afterEach(() => { delete (window as { opentodoShell?: OpenTodoShell }).opentodoShell })
 
@@ -643,5 +690,12 @@ describe('the Project widget\'s saved views (widget-saved-view)', () => {
 
   it('locked: ids and counts only', () => {
     expect(shellViews(tasks, [view('b', '@today', 0)], ctx, true)).toEqual([{ id: 'b', count: 1, tasks: [] }])
+  })
+
+  it('names each row\'s project, since a view mixes them (widget-view-project, #3586)', () => {
+    const home = { id: 'p-home', name: 'Home', position: 0, created_at: 0, deleted_at: null } as unknown as Project
+    const rows = [task('in-home', { labels: ['l-today'], project_id: 'p-home' } as Partial<Task>), task('loose', { labels: ['l-today'] } as Partial<Task>)]
+    const [out] = shellViews(rows, [view('b', '@today', 0)], { ...ctx, projects: [home] }, false)
+    expect(Object.fromEntries(out.tasks.map((x) => [x.id, x.project ?? null]))).toEqual({ 'in-home': 'Home', loose: null })
   })
 })

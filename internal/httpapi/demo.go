@@ -143,6 +143,17 @@ func projectAgentAccessPath(p string) bool {
 	return len(parts) == 2 && parts[1] == "agent-access"
 }
 
+// projectAgentLeftOutPath matches /api/v1/projects/{id}/agents/{agentId}/left-out
+// (OpenSpec `agent-project-access`).
+func projectAgentLeftOutPath(p string) bool {
+	rest, ok := strings.CutPrefix(p, "/api/v1/projects/")
+	if !ok {
+		return false
+	}
+	parts := strings.Split(rest, "/")
+	return len(parts) == 4 && parts[1] == "agents" && parts[3] == "left-out"
+}
+
 // taskPage matches /api/v1/tasks/{id}/page[/...] (OpenSpec `task-pages`).
 func taskPage(p string) bool {
 	rest, ok := strings.CutPrefix(p, "/api/v1/tasks/")
@@ -211,11 +222,15 @@ var demoRules = []demoRule{
 	{"Speech to text", false, prefix("/api/v1/voice")},
 	// A routine email's stop link (routines-shared-email): a demo never sends email.
 	{"Routine emails", false, prefix("/api/v1/routine-emails")},
+	// A routine's address runs it from outside (routine-webhook-trigger D4).
+	{"Routine addresses", false, prefix("/api/v1/hooks")},
 	// The weekly digest sends mail (stats-and-review): changing it is refused.
 	{"Email digest", true, exact("/api/v1/me/email-digest")},
 	// An away period plans over every series of the account (away-periods):
 	// heavy on purpose and of no use in a sandbox.
 	{"Away periods", true, exact("/api/v1/away")},
+	// An app that adds itself to the person's list (your-apps D8): a sandbox has none.
+	{"Your apps", true, exact("/api/v1/apps/self")},
 	// Partners join two accounts (habit-partners): every method.
 	{"Habit partners", false, habitPartners},
 	// Public links publish data to anyone (public-links D9): every method.
@@ -247,6 +262,7 @@ var demoRules = []demoRule{
 	// Calendar sync would send a visitor's password to a visitor's server, or
 	// sign in to Google (calendar-two-way): every method.
 	{"Calendar sync", false, prefix("/api/v1/calendar-sync")},
+	{"Address books", false, exact("/api/v1/people/contacts")}, // the same, for contacts (people-address-book)
 	{"Calendar sync", false, prefix("/api/v1/settings/calendar-sync")},
 	// Automation rules write on the server on a visitor's behalf and can send
 	// webhooks (automation-rules D9): every method; nothing runs on a demo.
@@ -255,6 +271,7 @@ var demoRules = []demoRule{
 	{"Automations", false, exact("/api/v1/settings/automations")},
 	{"CalDAV", false, prefix("/dav")},
 	{"CalDAV", false, prefix("/.well-known/caldav")},
+	{"CardDAV", false, prefix("/.well-known/carddav")},
 	{"CalDAV", false, prefix("/principals")},
 	{"AI assistants (MCP)", false, prefix("/mcp")},
 	// App sign-in hands out credentials (app-sign-in): every
@@ -275,6 +292,8 @@ var demoRules = []demoRule{
 	{"AI assistants (MCP)", true, prefix("/api/v1/me/oauth-grants")},
 	// Keeping a project away from assistants (agent-planning-fields D9).
 	{"AI assistants (MCP)", true, projectAgentAccessPath},
+	// Leaving an agent with workspace access out of a project (agent-project-access).
+	{"Agent accounts", true, projectAgentLeftOutPath},
 	// The device relay serves encrypted accounts' MCP calls (mcp-device-relay):
 	// every method, like /mcp itself.
 	{"AI assistants (MCP)", false, prefix("/api/v1/relay")},
@@ -294,8 +313,7 @@ var demoRules = []demoRule{
 	{"Notification channels", false, exact("/api/v1/settings/notification-channels")},
 	{"Email to task", true, prefix("/api/v1/email-inbox")},
 	{"Import", true, prefix("/api/v1/import")},
-	// Only hosted tenants register it (multi-tenant-host), never a demo: listed
-	// so the whole-server archive stays refused should that ever change.
+	// The whole-server archive (backups, multi-tenant-host): never on a demo.
 	{"Backups", false, exact("/api/v1/export/archive")},
 	{"End-to-end encryption", true, prefix("/api/v1/encryption")},
 	// iPhone push through the relay (ios-push-relay): every method, the due

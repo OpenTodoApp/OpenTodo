@@ -155,9 +155,9 @@ func TestFeedPagesMatchWholeHistory(t *testing.T) {
 				open := func(upTo int64) (*opsync.FeedReader, error) {
 					return se.alice.sync.FeedReader(ctx, c.uid, c.project, upTo)
 				}
-				f := feedFilter{actor: c.actor, kinds: map[string]bool{}, from: math.MinInt64, to: math.MaxInt64}
+				f := feedFilter{Actor: c.actor, Kinds: map[string]bool{}, From: math.MinInt64, To: math.MaxInt64}
 				if c.kind != "" {
-					f.kinds[c.kind] = true
+					f.Kinds[c.kind] = true
 				}
 				got, gotNext, _, err := feedPage(ctx, open, f, cursor, limit)
 				if err != nil {
@@ -220,6 +220,12 @@ func TestFeedFirstPageCostDoesNotGrowWithHistory(t *testing.T) {
 	se.alice.mustStatus(resp, 200, out)
 	if evs := out["events"].([]any); len(evs) != 20 || out["more"] != true {
 		t.Fatalf("first page = %d events more %v", len(evs), out["more"])
+	}
+	// The titles at the time (activity-title-then) are read for the page's tasks only.
+	for _, x := range out["events"].([]any) {
+		if ev := x.(map[string]any); ev["taskId"] != nil && (ev["taskTitleThen"] == nil || ev["taskTitleThen"] != ev["taskTitle"]) {
+			t.Fatalf("event without its title at the time: %v", ev)
+		}
 	}
 	allocated := after.TotalAlloc - before.TotalAlloc
 	t.Logf("first feed page over %d tasks: %v, %d KiB allocated", tasks, took, allocated/1024)

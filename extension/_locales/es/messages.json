@@ -119,7 +119,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Abrir la pantalla de captura",
+    "message": "Revisar en OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -169,12 +169,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Pantalla de captura",
-    "description": "The Capture screen mode."
+    "message": "Revisar en OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Guardar abre la pantalla de captura de tu servidor, donde revisas la tarea y la guardas. La extensión no tiene token y no envía nada por sí misma.",
-    "description": "What the Capture screen mode does."
+    "message": "Guardar abre OpenTodo en tu servidor, donde revisas la tarea y la guardas. La extensión no tiene token y no envía nada por sí misma.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Guardado directo",
@@ -252,6 +252,10 @@
     "message": "Guarda primero la dirección del servidor.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Primero pega un token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Los tokens solo viajan por https. Usa una dirección https (o localhost); la pantalla de captura sigue funcionando.",
     "description": "A token for a plain http address."
@@ -259,5 +263,13 @@
   "tokenAccess": {
     "message": "El guardado directo necesita acceso a la dirección de tu servidor; el navegador no lo concedió.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Indica la dirección de tu servidor para ver tus listas aquí.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

@@ -1,6 +1,7 @@
 package app.opentodo
 
 import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellReminderWithdrawal
 import org.json.JSONArray
 import app.opentodo.contract.ShellReminder as ContractReminder
 
@@ -9,10 +10,11 @@ import app.opentodo.contract.ShellReminder as ContractReminder
  * body, the task's due as of the firing day ("Today 14:00"), handed over with the title (push-due-date D4).
  * [urgent] rings it as an alarm (android-urgent-alarms D1); only a JSON `true` sets it. [silent] shows
  * it on the quiet channel (reminder-sound D3: the account's Reminder sound is off); only a JSON `true` sets it.
+ * [onTime] arms it as an alarm clock but shows it as an ordinary reminder (android-reminders-alarm-clock, #3661).
  */
 data class ShellReminder(
     val id: String, val taskId: String, val fireAt: Long, val title: String?, val due: String? = null, val urgent: Boolean = false,
-    val silent: Boolean = false,
+    val silent: Boolean = false, val onTime: Boolean = false,
 )
 
 /** Parsing and filtering of the handed-over schedule; pure so the rules are unit-tested. */
@@ -36,7 +38,7 @@ object ReminderSchedule {
             if (r.id.isEmpty() || r.id.length > 100 || r.taskId.isEmpty() || r.taskId.length > 100 || r.fireAt < 0) continue
             if (now != null && (r.fireAt < now - GRACE_MS || r.fireAt > now + HORIZON_MS)) continue
             if (!seen.add(r.id)) continue
-            out.add(ShellReminder(r.id, r.taskId, r.fireAt, r.title?.take(200)?.ifEmpty { null }, r.due?.take(100)?.ifEmpty { null }, r.urgent == true, r.silent == true))
+            out.add(ShellReminder(r.id, r.taskId, r.fireAt, r.title?.take(200)?.ifEmpty { null }, r.due?.take(100)?.ifEmpty { null }, r.urgent == true, r.silent == true, r.onTime == true))
         }
         return out.sortedBy { it.fireAt }.take(MAX)
     }
@@ -60,8 +62,26 @@ object ReminderSchedule {
             if (r.due != null) put("due", r.due)
             if (r.urgent) put("urgent", true)
             if (r.silent) put("silent", true)
+            if (r.onTime) put("onTime", true)
         })
         return arr.toString()
+    }
+
+    /**
+     * android-withdraw-without-push D2: which of the [shown] reminder notifications (a reminder's id
+     * and its firing time) the web app's withdrawals make out of date: a listed reminder's that fired
+     * at or before the completion of its task. The next occurrence of a repeating task fires later
+     * and stays. A withdrawal that does not parse is skipped.
+     */
+    fun withdrawn(json: String, shown: List<Pair<String, Long>>): Set<String> {
+        val arr = try { JSONArray(json) } catch (e: Exception) { return emptySet() }
+        val before = HashMap<String, Long>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val w = try { ShellReminderWithdrawal.fromJson(o) } catch (e: ContractException) { continue }
+            before[w.id] = maxOf(before[w.id] ?: w.before, w.before)
+        }
+        return shown.filter { (id, firedAt) -> before[id]?.let { firedAt <= it } == true }.map { it.first }.toSet()
     }
 
     private const val SHOWN_KEEP_MS = 24L * 60 * 60 * 1000
@@ -141,8 +161,12 @@ object UrgentAlarms {
         else -> null
     }
 
-    /** D3: an urgent reminder is an alarm clock when exact alarms are allowed; everything else is armed as before. */
-    fun armAsAlarmClock(r: ShellReminder, exact: Boolean): Boolean = r.urgent && exact
+    /**
+     * D3: an urgent reminder is an alarm clock when exact alarms are allowed; so is one handed over
+     * with Ring on time (android-reminders-alarm-clock), which some phones fire when they hold back
+     * an exact alarm (#3661). Everything else is armed as before.
+     */
+    fun armAsAlarmClock(r: ShellReminder, exact: Boolean): Boolean = (r.urgent || r.onTime) && exact
 
     /**
      * D2: [acted] with this firing answered, or null when it was answered already (a double tap,

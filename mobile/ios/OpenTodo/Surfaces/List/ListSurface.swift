@@ -21,6 +21,7 @@ final class ListSurface: ObservableObject {
     static let navigate = "navigate"
     static let sync = "sync"
     static let drawerIntent = "open-drawer"
+    static let projectIntent = "project"
 
     /// The list's route for the `list` view; nil for Today's own `today` view.
     let route: String?
@@ -41,6 +42,8 @@ final class ListSurface: ObservableObject {
     /// Sections a drag reordered, in their new order, until a view after the web app's answer.
     @Published private(set) var order: [String: [String]] = [:]
     private var orderAnswered = false
+    /// The ticked rows while the list selects on the native screen (native-list-select); nil: it does not.
+    @Published private(set) var ticked: Set<String>?
 
     /// Called when the view arrives or the web app refuses it, so the frame can show or hide the screen.
     var changed: () -> Void = {}
@@ -54,6 +57,9 @@ final class ListSurface: ObservableObject {
     @Published var openRoute: String?
     /// Whether a task opened now takes the place of the one in the pane (`navigate` `replace`).
     var replacing: () -> Bool = { false }
+    /// A task row's quick sheet (native-task-sheet D3): true when the frame opened it, so the
+    /// row's page does not open too; nil or false on a tablet and with a web app without it.
+    var sheetWanted: ((ShellRowView) -> Bool)?
 
     let overlay: ListOverlay
     private var channel: SurfaceChannel?
@@ -129,6 +135,16 @@ final class ListSurface: ObservableObject {
             order = [:]
             orderAnswered = false
         }
+        // The selection keeps the rows still listed; a view without it (a web app before it) ends it.
+        if let t = ticked {
+            if v.select == nil || v.locked {
+                ticked = nil
+            } else {
+                var listed = Set<String>()
+                for s in v.sections { for r in s.rows { listed.insert(r.id) } }
+                ticked = t.intersection(listed)
+            }
+        }
         view = v
         revision += 1
         changed()
@@ -148,15 +164,90 @@ final class ListSurface: ObservableObject {
         return ListModel.items(view, opened: opened, closed: closed, order: order, rowFolds: rowFolds) { [overlay] id, s in overlay.hides(id, section: s) }
     }
 
-    /// Sends `action`'s intent; `section` is where its row stands, for the overlay.
-    func act(_ action: ShellRowAction, section: String? = nil) { send(action.task, section: section) }
+    /// Sends `action`'s intent; `section` is where its row stands, for the overlay. The menu's
+    /// Select selects on the native screen when the view carries the selection (native-list-select).
+    func act(_ action: ShellRowAction, section: String? = nil) {
+        if action.id == Self.selectAction, section == nil, view?.select != nil {
+            select(true)
+            return
+        }
+        send(action.task, section: section)
+    }
+
+    static let selectAction = "select"
+
+    // MARK: - Selection on the native screen (native-list-select)
+
+    /// Whether the list selects now.
+    var selecting: Bool { ticked != nil }
+
+    /// Starts (true) or ends (false) the selection, with nothing ticked.
+    func select(_ on: Bool) {
+        ticked = on ? [] : nil
+        revision += 1
+    }
+
+    /// Ticks the row `id`, or unticks it.
+    func tick(_ id: String) {
+        guard var t = ticked else { return }
+        if t.contains(id) { t.remove(id) } else { t.insert(id) }
+        ticked = t
+    }
+
+    /// The ticked rows in the order the list shows them.
+    var tickedIds: [String] { ListModel.tickedInOrder(items, ticked ?? [], view: view) }
+
+    /// The header's words for the ticked rows ("3 selected").
+    var selectTitle: String {
+        (view?.select?.title ?? "").replacingOccurrences(of: "{count}", with: String(ticked?.count ?? 0))
+    }
+
+    /// A button of the selection's bar: its intent with the ticked rows. Complete and Delete take
+    /// the rows out at once, and the selection ends after any of them.
+    func actOnTicked(_ action: ShellRowAction) {
+        let ids = tickedIds
+        guard !ids.isEmpty else { return }
+        var task = action.task
+        task.ids = ids
+        var at: [String: String] = [:]
+        for x in items { if case .row(let r, let s, _, _, _, _) = x, at[r.id] == nil { at[r.id] = s } }
+        send(task, places: ids.compactMap { id in at[id].map { (id, $0) } })
+        select(false)
+    }
+
+    /// Ticked rows dragged together landed (native-list-select): they show there at once, and the
+    /// `reorder` intent names them all, their section and the unticked rows around them.
+    func gather(_ g: Gathered, ticked ids: [String]) {
+        guard let ch = channel, g.above != nil || g.below != nil || !ids.isEmpty else { return }
+        let task = ShellTaskIntent(action: "reorder", ids: ids, section: g.section, route: route, before: g.above, after: g.below)
+        guard let args = try? ContractRaw(encoding: task) else { return }
+        order[g.section] = g.ids
+        orderAnswered = false
+        revision += 1
+        ch.intent(Self.task, args: args) { [weak self] a in
+            guard let self else { return }
+            if case .failed = a {
+                self.order[g.section] = nil
+                self.revision += 1
+            } else {
+                self.orderAnswered = true
+                self.answered("g", a)
+            }
+        }
+    }
 
     func send(_ task: ShellTaskIntent, section: String? = nil) {
+        send(task, places: section.map { s in task.ids.map { ($0, s) } } ?? [])
+    }
+
+    /// Sends `task`; `places` are its rows and the sections they stand in, which they leave at once
+    /// when the intent takes them out (the overlay).
+    private func send(_ task: ShellTaskIntent, places: [(String, String)]) {
         guard let ch = channel, let args = try? ContractRaw(encoding: task) else { return }
         serial += 1
         let token = "i\(serial)"
-        if let section, ListModel.leaves(task) {
-            overlay.hide(task.ids, section: section, token: token)
+        if !places.isEmpty, ListModel.leaves(task) {
+            for (id, section) in places { overlay.hide([id], section: section, token: token) }
             revision += 1
         }
         ch.intent(Self.task, args: args) { [weak self] a in self?.answered(token, a) }
@@ -198,6 +289,20 @@ final class ListSurface: ObservableObject {
         }
     }
 
+    /// A change from the native Projects tab (native-projects D2): New project, a card's hold menu,
+    /// the header's menu. The answer's route (a new project) opens; its message shows as the toast.
+    func project(_ p: ShellProjectIntent) {
+        guard let ch = channel, let args = try? ContractRaw(encoding: p) else { return }
+        ch.intent(Self.projectIntent, args: args) { [weak self] a in
+            guard let self, case .data(let d) = a, let r = try? d?.decode(ShellIntentResult.self) else { return }
+            if let route = r.route { self.open(route) }
+            if let message = r.message, !message.isEmpty {
+                self.serial += 1
+                self.toast = ListToast(message: message, undo: r.undo, serial: self.serial)
+            }
+        }
+    }
+
     /// The toast's Undo: the answer's token back to the web app.
     func undo(_ t: ListToast) {
         if let ch = channel, let token = t.undo { Undo.send(ch, token: token) }
@@ -216,6 +321,18 @@ final class ListSurface: ObservableObject {
         leaving()
         guard let args = try? ContractRaw(encoding: ShellNavigate(route: route, replace: replacing() ? true : nil)) else { return }
         channel?.intent(Self.navigate, args: args) { _ in }
+    }
+
+    /// A tap on a task row: its quick sheet on a phone, else its page.
+    func openRow(_ r: ShellRowView) {
+        if quickSheet(r) { return }
+        open(r.route)
+    }
+
+    /// Opens row `r`'s quick sheet if the frame has one for it now.
+    func quickSheet(_ r: ShellRowView) -> Bool {
+        guard r.route.hasPrefix("/task/"), let wanted = sheetWanted else { return false }
+        return wanted(r)
     }
 
     /// The header's menu button: the web app opens its menu of places, as the frame's edge swipe does.

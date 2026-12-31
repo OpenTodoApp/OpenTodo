@@ -26,6 +26,7 @@ import { createSampleTasks } from '../lib/sampleTasks'
 import { closeStartGuide, openStartGuide } from '../lib/startGuide'
 import { setCurrentUserId } from '../lib/sharing'
 import { logTime } from '../lib/timeEntries'
+import { setListDisplay } from '../lib/listDisplay'
 import { createProject, createTask, setTaskCompleted, updateProject, updateTask } from '../lib/ops'
 import { createSection } from '../lib/sections'
 import type { CalendarEvent, CalendarSubscription, RoutineInboxRun, User } from '../lib/types'
@@ -305,7 +306,7 @@ describe('a project in the phone list', () => {
     const s = await project()
     const r = await open({ view: 'project', id: s.work })
     await waitFor(() => rowIds().join() === [s.loose, s.planned].join(), 'the project\'s rows')
-    expect(headings()).toEqual(['No section', 'Backlog', 'Shipped'])
+    expect(headings()).toEqual(['No section', 'Backlog', 'Shipped', 'Completed'])
     expect(section(s.backlog).querySelector('[data-group-label]')!.textContent).toBe('Backlog')
     expect(section(s.backlog).querySelector('[data-group-count] [aria-hidden]')!.textContent).toBe('1')
     expect(section(s.backlog).closest('section')!.querySelector(`[data-phone-row="${s.planned}"]`)).not.toBeNull()
@@ -317,6 +318,7 @@ describe('a project in the phone list', () => {
 
   it('a section with only completed tasks says "n completed" with Show, and the list ends with the hidden note and Add section', async () => {
     const s = await project()
+    await setListDisplay({ kind: 'project', id: s.work }, { showCompleted: false })
     const r = await open({ view: 'project', id: s.work })
     await waitFor(() => !!section(s.shipped)?.querySelector('[data-reveal-completed]'), 'the Shipped section')
     expect(section(s.shipped).querySelector('[data-group-note]')!.textContent).toBe('1 completedShow')
@@ -655,7 +657,7 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
     navigate({ view: 'place', id: place })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => list()?.getAttribute('data-phone-list') === 'place' && rowIds().length > 0, 'the phone list')
-    expect(await menuOf(() => inList('[data-phone-header]'))).toEqual(MENU)
+    expect(await menuOf(() => inList('[data-phone-header]'))).toEqual(['Display options', ...MENU])
     expect(controls(inList('[data-phone-header]')!)).toEqual(BAR)
     await r.unmount()
   })

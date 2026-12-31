@@ -9,7 +9,7 @@ import (
 )
 
 // checkEnergy normalises the energy of a task body (OpenSpec change
-// task-energy, design D7): "deep", "medium" and "low" are kept, null and ""
+// task-energy, design D7): "deep", "medium", "low" and "minimal" are kept, null and ""
 // clear it (stored as ""), and anything else is refused with the message the
 // caller answers as 400 invalid_energy.
 func checkEnergy(body map[string]json.RawMessage) string {
@@ -23,7 +23,7 @@ func checkEnergy(body map[string]json.RawMessage) string {
 	}
 	var e string
 	if json.Unmarshal(raw, &e) != nil || (e != "" && !slices.Contains(opsync.EnergyLevels, e)) {
-		return `task.energy: must be "deep", "medium", "low", or null or "" for none`
+		return `task.energy: must be "deep", "medium", "low", "minimal", or null or "" for none`
 	}
 	return ""
 }

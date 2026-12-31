@@ -103,13 +103,14 @@ export default function HabitsScreen({ id, partner }: { id?: string; partner?: s
       <GoalTrackerStrip today={today} scope="habits" />
       <InvitationsSection views={views} />
       {!board && <TogetherSection views={views} together={together} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} />}
-      {board ? groups.length > 0 && <HabitBoard groups={groups} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} /> : groups.map(({ g, items }) => (
+      {board ? groups.length > 0 && <HabitBoard groups={groups} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} move={model.move} /> : groups.map(({ g, items }) => (
         <section key={g} aria-label={GROUP_TITLE[g]()} data-habit-group={g}>
           <ListGroupHeader title={GROUP_TITLE[g]()} />
           <ul className="space-y-0.5">
             {items.map((x) => {
               const rows = model.rowsOf(x)
-              return <HabitRow key={x.id} series={x} rows={rows} stats={habitStats(x, rows, today, opts)} hue={hue(x)} today={today} opts={opts} />
+              return <HabitRow key={x.id} series={x} rows={rows} stats={habitStats(x, rows, today, opts)} hue={hue(x)} today={today} opts={opts}
+                place={{ part: items.map((y) => y.id), move: model.move }} />
             })}
           </ul>
         </section>
@@ -127,6 +128,7 @@ export default function HabitsScreen({ id, partner }: { id?: string; partner?: s
 /** Graduated habits, folded, with how long each was kept and Resume (habits-home D7); shared with the phone screen. */
 export function GraduatedGroup({ habits, rowsOf, hue }: { habits: readonly Task[]; rowsOf: (t: Task) => readonly Task[]; hue: (t: Task) => HueName }) {
   const [graduatedOpen, setGraduatedOpen] = useState(false)
+  const today = useToday()
   const model = { graduated: habits, rowsOf }
   return (
     <>
@@ -141,7 +143,7 @@ export function GraduatedGroup({ habits, rowsOf, hue }: { habits: readonly Task[
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-hue-soft ring-1 ring-hue-solid" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body text-default">{x.title || t('Untitled')}</span>
-                    <span className="block text-meta text-muted" data-kept-for>{t('{n, plural, one {Kept for # day} other {Kept for # days}}', { n: keptDays(x, model.rowsOf(x)) })}</span>
+                    <span className="block text-meta text-muted" data-kept-for>{t('{n, plural, one {Kept for # day} other {Kept for # days}}', { n: keptDays(x, model.rowsOf(x), undefined, today) })}</span>
                   </span>
                   <Button size="sm" variant="ghost" onClick={() => act(resume(x.id).then((r) => { if (r?.entry) showUndoToast(r.label, r.entry.id) }))} data-resume>{t('Resume')}</Button>
                 </li>

@@ -13,6 +13,8 @@ export interface DateContext {
   now?: string
   vocabs: readonly Vocabulary[]
   dayMonthOrder: DayMonthOrder
+  /** The token right after a date phrase, where a dotted time ("today 17.00") needs no "at" word (#3870); -1 or absent elsewhere. */
+  dottedAt?: number
   /** First day of the week, 0 = Sunday … 6 = Saturday (date-time-preferences D5); Monday when absent. */
   weekStart?: number
   /**
@@ -251,10 +253,17 @@ export function countAt(tokens: readonly Token[], i: number, v: Vocabulary): { n
   const t = tokens[i]
   if (!t || t.quoted) return null
   if (/^\d{1,3}$/.test(t.norm)) return { n: 1, count: Number(t.norm) }
+  const spoken = v.countWords && lookupAt(tokens, i, v.countWords, `${v.code}:count`)
+  if (spoken && spoken.value > 0) return { n: spoken.n, count: spoken.value }
   const one = phraseAt(tokens, i, v.oneWords, `${v.code}:one`)
   if (one) return { n: one, count: 1 }
   for (const [word, count] of Object.entries(v.countWords)) if (normalize(word) === t.norm) return { n: 1, count }
   return null
+}
+
+/** Some languages omit the numeral one after a relative-date prefix. */
+function relativeCountAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number; count: number } | null {
+  return countAt(tokens, i, v) ?? (v.implicitOneUnits && phraseAt(tokens, i, v.implicitOneUnits, `${v.code}:implicitOne`) ? { n: 0, count: 1 } : null)
 }
 
 type Unit = 'hour' | 'day' | 'week' | 'month'
@@ -274,7 +283,7 @@ function unitAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number
  * Ties go to the earlier vocabulary (the user's preferred language).
  */
 /** Tokens at `i` consumed by the longest phrase of a vocabulary word list in any active language, or 0. */
-export function wordsAt(tokens: readonly Token[], i: number, ctx: DateContext, field: 'somedayWords' | 'eveningWords' | 'morningWords' | 'afternoonWords'): number {
+export function wordsAt(tokens: readonly Token[], i: number, ctx: DateContext, field: 'somedayWords' | 'eveningWords' | 'nowWords' | 'projectWords' | 'labelWords' | 'morningWords' | 'afternoonWords'): number {
   if (!tokens[i] || tokens[i].quoted) return 0
   let best = 0
   for (const v of ctx.vocabs) best = Math.max(best, phraseAt(tokens, i, v[field], `${v.code}:${field}`))
@@ -526,7 +535,7 @@ function nextPeriodAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: D
 function inPeriodAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: DateContext): { date: string; n: number } | null {
   const inN = phraseAt(tokens, j, v.inWords, `${v.code}:in`)
   if (!inN) return null
-  const count = countAt(tokens, j + inN, v)
+  const count = relativeCountAt(tokens, j + inN, v)
   if (!count) return null
   const unit = unitAt(tokens, j + inN + count.n, v)
   if (!unit || unit.unit === 'hour') return null
@@ -651,7 +660,7 @@ export function matchTimeAt(tokens: readonly Token[], i: number, ctx: DateContex
     const j = i + at
     const named = lookupAt(tokens, j, v.timeWords, `${v.code}:tw`)
     if (named) consider({ time: named.value, from: i, to: j + named.n })
-    const c = clockAt(tokens, j, v, { afterAt: at > 0, hourSuffix: anyHourSuffix })
+    const c = clockAt(tokens, j, v, { afterAt: at > 0, hourSuffix: anyHourSuffix, dotted: j === ctx.dottedAt })
     if (c) consider({ time: c.time, from: i, to: j + c.n })
     const r = rangeAt(tokens, j, at > 0)
     if (r) consider({ time: r.time, minutes: r.minutes, from: i, to: j + r.n })
@@ -710,7 +719,7 @@ function inTimeAt(tokens: readonly Token[], i: number, v: Vocabulary, ctx: DateC
   if (!ctx.now) return null
   const inN = phraseAt(tokens, i, v.inWords, `${v.code}:in`)
   if (!inN) return null
-  const count = countAt(tokens, i + inN, v)
+  const count = relativeCountAt(tokens, i + inN, v)
   if (!count) return null
   const k = i + inN + count.n
   const unit = unitAt(tokens, k, v)
@@ -734,6 +743,7 @@ const HDOTM_RE = /^(\d{1,2})\.(\d{2})$/
 const H12_RE = /^(\d{1,2})(am|pm|a\.m\.|p\.m\.)$/
 const HH_RE = /^(\d{1,2})h(\d{2})?$/
 const H_RE = /^(\d{1,2})$/
+const MIN_RE = /^[0-5]\d$/
 
 function meridiem(tokens: readonly Token[], k: number, v: Vocabulary): { n: number; pm: boolean } | null {
   const pm = phraseAt(tokens, k, v.pm, `${v.code}:pm`)
@@ -766,11 +776,24 @@ function to24(h: number, pm: boolean): number {
   return pm ? h + 12 : h
 }
 
-function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterAt: boolean; hourSuffix: boolean }): { time: string; n: number } | null {
+/**
+ * "14 h 30" or "14 h" after an "at" word: "14h30" written with spaces, as French
+ * typography has it. Without the "at" word it may be a duration ("Courir 1 h 30").
+ */
+function spacedHourAt(tokens: readonly Token[], j: number): { time: string; n: number } | null {
+  const [hour, suffix, min] = [tokens[j], tokens[j + 1], tokens[j + 2]]
+  if (!suffix || suffix.quoted || suffix.norm !== 'h' || !H_RE.test(hour.norm) || Number(hour.norm) > 23) return null
+  const minutes = !!min && !min.quoted && MIN_RE.test(min.norm)
+  return { time: clock(Number(hour.norm), minutes ? Number(min.norm) : 0), n: minutes ? 3 : 2 }
+}
+
+function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterAt: boolean; hourSuffix: boolean; dotted?: boolean }): { time: string; n: number } | null {
   const t = tokens[j]
   if (!t || t.quoted) return null
   const half = halfAt(tokens, j, v, o.afterAt)
   if (half) return half
+  const spaced = o.afterAt ? spacedHourAt(tokens, j) : null
+  if (spaced) return spaced
   const s = t.norm
   let m: RegExpExecArray | null
   const hourWord = (k: number) => phraseAt(tokens, k, v.hourWords, `${v.code}:hw`)
@@ -790,7 +813,9 @@ function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterA
     const h = Number(m[1])
     const min = Number(m[2])
     const hw = hourWord(j + 1)
-    if ((!o.afterAt && !hw) || h > 23 || min > 59) return null
+    if ((!o.afterAt && !o.dotted && !hw) || h > 23 || min > 59) return null
+    const suffix = v.dottedClockMeridiem && meridiem(tokens, j + 1 + hw, v)
+    if (suffix && h >= 1 && h <= 12) return { time: clock(to24(h, suffix.pm), min), n: 1 + hw + suffix.n }
     return { time: clock(h, min), n: 1 + hw }
   }
   if ((m = H12_RE.exec(s))) {

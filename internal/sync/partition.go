@@ -27,6 +27,29 @@ type Partition struct {
 	Known    map[string]bool
 	Projects map[string]PartitionProject
 	Tasks    map[string]PartitionTask
+	// Notes places the comments on a note's passages (agent-note-comments):
+	// a note follows its project, else its own workspace. Filled by the
+	// server's reach only; nil elsewhere.
+	Notes map[string]PartitionNote
+}
+
+// PartitionNote is what the partition needs of a standalone note.
+type PartitionNote struct {
+	WorkspaceID string
+	ProjectID   string
+}
+
+// Note returns the workspace of a standalone note, "" for a note the
+// partition does not hold, so what is on it is in no reach.
+func (p *Partition) Note(id string) string {
+	n, ok := p.Notes[id]
+	if !ok {
+		return ""
+	}
+	if n.ProjectID != "" {
+		return p.Project(n.ProjectID)
+	}
+	return p.known(n.WorkspaceID)
 }
 
 // maxDepth bounds parent chains so a cycle cannot loop.

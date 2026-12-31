@@ -78,6 +78,8 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   await sleep(BACKGROUND_SETTLE_MS)
   // A new endpoint from the UnifiedPush app is subscribed before the run ends (shell-push D6).
   if (has('push')) await Promise.race([import('./shellPush').then((m) => m.syncShellPush()).catch(() => undefined), sleep(BACKGROUND_PUSH_MS)])
+  // How far the schedule handed over in this run reaches is told before it ends (ios-push-relay D8).
+  if (has('apple-push')) await Promise.race([import('./applePush').then((m) => m.syncApplePush()).catch(() => undefined), sleep(BACKGROUND_PUSH_MS)])
   // A reply that is not in `added` comes back as a notification (android-quick-add-notification D4).
   // An action not applied by now (it failed, or is still waiting) is `failed`: the shell runs it
   // again, so one still waiting stops rather than write as well (#2183).

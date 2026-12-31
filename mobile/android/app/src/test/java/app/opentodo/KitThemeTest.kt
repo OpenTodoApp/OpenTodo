@@ -72,6 +72,24 @@ class KitThemeTest {
         assertEquals(4.0, t.radius.card, 0.0)
         assertEquals(ShellDensity.COMPACT, t.density)
         assertEquals(ShellTypeface.SERIF, t.typeface)
+        assertEquals(1.5f, t.textScale!!, 0f)
+    }
+
+    @Test
+    fun withoutATextSizeTheSystemsFontScaleStays() {
+        val t = KitTheme(Memory())
+        assertNull(t.textScale)
+        t.receive(event("theme-default.json"))
+        assertNull(t.textScale)
+    }
+
+    @Test
+    fun priorityCirclesAreFilledUnlessThePageSaysOutline() {
+        // #4109: the web app's default is filled; an older page sends nothing and gets the same.
+        val t = KitTheme(Memory())
+        assertTrue(t.priorityFilled)
+        t.receive(event("theme-default.json"))
+        assertTrue(t.priorityFilled)
     }
 
     @Test

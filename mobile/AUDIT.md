@@ -138,6 +138,79 @@ Then rate 1 to 5: "feels made for this device" and "easy to use", and say in one
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Baseline (before phase 2) | | | | | | | |
 
+## Tries left by shipped changes (2026-12-29)
+
+These changes shipped in a published release and were archived with their last try still open, so the list of open changes shows only work in progress. Each row is one sitting's step, most important first; tick it here with the device and the date. A try that finds a problem becomes an issue or a new change, not a reopened one. The changes' own rows in the sweep below were moved here.
+
+### iPhone (the TestFlight app)
+
+| # | Shipped change · task | What to do | Time | Result · device |
+| --- | --- | --- | --- | --- |
+| 1 | `widget-tick-now` 1.4 | Tick a task on the widget with the app closed; it shows completed on another device within a minute | 3 min | |
+| 2 | `ios-unreachable-server` 1.3, `ios-keep-page-offline` 1.3 | Server off (e.g. Tailscale off): relaunch, the cached Today within about 3 s, no black screen; pull to refresh ends within 3 s; open a task from a reminder or widget, Today stays | 10 min | |
+| 3 | `native-today-ios` 3.2 | Today: complete by swipe and by circle, Undo, schedule, the hold menu, reorder, Reschedule on Earlier, Select, pull to sync, a cold start, a locked account, VoiceOver, the largest text, a fling of 200 rows | 10 min | |
+| 4 | `native-lists-ios` 2.1, `native-chrome-ios` 2.1 | Inbox, Process, Upcoming's week, a project's folds, Display options and Board from the menu, a label; switching by tab and drawer; a cold start on a project | 10 min | |
+| 5 | `native-quick-add-ios` 2.1 | Quick add: same lines as the web sheet, offline add, Undo, each tool, a dismissed chip, three pasted lines, More options, VoiceOver, the largest text | 5 min | |
+| 6 | `native-list-move` 4.3, `native-list-reorder` 3.3, `native-row-menu` 2.3 | Move to another day, Morning to Evening, into another section; drag in Upcoming, Inbox, a project, a label (the web shows the same order); Move up, More actions → Labels | 10 min | |
+| 7 | `native-list-menus` 3.3, `native-row-details` 3.3 | More options in a project, a label, Inbox, Today, Upcoming; a section's Rename and Add a section; a Detailed project with notes, estimate and assignee; One line | 5 min | |
+| 8 | `app-intents-engine` 3.1 | Each Siri intent by voice and from Shortcuts, offline and locked | 10 min | |
+| 9 | `today-list-widget` 1.4, `calendar-widget-titles` 3.3 | The Today list widget and the calendar widget at each size, light and dark | 5 min | |
+| 10 | `focus-live-activity` 2.7 | A Pomodoro locked, Pause from the lock screen, the Dynamic Island, the stale "Session done", the app killed and reopened | 10 min | |
+| 11 | `ios-quick-look` 2.1 | Open an attached photo and a PDF; Save Image; the recovery key's save dialog | 3 min | |
+| 12 | `caret-after-marks` 2.1 | A word at the end of a note, double-tap, Bold, space and a word: the new word is plain | 2 min | |
+| 13 | `drag-edge-scroll` 1.4, `phone-board` 4.4 | Hold a task and a sidebar project and move them; hold a board card at the edge (app and Safari) | 5 min | |
+| 14 | `phone-one-date-sheet` 3.2 | The date sheet in the app | 2 min | |
+| 15 | `app-sso-system-browser` 2.3 | Sign-in with Google through the system browser, linking from Settings, an older server | 10 min, a server with Google sign-in | |
+| 16 | `duo-side-bar` 1.4 | iPhone Duo (simulator, iOS 27.1 or later): outer display, inner upright and sideways, split view | rented Mac | |
+| 16b | `duo-bar-in-system-strip` 1.4 | iPhone Duo, closed: Projects and Today; the tabs and Add stand under the time and battery, and the page reaches that column (with row 16) | rented Mac | |
+| 17 | `task-completion-sound` 3.2 (iOS half) | `make ios` on Xcode with the waveform test; the sound in Normal and Silent with music playing | rented Mac and phone | |
+
+### Android phone
+
+| # | Shipped change · task | What to do | Time | Result · device |
+| --- | --- | --- | --- | --- |
+| 1 | `android-reminders-on-time` 3.3 | Battery optimisation on: move a reminder on the computer; the phone follows before it rings | 10 min | |
+| 2 | `android-urgent-alarms` 1.7 | Urgent on (Play and GitHub builds) on Android 14+ and 12: the settings pages, the alarm locked, Done, Snooze, Dismiss, Do Not Disturb | 15 min, both phones | |
+| 3 | `notification-done-after-sync` 1.3, `notification-action-retry` 2.3 | Complete today's occurrence on the web while the phone is offline, reconnect, Done on the next notification; Done with the server unreachable, then once it is back | 15 min, laptop | |
+| 4 | `android-upcoming-calendar-widgets` 2.4, `android-project-widget` 2.3, `calendar-widget-titles` 2.4 | Both widgets: scroll, tick online and offline, a repeating task, day and month taps, light and dark, resize; two Project widgets, switch one from its title | 15 min | |
+| 5 | `android-quick-add-notification` 3.2 | The quick-add notification on Android 13+ and on 8 to 12 | 10 min, both phones | |
+| 6 | `android-reveal-on-paint` 3.1 | Cold start shows the page at its first frame, no blank screen | 2 min | |
+| 7 | `focus-live-activity` 3.5 | A session in the background, Pause from the notification, the session-end notification | 5 min | |
+| 8 | `app-sso-system-browser` 3.3 | Sign-in with Google in the browser tab, linking, closing the tab, the app killed while the tab is open | 10 min, a server with Google sign-in | |
+
+### Both phones
+
+| # | Shipped change · task | What to do | Time | Result · device |
+| --- | --- | --- | --- | --- |
+| 1 | `icon-quick-actions` 3.2 | Each app icon quick action from a running app and from a cold start; Change server's confirmation; the labels in German | 10 min | |
+| 2 | `first-copy-skeleton` 1.3 | Sign in on an empty device to a large account: loading rows, then the tasks, never an empty screen first | 5 min | |
+| 3 | `glow-and-widget-colours` 2.4 | A theme of one's own, light and dark: the top glow and the widgets in its colours | 5 min | |
+| 4 | `phone-timeline` 3.3 | A tap on a timeline bar opens the task, a bar's ends by finger, the grid under a held bar (apps and Safari) | 5 min | |
+| 5 | `formatting-row-pressed` 2.1, `phone-control-facts` 2.3 | Bold and Checklist show as pressed, the screen reader reads Bold as on; the six controls read with a finger | 5 min | |
+| 6 | `restore-phone-title-swipe` | A short swipe on a task's title, released: the keyboard opens | 1 min | |
+| 7 | `task-completion-sound` 3.2 (Android half) | The completion sound in Normal, Silent and Vibrate, with music playing | 3 min | |
+
+### Tablets
+
+| # | Shipped change · task | What to do | Result · device |
+| --- | --- | --- | --- |
+| 1 | `tablet-shells` 3.2 | iPad with a Magic Keyboard (shortcuts, overlay, pointer, split view, Stage Manager); an Android tablet or foldable | |
+
+### In the browser (a look, no device)
+
+| # | Shipped change · task | What to look at | Result |
+| --- | --- | --- | --- |
+| 1 | `all-workspaces` 5.3 | All workspaces: the switcher, Today, Week at 1280 and 390 px | |
+| 2 | `subtask-line-tokens` 2.1 | `a` on a task, type `Book hotel tomorrow p1 #Work`: two chips, `#Work` plain with its note | |
+| 3 | `latvian-quick-add` | Quick add in Latvian: a task is created, also offline and after reconnecting | |
+| 4 | `completed-in-place` 4.2, `detailed-row-notes` 3.2, `inbox-scheduled-held` 3.2, `share-sub-projects` 2.2, `number-column-totals` 2.1 | The shots each pull request should have carried: a project with completed tasks in place, a Detailed list with notes, a held Inbox row, a shared sub-project, the Columns layout's totals | |
+
+### Elsewhere
+
+| # | Shipped change · task | What to do | Result |
+| --- | --- | --- | --- |
+| 1 | `helm-httproute` 3.1 | A cluster with a Gateway API implementation: install with `httpRoute.enabled=true`, open OpenTodo through the Gateway and sign in | |
+
 ## Sweep 2026-12 (native-surfaces phase 0)
 
 Every open device run, owner review and on-phone check of the mobile changes, in one place, so one session with the phones closes them. Tick the task in its change when its row passes, and record the device here.
@@ -155,30 +228,13 @@ What you need: the iPhone with the OpenTodo app from TestFlight (rows marked *ap
 | `ios-shell` 9.5, 5.2 | Face ID unlock of an encrypted account; then re-enrol Face ID: the passphrase is asked | app, encrypted test account | 5 min | |
 | `ios-shell` 9.6 | Background refresh: add a task on the laptop, leave the phone locked for an hour, check the widget | app | 1 h (waiting) | |
 | `apple-shortcuts` 2.6, 3.4 | Siri "Add task" locked and offline, Action Button, "What's on today"; lock-screen widgets locked and unlocked; Control Center control (only if those groups are built) | app | 10 min | |
-| `focus-live-activity` 2.7 | A Pomodoro with the phone locked, Pause from the lock screen, Dynamic Island, the stale "Session done", the app killed and reopened | app | 10 min | |
-| `ios-quick-look` 2.1 | Open an attached photo and a PDF; Save Image; the recovery key's save dialog | app | 5 min | |
 | `ios-web-location` 3.2 | With location allowed: does WebKit show its own prompt on a sign-in page's empty frame? Record the answer | app | 5 min | |
-| `phone-one-date-sheet` 3.2 | The date sheet in the iOS app | app | 3 min | |
-| `drag-edge-scroll` 1.4, `phone-board` 4.4 | Hold a task and a sidebar project and move them; hold a board card at the edge; the list scrolls, the board turns one column at a time | app and Safari | 5 min | |
-| `icon-quick-actions` 3.2 (iPhone half) | Each icon quick action from a running app and from a cold start | app | 5 min | |
 | `native-kit` 6.1 (on a phone) | The gallery is in debug builds only: on a phone it needs a debug APK over adb, or Xcode for the iPhone. The kit first reaches a phone in `native-today-android`, whose device check (3.2) covers it | `native-today-android` 3.2 |
-| `ios-unreachable-server` 1.3 | Needs an Xcode build: run on the rented Mac day, or on the TestFlight build if it carries the change | rented Mac or app | 10 min | |
-| `app-sso-system-browser` 2.3 | Sign-in with Google through the system browser, linking from Settings, an older server | app, server with Google sign-in | 10 min | |
 
 ### Android
 
 | Change · task | What to do | Needs | Time | Result · device |
 | --- | --- | --- | --- | --- |
-| `android-project-widget` 2.3 | Two Project widgets, a project in each, switch one from its title, complete a task | phone | 5 min | |
-| `android-upcoming-calendar-widgets` 2.4 | Both widgets: scroll, tick online and offline, a repeating task, day and month taps with Calendar on and off, arrows, light and dark, resize | phone | 10 min | |
-| `android-urgent-alarms` 1.7 | Urgent on (Play and GitHub builds) on Android 14+ and on Android 12: the settings pages, the alarm locked, Done, Snooze, Dismiss | both phones | 15 min | |
-| `android-quick-add-notification` 3.2 | The quick-add notification on Android 13+ and on Android 8 to 12 | both phones | 10 min | |
-| `android-reveal-on-paint` 3.1 | Cold start shows the page at its first frame, no blank screen | phone | 3 min | |
-| `focus-live-activity` 3.5 | A session in the background, Pause from the notification, the session-end notification | phone | 5 min | |
-| `notification-action-retry` 2.3 | Server unreachable, Done on a repeating task's notification; once back, the occurrence completes once | phone | 10 min | |
-| `notification-done-after-sync` 1.3 | Complete today's occurrence on the web while the phone is offline, reconnect, Done on the next notification | phone, laptop | 10 min | |
-| `icon-quick-actions` 3.2 (Android half) | Each launcher shortcut from a running app and from a cold start | phone | 5 min | |
-| `app-sso-system-browser` 3.3 | Sign-in with Google through the browser tab, linking, closing the tab, the app killed while the tab is open | phone, server with Google sign-in | 10 min | |
 | `phone-ui-trial` 6.4 | Emulator API 34 and 37 with the switch: covered by the phone UI being the only UI since `phone-ui-only`; record as superseded if nothing differs | emulator or phone | 5 min | |
 
 ### `native-chrome-android` 3.2: the frame (OnePlus 6)
@@ -290,16 +346,8 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from 
 | --- | --- | --- | --- | --- |
 | `phone-ui-trial` 7.1 | Scroll Today, the task page transition both ways, a sheet with the keyboard open, system Back over a sheet | iPhone, Android | 10 min | |
 | `phone-lists` 7.4 | Every list: open, complete, Undo, swipe, hold menu, drag, select, add, the menu; no console error | iPhone, Android | 20 min | |
-| `phone-timeline` 3.3 | A tap on a bar, a bar's ends by finger, the grid under a held bar (apps and Safari) | iPhone, Android | 5 min | |
-| `phone-control-facts` 2.3 | The six controls read with a finger | either | 5 min | |
-| `formatting-row-pressed` 2.1 | Bold and Checklist show as pressed; the screen reader reads Bold as on | either | 5 min | |
-| `first-copy-skeleton` 1.3 | Sign in on a fresh device to a large account: loading rows, then the tasks, never an empty screen | either | 5 min | |
-| `task-completion-sound` 3.2 (device half) | The completion sound in Normal and Silent (iPhone), Normal, Silent and Vibrate (Android), with music playing | iPhone, Android | 5 min | |
-<<<<<<< HEAD
 | `upcoming-widget-options` 2.2 | The Upcoming widget with Start with Today on and off, Show repeating occurrences on and off (a projected date has no circle and opens its task), Upcoming ordered by title; a widget from the previous release ticking a projected date completes nothing | Android | 10 min | Not run: no device or emulator where the change was made; unit tests and the CI emulator only |
-=======
 | `android-client-certificates` 2.3 | Against a server behind mutual TLS with a `.p12` installed in Android's settings: first run opens the picker and connects; cancel, then Choose certificate; a refused certificate; reopen the app and a widget tick offline then online without a prompt; a download; Change server → Forget certificate asks again; removing the certificate in Android's settings asks again | Android, a proxy requiring client certificates | 20 min | Not run: no device or emulator where the change was made; unit tests and the CI build only |
->>>>>>> origin/main
 
 ### Owner reviews (on a phone, no checklist)
 
@@ -317,7 +365,5 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, release APK at `cc0071ec`, server from 
 | Change · task | Needs | Runs in |
 | --- | --- | --- |
 | `native-tablet-android` 2.3, 2.4, 2.5 (`q`), 3.1: the native sidebar, the task pane, resize and fold, the keyboard, quick add, TalkBack, 200% font. Shipped without them by the owner's choice (2026-12-12) | Pixel Tablet and Pixel Fold emulators, or an Android tablet | before `native-default` |
-| `tablet-shells` 3.2 | iPad with a keyboard, Android tablet or foldable | `tablet-shells` (phases 4 and 5): emulator and iPad simulator, recorded as such |
 | `notes-on-the-go` 1.1, 1.2: Voice note from the icon (running app and cold start), "New note" and "Record a voice note" through Siri, the labels in German | an Android phone and an iPhone | the owner's next device run |
-| `ios-unreachable-server` 1.3, `task-completion-sound` 3.2 (Xcode half) | a Mac with Xcode | the first rented Mac day (phase 5) |
 | `widget-ring-dial`: the iPhone Today widget at three sizes, the Lock Screen dial in its tinted look, the watch complication on a face, the Android ring header in light and dark | an iPhone, an Apple Watch, an Android phone or emulator | the owner's next TestFlight run |

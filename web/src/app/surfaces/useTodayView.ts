@@ -4,12 +4,13 @@
 import { useCallback, useMemo } from 'react'
 import { withoutLate } from '../../lib/briefing'
 import { useDeadlineDates } from '../../lib/deadlineDates'
+import { useFullTitles } from '../../lib/fullTitles'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { useFeature } from '../../lib/features'
-import { stripHabits } from '../habits/TodayStrip'
+import { stripHabits, useHabitOptions } from '../habits/TodayStrip'
 import { dayOrderRows, dayOrderSiblings, isTodayProjectGroup, type ListGroup } from '../../lib/listGroups'
 import { useMembershipMap, useReviewRow } from '../../lib/localData'
 import { dayClosed } from '../../lib/review'
@@ -27,6 +28,7 @@ import { useDayBriefing } from '../task-list/useListReady'
 import { useListModel } from '../task-list/useListModel'
 import { groupFold } from '../task-list/groupFold'
 import { useTodayLead } from '../task-list/useTodayLead'
+import { customSwipes, swipeSettings } from '../swipeSettings'
 import { useRowDetails } from './useRowDetails'
 import type { ShellListView } from '../../generated/bridge'
 import { todayView, type TodayEvent } from './todayView'
@@ -54,7 +56,9 @@ export interface LiveToday {
 export function useTodayView(now: number): LiveToday {
   const userId = useCurrentUserId() ?? undefined
   const deadlineDates = useDeadlineDates()
+  const fullTitles = useFullTitles()
   const m = useListModel(TODAY, userId)
+  const swipes = swipeSettings.use()
   const details = useRowDetails(m.display?.rowLayout, m.memberMap, userId)
   const briefing = useDayBriefing(TODAY)
   const collapsedGroups = useCollapsedGroups()
@@ -71,10 +75,11 @@ export function useTodayView(now: number): LiveToday {
   const byProject = m.display?.groupBy === 'project'
   const closed = dayClosed(review, today)
   // The same habits and count as the phone's Habits row (TodayHabitsRow).
+  const habitOpts = useHabitOptions()
   const habitsKept = useMemo(() => {
-    const kept = stripHabits(m.allTasks, today).filter((h) => taskOn(h.task, 'habits'))
+    const kept = stripHabits(m.allTasks, today, habitOpts).filter((h) => taskOn(h.task, 'habits'))
     return { done: kept.filter((h) => h.kept).length, total: kept.length }
-  }, [m.allTasks, today, taskOn])
+  }, [m.allTasks, today, habitOpts, taskOn])
   const agenda = useTodayAgenda(true, today, m.zone)
   const events = useMemo((): TodayEvent[] => (!agenda.toggle ? [] : [
     ...agenda.cal.allDay.map((e) => ({ id: e.id, title: e.summary || t('Busy'), when: t('All day') })),
@@ -85,7 +90,8 @@ export function useTodayView(now: number): LiveToday {
   const view = useMemo(() => (!ready && !locked ? null : todayView({
     title: t('Today'),
     subtitle: [lead.text, lead.tracked].filter(Boolean).join(' · '),
-    groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, details,
+    groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
+    memberships: m.memberMap, swipes: customSwipes(swipes) ? swipes : undefined,
     // With Nest subtasks on, a parent row carries its fold (native-lists-polish D2).
     folds: m.nested,
     collapsedGroups,
@@ -100,9 +106,10 @@ export function useTodayView(now: number): LiveToday {
     habits: m.todayHabits && habits,
     habitsKept,
     closeDay: reviewsOn,
+    select: has('list-select'),
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,
-  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, memberships, listed, late, now, briefing, habits, habitsKept, closed, review, reviewsOn, agenda.toggle, deadlineDates, details])
+  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, memberships, listed, late, now, briefing, habits, habitsKept, closed, review, reviewsOn, agenda.toggle, deadlineDates, fullTitles, details, swipes])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
   const { toggleCollapsed } = m
   const fold = useCallback((section: string, open: boolean): boolean => {

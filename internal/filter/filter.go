@@ -62,7 +62,7 @@ const (
 	tOrigin
 	// tWorkspace is `workspace: name` (OpenSpec change group-mentions, D6).
 	tWorkspace
-	// tEnergy is `energy: deep|medium|low` (OpenSpec change task-energy, D5).
+	// tEnergy is `energy: deep|medium|low|minimal` (OpenSpec change task-energy, D5).
 	tEnergy
 	// tSector is `sector: this week` or `sector: 2026-W44` (OpenSpec change time-sectors).
 	tSector
@@ -277,8 +277,8 @@ func needText(message string) func(string, int) (string, error) {
 // (OpenSpec change task-energy, design D5).
 func energyText(text string, pos int) (string, error) {
 	v := strings.ToLower(text)
-	if v != "deep" && v != "medium" && v != "low" {
-		return "", fail(pos, "Energy must be deep, medium or low at position %d", pos+1)
+	if v != "deep" && v != "medium" && v != "low" && v != "minimal" {
+		return "", fail(pos, "Energy must be deep, medium, low or minimal at position %d", pos+1)
 	}
 	return v, nil
 }
@@ -333,7 +333,7 @@ func prefixedTermOf(word string) (prefixedTerm, bool) {
 }
 
 var (
-	simpleKeywords = map[string]bool{"overdue": true, "today": true, "tomorrow": true, "completed": true, "open": true, "subtask": true, "someday": true, "deferred": true, "evening": true, "morning": true, "afternoon": true, "blocked": true, "unblocked": true, "available": true, "habit": true, "recurring": true, "origin": true, "energy": true, "notes": true, "sector": true, "carried": true, "assigned": true, "unassigned": true, "billable": true, "request": true}
+	simpleKeywords = map[string]bool{"overdue": true, "today": true, "tomorrow": true, "completed": true, "open": true, "subtask": true, "someday": true, "deferred": true, "evening": true, "morning": true, "afternoon": true, "blocked": true, "unblocked": true, "available": true, "habit": true, "recurring": true, "origin": true, "energy": true, "notes": true, "sector": true, "carried": true, "assigned": true, "unassigned": true, "billable": true, "request": true, "area": true}
 	noKeywords     = map[string]bool{"date": true, "project": true, "labels": true, "time": true, "deadline": true, "start": true, "origin": true, "energy": true, "notes": true, "sector": true, "section": true}
 	weekdays       = map[string]bool{"sunday": true, "monday": true, "tuesday": true, "wednesday": true, "thursday": true, "friday": true, "saturday": true}
 )

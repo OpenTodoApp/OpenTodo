@@ -242,21 +242,19 @@ const (
 // ProjectID and ProjectName are set by the feed route (activity-feed) only.
 type apiEvent struct {
 	activity.Event
-	ActorName   string `json:"actorName,omitempty"`
-	TaskTitle   string `json:"taskTitle,omitempty"`
-	ProjectID   string `json:"projectId,omitempty"`
-	ProjectName string `json:"projectName,omitempty"`
+	ActorName string `json:"actorName,omitempty"`
+	TaskTitle string `json:"taskTitle,omitempty"`
+	// TaskTitleThen is the task's title at the event's time (activity-title-then
+	// D1), left out when unknown; TaskTitle stays the current title.
+	TaskTitleThen string `json:"taskTitleThen,omitempty"`
+	ProjectID     string `json:"projectId,omitempty"`
+	ProjectName   string `json:"projectName,omitempty"`
 }
 
-func toActivityOps(ops []opsync.Op) []activity.Op {
-	in := make([]activity.Op, len(ops))
-	for i, o := range ops {
-		in[i] = activity.Op{ID: o.ID, Seq: o.Seq, Actor: o.Actor, Entity: o.Entity, EntityID: o.EntityID, Field: o.Field, Value: o.Value, TS: o.TS, Device: o.Device}
-	}
-	return in
-}
+func toActivityOps(ops []opsync.Op) []activity.Op { return opsync.ActivityInput(ops) }
 
-// labelEvents resolves actor names and task titles for one page of events.
+// labelEvents resolves actor names, task titles and each task's title at the
+// event's time (activity-title-then) for one page of events.
 func (s *Server) labelEvents(ctx context.Context, uid string, page []activity.Event) []apiEvent {
 	actors := make([]string, 0, len(page))
 	for _, e := range page {
@@ -264,6 +262,7 @@ func (s *Server) labelEvents(ctx context.Context, uid string, page []activity.Ev
 	}
 	names := s.sync.UserNames(ctx, actors)
 	titles := map[string]string{}
+	var readable []string // tasks the caller can read now, within the request's reach
 	public := s.publicLabeler(uid)
 	out := make([]apiEvent, len(page))
 	for i, e := range page {
@@ -278,10 +277,25 @@ func (s *Server) labelEvents(ctx context.Context, uid string, page []activity.Ev
 		if !seen {
 			if t, err := s.sync.Get(ctx, uid, "task", e.TaskID); err == nil && t != nil {
 				_ = json.Unmarshal(t["title"], &title)
+				readable = append(readable, e.TaskID)
 			}
 			titles[e.TaskID] = title
 		}
 		out[i].TaskTitle = title
+	}
+	// A failed read leaves the titles at the time out: the views fall back.
+	then, err := s.sync.TitleOps(ctx, uid, readable)
+	if err != nil {
+		return out
+	}
+	can := map[string]bool{}
+	for _, id := range readable {
+		can[id] = true
+	}
+	for i, e := range page {
+		if can[e.TaskID] {
+			out[i].TaskTitleThen = activity.TitleThen(e, then[e.TaskID])
+		}
 	}
 	return out
 }

@@ -5,10 +5,11 @@
 # exactly: the server and `ot` binaries, the browser extension zips, the agent and
 # MCP skill zips, the signed Android APK and AAB, the site bundle, the web
 # app's signed file list (signed-web-app) and the Linux packages of `ot`
-# (ot-package-managers: .deb, .rpm and .apk for amd64 and arm64), plus the API description
+# (ot-package-managers: .deb, .rpm and .apk for amd64 and arm64) and of the server
+# (server-packages: .deb and .rpm for amd64 and arm64), plus the API description
 # (openapi-description) from the checkout with the release's version. Anything
 # else an artifact holds (the web app's build chunks, reports, a debug APK) stays
-# out, and a release without all fourteen binaries or all six packages fails.
+# out, and a release without all fourteen binaries or all ten packages fails.
 # Usage: scripts/release/collect-assets.sh <artifacts-dir> <out-dir>
 set -eu
 artifacts=${1:?artifacts directory}
@@ -19,7 +20,7 @@ ver='v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?'
 # A package's version as its format writes it: 1.16.0-1 (.deb), 1.16.0-1 (.rpm), 1.16.0-r1 (.apk),
 # with a candidate's suffix in that format's own spelling (1.16.0~rc.1).
 pkgver='[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.~+-]*'
-allowed="^((opentodo|ot)-(linux|darwin)-(amd64|arm64)|(opentodo|ot)-freebsd-amd64|(opentodo|ot)-windows-(amd64|arm64)\.exe|opentodo-browser-extension-(chrome|firefox)\.zip|opentodo-(agent|mcp)-skill\.zip|opentodo-android-${ver}\.(apk|aab)|opentodo-site-bundle-${ver}\.tar\.gz|opentodo-web-manifest-${ver}\.json|opentodo-cli_${pkgver}_(amd64|arm64)\.deb|opentodo-cli-${pkgver}\.(x86_64|aarch64)\.rpm|opentodo-cli_${pkgver}_(x86_64|aarch64)\.apk)$"
+allowed="^((opentodo|ot)-(linux|darwin)-(amd64|arm64)|(opentodo|ot)-freebsd-amd64|(opentodo|ot)-windows-(amd64|arm64)\.exe|opentodo-browser-extension-(chrome|firefox)\.zip|opentodo-(agent|mcp)-skill\.zip|opentodo-android-${ver}\.(apk|aab)|opentodo-site-bundle-${ver}\.tar\.gz|opentodo-web-manifest-${ver}\.json|opentodo(-cli)?_${pkgver}_(amd64|arm64)\.deb|opentodo(-cli)?-${pkgver}\.(x86_64|aarch64)\.rpm|opentodo-cli_${pkgver}_(x86_64|aarch64)\.apk)$"
 
 # Release files sit at the top of their artifact, never deeper.
 for f in $(find "$artifacts" -mindepth 2 -maxdepth 2 -type f | sort); do
@@ -41,11 +42,14 @@ for b in opentodo ot; do
     fi
   done
 done
-for p in '_*_amd64.deb' '_*_arm64.deb' '-*.x86_64.rpm' '-*.aarch64.rpm' '_*_x86_64.apk' '_*_aarch64.apk'; do
+# The digit after opentodo- keeps opentodo-cli-… from standing in for the server's .rpm.
+for p in 'opentodo-cli_*_amd64.deb' 'opentodo-cli_*_arm64.deb' 'opentodo-cli-*.x86_64.rpm' 'opentodo-cli-*.aarch64.rpm' \
+  'opentodo-cli_*_x86_64.apk' 'opentodo-cli_*_aarch64.apk' \
+  'opentodo_*_amd64.deb' 'opentodo_*_arm64.deb' 'opentodo-[0-9]*.x86_64.rpm' 'opentodo-[0-9]*.aarch64.rpm'; do
   # shellcheck disable=SC2086 # the pattern is meant to expand
-  set -- "$out"/opentodo-cli$p
+  set -- "$out"/$p
   if [ ! -f "$1" ]; then
-    echo "missing Linux package opentodo-cli$p" >&2
+    echo "missing Linux package $p" >&2
     missing=1
   fi
 done

@@ -88,6 +88,18 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
             <option value="show">{t('Show')}</option>
           </select>
         </OptionRow>}
+        {value.showCompleted && value.completedInPlace !== undefined && (
+          <div className="py-1" data-display-completed-in-place>
+            <Switch checked={value.completedInPlace} onChange={(on) => onChange({ completedInPlace: on })} label={t('Keep completed tasks in place')} />
+          </div>
+        )}
+        {value.hideEmptySections !== undefined && <OptionRow label={t('Empty sections')}>
+          <select className="ui-input w-full py-1 text-meta" aria-label={t('Empty sections')} value={value.hideEmptySections ? 'hide' : 'show'} data-display-empty-sections
+            onChange={(e) => onChange({ hideEmptySections: e.target.value === 'hide' })}>
+            <option value="show">{t('Show')}</option>
+            <option value="hide">{t('Hide')}</option>
+          </select>
+        </OptionRow>}
         {alsoShow && <OptionRow label={t('Also show')}>
           <select className="ui-input w-full py-1 text-meta" aria-label={t('Also show')} value={alsoShow.value} data-display-also-show
             onChange={(e) => alsoShow.onChange(e.target.value)}>

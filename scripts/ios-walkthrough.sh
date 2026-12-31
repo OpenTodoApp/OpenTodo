@@ -57,11 +57,8 @@ seed() {
 }
 
 udid_of() {
-  # The first of the comma-separated names this runner has: the runner's images rename their iPhones.
-  echo "$1" | tr ',' '\n' | while read -r n; do
-    xcrun simctl list devices available -j | jq -r --arg n "$n" \
-      '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
-  done | head -1
+  xcrun simctl list devices available -j | jq -r --arg n "$1" \
+    '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
 }
 
 # The screenshots of one result bundle, named <label>-<step>.png.
@@ -71,10 +68,12 @@ export_shots() {
   jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "$dir/manifest.json" |
     while IFS="$(printf '\t')" read -r file name; do
       step=$(printf '%s' "$name" | sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//')
+      # Only the numbered steps: XCTest also attaches debug text, UI hierarchies and a screen
+      # recording, and one of those through sips failed and, with set -e, ended the loop.
+      case "$step" in [0-9][0-9]-*) ;; *) continue ;; esac
       case "$file" in
         *.png) cp "$dir/$file" "$out/screenshots/$1-$step.png" ;;
-        # Not every attachment is a picture (iOS 27 adds logs): skip what sips cannot read.
-        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null 2>&1 || echo "$1: skipped attachment $name" >> "$summary" ;;
+        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null || echo "$1-$step: not an image" >> "$summary" ;;
       esac
     done
 }
@@ -87,48 +86,43 @@ xcodebuild -version
 { echo "iPhone walkthrough $(date -u '+%Y-%m-%d %H:%M UTC'), $(git rev-parse --short HEAD)"
   echo "WKWebView console errors: not collected (the shell's bridge has no console channel)."; echo; } > "$summary"
 
-# label|simulator|appearance|text size
-for run in \
-  "iphone-se|iPhone SE (3rd generation),iPhone 17e|light|large" \
-  "iphone-16|iPhone 16,iPhone 17|light|large" \
-  "iphone-16-pro-max|iPhone 16 Pro Max,iPhone 18 Pro Max|light|large" \
-  "iphone-16-dark|iPhone 16,iPhone 17|dark|large" \
-  "iphone-16-dark-xxxl|iPhone 16,iPhone 17|dark|accessibility-extra-extra-extra-large" \
-  "ipad-pro-13|iPad Pro 13-inch (M4),iPad Pro 13-inch (M5)|light|large"; do
+# label|simulator|appearance|text size; WALKTHROUGH_RUNS (lines in the same form) replaces them
+# (scripts/cloud-mac/run.sh).
+runs=${WALKTHROUGH_RUNS:-"iphone-se|iPhone SE (3rd generation)|light|large
+iphone-16|iPhone 16|light|large
+iphone-16-pro-max|iPhone 16 Pro Max|light|large
+iphone-16-dark-xxxl|iPhone 16|dark|accessibility-extra-extra-extra-large
+ipad-pro-13|iPad Pro 13-inch (M4)|light|large"}
+printf '%s\n' "$runs" > "$work/runs"
+while IFS= read -r run <&3; do
+  [ -n "$run" ] || continue
   IFS='|' read -r label name appearance size <<EOF
 $run
 EOF
   udid=$(udid_of "$name")
   if [ -z "$udid" ]; then echo "== $label: no simulator named $name on this runner, skipped" | tee -a "$summary"; continue; fi
   echo "  $label: $name ($udid), $appearance, $size"
-  # Signing in on a fresh simulator sometimes times out (iOS 27): a run that stops at sign-in goes once more.
-  for attempt in 1 2; do
-    xcrun simctl shutdown "$udid" 2> /dev/null || true
-    xcrun simctl erase "$udid"
-    xcrun simctl boot "$udid"
-    xcrun simctl bootstatus "$udid" -b > /dev/null
-    xcrun simctl ui "$udid" appearance "$appearance"
-    xcrun simctl ui "$udid" content_size "$size"
-    xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-    start_server
-    seed
-    bundle=$work/$label-$attempt.xcresult
-    (cd mobile/ios && TEST_RUNNER_OPENTODO_WALKTHROUGH_URL=$base TEST_RUNNER_OPENTODO_WALKTHROUGH_EMAIL=$email \
-      TEST_RUNNER_OPENTODO_WALKTHROUGH_PASSWORD=$password \
-      xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
-      -destination "id=$udid" -only-testing:OpenTodoUITests/WalkthroughTests -resultBundlePath "$bundle" \
-      test-without-building) > "$out/logs/$label.log" 2>&1 || echo "  $label: xcodebuild exited non-zero (see logs/$label.log)"
-    export_shots "$label" "$bundle"
-    [ "$(ls "$out/screenshots" | grep -c "^$label-" || true)" -gt 4 ] && break
-    [ "$attempt" = 1 ] || break
-    echo "  $label: stopped at sign-in, once more"; echo "$label: stopped at sign-in, ran again" >> "$summary"
-    rm -f "$out/screenshots/$label-"*
-  done
+  xcrun simctl shutdown "$udid" 2> /dev/null || true
+  xcrun simctl erase "$udid"
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b > /dev/null
+  xcrun simctl ui "$udid" appearance "$appearance"
+  xcrun simctl ui "$udid" content_size "$size"
+  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+  start_server
+  seed
+  bundle=$work/$label.xcresult
+  (cd mobile/ios && TEST_RUNNER_OPENTODO_WALKTHROUGH_URL=$base TEST_RUNNER_OPENTODO_WALKTHROUGH_EMAIL=$email \
+    TEST_RUNNER_OPENTODO_WALKTHROUGH_PASSWORD=$password \
+    xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
+    -destination "id=$udid" -only-testing:OpenTodoUITests/WalkthroughTests -resultBundlePath "$bundle" \
+    test-without-building) > "$out/logs/$label.log" 2>&1 || echo "  $label: xcodebuild exited non-zero (see logs/$label.log)"
+  export_shots "$label" "$bundle"
   { echo "== $label ($name, $appearance, text $size): $(ls "$out/screenshots" | grep -c "^$label-" || true) screenshots"
     grep -h -o 'walkthrough \(note\|audit\): .*' "$out/logs/$label.log" | sort -u || echo "no audit issues or notes"
     grep -h -E 'error: |Test Case .* (passed|failed|skipped)' "$out/logs/$label.log" | head -20 || true
     echo; } >> "$summary"
   xcrun simctl shutdown "$udid" || true
-done
+done 3< "$work/runs"
 stop_server
 echo "  $(ls "$out/screenshots" | wc -l | tr -d ' ') screenshots in $out/screenshots, summary in $summary"

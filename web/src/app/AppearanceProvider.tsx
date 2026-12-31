@@ -7,10 +7,17 @@
 // The theme of each side (theme-engine D4 to D6): a side whose choice is a theme
 // other than OpenTodo's applies the device's cached result at once, then the lazily
 // loaded, freshly resolved one; under "system" the app follows the operating
-// system's switch between the two sides.
+// system's switch between the two sides. The current workspace's own look
+// (workspace-look) is laid over the row first, then this device's own colours
+// (own-colours-per-device D3).
 import { useEffect, type ReactNode } from 'react'
 import { applyAppearance, cachedCustom, deriveCustom, readAppearance, reapplyAppearance, setAppearanceThemes } from '../lib/appearance'
-import { useUserPrefsRow } from '../lib/localData'
+import { useUserPrefsRow, useWorkspaceStateLoaded } from '../lib/localData'
+import { useDeviceColours, withDeviceColours } from '../lib/deviceColours'
+import type { UserPrefs } from '../lib/types'
+import { withWorkspaceThemes, workspaceTitle } from '../lib/workspaceLook'
+import { setWorkspaceTabTitle } from './pageFocus'
+import { setPictureWorkspace } from '../lib/backgroundPicture'
 import { applyFullTitles, fullTitlesOn } from '../lib/fullTitles'
 import { readPriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { readThemeChoices, type SideChoice } from '../lib/theme/choice'
@@ -22,7 +29,21 @@ import { readThemeCache, type AppliedTheme, type ThemeCache } from '../lib/theme
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   // undefined while loading (keep what appearance.js applied); null when there is no row (the defaults).
-  const row = useUserPrefsRow()
+  const prefs = useUserPrefsRow()
+  // The current workspace's own themes (workspace-look D2) replace Appearance's
+  // choice of each side; All workspaces uses Appearance.
+  // Until the workspaces are read the row counts as loading, so the start keeps
+  // what appearance.js painted instead of flashing Appearance's themes.
+  const ws = useWorkspaceStateLoaded()
+  const lookWorkspace = !ws || ws.all ? '' : ws.current
+  const own = useDeviceColours()
+  const account = prefs && ws ? withWorkspaceThemes(prefs, lookWorkspace) : ws ? prefs : undefined
+  const row = account === undefined ? undefined : withDeviceColours<Partial<UserPrefs>>(account ?? {}, own)
+  // The workspace's picture (workspace-look D3), on this device.
+  useEffect(() => { if (ws) setPictureWorkspace(lookWorkspace) }, [ws, lookWorkspace])
+  // The workspace's tab title (workspace-look D4).
+  const tabTitle = prefs ? workspaceTitle(prefs, lookWorkspace) : ''
+  useEffect(() => { setWorkspaceTabTitle(tabTitle) }, [tabTitle])
   const a = row === undefined ? null : readAppearance(row)
   const mode = a?.mode
   const accent = a?.accent

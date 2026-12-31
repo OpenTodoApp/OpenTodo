@@ -135,7 +135,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Otwórz ekran przechwytywania",
+    "message": "Sprawdź w OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -185,12 +185,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Ekran przechwytywania",
-    "description": "The Capture screen mode."
+    "message": "Sprawdź w OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Zapisz otwiera ekran przechwytywania twojego serwera, gdzie sprawdzasz i zapisujesz zadanie. Rozszerzenie nie przechowuje tokenu i samo niczego nie wysyła.",
-    "description": "What the Capture screen mode does."
+    "message": "Zapisz otwiera OpenTodo na twoim serwerze, gdzie sprawdzasz i zapisujesz zadanie. Rozszerzenie nie przechowuje tokenu i samo niczego nie wysyła.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Szybkie zapisywanie",
@@ -268,6 +268,10 @@
     "message": "Najpierw zapisz adres serwera.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Najpierw wklej token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Tokeny są przesyłane tylko przez https. Użyj adresu https (albo localhost); ekran przechwytywania nadal działa.",
     "description": "A token for a plain http address."
@@ -275,5 +279,13 @@
   "tokenAccess": {
     "message": "Szybkie zapisywanie wymaga dostępu do adresu twojego serwera; przeglądarka go nie przyznała.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Podaj adres swojego serwera, aby zobaczyć tutaj swoje listy.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/OpenTodoApp/opentodo/internal/zoned"
 	"maps"
 	"net/http"
 	"strings"
@@ -61,6 +62,9 @@ func (s *Server) handlePushTest(w http.ResponseWriter, r *http.Request) {
 	sub, err := s.push.SubscriptionForDevice(r.Context(), uid, in.DeviceID)
 	if err != nil {
 		s.internal(w, err)
+		return
+	}
+	if sub == nil && s.testApple(w, r, uid, in.DeviceID) {
 		return
 	}
 	if sub == nil {
@@ -218,38 +222,125 @@ func (s *Server) reminderOpsForTask(ctx context.Context, uid, taskID string, pat
 }
 
 // reminderOpsForTaskAs is reminderOpsForTask with the ops' device chosen by the
-// caller (agent:<token-id> for AI assistant writes).
+// caller (agent:<token-id> for AI assistant writes). A subtask without the date
+// of its own counts from the nearest task above with it (OpenSpec change
+// subtask-reminders-follow-parent): a change to a task's date also moves the
+// reminders of the subtasks below it that have none, and a task moved under
+// another parent follows its new one, as the web client does.
 func (s *Server) reminderOpsForTaskAs(ctx context.Context, uid, taskID string, patch map[string]json.RawMessage, ts int64, device string) ([]opsync.Op, error) {
-	dueRaw, hasDue := patch["due"]
-	deadlineRaw, hasDeadline := patch["deadline"]
-	if !hasDue && !hasDeadline {
+	_, hasDue := patch["due"]
+	_, hasDeadline := patch["deadline"]
+	_, hasParent := patch["parent_id"]
+	if !hasDue && !hasDeadline && !hasParent {
 		return nil, nil
 	}
-	list, err := s.sync.List(ctx, uid, "reminder", false)
+	// Tasks are read as needed (performance-10k): the ancestors one by one, the
+	// subtasks by parent, each once; the task as this write leaves it (it may
+	// be one the write creates) overrides the stored row.
+	rows := map[string]*zoned.Dated{}
+	var readErr error
+	dated := func(t opsync.Entity) *zoned.Dated {
+		return &zoned.Dated{ParentID: idOf(t["parent_id"]), Due: t["due"], Deadline: t["deadline"]}
+	}
+	get := func(id string) (zoned.Dated, bool) {
+		if r, seen := rows[id]; seen {
+			if r == nil {
+				return zoned.Dated{}, false
+			}
+			return *r, true
+		}
+		t, err := s.sync.Get(ctx, uid, "task", id)
+		if err != nil && readErr == nil {
+			readErr = err
+		}
+		if t == nil || t.Deleted() {
+			rows[id] = nil
+			return zoned.Dated{}, false
+		}
+		rows[id] = dated(t)
+		return *rows[id], true
+	}
+	self, _ := get(taskID)
+	if v, ok := patch["due"]; ok {
+		self.Due = v
+	}
+	if v, ok := patch["deadline"]; ok {
+		self.Deadline = v
+	}
+	if v, ok := patch["parent_id"]; ok {
+		self.ParentID = idOf(v)
+	}
+	rows[taskID] = &self
+	children := func(id string) []string {
+		key, _ := json.Marshal(id)
+		list, err := s.sync.ListWhere(ctx, uid, "task", false, &opsync.Match{Field: "parent_id", Value: key})
+		if err != nil && readErr == nil {
+			readErr = err
+		}
+		var out []string
+		for _, t := range list {
+			cid := idOf(t["id"])
+			if cid == taskID {
+				continue // the written task keeps the parent its patch gives it
+			}
+			if _, seen := rows[cid]; !seen {
+				rows[cid] = dated(t)
+			}
+			out = append(out, cid)
+		}
+		return out
+	}
+	// followers[kind]: the task when its date of kind changed (or it moved while it
+	// has none), and below it each subtask without that date, down to one that has it.
+	followers := map[string]map[string]bool{"relative": {}, "deadline": {}}
+	var on []json.RawMessage
+	for kind, own := range map[string]bool{"relative": hasDue, "deadline": hasDeadline} {
+		if !own && !(hasParent && !zoned.HasOwnDate(self, kind)) {
+			continue
+		}
+		seen := followers[kind]
+		seen[taskID] = true
+		for queue := []string{taskID}; len(queue) > 0; {
+			id := queue[len(queue)-1]
+			queue = queue[:len(queue)-1]
+			for _, c := range children(id) {
+				if r := rows[c]; !seen[c] && r != nil && !zoned.HasOwnDate(*r, kind) {
+					seen[c] = true
+					queue = append(queue, c)
+				}
+			}
+		}
+	}
+	for _, m := range followers {
+		for id := range m {
+			key, _ := json.Marshal(id)
+			on = append(on, key)
+		}
+	}
+	if readErr != nil {
+		return nil, readErr
+	}
+	if len(on) == 0 {
+		return nil, nil
+	}
+	list, err := s.sync.ListWhere(ctx, uid, "reminder", false, &opsync.Match{Field: "task_id", Values: on})
 	if err != nil {
 		return nil, err
 	}
-	d := decodeDue(dueRaw)
 	var loc *time.Location
 	var ops []opsync.Op
 	for _, rem := range list {
-		if idOf(rem["task_id"]) != taskID {
-			continue
-		}
 		kind := idOf(rem["kind"])
-		if !(kind == "relative" && hasDue) && !(kind == "deadline" && hasDeadline) {
+		taskOf := idOf(rem["task_id"])
+		if (kind != "relative" && kind != "deadline") || !followers[kind][taskOf] {
 			continue
 		}
 		if loc == nil {
 			loc = s.tzLocation(ctx, uid)
 		}
 		id := idOf(rem["id"])
-		var fire json.RawMessage
-		if kind == "deadline" {
-			fire = deadlineFireAt(deadlineRaw, rem["offset_minutes"], loc)
-		} else {
-			fire = relativeFireAt(d, rem["offset_minutes"], loc)
-		}
+		source, found := zoned.ReminderSource(taskOf, kind, get)
+		fire := zoned.SourceFireAt(kind, source, found, rem["offset_minutes"], loc)
 		ops = append(ops, opsync.Op{ID: ids.New(), Entity: "reminder", EntityID: id, Field: "fire_at", Value: fire, TS: ts, Device: device})
 		if !opsync.SameJSON(fire, rem["fire_at"]) {
 			for _, f := range []string{"delivered_at", "dismissed_at"} {
@@ -258,6 +349,9 @@ func (s *Server) reminderOpsForTaskAs(ctx context.Context, uid, taskID string, p
 				}
 			}
 		}
+	}
+	if readErr != nil {
+		return nil, readErr
 	}
 	return ops, nil
 }
@@ -332,22 +426,22 @@ func (s *Server) completeReminderBody(ctx context.Context, uid string, body map[
 	_, fireSent := body["fire_at"]
 	kind := idOf(merged["kind"])
 	if (kind == "relative" || kind == "deadline") && !fireSent && (existing == nil || offsetSent || body["kind"] != nil) {
-		t, err := s.sync.Get(ctx, uid, "task", taskID)
-		if err != nil {
-			return "", err
-		}
-		switch {
-		case kind == "deadline" && t != nil:
-			body["fire_at"] = deadlineFireAt(t["deadline"], merged["offset_minutes"], s.tzLocation(ctx, uid))
-		case kind == "deadline":
-			body["fire_at"] = json.RawMessage("null")
-		default:
-			var d *due
-			if t != nil {
-				d = decodeDue(t["due"])
+		// From the task's own date, or the nearest task above with one (subtask-reminders-follow-parent).
+		var lookupErr error
+		source, found := zoned.ReminderSource(taskID, kind, func(id string) (zoned.Dated, bool) {
+			t, err := s.sync.Get(ctx, uid, "task", id)
+			if err != nil {
+				lookupErr = err
 			}
-			body["fire_at"] = relativeFireAt(d, merged["offset_minutes"], s.tzLocation(ctx, uid))
+			if t == nil || t.Deleted() {
+				return zoned.Dated{}, false
+			}
+			return zoned.Dated{ParentID: idOf(t["parent_id"]), Due: t["due"], Deadline: t["deadline"]}, true
+		})
+		if lookupErr != nil {
+			return "", lookupErr
 		}
+		body["fire_at"] = zoned.SourceFireAt(kind, source, found, merged["offset_minutes"], s.tzLocation(ctx, uid))
 	}
 	return "", nil
 }

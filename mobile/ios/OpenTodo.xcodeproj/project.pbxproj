@@ -10,6 +10,8 @@
 		941B5311BB7662957F8F99DB /* CaptureQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A142A1F2BFCF73F4B816C838 /* CaptureQueueTests.swift */; };
 		2D3D1E200556AA561101D17A /* AddWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4411802C77E2E199ED2D2B9 /* AddWidget.swift */; };
 		C69F380D3BB005FC12005DCA /* QuickAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */; };
+		2C01B59F69178E61BEF86018 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */; };
+		90F227E5CB3B6B104D7B71B2 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */; };
 		C0A9BC7FE2DACF4A4C01CD34 /* QuickAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */; };
 		D3B9545D78ADC207DD23FDB6 /* AddTaskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F22067E85F00BE6CC0473C47 /* AddTaskIntent.swift */; };
 		A773AC83C0A0897DC74E4589 /* CaptureQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9C70D5061FAC5286D136C1 /* CaptureQueue.swift */; };
@@ -101,6 +103,7 @@
 		A5E9C2025673691E5F0D2FE4 /* TodayParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97699F3B760A80AB1C9BAC76 /* TodayParts.swift */; };
 		A689BFF4FD61CAD0FAC02D8B /* Parts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169AD1C2390688141E0F475F /* Parts.swift */; };
 		A73354D3D7917379A7AC44CB /* WalkthroughTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2376CA5F973DEC509EC9CD59 /* WalkthroughTests.swift */; };
+		5A1E0C0FFEE0000000000B01 /* StoreShotsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E0C0FFEE0000000000F01 /* StoreShotsTests.swift */; };
 		A8594CE73E0FAEAF72FBA733 /* OpenTodoWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 839E8C719F0068DACF63F900 /* OpenTodoWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A870AC435AE33B874A54C955 /* ContractFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14615632D9057F8B6C113520 /* ContractFocus.swift */; };
 		AB7B3EE9C263DA5E77B7A6E9 /* TaskRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6019A5780F105DB4724DAE /* TaskRow.swift */; };
@@ -151,6 +154,17 @@
 		F8C5D307B15836BA66169E1A /* FocusLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07117355CF4BF8E85D733469 /* FocusLive.swift */; };
 		F9304913D27047D51F991C6C /* OpenTodoWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD7B10BFBCEEACA429B6C41 /* OpenTodoWatchApp.swift */; };
 		FE82561EF551D746BA34C723 /* QuickAddSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54171258681CF50F8C46A234 /* QuickAddSurfaceTests.swift */; };
+		625766CCF0B260A34707233E /* TaskSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */; };
+		BA1D70A1CE57E8C504DEACAD /* TaskSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC608D9FAA910835A288395B /* TaskSheetTests.swift */; };
+		095E958EB8E961BAC6F3F558 /* DueReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE63FAA03400561D942C7C27 /* DueReminders.swift */; };
+		29B1BB6D073F41FFFCA1ADF2 /* DueReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE63FAA03400561D942C7C27 /* DueReminders.swift */; };
+		ECC9BBD001B9B5A6931A0596 /* ApplePush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B87F4C75A5E58EA469C74F /* ApplePush.swift */; };
+		A65635BCBB1ABDEEA7280A10 /* ApplePushTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D4A480B4C197E861A20957 /* ApplePushTests.swift */; };
+		3399806D5265120BA20FCA92 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA110E11611FE4F1189C8A5 /* NotificationService.swift */; };
+		C34232A1C669F97B80FFAABD /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30808D5A379DF00A50741685 /* Store.swift */; };
+		8A017DAC618206DB164C032D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 22C4610D50FAF8C9A2F07252 /* Localizable.xcstrings */; };
+		9E6CDDDBBA668E6E6C7F2177 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 64114B6197BE6537DFC14396 /* PrivacyInfo.xcprivacy */; };
+		F88A271682AFCBDA58E524C3 /* OpenTodoNotify.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C688E49EEA06AEC351A2E81E /* OpenTodoNotify.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -196,6 +210,13 @@
 			remoteGlobalIDString = 28FFF891690EF0F8BE77EE6B;
 			remoteInfo = OpenTodo;
 		};
+		9D3F26D1BA5D89323E4D0CA6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 29511AAFB9964A16788035A3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FC66126864935D672750CCA8;
+			remoteInfo = OpenTodoNotify;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -207,6 +228,7 @@
 			files = (
 				4765AC84702C76D4DCAE3AA1 /* OpenTodoWidget.appex in Embed Foundation Extensions */,
 				F5191A0E8249CEE610DA9512 /* OpenTodoShare.appex in Embed Foundation Extensions */,
+				F88A271682AFCBDA58E524C3 /* OpenTodoNotify.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -239,6 +261,7 @@
 		A142A1F2BFCF73F4B816C838 /* CaptureQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureQueueTests.swift; sourceTree = "<group>"; };
 		C4411802C77E2E199ED2D2B9 /* AddWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWidget.swift; sourceTree = "<group>"; };
 		ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddIntent.swift; sourceTree = "<group>"; };
+		0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
 		F22067E85F00BE6CC0473C47 /* AddTaskIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTaskIntent.swift; sourceTree = "<group>"; };
 		4F9C70D5061FAC5286D136C1 /* CaptureQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureQueue.swift; sourceTree = "<group>"; };
 		B5A1258CF3FC8287E725D77B /* DayDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDial.swift; sourceTree = "<group>"; };
@@ -269,6 +292,7 @@
 		236F669606E33B748C369E7F /* ContractGeofences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContractGeofences.swift; sourceTree = "<group>"; };
 		236FB9D7C55210450E11DF2E /* KitThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitThemeTests.swift; sourceTree = "<group>"; };
 		2376CA5F973DEC509EC9CD59 /* WalkthroughTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkthroughTests.swift; sourceTree = "<group>"; };
+		5A1E0C0FFEE0000000000F01 /* StoreShotsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreShotsTests.swift; sourceTree = "<group>"; };
 		25F128970B1B6AC783EF2F53 /* TaskIntentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskIntentsTests.swift; sourceTree = "<group>"; };
 		294D0F8D14AE96F4C00B7AD8 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		2AA01546E9D89832E97D0CC8 /* ShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellView.swift; sourceTree = "<group>"; };
@@ -313,6 +337,7 @@
 		7DBFFA13DDE2752DC1E0D5A6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7E7E2197B6EEC884FFDC6015 /* FocusActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivity.swift; sourceTree = "<group>"; };
 		8307D2FDFC125FAAE4DB8984 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		D751AE4E4C4D5C9B83E22B00 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		839E8C719F0068DACF63F900 /* OpenTodoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTodoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8407A0F4AD2F032D414F19A2 /* Origin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Origin.swift; sourceTree = "<group>"; };
 		86F0AF4C0DCD4DA7E8506A42 /* SidebarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarScreen.swift; sourceTree = "<group>"; };
@@ -376,6 +401,16 @@
 		F44BDB908FFA6D9D6BFDEFF7 /* OpenTodo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodo.entitlements; sourceTree = "<group>"; };
 		F4D84ED69955E20CCCF10F45 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F85A10909FB7B3339F19E5DB /* StatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
+		B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSheet.swift; sourceTree = "<group>"; };
+		BC608D9FAA910835A288395B /* TaskSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSheetTests.swift; sourceTree = "<group>"; };
+		AEA110E11611FE4F1189C8A5 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		02A4C3861B510CA185A05107 /* OpenTodoNotify.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodoNotify.entitlements; sourceTree = "<group>"; };
+		D61F8742B965F6AF3EBB463D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		64114B6197BE6537DFC14396 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EE63FAA03400561D942C7C27 /* DueReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DueReminders.swift; sourceTree = "<group>"; };
+		14B87F4C75A5E58EA469C74F /* ApplePush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePush.swift; sourceTree = "<group>"; };
+		84D4A480B4C197E861A20957 /* ApplePushTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePushTests.swift; sourceTree = "<group>"; };
+		C688E49EEA06AEC351A2E81E /* OpenTodoNotify.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OpenTodoNotify.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -383,6 +418,7 @@
 			isa = PBXGroup;
 			children = (
 				B6BE98DF31BC6BB01D13DDE2 /* OpenTodo.app */,
+				C688E49EEA06AEC351A2E81E /* OpenTodoNotify.appex */,
 				6D58C5588CD05D765202A22F /* OpenTodoShare.appex */,
 				2F50EA7CC8549E6BF622EBD0 /* OpenTodoTests.xctest */,
 				1BC891710726BD12FF8B163B /* OpenTodoUITests.xctest */,
@@ -397,6 +433,7 @@
 			isa = PBXGroup;
 			children = (
 				C8E0B20322933077E18A7D51 /* FirstRunTests.swift */,
+				5A1E0C0FFEE0000000000F01 /* StoreShotsTests.swift */,
 				2376CA5F973DEC509EC9CD59 /* WalkthroughTests.swift */,
 			);
 			path = OpenTodoUITests;
@@ -420,6 +457,7 @@
 				69C11C49D8498F5347417429 /* Watch */,
 				22C4610D50FAF8C9A2F07252 /* Localizable.xcstrings */,
 				ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */,
+				0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -504,6 +542,7 @@
 				96DD4510CBE9BFE160B0EA9D /* ListModel.swift */,
 				57B107DD9B99CEDCFA24CABB /* ListScreen.swift */,
 				2CEAEFA30E7A2B489EC8A973 /* ListSurface.swift */,
+				B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */,
 				86F0AF4C0DCD4DA7E8506A42 /* SidebarScreen.swift */,
 				97699F3B760A80AB1C9BAC76 /* TodayParts.swift */,
 			);
@@ -559,6 +598,7 @@
 			isa = PBXGroup;
 			children = (
 				F9041DA2870BFC38D07B2544 /* OpenTodo */,
+				664F713A739D2529C7ED1BD2 /* OpenTodoNotify */,
 				3CA2DE52756AE0E1E0F6DEC9 /* OpenTodoShare */,
 				F2ED2068FA1E94E2C849ABE0 /* OpenTodoTests */,
 				3A5F813D845C028228AF1414 /* OpenTodoUITests */,
@@ -574,6 +614,7 @@
 			isa = PBXGroup;
 			children = (
 				C1250F290C2A6FCEAA808C65 /* AppShortcutsTests.swift */,
+				84D4A480B4C197E861A20957 /* ApplePushTests.swift */,
 				A142A1F2BFCF73F4B816C838 /* CaptureQueueTests.swift */,
 				B0810D32BE0C9E373FA710DD /* ChannelTests.swift */,
 				8C91B010FF87D6842A063F89 /* CheckTests.swift */,
@@ -585,6 +626,7 @@
 				236FB9D7C55210450E11DF2E /* KitThemeTests.swift */,
 				55ADCA306C2312AC40B41447 /* ListScreenTests.swift */,
 				C3BC71F0EDC8549C92872D49 /* ListSurfaceTests.swift */,
+				BC608D9FAA910835A288395B /* TaskSheetTests.swift */,
 				4930DD0B38E41C4712A16636 /* QuickAddSheetTests.swift */,
 				54171258681CF50F8C46A234 /* QuickAddSurfaceTests.swift */,
 				96393A759F2B87B27D9E7E0A /* ShellDataTests.swift */,
@@ -610,7 +652,9 @@
 				E0B10D8F4FDE1E7B13C51BFE /* AppLink.swift */,
 				750F4C1ECA56E888998D2B8C /* AppModel.swift */,
 				AE59FE9D67A19EF43F601DB1 /* AppShortcuts.swift */,
+				14B87F4C75A5E58EA469C74F /* ApplePush.swift */,
 				4F9C70D5061FAC5286D136C1 /* CaptureQueue.swift */,
+				EE63FAA03400561D942C7C27 /* DueReminders.swift */,
 				DBD2D9F3CA1F7C5D63C9F0FC /* Assets.xcassets */,
 				659E1258F5B9ECE88757F519 /* BackgroundRefresh.swift */,
 				C788B365C57DC492692D8E10 /* BiometricKeyStore.swift */,
@@ -658,6 +702,17 @@
 			path = Add;
 			sourceTree = "<group>";
 		};
+		664F713A739D2529C7ED1BD2 /* OpenTodoNotify */ = {
+			isa = PBXGroup;
+			children = (
+				D61F8742B965F6AF3EBB463D /* Info.plist */,
+				AEA110E11611FE4F1189C8A5 /* NotificationService.swift */,
+				02A4C3861B510CA185A05107 /* OpenTodoNotify.entitlements */,
+				64114B6197BE6537DFC14396 /* PrivacyInfo.xcprivacy */,
+			);
+			path = OpenTodoNotify;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -696,6 +751,7 @@
 			dependencies = (
 				BDAFC342B7348FDC1891C8A1 /* PBXTargetDependency */,
 				A76D666046C36E366F86ACD7 /* PBXTargetDependency */,
+				68D55EA7530EC3130677517B /* PBXTargetDependency */,
 				4F3B331D7635DFD2B3E691B6 /* PBXTargetDependency */,
 			);
 			name = OpenTodo;
@@ -795,6 +851,24 @@
 			productReference = 2F50EA7CC8549E6BF622EBD0 /* OpenTodoTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		FC66126864935D672750CCA8 /* OpenTodoNotify */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0420B29CFF5E1413EA03ECF0 /* Build configuration list for PBXNativeTarget "OpenTodoNotify" */;
+			buildPhases = (
+				2C3F86C5F578AF64B121B7CC /* Sources */,
+				F8688A5150AB2B7550C7FC6F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenTodoNotify;
+			packageProductDependencies = (
+			);
+			productName = OpenTodoNotify;
+			productReference = C688E49EEA06AEC351A2E81E /* OpenTodoNotify.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -814,6 +888,9 @@
 						ProvisioningStyle = Automatic;
 					};
 					444C005D8B98F8A1BC5EC21B = {
+						ProvisioningStyle = Automatic;
+					};
+					FC66126864935D672750CCA8 = {
 						ProvisioningStyle = Automatic;
 					};
 					4579BCD031BA9D0134CE902F = {
@@ -844,6 +921,7 @@
 				pt,
 				sv,
 				tr,
+				uk,
 				zh,
 			);
 			mainGroup = DD10E658F83B49123FC9514F;
@@ -856,6 +934,7 @@
 				28FFF891690EF0F8BE77EE6B /* OpenTodo */,
 				44263A0906623E1EAFA2A7F2 /* OpenTodoWidget */,
 				444C005D8B98F8A1BC5EC21B /* OpenTodoShare */,
+				FC66126864935D672750CCA8 /* OpenTodoNotify */,
 				1198CD3CE8C54144D195F6BE /* OpenTodoWatch */,
 				4579BCD031BA9D0134CE902F /* OpenTodoWatchWidget */,
 				F94EA393906031F66FDEC7D2 /* OpenTodoTests */,
@@ -912,6 +991,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F8688A5150AB2B7550C7FC6F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8A017DAC618206DB164C032D /* Localizable.xcstrings in Resources */,
+				9E6CDDDBBA668E6E6C7F2177 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -953,6 +1041,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				727ECE59A8C0B1E621FDCBB2 /* FirstRunTests.swift in Sources */,
+				5A1E0C0FFEE0000000000B01 /* StoreShotsTests.swift in Sources */,
 				A73354D3D7917379A7AC44CB /* WalkthroughTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -977,6 +1066,8 @@
 				90227290A98E893447F9F5B9 /* AppBoundDomains.swift in Sources */,
 				9513C75F8A86142FD4F82915 /* AppDelegate.swift in Sources */,
 				EDA352FEE424EB7843F5725E /* AppLink.swift in Sources */,
+				ECC9BBD001B9B5A6931A0596 /* ApplePush.swift in Sources */,
+				095E958EB8E961BAC6F3F558 /* DueReminders.swift in Sources */,
 				66ACE71599133FD6F72251D1 /* AppModel.swift in Sources */,
 				623846FF27E1B5991E50701F /* AppShortcuts.swift in Sources */,
 				5DCE2676117112DC39972C15 /* BackgroundRefresh.swift in Sources */,
@@ -1011,6 +1102,7 @@
 				33BD3AACBBAF6409DFE4A6F0 /* ListModel.swift in Sources */,
 				9D1EF08C719965283FD9CC80 /* ListScreen.swift in Sources */,
 				76C9E172C74ECC39DEA47F49 /* ListSurface.swift in Sources */,
+				625766CCF0B260A34707233E /* TaskSheet.swift in Sources */,
 				D9B763689DA9D093B7663736 /* NavStack.swift in Sources */,
 				A1D5DEAFEAAE605447031B36 /* Notifications.swift in Sources */,
 				12E06B7CA8F6B63FB7795774 /* OpenTodoApp.swift in Sources */,
@@ -1035,6 +1127,7 @@
 				85291CF8F390D05AA7F8B2F0 /* TaskEngine.swift in Sources */,
 				567EE59F7947B3CF0B077DCA /* TaskIntents.swift in Sources */,
 				C0A9BC7FE2DACF4A4C01CD34 /* QuickAddIntent.swift in Sources */,
+				2C01B59F69178E61BEF86018 /* WidgetIntents.swift in Sources */,
 				D3B9545D78ADC207DD23FDB6 /* AddTaskIntent.swift in Sources */,
 				A773AC83C0A0897DC74E4589 /* CaptureQueue.swift in Sources */,
 				AB7B3EE9C263DA5E77B7A6E9 /* TaskRow.swift in Sources */,
@@ -1074,6 +1167,7 @@
 				3FDFB7915FCF248E011B9902 /* TodayWidget.swift in Sources */,
 				2D3D1E200556AA561101D17A /* AddWidget.swift in Sources */,
 				C69F380D3BB005FC12005DCA /* QuickAddIntent.swift in Sources */,
+				90F227E5CB3B6B104D7B71B2 /* WidgetIntents.swift in Sources */,
 				754F1F0DA4E9CEC80D381AC0 /* WidgetPublication.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1093,11 +1187,13 @@
 				058841945514CA463D9F95BF /* KitThemeTests.swift in Sources */,
 				8B082B6CA52769BF0A3D3FF5 /* ListScreenTests.swift in Sources */,
 				F33B511E96AE1369505C6D18 /* ListSurfaceTests.swift in Sources */,
+				BA1D70A1CE57E8C504DEACAD /* TaskSheetTests.swift in Sources */,
 				9A0E731C877A9B87907E1341 /* QuickAddSheetTests.swift in Sources */,
 				FE82561EF551D746BA34C723 /* QuickAddSurfaceTests.swift in Sources */,
 				405EE73A8C49116F83C05E74 /* ShellDataTests.swift in Sources */,
 				D8775F2B3AE3CD58BD32000F /* ShellTests.swift in Sources */,
 				4DD15A72B31630BE4836C818 /* TaskIntentsTests.swift in Sources */,
+				A65635BCBB1ABDEEA7280A10 /* ApplePushTests.swift in Sources */,
 				941B5311BB7662957F8F99DB /* CaptureQueueTests.swift in Sources */,
 				009994E7F3209F0067BA8876 /* TaskRowTests.swift in Sources */,
 				6510D3B096899B0568295654 /* UndoTests.swift in Sources */,
@@ -1112,6 +1208,16 @@
 				2197838D4394A1E58BE91D17 /* DayDial.swift in Sources */,
 				15A9C43AD7650108803AF6B1 /* TodayComplication.swift in Sources */,
 				A596830D9A2FFC97ECC84469 /* WatchModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2C3F86C5F578AF64B121B7CC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				29B1BB6D073F41FFFCA1ADF2 /* DueReminders.swift in Sources */,
+				3399806D5265120BA20FCA92 /* NotificationService.swift in Sources */,
+				C34232A1C669F97B80FFAABD /* Store.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1148,6 +1254,11 @@
 			target = 44263A0906623E1EAFA2A7F2 /* OpenTodoWidget */;
 			targetProxy = 7F33DBAA36B33C3FDB6788E2 /* PBXContainerItemProxy */;
 		};
+		68D55EA7530EC3130677517B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FC66126864935D672750CCA8 /* OpenTodoNotify */;
+			targetProxy = 9D3F26D1BA5D89323E4D0CA6 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -1165,6 +1276,7 @@
 				177D0178714F6F5ECBBB106B /* pt */,
 				9FFDB0F882E2BDA18BB7DB4C /* sv */,
 				1B3B9E0C12445930A9813C72 /* tr */,
+				D751AE4E4C4D5C9B83E22B00 /* uk */,
 				8307D2FDFC125FAAE4DB8984 /* zh */,
 			);
 			name = AppShortcuts.strings;
@@ -1548,6 +1660,42 @@
 			};
 			name = Release;
 		};
+		067854F51124B571036F5612 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = OpenTodoNotify/OpenTodoNotify.entitlements;
+				INFOPLIST_FILE = OpenTodoNotify/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "app.open-todo.ios.notify";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		32757DFE96B9F44C6B6189E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = OpenTodoNotify/OpenTodoNotify.entitlements;
+				INFOPLIST_FILE = OpenTodoNotify/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "app.open-todo.ios.notify";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1619,6 +1767,15 @@
 			buildConfigurations = (
 				A7F4594874F6DF480D3330E5 /* Debug */,
 				3E87BC705979796FD509AE6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0420B29CFF5E1413EA03ECF0 /* Build configuration list for PBXNativeTarget "OpenTodoNotify" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				067854F51124B571036F5612 /* Debug */,
+				32757DFE96B9F44C6B6189E7 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -108,7 +108,7 @@
     "message": "Configuració"
   },
   "popupOpenCapture": {
-    "message": "Obre la pantalla de captura"
+    "message": "Revisa a OpenTodo"
   },
   "popupSaving": {
     "message": "S’està desant…"
@@ -147,10 +147,10 @@
     "message": "Com funciona Desa"
   },
   "modeCapture": {
-    "message": "Pantalla de captura"
+    "message": "Revisa a OpenTodo"
   },
   "modeCaptureHelp": {
-    "message": "Desa obre la pantalla de captura del teu servidor, on revises la tasca i la deses. L’extensió no guarda cap token ni envia res pel seu compte."
+    "message": "Desa obre OpenTodo al teu servidor, on revises la tasca i la deses. L’extensió no guarda cap token ni envia res pel seu compte."
   },
   "modeQuick": {
     "message": "Desat directe"
@@ -213,10 +213,22 @@
   "tokenNoServer": {
     "message": "Primer desa l’adreça del servidor."
   },
+  "tokenEmpty": {
+    "message": "Primer enganxa un token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Els tokens només viatgen per https. Fes servir una adreça https (o localhost); la pantalla de captura continua funcionant."
   },
   "tokenAccess": {
     "message": "El desat directe necessita accés a l’adreça del teu servidor; el navegador no l’ha concedit."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Indica l’adreça del teu servidor per veure aquí les teves llistes.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

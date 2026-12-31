@@ -77,6 +77,8 @@ A signed-in user SHALL create, list, change, enable or disable and delete their 
 ### Requirement: Connecting Google
 With a Google client configured, a user SHALL connect Google Calendar through `POST /api/v1/calendar-sync/google/start`, which needs a recently confirmed session and returns Google's authorization address with a single-use state bound to the user and a PKCE challenge, valid for 10 minutes. Google SHALL return the browser to `GET /api/v1/calendar-sync/google/callback`, which SHALL accept only the signed-in session the state belongs to, exchange the code, store the refresh token as the connection's secret, discover the calendars and redirect to the Calendar sync panel. The same flow with a connection id SHALL reconnect that connection.
 
+A client ID that does not have the shape Google issues (digits, a dash, a key and `.apps.googleusercontent.com`) SHALL be refused when the owner saves it, with 400 `google_client_id_invalid`, and a start with such a client ID (from the environment or saved before) SHALL be refused with 409 `google_client_id_invalid` without opening Google, whose own page for an unknown client never returns to OpenTodo. The panel SHALL show it as a translated message with a link to "Google refused the client" in the guide.
+
 When the request to start carries an `Origin` that is not the origin of the redirect address (scheme, host and port), the start SHALL be refused with 409 `base_url_mismatch` and no state SHALL be stored. A failed sign-in SHALL name its cause in the address it returns to: `denied` for Google's `access_denied`, `redirect_uri_mismatch` for Google's refusal of the redirect address, `authorization_failed` for any other error from Google or a missing code (Google's own text SHALL never be copied into the address), `google_client_refused` when Google refuses the owner's client id or secret, `scope_not_granted` when the granted scopes leave out the calendar scope, and `caldav_api_disabled` when Google's CalDAV answers 403 to the fresh grant. The panel SHALL show each as a translated message with a link that opens the calendar sync guide at the section that fixes it. No message, address or log line SHALL carry the client secret, a code or a token.
 
 #### Scenario: Connect
@@ -106,6 +108,10 @@ When the request to start carries an `Origin` that is not the origin of the redi
 #### Scenario: Google's error is not copied
 - **WHEN** the callback arrives with a valid state and `error=<script>`
 - **THEN** the browser lands on the panel with `calendar-sync=authorization_failed`
+
+#### Scenario: A value that is not a Google client ID
+- **WHEN** the owner saves `GOCSPX-…` (a secret), a quoted ID or any value not ending in `.apps.googleusercontent.com` as the client ID
+- **THEN** the save answers 400 `google_client_id_invalid` and the stored client does not change, and Connect Google with such an ID from the environment answers 409 `google_client_id_invalid` with a link to "Google refused the client"
 
 ### Requirement: Tasks written to the calendar
 For a connection with a target calendar, the server SHALL write each task of the user's task feed selection (open, visible to the user, with a due date from 30 days back to 365 days ahead) as one event `<task-id>.ics` with the task id as UID: a timed task as an event of its estimate (30 minutes without one) in its zone; a floating timed task at its wall-clock time in the calendar's time zone, with that zone's TZID and VTIMEZONE, when the calendar names one (as read by discovery, which runs on connecting, on **Sync now** and on a reconnect), and floating otherwise; a time in a daylight saving gap SHALL be written as given, as RFC 5545 defines how clients read it, and read back unchanged; so every calendar app shows the same time (a client may read a floating time as UTC); reading it back SHALL keep the task floating at the event's wall time in its zone; a date-only task as an all-day event only when **Include tasks without a time** is on. A recurring task SHALL be written as its next occurrence. The event SHALL carry the task's notes as its description (none for an encrypted account) and a link to the task's page, `<base URL>/task/<id>`, as its URL (a Microsoft event, which has no URL, ends its text with the link); a change of the notes, or of the time zone a floating task is written in, SHALL rewrite the event, while reading the calendar back SHALL compare only its times and title. Creation SHALL use `If-None-Match: *`; when the calendar refuses the task id as UID with 409 (Google keeps a deleted event's UID in its Bin for 30 days), the event SHALL be created once more with the UID `<task-id>-<8 hex digits>` as `<that UID>.ics`, and every later change of it SHALL keep that UID. Changes and deletions `If-Match` with the stored ETag. Completed, deleted, undated and out-of-window tasks SHALL have their event removed. Offline edits reach the calendar after the device syncs and the next cycle runs.
@@ -517,3 +523,26 @@ While a calendar sync connection is in the state `failed`, `reconnect` or `stopp
 #### Scenario: Another person's connection
 - **WHEN** another user's connection fails
 - **THEN** the user's calendar views do not mention it, since the events route serves only the user's own connections
+
+### Requirement: Read-only connection
+A connection SHALL be able to write tasks into no calendar: choosing **None** under **Write tasks into**, or `PATCH /api/v1/calendar-sync/connections/{id}` with `{"read_only": true}`, SHALL make it read-only. A read-only connection SHALL only read: it SHALL show the calendars chosen under **Also show in Day and Week** like any connection, SHALL write no task as an event, SHALL never send a request that changes the calendar account (only GET, HEAD, OPTIONS, PROPFIND and REPORT, refused before sending otherwise), SHALL keep `edit_events` and `assistant_edits` off and refuse turning them on with 400 `invalid_input`, and a read-only app password SHALL be enough. Making a connection read-only SHALL forget which events it wrote and leave those events in the calendar, as when the target changes, and SHALL clear a `write_refused` stop. Choosing a calendar to write into SHALL end read-only; a patch with both `read_only: true` and a `target` SHALL be refused with 400 `invalid_input`. A read-only connection SHALL never be in `choose_calendar`, and every connection answer SHALL carry `read_only`. The credentials SHALL be stored and kept out of answers and logs as for every connection. The setting is server configuration of the connection, like the others: never an operation, never synced or exported, so it changes only while online, and it never changes a task.
+
+#### Scenario: Read-only app password
+- **WHEN** a user connects Fastmail with a read-only app password, chooses None under Write tasks into and their calendar "Family" to show
+- **THEN** the connection reaches `ok`, Family's events appear in Day and Week, and the calendar server receives no PUT, DELETE, POST, PATCH, MOVE or PROPPATCH
+
+#### Scenario: From a target to None
+- **WHEN** a connection that wrote task events is made read-only
+- **THEN** the events already written stay in the calendar, no event is written or removed by later cycles, and moving one of them no longer changes its task
+
+#### Scenario: Event edits stay off
+- **WHEN** a user PATCHes `{"edit_events": true}` on a read-only connection
+- **THEN** the response is a 400 `invalid_input` error and the connection is unchanged
+
+#### Scenario: Both at once
+- **WHEN** a user PATCHes `{"read_only": true, "target": "<calendar url>"}`
+- **THEN** the response is a 400 `invalid_input` error and the connection is unchanged
+
+#### Scenario: Unauthenticated
+- **WHEN** the PATCH is sent without credentials
+- **THEN** the response is a 401 `unauthorized` error

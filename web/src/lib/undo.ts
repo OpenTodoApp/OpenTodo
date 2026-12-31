@@ -9,6 +9,8 @@ import { resettable } from './moduleState'
 import { deviceFor, mutateMany, readField, unfoldFieldPatches, type Change } from './ops'
 import { holdScheduled, inboxShown, noteMoved } from './inboxHold'
 import { defaultReminderChanges } from './defaultReminder'
+import { withCommentCopies } from './commentCopies'
+import { withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
 import type { ProposedChange } from './assistantTypes'
 import type { Entity } from './types'
@@ -33,7 +35,7 @@ export async function applyBatch(changes: ProposedChange[], opts: BatchOptions):
   // Its base (an occurrence record's state before the action) is unfolded the same way, so each value's undo is its own.
   changes = unfoldFieldPatches(changes as Change[]).map((u, i) => ({ ...changes[i], patch: u.patch, ...(changes[i].base ? { base: unfoldBase(changes[i].base!) } : {}) }))
   // Dating a sectored task clears its sector here, so one Undo restores it (time-sectors D2).
-  changes = await withSectorClears(changes)
+  changes = await withPersonLinks(await withCommentCopies(await withSectorClears(changes)) as ProposedChange[])
   const inverse: AssistantUndo['inverse'] = []
   // A field this device cannot decrypt (OpenSpec e2ee): the change is written, but no step is kept.
   let unreadable = false

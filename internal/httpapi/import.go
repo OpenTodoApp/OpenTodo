@@ -234,3 +234,14 @@ func (s *Server) handleImportUndo(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"job": job})
 }
+
+// handleImportReminders gives the tasks one of the caller's imports created
+// their default reminder (import-default-reminders D3) → {tasks: n}.
+func (s *Server) handleImportReminders(w http.ResponseWriter, r *http.Request) {
+	n, err := s.importer.AddDefaultReminders(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
+	if err != nil {
+		s.importError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"tasks": n})
+}

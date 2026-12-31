@@ -4,13 +4,14 @@
 // material and its cleanup, a profile without the App Group, and "What to test".
 import assert from 'node:assert/strict'
 import { createVerify, generateKeyPairSync } from 'node:crypto'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import {
   APP_GROUP,
   buildNumber,
+  bundlesOf,
   cleanup,
   client,
   dryRun,
@@ -110,7 +111,7 @@ test('register adds what is missing, keeps what exists, and says what to do by h
       caps[b.id] = []
       return [201, { data: b }]
     },
-    ...Object.fromEntries(['B1', 'B2', 'B3', 'B4', 'B5'].map((id) => [`GET /v1/bundleIds/${id}/bundleIdCapabilities`, () => [200, { data: (caps[id] ?? []).map((t) => ({ attributes: { capabilityType: t } })) }]])),
+    ...Object.fromEntries(['B1', 'B2', 'B3', 'B4', 'B5', 'B6'].map((id) => [`GET /v1/bundleIds/${id}/bundleIdCapabilities`, () => [200, { data: (caps[id] ?? []).map((t) => ({ attributes: { capabilityType: t } })) }]])),
     'POST /v1/bundleIdCapabilities': (_, body) => {
       caps[body.data.relationships.bundleId.data.id].push(body.data.attributes.capabilityType)
       return [201, { data: {} }]
@@ -121,9 +122,10 @@ test('register adds what is missing, keeps what exists, and says what to do by h
   assert.deepEqual(
     first.rows.map((r) => [r.identifier, r.state]),
     [
-      ['app.open-todo.ios', 'already registered'],
+      ['app.open-todo.ios', 'already registered, PUSH_NOTIFICATIONS turned on'],
       ['app.open-todo.ios.widget', 'registered, APP_GROUPS turned on'],
       ['app.open-todo.ios.share', 'registered, APP_GROUPS turned on'],
+      ['app.open-todo.ios.notify', 'registered, APP_GROUPS turned on'],
       ['app.open-todo.ios.watchkitapp', 'registered, APP_GROUPS turned on'],
       ['app.open-todo.ios.watchkitapp.widget', 'registered, APP_GROUPS turned on'],
     ],
@@ -152,7 +154,7 @@ test('a key of another team is reported', async () => {
   const warnings = []
   const { call } = fakeAsc({
     'GET /v1/bundleIds': (u) => [200, { data: [bundle('B1', u.searchParams.get('filter[identifier]'), 'OTHERTEAM1')] }],
-    'GET /v1/bundleIds/B1/bundleIdCapabilities': () => [200, { data: [{ attributes: { capabilityType: 'APP_GROUPS' } }] }],
+    'GET /v1/bundleIds/B1/bundleIdCapabilities': () => [200, { data: ['APP_GROUPS', 'PUSH_NOTIFICATIONS'].map((t) => ({ attributes: { capabilityType: t } })) }],
     'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.open-todo.ios', name: 'OpenTodo' } }] }],
   })
   const res = await register(call, { team: 'TEAM123456', log: (level, m) => warnings.push(`${level} ${m}`) })
@@ -160,8 +162,11 @@ test('a key of another team is reported', async () => {
   assert.match(warnings[0], /^warning app\.open-todo\.ios has team prefix OTHERTEAM1, but APPLE_TEAM_ID is TEAM123456/)
 })
 
-function signingAsc({ withGroup = true } = {}) {
-  const profileXML = (identifier) => `<?xml version="1.0"?><plist><dict><key>Entitlements</key><dict><key>application-identifier</key><string>TEAM123456.${identifier}</string>${withGroup ? `<key>com.apple.security.application-groups</key><array><string>${APP_GROUP}</string></array>` : ''}</dict></dict></plist>`
+/** Every bundle ID is registered. */
+const anyBundle = (u) => [200, { data: [bundle(`B-${u.searchParams.get('filter[identifier]')}`, u.searchParams.get('filter[identifier]'))] }]
+
+function signingAsc({ withGroup = true, push = 'production' } = {}) {
+  const profileXML = (identifier) => `<?xml version="1.0"?><plist><dict><key>Entitlements</key><dict><key>application-identifier</key><string>TEAM123456.${identifier}</string>${withGroup ? `<key>com.apple.security.application-groups</key><array><string>${APP_GROUP}</string></array>` : ''}${push && identifier === 'app.open-todo.ios' ? `<key>aps-environment</key>\n\t\t<string>${push}</string>` : ''}</dict></dict></plist>`
   const deleted = []
   let p = 0
   const fake = fakeAsc({
@@ -183,6 +188,7 @@ function signingAsc({ withGroup = true } = {}) {
     'DELETE /v1/profiles/P3': () => [404, { errors: [{ code: 'NOT_FOUND', detail: 'gone already' }] }],
     'DELETE /v1/profiles/P4': () => (deleted.push('P4'), [204, null]),
     'DELETE /v1/profiles/P5': () => (deleted.push('P5'), [204, null]),
+    'DELETE /v1/profiles/P6': () => (deleted.push('P6'), [204, null]),
     'DELETE /v1/certificates/C1': () => (deleted.push('C1'), [204, null]),
   })
   return { ...fake, deleted }
@@ -199,7 +205,7 @@ test('sign makes a certificate and a profile per bundle ID, and cleanup removes 
   const dir = signingDir()
   const { call, deleted } = signingAsc()
   const res = await prepareSigning(call, { dir, team: 'TEAM123456', stamp: '42.1', log: () => {} })
-  assert.deepEqual(res.profiles, { 'app.open-todo.ios': 'uuid-app.open-todo.ios', 'app.open-todo.ios.widget': 'uuid-app.open-todo.ios.widget', 'app.open-todo.ios.share': 'uuid-app.open-todo.ios.share', 'app.open-todo.ios.watchkitapp': 'uuid-app.open-todo.ios.watchkitapp', 'app.open-todo.ios.watchkitapp.widget': 'uuid-app.open-todo.ios.watchkitapp.widget' })
+  assert.deepEqual(res.profiles, { 'app.open-todo.ios': 'uuid-app.open-todo.ios', 'app.open-todo.ios.widget': 'uuid-app.open-todo.ios.widget', 'app.open-todo.ios.share': 'uuid-app.open-todo.ios.share', 'app.open-todo.ios.notify': 'uuid-app.open-todo.ios.notify', 'app.open-todo.ios.watchkitapp': 'uuid-app.open-todo.ios.watchkitapp', 'app.open-todo.ios.watchkitapp.widget': 'uuid-app.open-todo.ios.watchkitapp.widget' })
   assert.equal(readFileSync(join(dir, 'distribution.cer'), 'utf8'), 'DER')
   assert.ok(existsSync(join(dir, 'profiles', 'uuid-app.open-todo.ios.share.mobileprovision')))
   const options = readFileSync(join(dir, 'ExportOptions.plist'), 'utf8')
@@ -208,10 +214,10 @@ test('sign makes a certificate and a profile per bundle ID, and cleanup removes 
   assert.match(options, /<key>teamID<\/key>\n\t<string>TEAM123456<\/string>/)
   assert.match(options, /<key>app\.open-todo\.ios\.widget<\/key>\n\t\t<string>uuid-app\.open-todo\.ios\.widget<\/string>/)
   assert.match(options, /<key>manageAppVersionAndBuildNumber<\/key>\n\t<false\/>/, 'the build number is ours, not Xcode\'s')
-  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: 'C1', profileIds: ['P1', 'P2', 'P3', 'P4', 'P5'] })
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: 'C1', profileIds: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'] })
 
   await cleanup(call, { dir, log: () => {} })
-  assert.deepEqual(deleted, ['P1', 'P2', 'P4', 'P5', 'C1'], 'profiles first, then the certificate; one already gone is fine')
+  assert.deepEqual(deleted, ['P1', 'P2', 'P4', 'P5', 'P6', 'C1'], 'profiles first, then the certificate; one already gone is fine')
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: null, profileIds: [] })
   await cleanup(call, { dir, log: () => {} }) // nothing left: no call, no error
 })
@@ -221,12 +227,45 @@ test('a profile without the App Group stops the run with the steps, and cleanup 
   const { call, deleted } = signingAsc({ withGroup: false })
   await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} }), /do not carry the App Group group\.app\.open-todo\. The API cannot assign one: at developer\.apple\.com → Identifiers → App Groups/)
   await cleanup(call, { dir, log: () => {} })
-  assert.deepEqual(deleted, ['P1', 'P2', 'P4', 'P5', 'C1'])
+  assert.deepEqual(deleted, ['P1', 'P2', 'P4', 'P5', 'P6', 'C1'])
+})
+
+test('an app profile without production push stops the run', async () => {
+  for (const push of [null, 'development']) {
+    const { call } = signingAsc({ push })
+    await assert.rejects(prepareSigning(call, { dir: signingDir(), team: 'TEAM123456', log: () => {} }), /the profile of app\.open-todo\.ios does not allow push: run "iOS register IDs"/)
+  }
+})
+
+test('only what the checkout builds is signed, with push only where its entitlements ask for it', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'appstore-root-'))
+  dirs.push(root)
+  mkdirSync(join(root, 'mobile/ios/OpenTodo'), { recursive: true })
+  const yml = (...ids) => writeFileSync(join(root, 'mobile/ios/project.yml'), ids.map((id) => `        PRODUCT_BUNDLE_IDENTIFIER: ${id}\n`).join(''))
+  const entitlements = (key) => writeFileSync(join(root, 'mobile/ios/OpenTodo/OpenTodo.entitlements'), `<dict><key>${key}</key></dict>`)
+  // An older tag: no notification extension, no push. Neither is asked for.
+  yml('app.open-todo.ios', 'app.open-todo.ios.share', 'app.open-todo.ios.tests')
+  entitlements('com.apple.security.application-groups')
+  const old = bundlesOf(root)
+  assert.deepEqual(old.map((b) => b.identifier), ['app.open-todo.ios', 'app.open-todo.ios.share'])
+  const { profiles } = await prepareSigning(signingAsc({ push: null }).call, { dir: signingDir(), team: 'TEAM123456', bundles: old, log: () => {} })
+  assert.deepEqual(Object.keys(profiles), ['app.open-todo.ios', 'app.open-todo.ios.share'])
+  // The app with both.
+  yml('app.open-todo.ios', 'app.open-todo.ios.notify')
+  entitlements('aps-environment')
+  assert.deepEqual(bundlesOf(root).map((b) => [b.identifier, b.capabilities]), [['app.open-todo.ios', ['PUSH_NOTIFICATIONS']], ['app.open-todo.ios.notify', undefined]])
+  assert.ok(bundlesOf(join(import.meta.dirname, '..', '..')).length >= 5, 'the project file of this checkout is read')
+})
+
+test('an unregistered bundle ID stops the run before a certificate is made', async () => {
+  const { call, calls } = fakeAsc({ 'GET /v1/bundleIds': () => [200, { data: [] }] })
+  await assert.rejects(prepareSigning(call, { dir: signingDir(), team: 'TEAM123456', log: () => {} }), /is not registered: run "iOS register IDs" first/)
+  assert.ok(calls.every((c) => c.key.startsWith('GET')), 'nothing was made or revoked')
 })
 
 test('a key that may not make certificates is told to use the Admin role', async () => {
   const dir = signingDir()
-  const { call } = fakeAsc({ 'POST /v1/certificates': () => [403, { errors: [{ code: 'FORBIDDEN_ERROR', detail: 'This request is forbidden for security reasons' }] }] })
+  const { call } = fakeAsc({ 'GET /v1/bundleIds': anyBundle, 'POST /v1/certificates': () => [403, { errors: [{ code: 'FORBIDDEN_ERROR', detail: 'This request is forbidden for security reasons' }] }] })
   await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} }), /\(403 FORBIDDEN_ERROR\): This request is forbidden.*make a key with the Admin role/)
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: null, profileIds: [] })
 })
@@ -333,7 +372,7 @@ test('at the certificate limit, sign retires the oldest certificate of an earlie
     'POST /v1/profiles': (_, body) => {
       const identifier = body.data.relationships.bundleId.data.id.slice(2)
       assert.ok(body.data.attributes.name.startsWith('OpenTodo CI '))
-      const xml = `<plist><string>${APP_GROUP}</string><string>${identifier}</string></plist>`
+      const xml = `<plist><string>${APP_GROUP}</string><string>${identifier}</string><key>aps-environment</key><string>production</string></plist>`
       return [201, { data: { id: `N-${identifier}`, attributes: { uuid: `uuid-${identifier}`, profileContent: Buffer.from(xml).toString('base64') } } }]
     },
   })
@@ -342,6 +381,56 @@ test('at the certificate limit, sign retires the oldest certificate of an earlie
   assert.equal(tries, 2)
   assert.deepEqual(revoked, ['Cold'], 'the oldest certificate of an earlier run, never the one made by hand')
   assert.deepEqual(removed, ['Pold1'])
+})
+
+test('a certificate an earlier run made that is already revoked is passed over, its profiles deleted (v1.33.0)', async () => {
+  const dir = signingDir()
+  let tries = 0
+  const revoked = []
+  const removed = []
+  const profile = (id, name, cert, created) => ({ type: 'profiles', id, attributes: { name, createdDate: created }, relationships: { certificates: { data: [{ type: 'certificates', id: cert }] } } })
+  const { call } = fakeAsc({
+    'GET /v1/bundleIds': (u) => [200, { data: [bundle(`B-${u.searchParams.get('filter[identifier]')}`, u.searchParams.get('filter[identifier]'))] }],
+    'POST /v1/certificates': () => (++tries === 1
+      ? [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }]
+      : [201, { data: { id: 'C9', attributes: { certificateContent: Buffer.from('DER').toString('base64') } } }]),
+    'GET /v1/profiles': () => [200, { data: [
+      profile('Pdead', 'OpenTodo CI app.open-todo.ios 2.1', 'Cdead', '2026-10-01T10:00:00Z'),
+      profile('Pgone', 'OpenTodo CI app.open-todo.ios 2.2', 'Cgone', '2026-10-15T10:00:00Z'),
+      profile('Pold', 'OpenTodo CI app.open-todo.ios 3.1', 'Cold', '2026-11-01T10:00:00Z'),
+    ] }],
+    'DELETE /v1/certificates/Cdead': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'This certificate cannot be revoked because it is not in an "issued" state.' }] }],
+    // Apple's real answer escapes the quotes.
+    'DELETE /v1/certificates/Cgone': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'This certificate cannot be revoked because it is not in an &quot;issued&quot; state.' }] }],
+    'DELETE /v1/certificates/Cold': () => (revoked.push('Cold'), [204, null]),
+    'DELETE /v1/profiles/Pdead': () => (removed.push('Pdead'), [204, null]),
+    'DELETE /v1/profiles/Pgone': () => (removed.push('Pgone'), [204, null]),
+    'DELETE /v1/profiles/Pold': () => (removed.push('Pold'), [204, null]),
+    'POST /v1/profiles': (_, body) => {
+      const identifier = body.data.relationships.bundleId.data.id.slice(2)
+      const xml = `<plist><string>${APP_GROUP}</string><string>${identifier}</string><key>aps-environment</key><string>production</string></plist>`
+      return [201, { data: { id: `N-${identifier}`, attributes: { uuid: `uuid-${identifier}`, profileContent: Buffer.from(xml).toString('base64') } } }]
+    },
+  })
+  const res = await prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} })
+  assert.equal(res.certificateId, 'C9')
+  assert.deepEqual(revoked, ['Cold'], 'the next oldest is revoked')
+  assert.deepEqual(removed, ['Pdead', 'Pgone', 'Pold'], 'the stale profiles go too, so no later run picks that certificate again')
+})
+
+test('any other refusal to revoke stops the run and deletes nothing', async () => {
+  const dir = signingDir()
+  const removed = []
+  const profile = (id, name, cert, created) => ({ type: 'profiles', id, attributes: { name, createdDate: created }, relationships: { certificates: { data: [{ type: 'certificates', id: cert }] } } })
+  const { call } = fakeAsc({
+    'GET /v1/bundleIds': (u) => [200, { data: [bundle(`B-${u.searchParams.get('filter[identifier]')}`, u.searchParams.get('filter[identifier]'))] }],
+    'POST /v1/certificates': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }],
+    'GET /v1/profiles': () => [200, { data: [profile('Pold', 'OpenTodo CI app.open-todo.ios 3.1', 'Cold', '2026-11-01T10:00:00Z')] }],
+    'DELETE /v1/certificates/Cold': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'Something else went wrong.' }] }],
+    'DELETE /v1/profiles/Pold': () => (removed.push('Pold'), [204, null]),
+  })
+  await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} }))
+  assert.deepEqual(removed, [])
 })
 
 test('after retiring a certificate, sign asks again while Apple still counts it (v1.4.2)', async () => {
@@ -359,7 +448,7 @@ test('after retiring a certificate, sign asks again while Apple still counts it 
     'DELETE /v1/profiles/Pold': () => [204, null],
     'POST /v1/profiles': (_, body) => {
       const identifier = body.data.relationships.bundleId.data.id.slice(2)
-      const xml = `<plist><string>${APP_GROUP}</string><string>${identifier}</string></plist>`
+      const xml = `<plist><string>${APP_GROUP}</string><string>${identifier}</string><key>aps-environment</key><string>production</string></plist>`
       return [201, { data: { id: `N-${identifier}`, attributes: { uuid: `uuid-${identifier}`, profileContent: Buffer.from(xml).toString('base64') } } }]
     },
   })
@@ -374,6 +463,7 @@ test('when Apple still counts the retired certificate after every retry, sign sa
   const waits = []
   const profile = { type: 'profiles', id: 'Pold', attributes: { name: 'OpenTodo CI app.open-todo.ios 3.1', createdDate: '2026-11-01T10:00:00Z' }, relationships: { certificates: { data: [{ type: 'certificates', id: 'Cold' }] } } }
   const { call } = fakeAsc({
+    'GET /v1/bundleIds': anyBundle,
     'POST /v1/certificates': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }],
     'GET /v1/profiles': () => [200, { data: [profile] }],
     'DELETE /v1/certificates/Cold': () => [204, null],
@@ -386,6 +476,7 @@ test('when Apple still counts the retired certificate after every retry, sign sa
 test('at the certificate limit with no certificate of an earlier run, sign stops and says what to do', async () => {
   const dir = signingDir()
   const { call, calls } = fakeAsc({
+    'GET /v1/bundleIds': anyBundle,
     'POST /v1/certificates': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'limit reached' }] }],
     'GET /v1/profiles': () => [200, { data: [{ type: 'profiles', id: 'Phand', attributes: { name: 'My own profile', createdDate: '2025-01-01T00:00:00Z' }, relationships: { certificates: { data: [{ type: 'certificates', id: 'Chand' }] } } }] }],
   })

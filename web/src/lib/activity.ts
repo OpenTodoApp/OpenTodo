@@ -570,6 +570,7 @@ const FIELD_LABELS = translatedMap<string>({
   series_id: msg('the series'), deadline: msg('the deadline'),
   start: msg('when it starts'), start_time: msg('when it starts'), evening: () => t('This Evening', { context: 'activity' }), origin: msg('the origin'),
   day_part: msg('the part of the day'), sector: msg('the time sector'),
+  waiting_on: msg('who it waits on'), waiting_since: msg('who it waits on'),
 })
 
 /** The event kinds a project activity view can filter by, with labels. */

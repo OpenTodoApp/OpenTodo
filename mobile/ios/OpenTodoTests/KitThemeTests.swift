@@ -64,6 +64,36 @@ final class KitThemeTests: XCTestCase {
         XCTAssertEqual(t.radius.card, 4)
         XCTAssertEqual(t.density, .compact)
         XCTAssertEqual(t.typeface, .serif)
+        XCTAssertEqual(t.textScale, 1.5)
+        XCTAssertEqual(KitValues(theme: t, systemDark: false).typeSize, .xxxLarge)
+    }
+
+    /// #4109: Priority circles is Filled unless the theme says Outline, as on Android.
+    func testPriorityCirclesAreFilledUnlessTheThemeSaysOutline() throws {
+        let t = KitTheme(store: Memory())
+        XCTAssertTrue(t.priorityFilled)
+        t.receive(try event("theme-default.json"))
+        XCTAssertTrue(KitValues(theme: t, systemDark: false).priorityFilled)
+        guard case .object(var o) = try event("theme-default.json") else { return XCTFail("not an object") }
+        o["id"] = .string("outline")
+        o["priorityOutline"] = .bool(true)
+        XCTAssertTrue(t.receive(.object(o)))
+        XCTAssertFalse(KitValues(theme: t, systemDark: false).priorityFilled)
+        XCTAssertEqual([1, 2, 3, 4].map(Check.ringFill), [0.55, 0.25, nil, nil])
+    }
+
+    func testWithoutATextSizeDynamicTypeStays() throws {
+        let t = KitTheme(store: Memory())
+        XCTAssertNil(t.textScale)
+        t.receive(try event("theme-default.json"))
+        XCTAssertNil(t.textScale)
+        XCTAssertNil(KitValues(theme: t, systemDark: false).typeSize)
+    }
+
+    func testEachTextSizeHasItsNearestDynamicTypeSize() {
+        XCTAssertEqual(KitValues.typeSize(1.125), .xLarge)
+        XCTAssertEqual(KitValues.typeSize(1.25), .xxLarge)
+        XCTAssertEqual(KitValues.typeSize(1.5), .xxxLarge)
     }
 
     func testTheLastThemeIsKeptAndARepeatChangesNothing() throws {

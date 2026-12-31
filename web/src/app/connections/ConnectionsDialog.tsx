@@ -8,7 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { readString, writeString } from '../../lib/deviceStorage'
 import { layout, neighbourhood, NARROW, type Box, type GraphItem } from '../../lib/graphLayout'
 import { t } from '../../lib/i18n'
-import { projectName, useLinkIndex, type LinkIndex, type LinkKind, type Reference } from '../../lib/noteLinks'
+import { projectName, useLinkIndex, type LinkIndex, type SourceKind, type Reference } from '../../lib/noteLinks'
 import { requestGraphCentre } from '../../lib/notesGraphPrefs'
 import { Button, Dialog, Icon, IconButton, SegmentedControl, useMediaQuery } from '../../ui'
 import { ReferenceRow } from '../LinkedReferences'
@@ -21,15 +21,15 @@ import { ConnectionsGraph } from './ConnectionsGraph'
 export const CONNECTIONS_VIEW_KEY = 'opentodo.connections.view'
 export type View = 'graph' | 'list'
 
-interface Centre { kind: LinkKind; id: string }
+interface Centre { kind: SourceKind; id: string }
 const keyOf = (c: Centre) => `${c.kind}:${c.id}`
 const centreOf = (key: string): Centre => {
   const at = key.indexOf(':')
-  return { kind: key.slice(0, at) as LinkKind, id: key.slice(at + 1) }
+  return { kind: key.slice(0, at) as SourceKind, id: key.slice(at + 1) }
 }
 
 /** An item as the graph reads it, or null when the device cannot read it (D1). */
-function itemOf(index: LinkIndex, kind: LinkKind, id: string): GraphItem | null {
+function itemOf(index: LinkIndex, kind: SourceKind, id: string): GraphItem | null {
   const target = index.target(kind, id)
   return target ? { key: `${kind}:${id}`, kind, id, title: target.title, updated: target.updated, done: target.done } : null
 }
@@ -53,7 +53,7 @@ function guessBox(phone: boolean): Box {
   return { width: Math.max(280, window.innerWidth - 32), height: Math.max(320, window.innerHeight - 96) }
 }
 
-export default function ConnectionsDialog({ kind, id, onClose }: { kind: LinkKind; id: string; onClose: () => void }) {
+export default function ConnectionsDialog({ kind, id, onClose }: { kind: SourceKind; id: string; onClose: () => void }) {
   const live = useLinkIndex()
   const phone = useMediaQuery(`(max-width: ${NARROW - 0.02}px)`)
   const [trail, setTrail] = useState<Centre[]>(() => [{ kind, id }])
@@ -152,7 +152,7 @@ export default function ConnectionsDialog({ kind, id, onClose }: { kind: LinkKin
 
 /** The dialog and its one header row: the centre's icon and title, Graph / List, Close (D3). */
 export function ConnectionsFrame({ kind, title, label, view, onView, onClose, onGraph, children }: {
-  kind: LinkKind; title: string; label: string; view: View; onView: (v: View) => void; onClose: () => void; onGraph?: () => void; children: ReactNode
+  kind: SourceKind; title: string; label: string; view: View; onView: (v: View) => void; onClose: () => void; onGraph?: () => void; children: ReactNode
 }) {
   return (
     <Dialog size="graph" onClose={onClose} label={label} testId="connections"

@@ -47,6 +47,10 @@ Moving or resizing an event moves the task (its date, time, start and estimate),
 
 Accounts with two-factor authentication or in SSO-only mode use app passwords like everyone else: creating one requires a recent sign-in (the same step-up check as API tokens). Failed sign-ins are limited to 10 a minute per address; after that the endpoint answers 429 for a minute.
 
+### Contacts
+
+People in the phone's contacts use the same address and switch with a password of their own: [Sync with your phone](people.md#sync-with-your-phone).
+
 ## Client setup
 
 The server address is `https://<your server>/dav/` (Settings shows it with a copy button). The user name is your account email.
@@ -91,9 +95,9 @@ The Nextcloud Tasks web app only shows calendars stored in Nextcloud itself. Use
 | `X-OPENTODO-SPAN` | multi-day task (drawn from its start date to its due date) | `TRUE` when set, beside `X-OPENTODO-START`, absent otherwise. A client that sends `TRUE` or `FALSE` sets the flag; a client that drops the property leaves it as it is; another value is kept as client data and changes nothing. `DTSTART` and `DUE` keep their meaning above, so a client that does not read the property (every generic one) shows the task on its due day only. |
 | `X-OPENTODO-DAY-PART` | [part of the day](day-parts.md) | `MORNING` or `AFTERNOON`, absent otherwise; Evening is only `X-OPENTODO-EVENING`. A client that sends it sets the part and clears This Evening (`X-OPENTODO-EVENING:TRUE` beside it wins). A client that drops it leaves the part as it is; an unknown value is kept as client data. |
 | `X-OPENTODO-SECTOR` | [time sector](time-sectors.md) | The period as stored (`2026-W45`, `2026-11`, `2026-Q4`), absent when none. A client that sends a valid period sets the sector; a task sent back without the property keeps its sector. Another value is kept as client data and changes nothing. A VTODO with `DUE` and the property sets both as sent |
-| `X-OPENTODO-ENERGY` | [energy](method/set-up.md#energy-levels) | `DEEP`, `MEDIUM` or `LOW`, absent when none. A client that sends it sets the energy (any letter case); a task sent back without it loses the energy it was served with. An unknown value is kept as client data and changes nothing. |
+| `X-OPENTODO-ENERGY` | [energy](method/set-up.md#energy-levels) | `DEEP`, `MEDIUM`, `LOW` or `MINIMAL`, absent when none. A client that sends it sets the energy (any letter case); a task sent back without it loses the energy it was served with. An unknown value is kept as client data and changes nothing. |
 | `PRIORITY` | priority | Out: 1→1, 2→5, 3→9, 4→none. In: 1–4→1, 5→2, 6–9→3, 0 or absent→4. |
-| `STATUS`, `COMPLETED`, `PERCENT-COMPLETE` | completed time | `COMPLETED` (or `CANCELLED`) sets it, `NEEDS-ACTION` reopens. `IN-PROCESS` and a partial `PERCENT-COMPLETE` are kept as client data. Completed tasks stay listed. |
+| `STATUS`, `COMPLETED`, `PERCENT-COMPLETE` | completed time, Won't do | `COMPLETED` sets it, `CANCELLED` closes the task as Won't do (on a repeating task: skips this occurrence), `NEEDS-ACTION` reopens. A Won't do task is served as `CANCELLED`. `IN-PROCESS` and a partial `PERCENT-COMPLETE` are kept as client data. Completed tasks stay listed. |
 | `CATEGORIES` | labels | By name, case-insensitive; an unknown name creates a label. Labels of other members on a shared task are kept. |
 | `RELATED-TO` (parent) | parent task | Typed `RELTYPE=PARENT` or untyped, naming a task of the same list. Sibling and child relations are kept as client data. A parent not uploaded yet is kept until it exists. A parent in another list is kept as client data and served back, and the task keeps its parent: a subtask lives in its parent's project. An open [occurrence record](recurrence.md#one-occurrence-alone) is served with `RELATED-TO;RELTYPE=SIBLING` naming its series. |
 | `EXDATE` | exception dates of a recurring task | Served as one `EXDATE` with every exception date from the current occurrence on. A date a client adds skips that occurrence; a date it takes out turns a skipped occurrence back into an open one. Beside an `RRULE` the grammar cannot express, kept as client data. |

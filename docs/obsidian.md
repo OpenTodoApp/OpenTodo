@@ -47,6 +47,8 @@ By default the line keeps its text and gains a link to the task, a [Dataview](ht
 Call the plumber tomorrow 9am p2 [opentodo:: https://todo.example.com/?task=8c2a…]
 ```
 
+In reading view and Live Preview the field shows as a short **OpenTodo** link that opens the task; in Live Preview the full text comes back while the cursor is on that line, and the file always keeps it as above.
+
 **After sending** in the plugin's settings can instead **mark the line done** (`- [x]`, with Tasks' own `✅` date when the line uses Tasks fields) or **remove the line**. For ten seconds the notice **Sent to OpenTodo** offers **Undo**, which puts every line back exactly and moves the task to OpenTodo's [Trash](trash-and-history.md).
 
 A line that already carries an `[opentodo:: …]` link (or a vault `🆔`) is not sent again; the notice offers **Open in OpenTodo** instead. Ticking a sent line in Obsidian does not complete the task: the line is a capture, not a copy.
@@ -63,7 +65,7 @@ For an account with [end-to-end encryption](e2ee.md), the plugin asks for your p
 
 ## Sync a folder
 
-The plugin can keep one folder of your Obsidian vault in two-way sync with OpenTodo, with the same files and rules as [`ot vault`](vault.md): one file per project (`Inbox.md`, `Home.md`, `Work/Work.md` with its sub-projects beside it), one Obsidian Tasks line per task, and `.opentodo/state.json` for what was last synced. Tick a line on your phone and the task is done everywhere; create a task in the app and its line appears in the file.
+The plugin can keep one folder of your Obsidian vault in two-way sync with OpenTodo, with the same files and rules as [`ot vault`](vault.md): one file per project (`Inbox.md`, `Home.md`, `Work/Work.md` with its sub-projects beside it), one Obsidian Tasks line per task, and `.opentodo/state.json` for what was last synced. Tick a line on your phone and the task is done everywhere; create a task in the app and its line appears in the file. A line marked `- [-]` (cancelled, in Tasks) is a task you [won't do](wont-do.md), and a task closed as Won't do in the app is written `- [-] … ❌ <date>`.
 
 1. Connect the plugin (above), then open **Settings → OpenTodo → Folder sync**.
 2. Pick the folder: **OpenTodo** (a new folder), any folder of the vault, or a folder that `ot vault` or the plugin on another device already syncs. A folder that holds notes but no `.opentodo/` asks first: its Markdown files become projects and their task lines tasks, as `ot vault init --adopt` does.
@@ -81,9 +83,9 @@ A folder with a [TaskNotes](vault.md#tasknotes) folder linked keeps syncing with
 
 ## Sync the whole vault
 
-To keep every task line of your vault in sync where it is, with your folders as projects, pick **The whole vault: folders become projects** in **Folder sync** and **Turn on**. A dialog first says how many task lines become tasks, how many folders become projects and how many notes get ids, before anything changes; **Sync the whole vault** starts.
+To keep every task line of your vault in sync where it is, with your folders as projects, pick **The whole vault: tasks stay in your notes, folders become projects** in **Folder sync** and **Turn on**. A dialog first says how many task lines become tasks, how many folders become projects and how many notes get ids, before anything changes; **Sync the whole vault** starts.
 
-Only task lines change: a new line gets `🆔 <id>` at its end, and a line whose task changed in OpenTodo is written again. The text around them, your front matter and your notes stay as they are, and each note is copied to `.opentodo/backup/` before its first change. Tasks made in OpenTodo go to `OpenTodo.md`. Your templates folder, excluded files, code blocks and quotes are never read, and the Tasks plugin's global filter is respected. The rules are those of [a whole vault](vault.md#a-whole-obsidian-vault).
+Only task lines change: a new line gets `🆔 <id>` at its end, and a line whose task changed in OpenTodo is written again. The text around them, your front matter and your notes stay as they are, and each note is copied to `.opentodo/backup/` before its first change. Tasks made in OpenTodo go to `OpenTodo.md`. To put all the tasks of a note in one project, give the note the property `project` (for example `Clients/Acme`); a line's own `[project:: …]` still wins. Your templates folder, excluded files, code blocks and quotes are never read, and the Tasks plugin's global filter is respected. Lines you sent before with **Send line** keep their task: they get its id and are written as OpenTodo has it, so nothing is doubled. The rules are those of [a whole vault](vault.md#a-whole-obsidian-vault).
 
 A task deleted in OpenTodo loses its line. If more than 20 task lines disappear at once, nothing is changed and the settings tab says so; **Move them to the Trash** trashes their tasks, or put the lines back. The same goes for more than 20 tasks deleted in OpenTodo at once: **Take them out** removes their lines.
 

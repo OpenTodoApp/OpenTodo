@@ -5,21 +5,23 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyAppearance, readAppearance } from '../lib/appearance'
+import { setTextSize } from '../lib/textSize'
 import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
-import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, archiveProject, completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { navigate } from './router'
-import { readWorkspaceState, storeWorkspaces } from '../lib/workspaces'
+import { ALL_WORKSPACES, readWorkspaceState, storeWorkspaces, switchTo } from '../lib/workspaces'
 import type { WorkspaceEntry } from '../lib/types'
 import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { pushOverlay } from '../ui'
-import { reportSelecting } from '../lib/surfaceRequests'
+import { reportListCovered } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import { registerShortcutScope } from './shortcuts/dispatch'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTheme } from '../generated/bridge'
+import { CONTRACT_VERSION } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTaskSheet, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
 let sent: ShellChannelMessage[] = []
@@ -53,6 +55,21 @@ afterEach(() => {
 })
 
 describe('the channel host', () => {
+  it('reports a native pull as queued while the local account is unconfirmed', async () => {
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 'pull', kind: 'intent', name: 'sync' })
+      const answer = () => sent.find((m) => m.id === 'pull' && m.kind === 'answer')
+      await waitFor(() => answer() !== undefined, 'sync answered')
+      expect(answer()?.data).toEqual({ status: 'queued' })
+      expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/api/v1/sync'))).toBe(false)
+    } finally {
+      await r.unmount()
+    }
+  })
+
   it('loads nothing outside a shell with surfaces and a schema', async () => {
     for (const [caps, schema] of [[['widgets'], 1], [['surfaces'], null]] as const) {
       asShell([...caps], schema)
@@ -99,6 +116,74 @@ describe('the channel host', () => {
     expect(window.__opentodoChannel).toBeUndefined()
   })
 
+  it('drops the previous workspace’s Today count with its last timed task', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    await switchTo('w2')
+    const task = await createTask({ title: 'Family only', due: { date: DAY, time: '13:00' } })
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.nextTimedToday?.id === task, 'Family count')
+      await switchTo('w1')
+      await waitFor(() => !lastCounts()?.nextTimedToday, 'Personal tasks')
+      expect(lastCounts()?.today).toBe(0)
+    } finally { await r.unmount() }
+  })
+
+  it('picks the next timed task only from the personal work counted in All workspaces', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    await switchTo('w2')
+    const project = await createProject({ name: 'Past' })
+    await createTask({ title: 'Archived', project_id: project, due: { date: DAY, time: '10:00' } })
+    await archiveProject(project)
+    const other = await createTask({ title: 'Someone else', due: { date: DAY, time: '11:00' } })
+    await updateTask(other, { assignee_id: 'u2' })
+    await switchTo('w1')
+    const mine = await createTask({ title: 'Mine', due: { date: DAY, time: '12:00' } })
+    await switchTo(ALL_WORKSPACES)
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await waitFor(() => lastCounts()?.today === 1, 'only my task')
+      expect(lastCounts()?.nextTimedToday?.id).toBe(mine)
+      await applyOps([{ id: 'hide', entity: 'user_prefs', entityId: 'me', field: 'all_workspaces_hidden', value: '["w1"]', ts: Date.now(), device: 'laptop' }] as never)
+      await waitFor(() => lastCounts()?.today === 0, 'no tasks after excluding Personal')
+      expect(lastCounts()?.nextTimedToday).toBeUndefined()
+    } finally { await r.unmount() }
+  })
+
+  it('updates the native bar, active Calendar and sidebar without a route change in All workspaces', async () => {
+    asShell(['surfaces', 'frame'], 3)
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    navigate({ view: 'week', date: DAY })
+    const r = await render(<ShellChannelGate />)
+    const sidebar = () => [...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined
+    const active = () => ([...sent].reverse().find((m) => m.name === 'navigated')?.data as { barItem?: string } | undefined)?.barItem
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await act(async () => fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' }))
+      await waitFor(() => !!lastCounts() && !!sidebar() && events().includes('navigated'), 'individual workspace')
+      expect(lastCounts()?.bar).toBeUndefined()
+      expect(active()).toBeUndefined()
+      await switchTo(ALL_WORKSPACES)
+      await waitFor(() => sidebar()?.groups[0]?.title === 'Workspace: All workspaces' && !!lastCounts()?.bar, 'combined workspace')
+      expect(lastCounts()?.bar?.map((t) => t.id)).toEqual(['today', 'upcoming', 'calendar'])
+      expect(sidebar()?.destinations.map((d) => d.id)).toEqual(['today', 'upcoming', 'calendar'])
+      expect(sidebar()?.groups.map((g) => g.id)).toEqual(['workspaces'])
+      expect(sidebar()?.menu.map((e) => e.id)).toEqual(['settings'])
+      expect(sidebar()?.selected).toBe(sidebar()?.destinations.find((d) => d.id === 'calendar')?.route)
+      await waitFor(() => active() === 'calendar', 'same Calendar selected')
+      await switchTo('w2')
+      await waitFor(() => !lastCounts()?.bar && !active() && sidebar()?.groups[0]?.title === 'Workspace: Family', 'back to personal bar')
+      expect(sidebar()?.destinations[0]?.id).toBe('inbox')
+    } finally { await r.unmount() }
+  })
+
   it('carries no title on an encrypted account and nothing while it is locked', async () => {
     publishEncryption({ enabled: true, unlocked: true })
     asShell()
@@ -121,6 +206,30 @@ describe('the channel host', () => {
     publishEncryption({ enabled: true, unlocked: true })
     await waitFor(() => events().includes('unlocked'), 'unlocked')
     await r.unmount()
+  })
+
+  it('prepares a pinned shortcut for the native parser without saving or exposing a locked draft', async () => {
+    const { createProject } = await import('../lib/ops')
+    const { createLabel } = await import('../lib/labels')
+    const project = await createProject({ name: 'Deep Work' })
+    const label = await createLabel({ name: 'Next action' })
+    const path = `/?add=&project=${project}&label=${label}&priority=1&due=tomorrow`
+    asShell(['surfaces'], CONTRACT_VERSION)
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      const intent = async (id: string, address: string) => {
+        fromShell({ id, kind: 'intent', name: 'quick-add-preset', args: { path: address } })
+        await waitFor(() => sent.some((m) => m.id === id), 'the preset reply')
+        return sent.find((m) => m.id === id)!
+      }
+      expect((await intent('preset', path)).data).toEqual({ status: 'applied', text: '#DeepWork @Next-action p1 tomorrow ' })
+      expect((await intent('stale', '/?add=Draft&project=deleted')).error?.code).toBe('not-found')
+      publishEncryption({ enabled: true, unlocked: false })
+      expect(await intent('locked', path)).toMatchObject({ error: { code: 'locked' } })
+      expect(sent.find((m) => m.id === 'locked')?.data).toBeUndefined()
+      expect(await db.tasks.count()).toBe(0)
+    } finally { await r.unmount() }
   })
 
   it('serves a list view per route, and says which routes are native lists (native-lists-android 1.2, 1.5)', async () => {
@@ -171,6 +280,20 @@ describe('the channel host', () => {
     applyAppearance({ ...readAppearance(null), density: 'compact', mode: 'dark' })
     expect(themes()).toHaveLength(2)
     applyAppearance(readAppearance(null))
+    await r.unmount()
+  })
+
+  it("sends this device's text size with the theme, so the native screens follow it, and drops it at Default", async () => {
+    applyAppearance(readAppearance(null))
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('theme'), 'the theme')
+    const themes = () => sent.filter((m) => m.name === 'theme').map((m) => m.data as unknown as ShellTheme)
+    expect(themes()[0]).not.toHaveProperty('textScale')
+    await act(async () => { setTextSize('largest') })
+    expect(themes().at(-1)).toMatchObject({ textScale: 1.5 })
+    await act(async () => { setTextSize('default') })
+    expect(themes().at(-1)).not.toHaveProperty('textScale')
     await r.unmount()
   })
 
@@ -336,6 +459,27 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('serves a task\'s quick sheet that follows its changes, and refuses a gone task (native-task-sheet)', async () => {
+    // A shell of contract 3, the first that knows the sheet; an older one is refused the view.
+    asShell(['surfaces'], 3)
+    const id = await createTask({ title: 'Call Ada', due: { date: DAY } })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'ts', kind: 'subscribe', name: 'task-sheet', args: { id } })
+    const lastSheet = () => [...sent].reverse().find((m) => m.id === 'ts' && m.data)?.data as ShellTaskSheet | undefined
+    await waitFor(() => lastSheet()?.title === 'Call Ada', 'the sheet')
+    expect(lastSheet()!.picks.find((p) => p.selected)?.id).toBe('today')
+    const tomorrow = lastSheet()!.picks.find((p) => p.id === 'tomorrow')!.task
+    fromShell({ id: 'p1', kind: 'intent', name: 'task', args: tomorrow })
+    await waitFor(() => lastSheet()?.picks.find((p) => p.selected)?.id === 'tomorrow', 'the sheet follows the pick')
+    fromShell({ id: 'n1', kind: 'intent', name: 'task', args: { action: 'rename', ids: [id], title: 'Call Ada at 5' } })
+    await waitFor(() => lastSheet()?.title === 'Call Ada at 5', 'the sheet follows the rename')
+    fromShell({ id: 'ts', kind: 'unsubscribe' })
+    fromShell({ id: 'gone', kind: 'subscribe', name: 'task-sheet', args: { id: 'nope' } })
+    await waitFor(() => sent.some((m) => m.id === 'gone' && m.error?.code === 'not-found'), 'not-found')
+    await r.unmount()
+  })
+
   it('runs a shell key command as the page shortcut of that id (tablet-shells D1)', async () => {
     asShell()
     const ran: string[] = []
@@ -364,8 +508,8 @@ describe('the channel host', () => {
     await waitFor(() => covered().length === 1, 'covered')
     await act(async () => { sheet!.pop() })
     await waitFor(() => covered().length === 2, 'uncovered')
-    await act(async () => { reportSelecting('today') })
-    await act(async () => { reportSelecting(null) })
+    await act(async () => { reportListCovered(true) })
+    await act(async () => { reportListCovered(false) })
     await waitFor(() => covered().length === 4, 'selection')
     expect(covered()).toEqual([true, false, true, false])
     // A field of the list page the person types in (a Rename, a new section): covered while it has focus (native-list-menus D3).

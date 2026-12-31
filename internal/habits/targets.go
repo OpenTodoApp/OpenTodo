@@ -14,8 +14,11 @@ import (
 // over the sum of their tallies.
 
 // Target is a target habit's target and period ("week" or "month"); ok false
-// for a habit without one.
+// for a habit without one (avoidance habits never use period targets).
 func Target(t opsync.Entity) (target int, period string, ok bool) {
+	if IsAvoid(t) {
+		return 0, "", false
+	}
 	n := int(math.Floor(t.Number("habit_target")))
 	p := t.String("habit_period")
 	if n <= 0 || (p != "week" && p != "month") {
@@ -24,8 +27,13 @@ func Target(t opsync.Entity) (target int, period string, ok bool) {
 	return min(n, 31), p, true
 }
 
-// Goal is an amount habit's daily goal, 0 for none.
-func Goal(t opsync.Entity) float64 { return max(t.Number("habit_amount"), 0) }
+// Goal is an amount habit's daily goal, 0 for none (avoidance habits never use daily amounts).
+func Goal(t opsync.Entity) float64 {
+	if IsAvoid(t) {
+		return 0
+	}
+	return max(t.Number("habit_amount"), 0)
+}
 
 // Step is the check button's step: the habit's, else 1.
 func Step(t opsync.Entity) float64 {
@@ -75,19 +83,25 @@ func PeriodEnd(date, period string, weekStart int) string {
 
 // targetStats is a target habit's numbers (web targetStats).
 func targetStats(m *measure, due, today string, target int, period string, ws int) *Stats {
-	count := map[string]int{}
+	count, skips := map[string]int{}, map[string]bool{}
 	for d, r := range m.records {
 		if kept(r) {
 			count[PeriodStart(d, period, ws)]++
+		} else if r == Skipped {
+			skips[PeriodStart(d, period, ws)] = true
 		}
 	}
 	now := PeriodStart(today, period, ws)
 	from := min(today, due)
+	met := func(p string) bool { return count[p] >= target }
+	// A past period with a skipped day (Away, GitHub issue 3603) whose target was
+	// not met is left out: it neither breaks nor extends the streak, nor moves strength.
 	var past []string
 	for p := PeriodStart(firstDay(from, m.records), period, ws); p < now; p = AddDays(PeriodEnd(p, period, ws), 1) {
-		past = append(past, p)
+		if met(p) || !skips[p] {
+			past = append(past, p)
+		}
 	}
-	met := func(p string) bool { return count[p] >= target }
 	nowMet := count[now] >= target
 	best, run := 0, 0
 	for _, p := range past {
@@ -188,7 +202,8 @@ func WeekStart(prefs opsync.Entity) int {
 // PlanAmount plans adding add to (or, with exact set, setting) the amount of
 // date from device, as the app does: the device's own tally (never below
 // zero), and the check-in once the sum reaches the goal, or clearing it when
-// the sum falls below. It answers the writes and the day's new sum.
+// the sum falls below; clearing today's makes the series due today again
+// (planBackToToday). It answers the writes and the day's new sum.
 func PlanAmount(id string, row opsync.Entity, tasks, tallies []opsync.Entity, date string, add float64, exact *float64, device string, now int64, today string) ([]Write, float64, error) {
 	if !IsOpen(row) {
 		return nil, 0, ErrNotAHabit
@@ -246,6 +261,25 @@ func PlanAmount(id string, row opsync.Entity, tasks, tallies []opsync.Entity, da
 			return nil, 0, err
 		}
 		out = append(out, more...)
+		if state == LogClear && date == today && len(more) > 0 {
+			out = append(out, planBackToToday(id, row, tasks, lineage, today)...)
+		}
 	}
 	return out, sum, nil
+}
+
+// planBackToToday moves the series id back to today once today's check-in is
+// gone (web planBackToToday): nothing when it does not stand past today, or
+// when a later day of the lineage has been recorded since.
+func planBackToToday(id string, row opsync.Entity, tasks []opsync.Entity, lineage map[string]bool, today string) []Write {
+	due := dueDate(row)
+	if due <= today || PieceFor(id, row, tasks, today) != id {
+		return nil
+	}
+	for _, t := range tasks {
+		if !t.Deleted() && lineage[t.String("series_id")] && opsync.RecordDate(t) > today {
+			return nil
+		}
+	}
+	return []Write{{ID: id, Patch: opsync.MovedDates(row, due, today)}}
 }

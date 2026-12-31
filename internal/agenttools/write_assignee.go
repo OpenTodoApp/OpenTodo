@@ -2,7 +2,11 @@ package agenttools
 
 import (
 	"encoding/json"
+	"fmt"
+	"slices"
 	"strings"
+
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // The assignee in create_tasks and update_tasks (OpenSpec change
@@ -34,11 +38,47 @@ func (snap *snapshot) assigneePatch(p string, c Caller, v json.RawMessage, pid s
 	return nil
 }
 
-// newAssignee sets a new task's assignee when its item names one.
+// newAssignee sets a task's assignee and co-assignees when its item names them
+// (create_tasks and update_tasks).
 func (snap *snapshot) newAssignee(p string, c Caller, it args, pid string, patch map[string]json.RawMessage) error {
 	if v, ok := it["assignee"]; ok {
-		return snap.assigneePatch(p, c, v, pid, patch)
+		if err := snap.assigneePatch(p, c, v, pid, patch); err != nil {
+			return err
+		}
 	}
+	if v, ok := it["co_assignees"]; ok {
+		return snap.coAssigneesPatch(p, c, v, pid, patch)
+	}
+	return nil
+}
+
+// coAssigneesProp is the co_assignees property of both tools (multiple-assignees).
+var coAssigneesProp = map[string]any{"type": []string{"array", "null"}, "maxItems": opsync.MaxCoAssignees,
+	"items":       map[string]any{"type": "string", "maxLength": 320},
+	"description": "The other people the task is assigned to besides assignee, each named like assignee; the whole list. [] or null clears it."}
+
+// coAssigneesPatch sets patch.co_assignees from a co_assignees argument for a
+// task in project pid, each person resolved like the assignee and kept once.
+func (snap *snapshot) coAssigneesPatch(p string, c Caller, v json.RawMessage, pid string, patch map[string]json.RawMessage) error {
+	if string(v) == "null" {
+		patch["co_assignees"] = json.RawMessage("[]")
+		return nil
+	}
+	var names []string
+	if json.Unmarshal(v, &names) != nil || len(names) > opsync.MaxCoAssignees {
+		return argErr(fmt.Sprintf("%sco_assignees: a list of at most %d members (account id, email, name or me), or null", p, opsync.MaxCoAssignees))
+	}
+	ids := []string{}
+	for _, who := range names {
+		id, err := snap.assignee(p, c, pid, strings.TrimSpace(who))
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	patch["co_assignees"] = opsync.JSONOf(ids)
 	return nil
 }
 

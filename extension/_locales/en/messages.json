@@ -136,7 +136,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Open capture screen",
+    "message": "Review in OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -186,12 +186,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Capture screen",
-    "description": "The Capture screen mode."
+    "message": "Review in OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Save opens your server’s capture screen, where you check the task and save it. The extension holds no token and sends nothing itself.",
-    "description": "What the Capture screen mode does."
+    "message": "Save opens OpenTodo on your server, where you check the task and save it. The extension holds no token and sends nothing itself.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Quick save",
@@ -269,6 +269,10 @@
     "message": "Save the server address first.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Paste a token first.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Tokens travel only over https. Use an https address (or localhost); the capture screen keeps working.",
     "description": "A token for a plain http address."
@@ -276,5 +280,13 @@
   "tokenAccess": {
     "message": "Quick save needs access to your server’s address; the browser did not grant it.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Set your server’s address to see your lists here.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

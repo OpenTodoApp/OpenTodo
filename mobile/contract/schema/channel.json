@@ -109,7 +109,8 @@
         },
         "message": {
           "type": "string"
-        }
+        },
+        "route": { "description": "`project` `create`: the new project's route, which the shell opens (native-projects D3).", "type": "string", "maxLength": 2000, "x-since": 6 }
       },
       "required": [
         "status"
@@ -329,27 +330,35 @@
       "x-since": 1
     },
     "ShellSheet": {
-      "description": "A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win).",
+      "description": "A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, quick add with Log as done on (Log a win), or a row’s title, priority or labels.",
       "type": "string",
-      "enum": ["date", "move", "display", "select", "win"],
+      "enum": ["date", "move", "display", "select", "win", "edit-title", "priority", "labels"],
       "x-since": 1
     },
     "ShellTaskIntent": {
       "description": "The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.",
       "type": "object",
       "properties": {
-        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
-        "ids": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "maxItems": 1000 },
+        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, and `page` opens the task's web page at `route`. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "ids": { "description": "The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection.", "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "maxItems": 1000 },
         "date": { "description": "`reschedule`: the day, YYYY-MM-DD.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
         "priority": { "description": "`priority`: 1 (highest) to 4 (none).", "type": "integer" },
-        "section": { "description": "`reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened.", "type": "string", "maxLength": 200 },
+        "section": { "description": "`reorder`: the section the row is dropped in, another `across` or `together` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened.", "type": "string", "maxLength": 200 },
         "open": { "description": "`fold`: true opens the section, false folds it.", "type": "boolean" },
-        "route": { "description": "`fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today).", "type": "string", "maxLength": 2000 },
-        "before": { "description": "`reorder`: the row now above it, absent at the top.", "type": "string", "maxLength": 200 },
-        "after": { "description": "`reorder`: the row now below it, absent at the end.", "type": "string", "maxLength": 200 },
+        "route": { "description": "`fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today); `page`: the web page to open.", "type": "string", "maxLength": 2000 },
+        "before": { "description": "`reorder`: the row now above it (above the ticked rows carried with it), absent at the top.", "type": "string", "maxLength": 200 },
+        "after": { "description": "`reorder`: the row now below it (below the ticked rows carried with it), absent at the end.", "type": "string", "maxLength": 200 },
         "sheet": { "$ref": "#/$defs/ShellSheet" },
         "view": { "description": "`sheet`: the list the sheet is for (`display`, `select`).", "type": "string", "maxLength": 40 },
-        "layout": { "description": "`layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names.", "type": "string", "maxLength": 20 }
+        "layout": { "description": "`layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names.", "type": "string", "maxLength": 20 },
+        "title": {
+          "description": "`rename`: the task's new title (native-task-sheet D2); `add-subtask`: the new subtask's title (native-task-page D2).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "x-since": 3
+        },
+        "notes": { "description": "`notes`: the task's notes as plain text, written as the task page's plain field writes them (native-task-page D2).", "type": "string", "maxLength": 100000, "x-since": 6 }
       },
       "required": ["action", "ids"],
       "additionalProperties": false,
@@ -373,7 +382,12 @@
         "label": { "type": "string", "maxLength": 200 },
         "icon": { "type": "string", "maxLength": 60 },
         "destructive": { "type": "boolean" },
-        "task": { "$ref": "#/$defs/ShellTaskIntent" }
+        "task": { "$ref": "#/$defs/ShellTaskIntent" },
+        "selected": {
+          "description": "The pick that holds now, marked in a choice of picks (the task sheet's When, native-task-sheet D1).",
+          "type": "boolean",
+          "x-since": 3
+        }
       },
       "required": ["id", "label", "task"],
       "additionalProperties": false,
@@ -392,6 +406,31 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellSwipeAction": {
+      "description": "One task intent scoped to the enclosing row. The shell supplies that row's id once on dispatch, without repeating ids in every choice.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "label": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sheet": { "$ref": "#/$defs/ShellSheet" },
+        "destructive": { "type": "boolean" }
+      },
+      "required": ["id", "label", "action"],
+      "additionalProperties": false,
+      "x-since": 5
+    },
+    "ShellSwipeSide": {
+      "description": "One direction on an editable native row. A full swipe only invokes a non-destructive primary. Delete requires a tap. A missing primary never promotes a secondary choice. No choices disables that side.",
+      "type": "object",
+      "properties": {
+        "primary": { "$ref": "#/$defs/ShellSwipeAction" },
+        "more": { "type": "array", "items": { "$ref": "#/$defs/ShellSwipeAction" }, "maxItems": 2 }
+      },
+      "required": ["more"],
+      "additionalProperties": false,
+      "x-since": 5
+    },
     "ShellRowView": {
       "description": "A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows.",
       "type": "object",
@@ -399,14 +438,18 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 200 },
         "title": { "type": "string", "maxLength": 2000 },
         "done": { "type": "boolean" },
+        "wontDo": { "description": "The task was closed as Won't do (wont-do D4): drawn faint without a strike, a dash in its circle. Absent: a done row is completed.", "type": "boolean", "x-since": 3 },
         "priority": { "type": "integer" },
         "depth": { "type": "integer" },
         "contextual": { "type": "boolean" },
         "fold": { "$ref": "#/$defs/ShellRowFold" },
         "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 12 },
         "detailed": { "type": "boolean" },
+        "fullTitle": { "description": "The account shows task titles in full (full-task-titles): the title wraps onto as many lines as it takes. Absent: two lines and an ellipsis.", "type": "boolean", "x-since": 3 },
         "notes": { "type": "string", "maxLength": 300 },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
+        "swipeRight": { "description": "Towards the end of the line. Absent uses the row's complete action.", "$ref": "#/$defs/ShellSwipeSide", "x-since": 5 },
+        "swipeLeft": { "description": "Towards the start of the line. Absent uses the row's schedule action.", "$ref": "#/$defs/ShellSwipeSide", "x-since": 5 },
         "route": { "type": "string", "maxLength": 2000 },
         "a11y": { "type": "string", "maxLength": 3000 }
       },
@@ -439,6 +482,7 @@
         "folded": { "type": "boolean" },
         "reorderable": { "type": "boolean" },
         "across": { "description": "A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it.", "type": "boolean" },
+        "together": { "description": "While the list selects (native-list-select), a ticked row lifts in this section and carries every ticked row; they may land in any section that also has `together`. Absent: its rows do not lift while the list selects.", "type": "boolean", "x-since": 4 },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
         "actionsLabel": { "description": "With several actions, the name of the one button that opens them as a menu (Earlier's \"Reschedule\"); without it each action is its own button.", "type": "string", "maxLength": 60 },
         "tone": { "$ref": "#/$defs/ShellListTone" },
@@ -521,6 +565,18 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellListSelect": {
+      "description": "The list's selection on the native screen (native-list-select), sent only to a shell that lists `list-select`: the menu's `select` item opens it instead of sending its intent. `title` names the ticked tasks in the header, with `{count}` where the number goes; `done` ends the selection; `actions` are the bar's buttons, whose `task` the shell sends with the ticked tasks as `ids`. After an action whose intent takes the tasks out of the list (`complete`, `delete`) or opens a sheet, the selection ends.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "done": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 4 }
+      },
+      "required": ["title", "done", "actions"],
+      "additionalProperties": false,
+      "x-since": 4
+    },
     "ShellListView": {
       "description": "A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it.",
       "type": "object",
@@ -539,7 +595,12 @@
         "strip": { "description": "Upcoming's week (`phone-ui` \"Upcoming's week\"): the next seven days from tomorrow.", "type": "array", "items": { "$ref": "#/$defs/ShellListStripDay" }, "maxItems": 7 },
         "native": { "description": "false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows.", "type": "boolean" },
         "primary": { "$ref": "#/$defs/ShellListButton" },
-        "mark": { "description": "A project's colour, for the dot before its title (native-lists-polish D3).", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+        "mark": { "description": "A project's colour, for the dot before its title (native-lists-polish D3).", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "select": { "$ref": "#/$defs/ShellListSelect", "x-since": 4 },
+        "projects": { "description": "The Projects tab (native-projects D1): each top-level project as a card, only on `/projects` in a shell that lists `projects-native`; such a list has no sections.", "type": "array", "items": { "$ref": "#/$defs/ShellProjectCard" }, "maxItems": 500, "x-since": 6 },
+        "places": { "description": "The Projects tab's places above its cards: Notes, Habits and Calendar while their feature is on (native-projects D1).", "type": "array", "items": { "$ref": "#/$defs/ShellListPlace" }, "maxItems": 6, "x-since": 6 },
+        "create": { "$ref": "#/$defs/ShellProjectCreate", "x-since": 6 },
+        "projectMenu": { "description": "The Projects tab's header menu (native-projects D2): From a template…, Archived projects.", "type": "array", "items": { "$ref": "#/$defs/ShellProjectAction" }, "maxItems": 8, "x-since": 6 }
       },
       "required": ["view", "title", "menu", "tiles", "cards", "sections", "words", "locked"],
       "additionalProperties": false,
@@ -621,11 +682,30 @@
         "groups": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarGroup" }, "maxItems": 8 },
         "selected": { "type": "string", "maxLength": 2000 },
         "menu": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarEntry" }, "maxItems": 8 },
-        "locked": { "type": "boolean" }
+        "locked": { "type": "boolean" },
+        "status": { "$ref": "#/$defs/ShellSidebarStatus", "description": "The sync status, as the web sidebar shows it above its footer (sync-indicator-attention), only while the sync needs attention. Absent: the sync is healthy.", "x-since": 3 }
       },
       "required": ["destinations", "groups", "menu"],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellSidebarStatus": {
+      "description": "The native sidebar's sync line (native-sidebar-sync): how much it needs the person, its words (\"Offline · 2 pending\", \"Sync error\"), and the sentence a screen reader reads (the words and the detail). A tap asks the page to sync now.",
+      "type": "object",
+      "properties": {
+        "severity": { "$ref": "#/$defs/ShellSyncSeverity" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "a11y": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      },
+      "required": ["severity", "text", "a11y"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellSyncSeverity": {
+      "description": "How much a sync status needs the person: a warning goes away on its own (offline, a stale sync), an error waits for them (sign in, unlock, a refused change).",
+      "type": "string",
+      "enum": ["warning", "error"],
+      "x-since": 3
     },
     "ShellFindQuery": {
       "description": "The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing.",
@@ -671,6 +751,25 @@
       "required": ["route"],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellQuickAddPresetRequest": {
+      "description": "A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs.",
+      "type": "object",
+      "properties": { "path": { "type": "string", "minLength": 1, "maxLength": 16000 } },
+      "required": ["path"],
+      "additionalProperties": false,
+      "x-since": 5
+    },
+    "ShellQuickAddPresetDraft": {
+      "description": "The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task.",
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/$defs/ShellIntentStatus" },
+        "text": { "type": "string", "maxLength": 4000 }
+      },
+      "required": ["status", "text"],
+      "additionalProperties": false,
+      "x-since": 5
     },
     "ShellQuickAddRange": {
       "description": "A part of a quick-add line, by character offsets (UTF-16, as the field counts them).",
@@ -849,6 +948,213 @@
       "required": ["on"],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellTaskRef": {
+      "description": "Which task the `task-sheet` view gives (native-task-sheet D1).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellTaskSheetRow": {
+      "description": "A row of the task sheet: its words, its value, a project's colour, and either the action it opens or the choices it offers (Priority).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "label": { "type": "string", "maxLength": 200 },
+        "value": { "type": "string", "maxLength": 300 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "action": { "$ref": "#/$defs/ShellRowAction" },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 8 }
+      },
+      "required": ["id", "label", "value"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellTaskSheetWords": {
+      "description": "The task sheet's own words, in the person's language.",
+      "type": "object",
+      "properties": {
+        "when": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 200 },
+        "title": { "description": "The title field's name, read out.", "type": "string", "maxLength": 200 },
+        "done": { "description": "The button that ends editing the title.", "type": "string", "maxLength": 200 }
+      },
+      "required": ["when", "details", "title", "done"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellTaskSheet": {
+      "description": "The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 2000 },
+        "done": { "type": "boolean" },
+        "readOnly": { "type": "boolean" },
+        "route": { "type": "string", "maxLength": 2000 },
+        "when": { "type": "string", "maxLength": 300 },
+        "picks": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
+        "choose": { "$ref": "#/$defs/ShellRowAction" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskSheetRow" }, "maxItems": 6 },
+        "words": { "$ref": "#/$defs/ShellTaskSheetWords" }
+      },
+      "required": ["id", "title", "done", "route", "when", "picks", "rows", "words"],
+      "additionalProperties": false,
+      "x-since": 3
+    }
+,
+    "ShellProjectIntent": {
+      "description": "The `project` intent's arguments (native-projects D2): `create` a project named `name`, `favourite` it (`on`) or `archive` it (`id`), or open a web part of the Projects page over the native screen: `template` (From a template…), `archived` (Archived projects). A string, not a closed list: the web app answers `invalid` to one it does not know.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "id": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 500 },
+        "on": { "type": "boolean" }
+      },
+      "required": ["action"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellProjectAction": {
+      "description": "An action of a project card's hold menu or of the Projects header's menu: its words, its icon from the web app's set and the `project` intent it sends.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "label": { "type": "string", "maxLength": 200 },
+        "icon": { "type": "string", "maxLength": 60 },
+        "destructive": { "type": "boolean" },
+        "project": { "$ref": "#/$defs/ShellProjectIntent" }
+      },
+      "required": ["id", "label", "project"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellProjectCard": {
+      "description": "A top-level project on the native Projects tab (native-projects D1), as the phone's web page draws it: its colour, its name, its count (\"2 of 9\", or \"5 open tasks\" for an area or a reusable list), its progress (`done` of `total`, absent for those two), its next open task, whether it is a favourite, the route it opens and its hold menu.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 500 },
+        "mark": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "count": { "type": "string", "maxLength": 100 },
+        "done": { "type": "integer" },
+        "total": { "type": "integer" },
+        "next": { "type": "string", "maxLength": 2000 },
+        "favourite": { "type": "boolean" },
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "a11y": { "type": "string", "maxLength": 1000 },
+        "menu": { "type": "array", "items": { "$ref": "#/$defs/ShellProjectAction" }, "maxItems": 8 }
+      },
+      "required": ["id", "name", "route", "a11y", "menu"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellListPlace": {
+      "description": "A place the Projects tab opens above its cards (Notes, Habits, Calendar): its words, its icon from the web app's set and its route.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "label": { "type": "string", "maxLength": 200 },
+        "icon": { "type": "string", "maxLength": 60 },
+        "route": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["id", "label", "route"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellProjectCreate": {
+      "description": "New project on the Projects tab (native-projects D3): the button's words and the native name prompt's title, field, confirm and cancel. Its confirm sends `project` `create` with the name.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 200 },
+        "field": { "type": "string", "maxLength": 200 },
+        "confirm": { "type": "string", "maxLength": 100 },
+        "cancel": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["label", "title", "field", "confirm", "cancel"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellTaskLabel": {
+      "description": "A label of the native task page, drawn as a chip: its name and colour.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 300 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "required": ["name"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellTaskSubtask": {
+      "description": "A subtask on the native task page: its title, whether it is done, its page's route and the `task` intent its circle sends (`complete` or `reopen`; absent when it may not change).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 2000 },
+        "done": { "type": "boolean" },
+        "route": { "type": "string", "maxLength": 2000 },
+        "toggle": { "$ref": "#/$defs/ShellTaskIntent" }
+      },
+      "required": ["id", "title", "done", "route"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellTaskPageWords": {
+      "description": "The native task page's own words, in the person's language; `progress` is the subtasks' count (\"1 of 3\"); `undo` the toast's button; `complete` and `reopen` the circles' names.",
+      "type": "object",
+      "properties": {
+        "back": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 200 },
+        "schedule": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 200 },
+        "subtasks": { "type": "string", "maxLength": 200 },
+        "progress": { "type": "string", "maxLength": 100 },
+        "addSubtask": { "type": "string", "maxLength": 200 },
+        "done": { "type": "string", "maxLength": 200 },
+        "menu": { "type": "string", "maxLength": 200 },
+        "when": { "type": "string", "maxLength": 200 },
+        "undo": { "type": "string", "maxLength": 200 },
+        "complete": { "type": "string", "maxLength": 200 },
+        "reopen": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["back", "title", "notes", "schedule", "details", "subtasks", "addSubtask", "done", "menu", "when", "undo", "complete", "reopen"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellTaskPage": {
+      "description": "The native task page on a phone (native-task-page D1), opened from the quick sheet's Open details: the title, done and priority, the notes (`notesNative` false: notes with drawings, tables or pictures, which open the web page to be edited), When with its picks and Choose…, the rows of Schedule (reminder, repeat) and Details (project, priority, labels, with `labels` as chips), the subtasks, the rows that open the web page (attachments, activity and comments, all details), the menu and the task page's route. `readOnly`: nothing changes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 2000 },
+        "done": { "type": "boolean" },
+        "priority": { "type": "integer" },
+        "readOnly": { "type": "boolean" },
+        "route": { "type": "string", "maxLength": 2000 },
+        "notes": { "type": "string", "maxLength": 100000 },
+        "notesNative": { "type": "boolean" },
+        "when": { "type": "string", "maxLength": 300 },
+        "picks": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
+        "choose": { "$ref": "#/$defs/ShellRowAction" },
+        "schedule": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskSheetRow" }, "maxItems": 6 },
+        "details": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskSheetRow" }, "maxItems": 8 },
+        "labels": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskLabel" }, "maxItems": 30 },
+        "subtasks": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskSubtask" }, "maxItems": 200 },
+        "more": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskSheetRow" }, "maxItems": 6 },
+        "menu": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
+        "words": { "$ref": "#/$defs/ShellTaskPageWords" }
+      },
+      "required": ["id", "title", "done", "route", "notes", "notesNative", "when", "picks", "schedule", "details", "labels", "subtasks", "more", "menu", "words"],
+      "additionalProperties": false,
+      "x-since": 6
     }
   },
   "x-channel": {
@@ -858,6 +1164,8 @@
       "list": { "since": 1, "args": "ShellListRef", "data": "ShellListView" },
       "sidebar": { "since": 1, "data": "ShellSidebarView" },
       "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" },
+      "task-sheet": { "since": 3, "args": "ShellTaskRef", "data": "ShellTaskSheet" },
+      "task-page": { "since": 6, "args": "ShellTaskRef", "data": "ShellTaskPage" },
       "find": { "since": 1, "args": "ShellFindQuery", "data": "ShellFound" }
     },
     "intents": {
@@ -869,7 +1177,9 @@
       "open-quick-add": { "since": 1, "data": "ShellIntentResult" },
       "sync": { "since": 1, "data": "ShellIntentResult" },
       "task": { "since": 1, "args": "ShellTaskIntent", "data": "ShellIntentResult" },
+      "project": { "since": 6, "args": "ShellProjectIntent", "data": "ShellIntentResult" },
       "undo": { "since": 1, "args": "ShellUndo", "data": "ShellIntentResult" },
+      "quick-add-preset": { "since": 5, "args": "ShellQuickAddPresetRequest", "data": "ShellQuickAddPresetDraft" },
       "quick-add": { "since": 1, "args": "ShellQuickAdd", "data": "ShellIntentResult" },
       "shortcut": { "since": 1, "args": "ShellShortcut", "data": "ShellIntentResult" }
     },

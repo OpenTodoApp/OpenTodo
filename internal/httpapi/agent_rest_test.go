@@ -89,7 +89,9 @@ var agentAllowed = map[string]bool{
 
 // anonymousByDesign are sign-in routes that never look at a bearer token.
 var anonymousByDesign = map[string]bool{
-	"POST /api/v1/auth/login": true, "POST /api/v1/auth/logout": true, "POST /api/v1/auth/register": true,
+	// Its own credential, which an agent token is not (ios-push-relay D8).
+	"DELETE /api/v1/push/apple/due": true,
+	"POST /api/v1/auth/login":       true, "POST /api/v1/auth/logout": true, "POST /api/v1/auth/register": true,
 	"POST /api/v1/auth/mfa": true, "POST /api/v1/auth/passkey": true, "POST /api/v1/auth/passkey/options": true,
 	"POST /api/v1/password-resets/{token}": true, "POST /api/v1/demo/sandbox": true,
 	"POST /api/v1/auth/password-reset": true, "POST /api/v1/auth/verify/{token}": true,
@@ -98,6 +100,7 @@ var anonymousByDesign = map[string]bool{
 	"POST /api/v1/forms/{token}/submit":        true,
 	"POST /api/v1/forms/confirm":               true,
 	"POST /api/v1/routine-emails/{token}/stop": true,
+	"POST /api/v1/hooks/{secret}":              true,
 }
 
 // conditional routes are registered only when their feature is on (web push,

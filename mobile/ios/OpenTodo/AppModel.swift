@@ -43,6 +43,7 @@ final class AppModel: ObservableObject {
         webDataCleanup()
         Task { await Reminders.shared.clear() }
         WidgetPublication.clearCompletions()
+        NotificationActions.clear()
         // No counts: the old server's icon badge goes too (ios-app-icon-badge D1).
         WidgetPublication.publish("{\"updatedAt\":0,\"locked\":false,\"count\":0,\"overdue\":0,\"tasks\":[],\"badge\":{\"counts\":{}}}")
         Reminders.showBadge()
@@ -50,6 +51,8 @@ final class AppModel: ObservableObject {
         // The lines from Siri were for the old server's account (apple-shortcuts D1).
         CaptureQueue.clear()
         prefs.capturesRead = false
+        // The due token was for the old server (ios-push-relay D7).
+        ApplePush.shared.forget()
         BiometricKeyStore.forget()
         FocusLive.shared.clear()
         prefs.serverOrigin = nil
@@ -85,7 +88,8 @@ final class AppModel: ObservableObject {
         case "share":
             pendingPath = ShareInbox.read().map { ShareMap.path(title: $0.title, text: $0.text, url: $0.url, withFiles: !$0.files.isEmpty) } ?? "/share"
         case "add":
-            show(add: query.first { $0.name == "text" }?.value ?? "")
+            // A List widget's + names its list (widget-list-choice D4); the web app checks the value.
+            show(add: query.first { $0.name == "text" }?.value ?? "", list: query.first { $0.name == "list" }?.value)
         case "focus":
             // focus-live-activity D4: the Live Activity's tap, Pause and Resume.
             pendingPath = FocusLink.path(action: query.first { $0.name == "action" }?.value,
@@ -182,21 +186,34 @@ final class AppModel: ObservableObject {
     }
 
     /// `/?reminder=<id>&action=done|snooze|dismiss`: the web app's own reminder operations.
-    func show(reminder id: String, action: String?) {
-        guard !id.isEmpty else { return }
+    /// `at`: the firing the notification showed, which a Done answers (#2183).
+    func show(reminder id: String, action: String?, at: Int64? = nil) {
+        guard let path = Self.reminderPath(id: id, action: action, at: at) else { return }
+        pendingPath = path
+    }
+
+    /// The address of a reminder's action, as the fixture `actions.json` writes it; nil without an id.
+    nonisolated static func reminderPath(id: String, action: String?, at: Int64? = nil) -> String? {
+        guard !id.isEmpty else { return nil }
         var items = [URLQueryItem(name: "reminder", value: id)]
         if let action = action?.lowercased(), Notifications.actions.contains(action) {
             items.append(URLQueryItem(name: "action", value: action))
+            if let at, at > 0 { items.append(URLQueryItem(name: "at", value: String(at))) }
         }
+        return query(items)
+    }
+
+    /// `/?add=<text>`: quick capture from another app; `&list=<list>` from a List widget's +, whose
+    /// list a new task goes to (widget-list-choice D4).
+    func show(add text: String, list: String? = nil) {
+        var items = [URLQueryItem(name: "add", value: text)]
+        if let list, !list.isEmpty, list.count <= 208 { items.append(URLQueryItem(name: "list", value: list)) }
         pendingPath = path(items)
     }
 
-    /// `/?add=<text>`: quick capture from another app.
-    func show(add text: String) { pendingPath = path([URLQueryItem(name: "add", value: text)]) }
-
     /// Values are percent-encoded to unreserved characters only, so a `+`, an `&` or a
     /// non-ASCII letter cannot turn into a separator or a space on the other side.
-    private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+    private nonisolated static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
     /// The page at `list`, with the link's `task` open over it when it names one (a widget's row,
     /// task-back-returns D2): Back returns to the list.
@@ -205,7 +222,9 @@ final class AppModel: ObservableObject {
         return list + "?task=" + encoded
     }
 
-    private func path(_ items: [URLQueryItem]) -> String {
+    private func path(_ items: [URLQueryItem]) -> String { Self.query(items) }
+
+    private nonisolated static func query(_ items: [URLQueryItem]) -> String {
         let query = items.map { item in
             let value = (item.value ?? "").addingPercentEncoding(withAllowedCharacters: Self.unreserved) ?? ""
             return "\(item.name)=\(value)"

@@ -44,13 +44,14 @@ The format is detected from the content, in this order; the preview shows what w
 | `ticktick-habits` | an Excel workbook (`.xlsx`) | TickTick's habit export, see [TickTick habits](#ticktick-habits-ticktick-habits) |
 | `linear-csv` | a header with `ID`, `Team`, `Title`, `Status`, `Priority` and `UUID` | Linear's workspace export, see [Linear](#linear-linear-csv) |
 | `notion-csv` | a ZIP whose CSV files are named `<database> <32 hex>.csv` (or `…_all.csv`); never a bare CSV, which can still be imported by choosing the format | Notion's Markdown & CSV export, see [Notion](#notion-notion-csv) |
+| `omnifocus-backup` | a ZIP of a `.ofocus-backup` or `.ofocus` folder (transaction files named `<14 digits>=…zip`), or one `contents.xml` in the OmniFocus v2 namespace | OmniFocus's backup, see [OmniFocus backup](#omnifocus-backup-omnifocus-backup) |
 | `omnifocus-csv` | a header starting `Task ID`, `Type`, `Name`, `Status`, `Project` with a `Context` or `Tags` column (UTF-8 or UTF-16) | OmniFocus's CSV export, see [OmniFocus](#omnifocus-omnifocus-csv) |
 | `asana-csv` | a header with `Task ID`, `Created At`, `Completed At`, `Last Modified`, `Name`, `Section/Column`, `Assignee`, `Due Date` and `Parent task` | one Asana project, see [Asana](#asana-asana-csv) |
 | `csv` | a header row with a `title` column | the documented columns below |
 | `enex` | `<en-export` near the start | an Evernote export, as notes, see [Notes from other apps](#notes-from-other-apps-markdown-notes-enex) |
 | `markdown-notes` | a ZIP of `.md` files, or one file named `.md` or `.markdown` (never by content alone) | Obsidian, Bear, Apple Notes through an exporter, any folder of Markdown files, as notes, see [Notes from other apps](#notes-from-other-apps-markdown-notes-enex) |
 
-**ZIP files.** A ZIP whose files are all of one format is imported as one job, one preview and one undo; each preview row shows the file it came from. Folders, `__MACOSX/` and hidden files are skipped. An archive with more than 1,000 files, mixed formats, an unsafe file name, or more than ten times the upload limit when unpacked is refused with `400 invalid_file` before anything is written. A zipped `Things Database.thingsdatabase` folder is read as a [Things database](#things-database-things-db). A Vikunja export ZIP is read as one [Vikunja export](#vikunja-vikunja-export), with its attachment files. A ZIP holding a Tududi database is read as a [Tududi database](#tududi-tududi-db). A ZIP with Notion's database CSVs is read as a [Notion export](#notion-notion-csv).
+**ZIP files.** A ZIP whose files are all of one format is imported as one job, one preview and one undo; each preview row shows the file it came from. Folders, `__MACOSX/` and hidden files are skipped. An archive with more than 1,000 files, mixed formats, an unsafe file name, or more than ten times the upload limit when unpacked is refused with `400 invalid_file` before anything is written. A zipped `Things Database.thingsdatabase` folder is read as a [Things database](#things-database-things-db). A Vikunja export ZIP is read as one [Vikunja export](#vikunja-vikunja-export), with its attachment files. A ZIP holding a Tududi database is read as a [Tududi database](#tududi-tududi-db). A ZIP with Notion's database CSVs is read as a [Notion export](#notion-notion-csv). A zipped OmniFocus backup folder is read as one [OmniFocus backup](#omnifocus-backup-omnifocus-backup).
 
 A file matching none of these is refused with `400 unsupported_format`, naming the supported formats. If a JSON export from another app is not recognised, convert it to the CSV columns below; every field the data model holds can be expressed there.
 
@@ -109,7 +110,7 @@ TickTick's backup is one CSV, created from its settings (Backup). It starts with
 | `List Name` | a project inside its folder (`Inbox` goes to your Inbox or the target project) |
 | `View Mode` `kanban` | the project opens as a board on the importing device |
 | `Column Name` | the section |
-| `Kind` `CHECKLIST` with item lines in `Content` | a task with one subtask per item; checked items are completed |
+| `Kind` `CHECKLIST` with items in `Content` | a task with one subtask per item (`▫` open, `▪` checked); text outside the items is the description. Checked items, and every item of a completed or abandoned task, are completed |
 | `parentId` | the parent task |
 | `Tags` | labels |
 | `Content` | the description |
@@ -270,6 +271,25 @@ OmniFocus exports the items its window shows as CSV (**File → Export → Comma
 | the item's path of names | the task's origin, `{kind: "import", provider: "omnifocus", id: <digest>}`: Task IDs are positions, so a digest of the project and parent names identifies the item across exports |
 
 OmniFocus's CSV has no repeat rules, folders, attachments or review data; the preview says so once.
+
+### OmniFocus backup (`omnifocus-backup`)
+
+OmniFocus's backup holds the whole database, so unlike the CSV it keeps folders, repeat rules and the order of actions. On a Mac choose **File → Export**, pick **Backup Document** and save it, or open one of the automatic backups (**File → Show Backups**). A backup is a folder, so compress it (right-click → **Compress**) and upload the ZIP; see the [OmniFocus guide](switch/omnifocus.md). The import replays its transactions in order, as OmniFocus does when it opens the file. Choosing `omnifocus-csv` for a backup (or the reverse) reads the file as what it is.
+
+| OmniFocus | Becomes |
+| --- | --- |
+| a folder | a project; a folder inside a folder becomes its sub-project |
+| a project | a project, inside its folder's project; done or dropped: archived, with a warning; on hold: active, with a warning |
+| an action, an action group | a task in its project, its actions as subtasks; an Inbox action goes to the target project |
+| the order of folders, projects and actions | kept |
+| the context and every tag | labels, in the action's order |
+| due, planned (4.7), defer, completed | as in the CSV: the due date and time (planned then due, the due date becoming the deadline), the start date, completed at that time |
+| a dropped action | completed, with a warning |
+| the repeat (`FREQ=…` rule) | the repeat; "Repeat from completion" (defer or due again) repeats after completion; a rule OpenTodo cannot express is left out with a warning naming it |
+| estimated minutes, flag, note | the estimate, priority 1, the description |
+| the OmniFocus id | the task's origin, `{kind: "import", provider: "omnifocus", id: <id>}`, so a newer backup of the same database skips what was imported |
+
+Attachments, review intervals, perspectives and a project's sequential order are not imported; the preview says so once. A backup imported after a CSV of the same data creates the items again (the two files identify items differently), so pick one. An encrypted database is refused; the message suggests a Backup Document from **File → Export** or the CSV. The file is read in memory under the ZIP limits above, and its XML is refused with a document type declaration or more than 64 levels of nesting. Written from the community notes on the format and checked against hand-built backups, not yet a real one.
 
 ### Asana (`asana-csv`)
 
@@ -469,7 +489,7 @@ UTF-8, with a header row. Comma, semicolon and tab separators are detected from 
 | `reminder` | `reminders` | one or more reminders separated by `;`, `,` or `\|`; see [Reminders](#reminders) |
 | `start` | `start_date` | `someday` parks the task, a date `YYYY-MM-DD` defers it until that day; with a `due_date` too, Someday is dropped with a warning |
 | `evening` | | `true`/`yes`/`x`/`1` marks the task for This Evening |
-| `energy` | | `deep`, `medium` or `low`, any letter case; another value is dropped with a warning on that row |
+| `energy` | | `deep`, `medium`, `low` or `minimal`, any letter case; another value is dropped with a warning on that row |
 | `deadline` | | the day the task must be finished by, `YYYY-MM-DD`; a date-time keeps its date (with a warning); anything else is a row error |
 | `attachment` | `attachments`, `files`, `links` | one or more `http(s)` addresses separated by `;`, `,` or `\|`, each kept as a link attachment; anything else is dropped with a warning |
 | `blocked_by` | `depends_on`, `waits_for` | the rows this task waits for, by `id` or by a unique title, separated by `;`, `,` or `\|`; a row that is not in the file, or one that would make tasks wait for each other, is dropped with a warning |
@@ -589,6 +609,10 @@ Reminders are created together with their task (a task that is skipped, for exam
 | `type: "location"` | dropped with a warning |
 
 A relative reminder fires at the due time plus its offset, with a date-only due counting as 09:00, in the chosen time zone. On a task without a due date it is kept but does not fire (the row says so). A reminder whose time has already passed at import time is imported dismissed, with a warning, so no stale notification is sent. Offsets beyond one year are dropped with a warning.
+
+With a [default reminder](default-reminders.md) set, a dated task from another app also gets it, by the same rule as a task you give a date in the app: not when the file gave it a reminder before its due time, nor when it is completed or a habit. One whose time has already passed is added dismissed, so an import sends no burst of notifications; it rings again once the task gets a new date. An OpenTodo export keeps only its own reminders.
+
+To give the default reminder to tasks you imported before you set it, or before OpenTodo did this, choose **Add reminders** beside that import under **Past imports**. Only its open, dated tasks that never had a reminder get one; a task whose reminder you deleted stays without. Running it again adds nothing, and **Undo** on the import removes them with its tasks.
 
 ### Origins
 

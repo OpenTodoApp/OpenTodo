@@ -16,6 +16,8 @@ let calls: { method: string; path: string; search: string; body: unknown }[] = [
 let home: Project
 let ids: Record<string, string> = {}
 let answerTree: unknown = undefined
+let withAgent = false
+const agent = { userId: 'a1', name: 'Chore manager', email: 'agent+a1@agents.invalid', role: 'editor' as const, via: [{ id: 'workspace-access', name: '' }] }
 const bob = { userId: 'u2', name: 'Bob', email: 'bob@example.com', role: 'editor' as const, via: [] }
 const me = { userId: 'u1', name: 'Me', email: 'me@example.com', role: 'owner' as const, via: [] }
 
@@ -29,6 +31,7 @@ beforeEach(async () => {
   resetDeviceId()
   calls = []
   answerTree = undefined
+  withAgent = false
   home = (await db.projects.get(await createProject({ name: 'Home' })))!
   ids = {}
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -37,6 +40,8 @@ beforeEach(async () => {
     calls.push({ method, path: u.pathname, search: u.search, body: init?.body ? JSON.parse(String(init.body)) : undefined })
     if (u.pathname.endsWith('/public-links')) return new Response(JSON.stringify({ links: [] }), { status: 200 })
     if (u.pathname.endsWith('/agent-access')) return new Response(JSON.stringify({ kept_away: false, inherited_from: null }), { status: 200 })
+    if (u.pathname.endsWith('/left-out') && method === 'PUT') return new Response(JSON.stringify({ leftOut: true }), { status: 200 })
+    if (u.pathname === `/api/v1/projects/${home.id}/members` && method === 'GET' && withAgent) return new Response(JSON.stringify(membership(home.id, { members: [me, agent] })), { status: 200 })
     if (u.pathname === `/api/v1/projects/${home.id}/members` && method === 'GET') return new Response(JSON.stringify(membership(home.id, { members: [me, bob] })), { status: 200 })
     if (u.pathname === `/api/v1/projects/${home.id}/members` && method === 'POST') {
       return new Response(JSON.stringify({ ...membership(home.id, { members: [me, bob] }), ...(answerTree ? { subprojects: answerTree } : {}) }), { status: 201 })
@@ -189,5 +194,22 @@ describe('the sub-project rule on the device', () => {
     expect(shareableSubprojects('home', 'editor', projects, m)).toEqual(['b', 'c'])
     expect(shareableSubprojects('home', 'admin', projects, m)).toEqual([])
     expect(removableSubprojects('home', 'u2', projects, m)).toEqual(['c'])
+  })
+})
+
+describe('an agent with workspace access in the share dialog', () => {
+  it('shows where it comes from and leaves it out instead of removing it', async () => {
+    withAgent = true
+    const r = await render(<ShareDialog project={home} userId="u1" cached={membership(home.id, { members: [me, agent] })} onClose={() => {}} />)
+    await waitFor(() => document.querySelector('[data-leave-out-agent]') !== null, 'the agent row')
+    expect(document.body.textContent).toContain('workspace access')
+    expect(document.querySelector('[aria-label="Remove Chore manager"]')).toBeNull()
+    expect(document.querySelector('[aria-label="Make owner: Chore manager"]')).toBeNull()
+    await click(document.querySelector('[data-leave-out-agent]')!)
+    await waitFor(() => calls.some((c) => c.path.endsWith('/left-out')), 'the leave out')
+    const put = calls.find((c) => c.path.endsWith('/left-out'))!
+    expect(put.path).toBe(`/api/v1/projects/${home.id}/agents/a1/left-out`)
+    expect(put.body).toEqual({ leftOut: true })
+    await r.unmount()
   })
 })

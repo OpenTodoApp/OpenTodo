@@ -45,6 +45,7 @@ describe('imported origins read as their app', () => {
     expect(originLabel({ kind: 'import', provider: 'todoist', id: 'x:1' })).toBe('Todoist')
     expect(originText({ kind: 'import', provider: 'todoist', id: 'x:1' })).toBe('Imported from Todoist')
     expect(originText({ kind: 'import', provider: 'microsoft-todo', id: 'x' })).toBe('Imported from Microsoft To Do')
+    expect(originText({ kind: 'import', provider: 'silverbullet', id: 'Journal/2026-12-29' })).toBe('Imported from SilverBullet')
     expect(originText({ kind: 'import', id: 'x' })).toBe('Imported')
     expect(importApp('constructor')).toBe('constructor')
   })

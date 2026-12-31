@@ -36,6 +36,8 @@ export interface ShellIntentResult {
   status: ShellIntentStatus
   undo?: string
   message?: string
+  /** `project` `create`: the new project's route, which the shell opens (native-projects D3). */
+  route?: string
 }
 
 /** The first open task due today at a time still ahead. The title only under the include-titles rule, never when encrypted. */
@@ -139,33 +141,38 @@ export interface ShellFrame {
 /** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */
 export type ShellListTone = "accent" | "danger" | "muted"
 
-/** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win). */
-export type ShellSheet = "date" | "move" | "display" | "select" | "win"
+/** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, quick add with Log as done on (Log a win), or a row’s title, priority or labels. */
+export type ShellSheet = "date" | "move" | "display" | "select" | "win" | "edit-title" | "priority" | "labels"
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, and `page` opens the task's web page at `route`. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
+  /** The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection. */
   ids: string[]
   /** `reschedule`: the day, YYYY-MM-DD. */
   date?: string
   /** `priority`: 1 (highest) to 4 (none). */
   priority?: number
-  /** `reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened. */
+  /** `reorder`: the section the row is dropped in, another `across` or `together` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened. */
   section?: string
   /** `fold`: true opens the section, false folds it. */
   open?: boolean
-  /** `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today). */
+  /** `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today); `page`: the web page to open. */
   route?: string
-  /** `reorder`: the row now above it, absent at the top. */
+  /** `reorder`: the row now above it (above the ticked rows carried with it), absent at the top. */
   before?: string
-  /** `reorder`: the row now below it, absent at the end. */
+  /** `reorder`: the row now below it (below the ticked rows carried with it), absent at the end. */
   after?: string
   sheet?: ShellSheet
   /** `sheet`: the list the sheet is for (`display`, `select`). */
   view?: string
   /** `layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names. */
   layout?: string
+  /** `rename`: the task's new title (native-task-sheet D2); `add-subtask`: the new subtask's title (native-task-page D2). */
+  title?: string
+  /** `notes`: the task's notes as plain text, written as the task page's plain field writes them (native-task-page D2). */
+  notes?: string
 }
 
 /** The `undo` intent: the token an intent's answer gave. */
@@ -180,6 +187,8 @@ export interface ShellRowAction {
   icon?: string
   destructive?: boolean
   task: ShellTaskIntent
+  /** The pick that holds now, marked in a choice of picks (the task sheet's When, native-task-sheet D1). */
+  selected?: boolean
 }
 
 /** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour. */
@@ -190,19 +199,42 @@ export interface ShellRowFact {
   color?: string
 }
 
+/** One task intent scoped to the enclosing row. The shell supplies that row's id once on dispatch, without repeating ids in every choice. */
+export interface ShellSwipeAction {
+  id: string
+  label: string
+  action: string
+  sheet?: ShellSheet
+  destructive?: boolean
+}
+
+/** One direction on an editable native row. A full swipe only invokes a non-destructive primary. Delete requires a tap. A missing primary never promotes a secondary choice. No choices disables that side. */
+export interface ShellSwipeSide {
+  primary?: ShellSwipeAction
+  more: ShellSwipeAction[]
+}
+
 /** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows. */
 export interface ShellRowView {
   id: string
   title: string
   done: boolean
+  /** The task was closed as Won't do (wont-do D4): drawn faint without a strike, a dash in its circle. Absent: a done row is completed. */
+  wontDo?: boolean
   priority: number
   depth?: number
   contextual?: boolean
   fold?: ShellRowFold
   facts: ShellRowFact[]
   detailed?: boolean
+  /** The account shows task titles in full (full-task-titles): the title wraps onto as many lines as it takes. Absent: two lines and an ellipsis. */
+  fullTitle?: boolean
   notes?: string
   actions: ShellRowAction[]
+  /** Towards the end of the line. Absent uses the row's complete action. */
+  swipeRight?: ShellSwipeSide
+  /** Towards the start of the line. Absent uses the row's schedule action. */
+  swipeLeft?: ShellSwipeSide
   route: string
   a11y: string
 }
@@ -227,6 +259,8 @@ export interface ShellListSection {
   reorderable: boolean
   /** A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it. */
   across?: boolean
+  /** While the list selects (native-list-select), a ticked row lifts in this section and carries every ticked row; they may land in any section that also has `together`. Absent: its rows do not lift while the list selects. */
+  together?: boolean
   actions?: ShellRowAction[]
   /** With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button. */
   actionsLabel?: string
@@ -288,6 +322,13 @@ export interface ShellListWords {
   nothing?: string
 }
 
+/** The list's selection on the native screen (native-list-select), sent only to a shell that lists `list-select`: the menu's `select` item opens it instead of sending its intent. `title` names the ticked tasks in the header, with `{count}` where the number goes; `done` ends the selection; `actions` are the bar's buttons, whose `task` the shell sends with the ticked tasks as `ids`. After an action whose intent takes the tasks out of the list (`complete`, `delete`) or opens a sheet, the selection ends. */
+export interface ShellListSelect {
+  title: string
+  done: string
+  actions: ShellRowAction[]
+}
+
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */
 export interface ShellListView {
   view: string
@@ -309,6 +350,14 @@ export interface ShellListView {
   primary?: ShellListButton
   /** A project's colour, for the dot before its title (native-lists-polish D3). */
   mark?: string
+  select?: ShellListSelect
+  /** The Projects tab (native-projects D1): each top-level project as a card, only on `/projects` in a shell that lists `projects-native`; such a list has no sections. */
+  projects?: ShellProjectCard[]
+  /** The Projects tab's places above its cards: Notes, Habits and Calendar while their feature is on (native-projects D1). */
+  places?: ShellListPlace[]
+  create?: ShellProjectCreate
+  /** The Projects tab's header menu (native-projects D2): From a template…, Archived projects. */
+  projectMenu?: ShellProjectAction[]
 }
 
 /** The header's button before its menu (native-lists-polish D1, the Inbox's Process): its label, its icon and the route it opens. */
@@ -361,7 +410,19 @@ export interface ShellSidebarView {
   selected?: string
   menu: ShellSidebarEntry[]
   locked?: boolean
+  /** The sync status, as the web sidebar shows it above its footer (sync-indicator-attention), only while the sync needs attention. Absent: the sync is healthy. */
+  status?: ShellSidebarStatus
 }
+
+/** The native sidebar's sync line (native-sidebar-sync): how much it needs the person, its words ("Offline · 2 pending", "Sync error"), and the sentence a screen reader reads (the words and the detail). A tap asks the page to sync now. */
+export interface ShellSidebarStatus {
+  severity: ShellSyncSeverity
+  text: string
+  a11y: string
+}
+
+/** How much a sync status needs the person: a warning goes away on its own (offline, a stale sync), an error waits for them (sign in, unlock, a refused change). */
+export type ShellSyncSeverity = "warning" | "error"
 
 /** The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing. */
 export interface ShellFindQuery {
@@ -387,6 +448,17 @@ export interface ShellFound {
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
 export interface ShellListRef {
   route: string
+}
+
+/** A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs. */
+export interface ShellQuickAddPresetRequest {
+  path: string
+}
+
+/** The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task. */
+export interface ShellQuickAddPresetDraft {
+  status: ShellIntentStatus
+  text: string
 }
 
 /** A part of a quick-add line, by character offsets (UTF-16, as the field counts them). */
@@ -503,6 +575,149 @@ export interface ShellFrameSetting {
   on: boolean
 }
 
+/** Which task the `task-sheet` view gives (native-task-sheet D1). */
+export interface ShellTaskRef {
+  id: string
+}
+
+/** A row of the task sheet: its words, its value, a project's colour, and either the action it opens or the choices it offers (Priority). */
+export interface ShellTaskSheetRow {
+  id: string
+  label: string
+  value: string
+  color?: string
+  action?: ShellRowAction
+  choices?: ShellRowAction[]
+}
+
+/** The task sheet's own words, in the person's language. */
+export interface ShellTaskSheetWords {
+  when: string
+  details: string
+  /** The title field's name, read out. */
+  title: string
+  /** The button that ends editing the title. */
+  done: string
+}
+
+/** The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming. */
+export interface ShellTaskSheet {
+  id: string
+  title: string
+  done: boolean
+  readOnly?: boolean
+  route: string
+  when: string
+  picks: ShellRowAction[]
+  choose?: ShellRowAction
+  rows: ShellTaskSheetRow[]
+  words: ShellTaskSheetWords
+}
+
+/** The `project` intent's arguments (native-projects D2): `create` a project named `name`, `favourite` it (`on`) or `archive` it (`id`), or open a web part of the Projects page over the native screen: `template` (From a template…), `archived` (Archived projects). A string, not a closed list: the web app answers `invalid` to one it does not know. */
+export interface ShellProjectIntent {
+  action: string
+  id?: string
+  name?: string
+  on?: boolean
+}
+
+/** An action of a project card's hold menu or of the Projects header's menu: its words, its icon from the web app's set and the `project` intent it sends. */
+export interface ShellProjectAction {
+  id: string
+  label: string
+  icon?: string
+  destructive?: boolean
+  project: ShellProjectIntent
+}
+
+/** A top-level project on the native Projects tab (native-projects D1), as the phone's web page draws it: its colour, its name, its count ("2 of 9", or "5 open tasks" for an area or a reusable list), its progress (`done` of `total`, absent for those two), its next open task, whether it is a favourite, the route it opens and its hold menu. */
+export interface ShellProjectCard {
+  id: string
+  name: string
+  mark?: string
+  count?: string
+  done?: number
+  total?: number
+  next?: string
+  favourite?: boolean
+  route: string
+  a11y: string
+  menu: ShellProjectAction[]
+}
+
+/** A place the Projects tab opens above its cards (Notes, Habits, Calendar): its words, its icon from the web app's set and its route. */
+export interface ShellListPlace {
+  id: string
+  label: string
+  icon?: string
+  route: string
+}
+
+/** New project on the Projects tab (native-projects D3): the button's words and the native name prompt's title, field, confirm and cancel. Its confirm sends `project` `create` with the name. */
+export interface ShellProjectCreate {
+  label: string
+  title: string
+  field: string
+  confirm: string
+  cancel: string
+}
+
+/** A label of the native task page, drawn as a chip: its name and colour. */
+export interface ShellTaskLabel {
+  name: string
+  color?: string
+}
+
+/** A subtask on the native task page: its title, whether it is done, its page's route and the `task` intent its circle sends (`complete` or `reopen`; absent when it may not change). */
+export interface ShellTaskSubtask {
+  id: string
+  title: string
+  done: boolean
+  route: string
+  toggle?: ShellTaskIntent
+}
+
+/** The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"); `undo` the toast's button; `complete` and `reopen` the circles' names. */
+export interface ShellTaskPageWords {
+  back: string
+  title: string
+  notes: string
+  schedule: string
+  details: string
+  subtasks: string
+  progress?: string
+  addSubtask: string
+  done: string
+  menu: string
+  when: string
+  undo: string
+  complete: string
+  reopen: string
+}
+
+/** The native task page on a phone (native-task-page D1), opened from the quick sheet's Open details: the title, done and priority, the notes (`notesNative` false: notes with drawings, tables or pictures, which open the web page to be edited), When with its picks and Choose…, the rows of Schedule (reminder, repeat) and Details (project, priority, labels, with `labels` as chips), the subtasks, the rows that open the web page (attachments, activity and comments, all details), the menu and the task page's route. `readOnly`: nothing changes. */
+export interface ShellTaskPage {
+  id: string
+  title: string
+  done: boolean
+  priority?: number
+  readOnly?: boolean
+  route: string
+  notes: string
+  notesNative: boolean
+  when: string
+  picks: ShellRowAction[]
+  choose?: ShellRowAction
+  schedule: ShellTaskSheetRow[]
+  details: ShellTaskSheetRow[]
+  labels: ShellTaskLabel[]
+  subtasks: ShellTaskSubtask[]
+  more: ShellTaskSheetRow[]
+  menu: ShellRowAction[]
+  words: ShellTaskPageWords
+}
+
 // files: Files made in the page and saved by the shell (shell-repairs D2).
 
 /** One chunk of a file: the shell appends the decoded chunks of one id and answers `more` until the last. */
@@ -576,7 +791,7 @@ export interface ShellGeofencePayload {
 /** The answer of `scheduleGeofences`: whether the shell may watch the regions in the background. */
 export type ShellLocationPermission = "granted" | "foreground-only" | "denied" | "unavailable"
 
-// push: Reminders by push through UnifiedPush (shell-push D5).
+// push: Reminders by push: through UnifiedPush (shell-push D5) and, on the iPhone, through the push relay (ios-push-relay D9).
 
 /** What a shell with `push` hands over: a Web Push subscription. The private key stays on the phone. */
 export interface ShellPushSubscription {
@@ -600,6 +815,36 @@ export interface ShellPushState {
   auth?: string
 }
 
+/** Apple's push service the build uses. */
+export type ShellApplePushEnvironment = "production" | "development"
+
+/** The answer of `applePushRegister`: the phone's address and, this once, the token its notification extension reads due reminders with. */
+export interface ShellApplePushRegistration {
+  /** Apple's address of this phone, in hex. */
+  token: string
+  environment: ShellApplePushEnvironment
+  /** base64url of 32 random bytes. The web app hands it to the user's server and keeps no copy. */
+  dueToken: string
+}
+
+/** The answer of `applePushRenew`: the phone's address of today, never the due token. */
+export interface ShellApplePushToken {
+  /** Apple's address of this phone, in hex. */
+  token: string
+  environment: ShellApplePushEnvironment
+}
+
+/** Why `applePushRegister` or `applePushRenew` gave no token. */
+export type ShellApplePushError = "denied" | "unavailable" | "failed"
+
+/** The answer of `applePushState`: whether the build can register, notifications are allowed, a due token is stored, and Apple gave another address since the last one handed over. */
+export interface ShellApplePushState {
+  available: boolean
+  authorized: boolean
+  registered: boolean
+  tokenChanged: boolean
+}
+
 // reminders: Reminders scheduled on the device (native-shells "Reminders scheduled on the device").
 
 /** One reminder handed to the shell: the next 7 days, title and due text only when allowed. */
@@ -615,6 +860,8 @@ export interface ShellReminder {
   urgent?: true
   /** Only while the account's Reminder sound is off, never on an urgent reminder: the shell shows the notification without a sound (reminder-sound D3). */
   silent?: true
+  /** Only while this Android device's Ring on time is on, never on an urgent reminder: the shell arms it as an alarm clock, which phones that hold back exact alarms still fire, and shows it as an ordinary reminder (android-reminders-alarm-clock, GitHub issue #3661). */
+  onTime?: true
 }
 
 /** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500. */
@@ -633,7 +880,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture" | "battery-settings"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -657,6 +904,12 @@ export interface ShellQuickAddRequest {
 
 /** The answer of `quickAddNotification`. */
 export type ShellQuickAddState = "on" | "off" | "denied"
+
+/** What `addToPhone` asks the system to add (fastest-capture D3): the Add task quick settings tile (`add-tile`) or the Quick add widget (`add-widget`). */
+export type ShellPlace = "tile" | "widget"
+
+/** The answer of `addToPhone`: `not-added` when the person refused or the system could not ask. */
+export type ShellPlaced = "added" | "not-added"
 
 /** Where a capture was made (apple-shortcuts D1). */
 export type ShellCaptureSource = "siri" | "shortcut" | "widget" | "control"
@@ -710,6 +963,10 @@ export interface ShellTheme {
   typeface: ShellTypeface
   listSize?: number
   titleWeight?: number
+  /** The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size. */
+  textScale?: number
+  /** Settings → Appearance → Priority circles is Outline: P1 and P2 checks are rings only. Absent: filled, the P1 ring over 55 % of its colour and P2 over 25 %, as the web rows draw them. */
+  priorityOutline?: boolean
 }
 
 /** The side the account forces; absent when the system's appearance decides. */
@@ -761,12 +1018,15 @@ export interface ShellWidgetInboxRow {
   subtasks?: ShellWidgetSubtasks
 }
 
-/** A row of the Project widget. */
+/** A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586). */
 export interface ShellWidgetProjectRow {
   id: string
   title?: string
+  project?: string
   due?: string
   time?: string
+  /** Use the same overdue date treatment as Today. Sent to workspace-lists. */
+  overdue?: boolean
   priority: number
   deadline?: string
   subtasks?: ShellWidgetSubtasks
@@ -819,8 +1079,38 @@ export interface ShellWidgetInbox {
 export interface ShellWidgetProject {
   id: string
   name?: string
+  workspaceId?: string
   count: number
   tasks: ShellWidgetProjectRow[]
+}
+
+/** One workspace's built-in list, in web order, with the full count even when rows are limited. */
+export interface ShellWidgetSlice {
+  count: number
+  tasks: ShellWidgetProjectRow[]
+}
+
+/** Today and Inbox for an Android Project widget. Hidden means excluded from All workspaces. Omitted while locked. */
+export interface ShellWorkspaceLists {
+  id: string
+  name: string
+  hidden?: true
+  today: ShellWidgetSlice
+  inbox: ShellWidgetSlice
+}
+
+/** One workspace for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+export interface ShellWidgetWorkspace {
+  id: string
+  name?: string
+  default?: boolean
+}
+
+/** One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+export interface ShellWidgetLabel {
+  id: string
+  name?: string
+  workspaceId?: string
 }
 
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
@@ -850,6 +1140,9 @@ export interface ShellWidgetData {
   projects?: ShellWidgetProject[]
   /** The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app. */
   views?: ShellWidgetProject[]
+  workspaceLists?: ShellWorkspaceLists[]
+  workspaces?: ShellWidgetWorkspace[]
+  labels?: ShellWidgetLabel[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
@@ -864,12 +1157,13 @@ export interface BridgeMethods {
   withdrawReminders: ShellReminderWithdrawals
   setSystemBars: ShellSystemBars
   quickAddNotification: ShellQuickAddRequest
+  addToPhone: ShellPlace
   ackCaptures: ShellCaptureIds
   publishWidget: ShellWidgetData
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 3
+export const CONTRACT_VERSION = 6
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -878,6 +1172,8 @@ export interface ChannelViews {
   "list": { args: ShellListRef; data: ShellListView }
   "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
+  "task-sheet": { args: ShellTaskRef; data: ShellTaskSheet }
+  "task-page": { args: ShellTaskRef; data: ShellTaskPage }
   "find": { args: ShellFindQuery; data: ShellFound }
 }
 
@@ -891,7 +1187,9 @@ export interface ChannelIntents {
   "open-quick-add": { args: undefined; data: ShellIntentResult }
   "sync": { args: undefined; data: ShellIntentResult }
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
+  "project": { args: ShellProjectIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
+  "quick-add-preset": { args: ShellQuickAddPresetRequest; data: ShellQuickAddPresetDraft }
   "quick-add": { args: ShellQuickAdd; data: ShellIntentResult }
   "shortcut": { args: ShellShortcut; data: ShellIntentResult }
 }
@@ -940,6 +1238,8 @@ export const SINCE = {
   ShellUndo: 1,
   ShellRowAction: 1,
   ShellRowFact: 1,
+  ShellSwipeAction: 5,
+  ShellSwipeSide: 5,
   ShellRowView: 1,
   ShellRowFold: 1,
   ShellListSection: 1,
@@ -948,6 +1248,7 @@ export const SINCE = {
   ShellListEmpty: 1,
   ShellCovered: 1,
   ShellListWords: 1,
+  ShellListSelect: 4,
   ShellListView: 1,
   ShellListButton: 1,
   ShellListStripDay: 1,
@@ -955,10 +1256,14 @@ export const SINCE = {
   ShellSidebarEntry: 1,
   ShellSidebarGroup: 1,
   ShellSidebarView: 1,
+  ShellSidebarStatus: 3,
+  ShellSyncSeverity: 3,
   ShellFindQuery: 1,
   ShellFoundTask: 1,
   ShellFound: 1,
   ShellListRef: 1,
+  ShellQuickAddPresetRequest: 5,
+  ShellQuickAddPresetDraft: 5,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,
   ShellQuickAddSpan: 1,
@@ -973,6 +1278,19 @@ export const SINCE = {
   ShellQuickAdd: 1,
   ShellShortcut: 1,
   ShellFrameSetting: 1,
+  ShellTaskRef: 3,
+  ShellTaskSheetRow: 3,
+  ShellTaskSheetWords: 3,
+  ShellTaskSheet: 3,
+  ShellProjectIntent: 6,
+  ShellProjectAction: 6,
+  ShellProjectCard: 6,
+  ShellListPlace: 6,
+  ShellProjectCreate: 6,
+  ShellTaskLabel: 6,
+  ShellTaskSubtask: 6,
+  ShellTaskPageWords: 6,
+  ShellTaskPage: 6,
   ShellFileChunk: 0,
   ShellFocusState: 0,
   ShellFocusMode: 0,
@@ -986,6 +1304,11 @@ export const SINCE = {
   ShellPushSubscription: 0,
   ShellPushError: 0,
   ShellPushState: 0,
+  ShellApplePushEnvironment: 5,
+  ShellApplePushRegistration: 5,
+  ShellApplePushToken: 5,
+  ShellApplePushError: 5,
+  ShellApplePushState: 5,
   ShellReminder: 0,
   ShellReminderSchedule: 0,
   ShellReminderWithdrawal: 1,
@@ -996,6 +1319,8 @@ export const SINCE = {
   ShellSystemBars: 0,
   ShellQuickAddRequest: 0,
   ShellQuickAddState: 0,
+  ShellPlace: 5,
+  ShellPlaced: 5,
   ShellCaptureSource: 2,
   ShellCapture: 2,
   ShellCaptures: 2,
@@ -1018,6 +1343,10 @@ export const SINCE = {
   ShellWidgetCalendarItem: 2,
   ShellWidgetInbox: 0,
   ShellWidgetProject: 0,
+  ShellWidgetSlice: 4,
+  ShellWorkspaceLists: 4,
+  ShellWidgetWorkspace: 5,
+  ShellWidgetLabel: 5,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,

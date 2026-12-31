@@ -2,8 +2,14 @@
 // what it combines, what belongs to no workspace, and what leaves it.
 import type { Route } from './router'
 
+/** The places common to the sidebar, phone and tablet, before ordering and feature switches. */
+export const COMBINED_PLACES = ['today', 'upcoming', 'calendar'] as const
+
+/** The Calendar is one destination across its modes and dates. */
+export const CALENDAR_VIEWS: ReadonlySet<Route['view']> = new Set(['day', 'week', 'month', 'quarter', 'plan'])
+
 /** The views All workspaces combines (all-workspaces D2): Today, Upcoming and the Calendar pages. */
-export const COMBINED_VIEWS: ReadonlySet<Route['view']> = new Set(['today', 'upcoming', 'day', 'week', 'month', 'quarter', 'plan'])
+export const COMBINED_VIEWS: ReadonlySet<Route['view']> = new Set(['today', 'upcoming', ...CALENDAR_VIEWS])
 
 /**
  * Views that belong to no workspace (Settings, Help, sign-in and invitation pages):

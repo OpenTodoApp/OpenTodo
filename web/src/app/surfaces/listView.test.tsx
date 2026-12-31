@@ -10,10 +10,13 @@ import { setDateTime } from '../../lib/dates'
 import { publishEncryption } from '../../lib/e2ee'
 import { createLabel } from '../../lib/labels'
 import { setListDisplay } from '../../lib/listDisplay'
-import { createProject, createTask, resetDeviceId } from '../../lib/ops'
+import { createProject, createTask, resetDeviceId, updateProject } from '../../lib/ops'
 import { createSection, saveViewMode, setSectionCollapsed } from '../../lib/sections'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import type { ShellListView } from '../../generated/bridge'
+import { defaults, swipeSettings } from '../swipeSettings'
+import { prune } from '../../lib/shellChannel'
+import { validate } from '../../generated/bridgeSchema'
 import { resetPanel } from '../panel'
 import { TaskListView } from '../TaskListView'
 import type { ListRoute } from '../task-list/useListModel'
@@ -80,6 +83,30 @@ async function same(route: ListRoute, expected: string) {
 }
 
 describe('the list view', () => {
+  it('updates custom swipes on the same native list without changing its menu or legacy rows', async () => {
+    await seed()
+    const first = await same({ view: 'inbox' }, 'Sort the mail')
+    const row = () => live!.view!.sections.flatMap(s => s.rows)[0]
+    const before = row()
+    expect(before.swipeLeft).toBeUndefined()
+    try {
+      swipeSettings.set({ left: ['tomorrow', 'labels', 'delete'], right: [] })
+      await waitFor(() => live?.view !== first, 'a new row publication')
+      expect(live?.view?.native).toBe(true)
+      expect(row().swipeLeft?.primary?.id).toBe('tomorrow')
+      expect(row().swipeLeft?.more.map(a => a.id)).toEqual(['labels', 'delete'])
+      expect(row().swipeRight).toEqual({ more: [] })
+      expect(row().actions).toEqual(before.actions)
+      expect(validate('ShellListView', live!.view)).toBeNull()
+      expect(prune('ShellRowView', row(), 3)).toEqual(before)
+      swipeSettings.set(defaults)
+      await waitFor(() => !row().swipeLeft, 'back to defaults')
+      expect(row()).toEqual(before)
+    } finally {
+      swipeSettings.set(defaults)
+    }
+  })
+
   it('holds the rows the web Inbox draws, in its order', async () => {
     await seed()
     const view = await same({ view: 'inbox' }, 'Sort the mail')
@@ -186,6 +213,36 @@ describe('the list view', () => {
     }
   })
 
+  it('selects on the native screen and drags ticked rows together where the web list does, in a shell that selects (native-list-select)', async () => {
+    const { work, home } = await seed()
+    const view = async (route: ListRoute, expected: string) => same(route, expected)
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder', 'list-move'] }
+    try {
+      // A shell that does not select: the web list's selection, as before.
+      const before = await view({ view: 'project', id: work }, 'Write report')
+      expect(before.select).toBeUndefined()
+      expect(before.sections.some((s) => s.together)).toBe(false)
+      for (const r of mounted.splice(0)) await r.unmount()
+      window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder', 'list-move', 'list-select'] }
+      const project = await view({ view: 'project', id: work }, 'Write report')
+      expect(project.select?.title).toBe('{count} selected')
+      expect(project.select?.done).toBe('Done')
+      expect(project.select?.actions.map((a) => a.id)).toEqual(['complete', 'more', 'delete'])
+      expect(project.select?.actions[1].task).toEqual({ action: 'sheet', ids: [], sheet: 'select', view: 'project' })
+      expect(project.sections.filter((s) => s.rows.length).every((s) => s.together)).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      const days = (await view({ view: 'upcoming' }, 'Call Ada')).sections
+      expect(days.find((s) => s.rows.some((x) => x.title === 'Call Ada'))?.together).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      // A label selects, but its groups keep their rows.
+      const label = await view({ view: 'label', id: home }, 'Write report')
+      expect(label.select).toBeDefined()
+      expect(label.sections.some((s) => s.together)).toBe(false)
+    } finally {
+      delete window.opentodoShell
+    }
+  })
+
   it('gives a project its colour and sections, and folds a section where the list does', async () => {
     const { work } = await seed()
     const view = await same({ view: 'project', id: work }, 'Write report')
@@ -209,6 +266,16 @@ describe('the list view', () => {
     expect(view.menu.at(-1)).toEqual({ id: 'more', label: 'More options', icon: 'ellipsis', task: { action: 'menu', ids: [] } })
     const later = view.sections.find((s) => s.title === 'Later')!
     expect(later.menu).toEqual({ id: 'section-menu', label: 'Section menu for Later', icon: 'ellipsis', task: { action: 'section-menu', ids: [], section: later.id.replace('section:', '') } })
+  })
+
+  it('sends the project note as plain text, from the first line with something to show', async () => {
+    const work = await createProject({ name: 'Work' }); step()
+    await updateProject(work, { description: '---\n\n**Goal:** see [Venue plan](https://example.org/p)\nmore' }); step()
+    await createTask({ title: 'Buy primer', project_id: work })
+    await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
+    const note = () => live?.view?.cards?.find((c) => c.kind === 'note')
+    await waitFor(() => !!note(), 'the note card')
+    expect(note()!.title).toBe('Goal: see Venue plan')
   })
 
   it('sends no empty state for a project led by its sub-projects (#3180)', async () => {

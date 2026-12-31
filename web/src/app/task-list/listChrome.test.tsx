@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { setBlockedBy } from '../../lib/dependencies'
 import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../../lib/ops'
-import { loadShowCompleted } from '../../lib/sections'
+import { setListDisplay } from '../../lib/listDisplay'
 import { click, mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import type { Project } from '../../lib/types'
 import { TaskListView } from '../TaskListView'
@@ -100,6 +100,7 @@ describe('empty views', () => {
   it('Project with completed tasks only: "Show 4 completed" turns the Completed group on', async () => {
     const pid = await createProject({ name: 'Groceries' })
     for (const title of ['Milk', 'Eggs', 'Bread', 'Apples']) await setTaskCompleted(await createTask({ title, project_id: pid }), true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: false })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => q('[data-empty-state="project"] [data-empty-secondary]') !== null)
     const empty = q('[data-empty-state="project"]')!
@@ -107,7 +108,7 @@ describe('empty views', () => {
     expect(empty.querySelector('[data-empty-secondary]')!.textContent).toBe('Show 4 completed')
     await click(empty.querySelector('[data-empty-secondary]')!)
     await waitFor(() => !!r.container.querySelector('[data-completed-group]'))
-    expect(await loadShowCompleted(pid)).toBe(true)
+    expect((await db.prefs.get(pid))!.completed).toBe('shown')
     await r.unmount()
   })
 

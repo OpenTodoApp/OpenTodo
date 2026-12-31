@@ -37,7 +37,7 @@ What the compose file does for you:
 - The health check uses the binary itself, so Coolify shows the service as healthy or unhealthy correctly.
 - `ports:` is ignored by Coolify's proxy routing and only matters for plain Docker.
 
-The compose file pulls the published image `ghcr.io/opentodoapp/opentodo:stable`, which every release moves. Use a release line (`:1.30`) to take only its fixes, or `:latest` to follow `main` with unreleased changes. To build from your fork instead, change `image:` to `build: .` in the compose file; Coolify will build the multi-stage Dockerfile on the server. A build from source reports version `dev`; with the Dockerfile build pack, set **Advanced → Source commit availability** to *Available during build* and it reports `dev+<commit>`.
+The compose file pulls the published image `ghcr.io/opentodoapp/opentodo:stable`, which every release moves. Use a release line (`:1.34`) to take only its fixes, or `:latest` to follow `main` with unreleased changes. To build from your fork instead, change `image:` to `build: .` in the compose file; Coolify will build the multi-stage Dockerfile on the server. A build from source reports version `dev`; with the Dockerfile build pack, set **Advanced → Source commit availability** to *Available during build* and it reports `dev+<commit>`.
 
 ## Option B: Dockerfile build pack
 
@@ -74,7 +74,7 @@ None is required. With a Compose resource (the one-click template or Option A), 
 | `OPENTODO_CALENDAR_FEEDS` | unset | `true` presets calendar feeds (subscribed calendars and task feed URLs) on first start; afterwards Settings → Integrations → Calendars → Feeds decides. See [calendar feeds](../calendar-feeds.md) |
 | `OPENTODO_EMAIL_*` | unset | Optional [email to task](../email.md): `ADDRESS`, `IMAP_HOST`, `IMAP_USER` and `IMAP_PASSWORD` together (mark the password as a secret, or mount a file and set `IMAP_PASSWORD_FILE`). Partial settings stop the container at startup with the missing name in the log |
 | `OPENTODO_SMTP_*` | unset | Optional [outgoing email](outgoing-email.md) (`HOST`, `SECURITY`, `USER`, `PASSWORD` or `PASSWORD_FILE`, `FROM`; `HOST` and `FROM` together). Mark the password as a secret. Each one set locks its field in Settings → Server → Outgoing email |
-| `OPENTODO_OIDC_*` | unset | Optional [single sign-on](sso.md) settings (`ISSUER`, `CLIENT_ID`, `CLIENT_SECRET`, `DISPLAY_NAME`, `SSO_ONLY`) that override and lock the fields in Settings → People → Single sign-on |
+| `OPENTODO_OIDC_*` | unset | Optional [single sign-on](sso.md) settings (`ISSUER`, `CLIENT_ID`, `CLIENT_SECRET` or `CLIENT_SECRET_FILE`, `DISPLAY_NAME`, `SCOPES`, `ALLOW_PROVISION`, `SSO_ONLY`, `PROVIDER_LOGOUT`, `SYNC_PICTURES`, `TRUST_MISSING_EMAIL_VERIFIED`) that override and lock the fields in Settings → People → Single sign-on |
 | `OPENTODO_BACKUP_*` | unset | Optional presets for [scheduled backups](../backups.md#environment-presets), applied once; Settings → Server → Backups wins afterwards |
 
 ## Passkeys

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -33,7 +34,7 @@ var (
 func init() {
 	register(tool{def: func(Caller) Definition {
 		return writeDef("update_project", "Update a project",
-			"Rename, recolour or give an icon to a project, set its flow or status (maintenance), mark it as needing no next action (no_next_action), make it a reusable list (reusable, aisles), move it under another project (parent_id, null for the top level) or change its position. Replace the project's note with description, or add a block at its end with append_description (prefer appending: nothing written before is replaced). Archive with archive_projects; deleting is not available."+linkHowTo,
+			"Rename, recolour or give an icon to a project, set its flow or status (maintenance), mark it as needing no next action (no_next_action), keep it out of Anytime (out_of_anytime), make it a reusable list (reusable, aisles), move it under another project (parent_id, null for the top level) or change its position. Replace the project's note with description, or add a block at its end with append_description (prefer appending: nothing written before is replaced). Archive with archive_projects; deleting is not available."+linkHowTo,
 			object([]string{"id"}, map[string]any{
 				"id":                 map[string]any{"type": "string", "description": "Project id."},
 				"name":               map[string]any{"type": "string", "minLength": 1, "maxLength": 200, "description": "New name."},
@@ -47,6 +48,7 @@ func init() {
 				"reusable":           map[string]any{"type": "boolean", "description": "A reusable list (shopping, packing): adding an item already there reopens it instead of duplicating it."},
 				"aisles":             map[string]any{"type": "boolean", "description": "In a reusable list, sort new items into aisle sections (produce, dairy, …) in the app."},
 				"no_next_action":     map[string]any{"type": "boolean", "description": "true when the project needs no next action (a family list, a reference project): it is never marked stalled or without a next action. Its tasks and health are unchanged."},
+				"out_of_anytime":     map[string]any{"type": "boolean", "description": "true to leave the project's tasks, and its sub-projects', out of the Anytime view (a list to keep, such as shopping by store). Its tasks are unchanged and listed everywhere else."},
 				"description":        projectNoteProp,
 				"append_description": projectAppendProp,
 			}), false, true, []string{"name", "description", "append_description"}, false)
@@ -179,7 +181,7 @@ func (r *Registry) claimIDs(ctx context.Context, c Caller, cs ChangeSet, chosen 
 // ---- update_project ----
 
 func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, overlay ChangeSet) (Plan, error) {
-	if err := a.only("", "id", "name", "color", "icon", "parent_id", "position", "workspace_id", "flow_mode", "status", "reusable", "aisles", "no_next_action", "description", "append_description"); err != nil {
+	if err := a.only("", "id", "name", "color", "icon", "parent_id", "position", "workspace_id", "flow_mode", "status", "reusable", "aisles", "no_next_action", "out_of_anytime", "description", "append_description"); err != nil {
 		return Plan{}, err
 	}
 	if a.present("description") && a.present("append_description") {
@@ -225,7 +227,7 @@ func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, over
 	} else if has {
 		patch["status"] = v
 	}
-	for _, f := range []string{"reusable", "aisles", "no_next_action"} {
+	for _, f := range []string{"reusable", "aisles", "no_next_action", "out_of_anytime"} {
 		if v, ok := a[f]; ok {
 			if string(v) != "true" && string(v) != "false" {
 				return Plan{}, argErr(f + ": must be true or false")
@@ -266,7 +268,7 @@ func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, over
 		}
 	}
 	if len(patch) == 0 {
-		return Plan{}, argErr("nothing to change: give name, color, icon, parent_id, position, workspace_id, flow_mode, status, reusable, aisles, no_next_action, description or append_description")
+		return Plan{}, argErr("nothing to change: give name, color, icon, parent_id, position, workspace_id, flow_mode, status, reusable, aisles, no_next_action, out_of_anytime, description or append_description")
 	}
 	role := snap.role(id)
 	for f := range patch {
@@ -374,26 +376,11 @@ func (r *Registry) planSetFavourite(ctx context.Context, c Caller, a args, overl
 			_ = json.Unmarshal(v, &current)
 		}
 	}
-	list := FavouriteEntries(current)
-	entry := kind + ":" + id
-	next := make([]string, 0, len(list))
-	has := false
-	for _, e := range list {
-		if e == entry {
-			has = true
-			if !on {
-				continue
-			}
-		}
-		next = append(next, e)
-	}
-	if on && !has {
-		next = append(next, entry)
-	}
-	if on == has {
+	next, changed := SetFavourite(current, kind+":"+id, on)
+	if !changed {
 		return Plan{Result: result("set_favourite", []map[string]any{{"id": id, "status": "unchanged"}}, 0)}, nil
 	}
-	patch := map[string]json.RawMessage{"favourites": raw(strings.Join(next, ","))}
+	patch := map[string]json.RawMessage{"favourites": raw(next)}
 	if err := checkPatch("", "user_prefs", "me", patch); err != nil {
 		return Plan{}, err
 	}
@@ -412,6 +399,33 @@ func FavouriteEntries(s string) []string {
 		if e != "" && strings.Contains(e, ":") && !seen[e] {
 			seen[e] = true
 			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// SetFavourite adds the entry kind:id at the end of a stored favourites value
+// or takes it out; the other entries keep their order. False when it already
+// stands as asked.
+func SetFavourite(current, entry string, on bool) (string, bool) {
+	list := FavouriteEntries(current)
+	if slices.Contains(list, entry) == on {
+		return current, false
+	}
+	if on {
+		list = append(list, entry)
+	} else {
+		list = slices.DeleteFunc(list, func(e string) bool { return e == entry })
+	}
+	return strings.Join(list, ","), true
+}
+
+// PinnedNotes are the ids of the notes in a stored favourites value.
+func PinnedNotes(favourites string) map[string]bool {
+	out := map[string]bool{}
+	for _, e := range FavouriteEntries(favourites) {
+		if id, ok := strings.CutPrefix(e, "note:"); ok {
+			out[id] = true
 		}
 	}
 	return out

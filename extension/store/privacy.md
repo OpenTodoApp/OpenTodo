@@ -17,13 +17,15 @@ Quick save mode, an API token (kept on the device only, never synchronised). It
 collects no data, has no analytics, and sends nothing to the developer or to
 anyone else.
 
-- Capture screen mode (the default): the extension sends no request. Save opens
+- Review in OpenTodo mode (the default): the extension sends no request. Save opens
   the user's server in a window with the title, the selected text and the page
   address in the address bar.
 - Quick save mode: the extension sends the typed line, the selected text, the
   page address and, on a mail message, its subject, sender and permalink to the
   user's server, with the user's token. Nothing is sent before the user opens
   the popup.
+- Firefox sidebar: when the user opens it, the sidebar loads the user's own
+  server, as a tab would; the extension itself sends nothing.
 
 Data use answers: no personally identifiable information, health, financial,
 authentication, personal communications, location, web history or user

@@ -40,7 +40,7 @@ test('a manifest names only the release downloads, each with its SHA-256 from SH
   const files = manifests('1.16.0', sumsText)
   for (const [rel, content] of Object.entries(files)) {
     for (const [, url] of content.matchAll(/(https:\/\/github\.com\/\S+?\/releases\/download\/[^\s"'#<)]+)/g)) {
-      assert.match(url, /^https:\/\/github\.com\/OpenTodoApp\/OpenTodo\/releases\/download\/v1\.16\.0\/ot-(darwin|linux|windows)-(amd64|arm64)(\.exe)?$/, `${rel}: ${url}`)
+      assert.match(url, /^https:\/\/github\.com\/OpenTodoApp\/OpenTodo\/releases\/download\/v1\.16\.0\/(ot|opentodo)-(darwin|linux|windows)-(amd64|arm64)(\.exe)?$/, `${rel}: ${url}`)
       const asset = url.split('/').pop()
       assert.ok(content.toLowerCase().includes(sums[asset]), `${rel} carries the SHA-256 of ${asset}`)
     }
@@ -48,6 +48,7 @@ test('a manifest names only the release downloads, each with its SHA-256 from SH
   // Each platform a channel serves, once.
   const count = (rel, asset) => (files[rel].match(new RegExp(`/${escapeRegExp(asset)}\\b`, 'g')) ?? []).length
   for (const a of ['ot-darwin-amd64', 'ot-darwin-arm64', 'ot-linux-amd64', 'ot-linux-arm64']) assert.equal(count('homebrew/Formula/opentodo-cli.rb', a), 1, a)
+  for (const a of ['opentodo-darwin-amd64', 'opentodo-darwin-arm64', 'opentodo-linux-amd64', 'opentodo-linux-arm64']) assert.equal(count('homebrew/Formula/opentodo.rb', a), 1, a)
   for (const a of ['ot-windows-amd64.exe', 'ot-windows-arm64.exe']) assert.equal(count('scoop/bucket/opentodo-cli.json', a), 1, a)
 })
 
@@ -68,6 +69,7 @@ test('each format parses', (t) => {
       return
     }
     execFileSync('ruby', ['-c', path.join(dir, 'homebrew/Formula/opentodo-cli.rb')], { stdio: 'pipe' })
+    execFileSync('ruby', ['-c', path.join(dir, 'homebrew/Formula/opentodo.rb')], { stdio: 'pipe' })
     execFileSync('ruby', ['-ryaml', '-e', 'ARGV.each { |f| YAML.load_file(f) }', ...Object.keys(files).filter((f) => f.endsWith('.yaml')).map((f) => path.join(dir, f))])
     execFileSync('ruby', ['-rrexml/document', '-e', 'REXML::Document.new(File.read(ARGV[0]))', path.join(dir, 'chocolatey/opentodo-cli.nuspec')])
   } finally {

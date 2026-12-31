@@ -115,8 +115,12 @@ class Prefs(context: Context) {
     /** The project a Project widget shows (android-project-widget D2): this home screen's choice, never synced; null removes it. */
     fun widgetProject(widgetId: Int): String? = p.getString("widgetProject:$widgetId", null)
 
-    fun setWidgetProject(widgetId: Int, projectId: String?) =
-        p.edit().apply { if (projectId == null) remove("widgetProject:$widgetId") else putString("widgetProject:$widgetId", projectId) }.apply()
+    /** Null follows All workspaces. Store explicit ids under the same prefix so sign-out clears both. */
+    fun widgetWorkspaces(widgetId: Int): Set<String>? = p.getStringSet("widgetProject:workspaces:$widgetId", null)
+
+    fun setWidgetProject(widgetId: Int, projectId: String?, workspaces: Set<String>? = null) =
+        p.edit().putString("widgetProject:$widgetId", projectId)
+            .putStringSet("widgetProject:workspaces:$widgetId", workspaces).apply()
 
     /** Every Project widget's choice (WidgetStore.clear: signing out). */
     fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()
@@ -146,6 +150,15 @@ class Prefs(context: Context) {
 
     /** Every widget's theme override (WidgetStore.clear). */
     fun clearWidgetThemes() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetTheme:") }.forEach { remove(it) } }.apply()
+
+    /** The Quick add preset of a QuickAddWidget instance (android-quick-add-presets D2); null removes it. */
+    fun widgetQuickAdd(widgetId: Int): String? = p.getString("widgetQuickAdd:$widgetId", null)
+
+    fun setWidgetQuickAdd(widgetId: Int, json: String?) =
+        p.edit().apply { if (json == null) remove("widgetQuickAdd:$widgetId") else putString("widgetQuickAdd:$widgetId", json) }.apply()
+
+    /** Every Quick add widget's preset (WidgetStore.clear: signing out). */
+    fun clearWidgetQuickAdds() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetQuickAdd:") }.forEach { remove(it) } }.apply()
 
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()

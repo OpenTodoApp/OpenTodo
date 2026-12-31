@@ -55,6 +55,15 @@ type State struct {
 	Objectives []opsync.Entity
 	// Memory is what the assistant remembers, deleted items included (assistant-memory D1).
 	Memory []opsync.Entity
+	// People and PersonLinks are the people the user keeps, deleted ones included (people D1).
+	People      []opsync.Entity
+	PersonLinks []opsync.Entity
+	// Circles are the circles they are in, deleted ones included (people-in-touch D1).
+	Circles []opsync.Entity
+	// PersonTies are the ties between them, deleted ones included (people-orbit D1).
+	PersonTies []opsync.Entity
+	// PersonTouches are the days in touch with them, deleted ones included (people-history D1).
+	PersonTouches []opsync.Entity
 	// Notes are standalone notes, deleted ones included (notes-overview D9).
 	Notes []opsync.Entity
 	// Rules are the account's automation rules (automation-rules).
@@ -298,7 +307,7 @@ func sectionKey(projectID, name string) string {
 func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID func() string) *Plan {
 	pl := &planner{opts: opts, st: st, now: now.UnixMilli(), newID: newID, position: now.UnixMilli(), files: parsed.Files,
 		byKind: map[string]map[string]opsync.Entity{KindProject: {}, KindLabel: {}, KindTask: {},
-			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}, KindComment: {}},
+			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}, KindPerson: {}, KindPersonLink: {}, KindCircle: {}, KindPersonTie: {}, KindPersonTouch: {}, KindComment: {}},
 		projectByName: map[string]string{}, labelByName: map[string]string{}, fingerprints: map[string]string{},
 		implicitProj: map[string]*implicit{}, implicitByID: map[string]*implicit{}, implicitLbl: map[string]*implicit{},
 		sectionByKey: map[string]string{}, implicitSec: map[string]*implicit{}, createdBySource: map[string]string{}}
@@ -306,7 +315,7 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		st.Remembered = map[string][]string{}
 	}
 	for kind, list := range map[string][]opsync.Entity{KindProject: st.Projects, KindLabel: st.Labels, KindTask: st.Tasks,
-		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory, KindComment: st.Comments} {
+		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory, KindPerson: st.People, KindPersonLink: st.PersonLinks, KindCircle: st.Circles, KindPersonTie: st.PersonTies, KindPersonTouch: st.PersonTouches, KindComment: st.Comments} {
 		for _, e := range list {
 			id := e.String("id")
 			pl.byKind[kind][id] = e

@@ -15,6 +15,7 @@ import {
 import { Icon } from '../../ui'
 import { ParseChips } from '../ParseChips'
 import { createLabelByName, useParseContext } from '../QuickAdd'
+import { usePersonRefs } from '../people/TaskPeople'
 import { useTokenSuggest } from '../TokenSuggest'
 
 const NO_PROJECTS: readonly ProjectRef[] = []
@@ -48,7 +49,7 @@ export function useLineTokens({ field, value, onValue, projectId, projectFixed }
   useEffect(() => onQuickAddSettingsChange(() => setSettings(loadQuickAddSettings())), [])
   const memberships = useMembershipMap()
   const members = useMemo<MemberRef[]>(() => (projectId ? memberships.get(projectId)?.members.map((m) => ({ projectId, id: m.userId, name: m.name, email: m.email })) ?? [] : []), [memberships, projectId])
-  const context = useParseContext(settings, NO_PROJECTS, projectId, members)
+  const context = useParseContext(settings, NO_PROJECTS, projectId, members, undefined, labels)
   const [dismissed, setDismissed] = useState<Span[]>([])
   const [highlight, setHighlight] = useState<number | null>(null)
   const parsed = useMemo(() => {
@@ -66,7 +67,7 @@ export function useLineTokens({ field, value, onValue, projectId, projectFixed }
     setHighlight(null)
     onValue(next)
   }
-  const suggest = useTokenSuggest({ input: field, value, setValue: change, projects: NO_PROJECTS, labels, people: members, enabled: settings.enabled, energy: energyLevelsOn(useUserPrefsRow()), projectTokens: false })
+  const suggest = useTokenSuggest({ input: field, value, setValue: change, projects: NO_PROJECTS, labels, people: members, persons: usePersonRefs(), enabled: settings.enabled, energy: energyLevelsOn(useUserPrefsRow()), projectTokens: false })
 
   const dismiss = (chip: Chip) => {
     setDismissed((d) => dismissChip(d, chip))

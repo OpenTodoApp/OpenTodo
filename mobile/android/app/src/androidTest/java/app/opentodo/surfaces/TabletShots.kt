@@ -2,7 +2,9 @@ package app.opentodo.surfaces
 
 import android.graphics.Bitmap
 import android.os.ParcelFileDescriptor
+import android.view.View
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.shadow
 import app.opentodo.contract.ShellTab
 import app.opentodo.frame.Frame
 import app.opentodo.frame.FrameTabletRail
@@ -21,12 +22,14 @@ import app.opentodo.surfaces.sidebar.FULL_DP
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -77,6 +80,10 @@ class TabletShots {
         var drawer by mutableStateOf(false)
         val rail = FrameUi().apply { current = ShellTab.TODAY; inbox = 3 }
         compose.setContent {
+            // Drawn in software, so the emulator's graphics get one picture: its emulated GPU stopped the
+            // whole emulator, about one run in thirty, on these windows shrunk to a phone's screen.
+            val view = LocalView.current
+            DisposableEffect(view) { view.setLayerType(View.LAYER_TYPE_SOFTWARE, null); onDispose {} }
             BoxWithConstraints {
                 val (_, w, h) = window
                 val fit = minOf(constraints.maxWidth.toFloat() / w, constraints.maxHeight.toFloat() / h)
@@ -90,9 +97,9 @@ class TabletShots {
                             FrameTabletRail(rail, onMenu = {}, onTap = {}, onAdd = {}, Modifier.align(Alignment.CenterStart).padding(start = 12.dp))
                             if (w >= 1000) Box(
                                 Modifier.align(Alignment.CenterEnd).padding(Frame.PANEL_INSET_DP.dp).width(minOf(Frame.PANEL_DP, w - RAIL_ROOM_DP - Frame.PANEL_ROOM_DP).dp).fillMaxHeight()
-                                    .shadow(12.dp, RoundedCornerShape(Tokens.Radius.SURFACE.dp)).background(Kit.current.color("surface"), RoundedCornerShape(Tokens.Radius.SURFACE.dp)),
+                                    .border(1.dp, Kit.current.color("border"), RoundedCornerShape(Tokens.Radius.SURFACE.dp)).background(Kit.current.color("surface"), RoundedCornerShape(Tokens.Radius.SURFACE.dp)),
                             )
-                            if (drawer) SidebarScreen(sidebar, rail = false, addLabel = "Add task", onAdd = {}, modifier = Modifier.width(FULL_DP.dp).fillMaxHeight().shadow(16.dp))
+                            if (drawer) SidebarScreen(sidebar, rail = false, addLabel = "Add task", onAdd = {}, modifier = Modifier.width(FULL_DP.dp).fillMaxHeight().border(1.dp, Kit.current.color("border")))
                         }
                     }
                 }

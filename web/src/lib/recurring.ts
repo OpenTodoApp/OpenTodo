@@ -222,6 +222,8 @@ export function recordFields(series: Task, date: string, now: number, today: str
     // And the energy (task-energy); only sent when set.
     ...(series.energy ? { energy: series.energy } : {}),
     ...(series.assignee_id ? { assignee_id: series.assignee_id } : {}),
+    // And the co-assignees (multiple-assignees); only sent when set.
+    ...(series.co_assignees?.length ? { co_assignees: [...series.co_assignees] } : {}),
     ...(series.location ? { location: series.location } : {}),
     // Custom field values, null included, as the server's record (custom-fields);
     // mutateMany writes one `fields.<id>` op each.

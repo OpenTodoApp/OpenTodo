@@ -42,6 +42,30 @@ variables can preset them (see [Environment presets](#environment-presets)).
 
 The same is available over the API ([docs/api.md](api.md#backups)).
 
+## Download a backup
+
+**Settings → Server → Backups → Download a backup → Download archive** saves the
+whole server, as it is at that moment, as one archive on the computer you are
+using: every account, workspace, task, note, comment, file and setting, with
+everyone's sign-in data. It is the same kind of file a scheduled backup writes,
+so it can be restored from the same page (**Upload a file**) or with
+`opentodo restore`, here or on another server. It needs no destination and does
+not count as a run.
+
+- Only the owner can download it. If you have not signed in for a while, the
+  app asks for your password (or second factor) first.
+- With a passphrase set, the file is encrypted with it (`.tar.gz.enc`), like
+  every scheduled backup; the card says whether it is. Without one it is a
+  plain `.tar.gz`: keep it somewhere private.
+- Each download is recorded in the audit log (`export.requested`, format
+  `archive`). Nothing is kept on the server, and the browser is told not to
+  cache it.
+- It needs a connection to the server. A large server takes a while: the file
+  is prepared on the server and saved when it has fully arrived.
+
+With an `admin` API token the same file comes from `GET /api/v1/export/archive`
+([docs/api.md](api.md#backups)).
+
 ## Destinations
 
 The server contacts a destination only for a test or a backup run, and only the
@@ -223,8 +247,9 @@ back through the same preview, confirmation and restart. Undoing makes a new
 safety copy of its own.
 
 **Safety copies and disk space.** Safety copies are listed under the restore
-section with their size and can be deleted (after a confirmation, and with a
-fresh sign-in check) to free space. They are never deleted automatically. A
+section with their size, beside the [copies made before an upgrade](#the-copy-before-an-upgrade), and can be deleted (after a confirmation, and with a
+fresh sign-in check) to free space. The copies a restore makes are never deleted
+automatically. A
 restore needs room for the archive, the extracted database and the safety copy,
 roughly *archive size + 2 × database size* plus a 64 MiB margin; the server
 checks first and refuses with the space it needs. Before extracting, it also
@@ -303,6 +328,34 @@ OPENTODO_DATA_DIR=/var/lib/opentodo opentodo restore \
   /var/lib/opentodo/backups/opentodo-20261010-030000-4f1c0a9e.tar.gz.enc
 systemctl start opentodo
 ```
+
+### The copy before an upgrade
+
+When a new version needs to change the database, the server first copies it in the data directory as `opentodo.db.pre-upgrade-<schema>-<YYYYMMDD-HHMMSS>`, and only then upgrades it. Most releases change the database; one that doesn't makes no copy.
+
+- **Two copies at most stay**, each from a different version of the database. The server deletes older ones at the next upgrade. You can delete one yourself in **Settings → Server → Backups**, under the restore section.
+- **It needs free space** for one more copy of the database plus 16 MB. Without it the new version does not start and the log says how much is missing: free some space, or start the previous version again. Nothing has changed at that point.
+- **It is not a backup.** It lies on the same disk and holds the database without the attachment files. Keep [scheduled backups](#schedule-and-retention) as well.
+- `OPENTODO_UPGRADE_COPY=off` upgrades without a copy, for a database too large to hold twice. Take a backup first.
+
+#### Go back to the version before
+
+An older version refuses to start on a database a newer one upgraded, and its log names the copy to go back to. With the server stopped, restore that copy, then start the older version:
+
+```sh
+opentodo restore /data/opentodo.db.pre-upgrade-83-20261227-160512
+```
+
+With Docker Compose, while the compose file still names the newer version:
+
+```sh
+docker compose stop opentodo
+docker compose run --rm --no-deps opentodo restore /data/opentodo.db.pre-upgrade-83-20261227-160512
+```
+
+Then set the older version in the compose file and run `docker compose up -d`. If you start the newer version instead, it upgrades the database again.
+
+The database the newer version left is kept as a safety copy. Changes made since the upgrade come back from your devices ([below](#after-a-restore-devices)); what exists only on the server, such as new accounts, API tokens and settings, does not. Versions from before this copy existed cannot restore it and start on a newer database without a warning, so run `restore` with the newer version, as above.
 
 ### After a restore: devices
 

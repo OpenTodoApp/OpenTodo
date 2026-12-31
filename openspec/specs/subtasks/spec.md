@@ -17,7 +17,7 @@ A task MAY reference a parent task through the existing `parent_id` field, to an
 - **THEN** the subtask is shown at the top level of its project until the parent arrives, then nests beneath it, with no operation written
 
 ### Requirement: Create subtasks
-The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). `a` SHALL open the add-subtask line under the selected writable row in the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, whether selection came from a qualifying click, `j`/`k` or the arrow keys. This applies with either task-opening preference (`task-list-presentation` "A click selects the row, a second click edits its title"). `a` typed while a title or another field is being edited SHALL stay text in that field. A new subtask SHALL inherit the parent's project. A line typed in one of these fields SHALL be read with quick-add syntax while parsing is on for the device (`natural-language-capture`): its dates and times, priority, labels the account already has, repeat, estimate, energy and part of the day SHALL be set and their words left out of the title, while a `#name` SHALL not be read and SHALL stay in the title, so the subtask never leaves its parent's project (GitHub issue #3326). Without such words, or with parsing off, it SHALL default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline. It synchronizes when the device reconnects and converges through the existing creation operation. One made from a checked line SHALL be created completed.
+The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). `a` SHALL open the add-subtask line under the selected writable row in the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, whether selection came from a qualifying click, `j`/`k` or the arrow keys. This applies with either task-opening preference (`task-list-presentation` "A click selects the row, a second click edits its title"). `a` typed while a title or another field is being edited SHALL stay text in that field. A new subtask SHALL inherit the parent's project. Each of these lines, except Make subtask, SHALL read what is typed as quick add does while parsing is on for the device (`natural-language-capture`): its dates and times, deadline, start, priority, labels (a new name becomes a label), repeat, estimate, time spent, energy, part of the day, reminders, links and `&name` assignees SHALL be set and their words left out of the title. While the user types, each recognised span SHALL be tinted in the field with one dismissible chip per attribute under it, and a dismissed chip's words SHALL stay in the title. A `#name` SHALL not be read and SHALL stay in the title, so the subtask never leaves its parent's project (GitHub issue #3326), and a note under the line SHALL say that a subtask stays in its parent's project. Without such words, or with parsing off, it SHALL default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline. It synchronizes when the device reconnects and converges through the existing creation operation. One made from a checked line SHALL be created completed.
 
 #### Scenario: Add from the detail panel
 - **WHEN** the user types "Book hotel" in the "Add subtask" input of "Plan trip" and presses Enter
@@ -51,6 +51,18 @@ The user SHALL be able to add a subtask from an "Add subtask" input in the paren
 - **WHEN** the user types "Book hotel tomorrow p1 #Work" in the "Add subtask" input of "Plan trip" and presses Enter
 - **THEN** the subtask "Book hotel #Work" is due tomorrow with priority 1, in the project of "Plan trip"
 
+#### Scenario: Attributes typed in the line
+- **WHEN** the user types "Book hotel friday p1 every month #Travel" in the "Add subtask" input of "Plan trip", with a project "Travel", and presses Enter
+- **THEN** a subtask "Book hotel #Travel" of "Plan trip" is created in the parent's project, due Friday, with priority 1 and the rule "every month", and before Enter "friday", "p1" and "every month" were tinted with a chip each, "#Travel" was not, and the note "A subtask stays in its parent's project" showed under the line
+
+#### Scenario: Kept as text
+- **WHEN** the user types "Call mum tomorrow" in the list's add-subtask line, dismisses the due chip and presses Enter
+- **THEN** the subtask is titled "Call mum tomorrow" and has no due date
+
+#### Scenario: Parsing off
+- **WHEN** parsing is off on the device and the user adds the subtask "Pack p2"
+- **THEN** it is titled "Pack p2" with priority 4 and no chip was shown
+
 ### Requirement: Nested display in lists
 Project and Inbox views SHALL render subtasks indented beneath their parent, ordered by position within each level, with a per-device collapse toggle in the row's leading slot on parents (Left collapses, Right expands on the selected row). Every list SHALL reserve the same leading slot, so checkboxes align across tree and flat views.
 
@@ -63,7 +75,7 @@ Project and Inbox views SHALL render subtasks indented beneath their parent, ord
 - **THEN** the checkboxes of top-level tasks sit at the same horizontal position in both
 
 ### Requirement: Flat display in cross-project and date views
-Views that span projects or filter by date SHALL list each matching task once, flat, with a breadcrumb naming its parent; a parent that does not itself match SHALL not be shown. Today and Upcoming with their Nest subtasks display option on (OpenSpec `builtin-view-options` "Nest subtasks in Today and Upcoming") SHALL instead list a subtask under its parent when both are listed in the same group, and keep the flat row with its breadcrumb otherwise. In Today only, the same option can also show undated and future-dated direct subtasks beneath a regular task in a day group, following the eligibility and action rules in that requirement.
+Views that span projects or filter by date SHALL list each matching task once, flat, with a breadcrumb naming its parent; a parent that does not itself match SHALL not be shown. Today and Upcoming with their Nest subtasks display option on, and Anytime, Someday and Assigned to me with theirs on (OpenSpec `builtin-view-options` "Nest subtasks in Today and Upcoming" and "Nest subtasks in Anytime, Someday and Assigned to me"), SHALL instead list a subtask under its parent when both are listed in the same group (for Anytime, Someday and Assigned to me, the same project group), and keep the flat row with its breadcrumb otherwise. In Today only, the same option can also show undated and future-dated direct subtasks beneath a regular task in a day group, following the eligibility and action rules in that requirement.
 
 #### Scenario: Flat in Today
 - **WHEN** only "Compare prices" is due today
@@ -78,8 +90,20 @@ Views that span projects or filter by date SHALL list each matching task once, f
 - **WHEN** Nest subtasks is on in Today and "Hotel" is a regular Today row while its direct subtask "Compare prices" has no date
 - **THEN** "Compare prices" renders as one contextual child and "Hotel" opens and collapses it with the existing tree controls
 
+#### Scenario: Nested in Anytime
+- **WHEN** Nest subtasks is on in Anytime and "Plan trip" and its subtask "Book flights" both have no date and are in "Home"
+- **THEN** Anytime lists "Plan trip" with "Book flights" indented under it
+
+#### Scenario: Parent not listed in Someday
+- **WHEN** Nest subtasks is on in Someday and only the parked subtask "Book flights" is listed while "Plan trip" is not parked
+- **THEN** Someday lists "Book flights" once at the top level with a breadcrumb naming "Plan trip" and does not list "Plan trip"
+
+#### Scenario: Nested in Assigned to me
+- **WHEN** Nest subtasks is on in Assigned to me and "Plan trip" and its subtask "Book flights" are both assigned to the user in "Home"
+- **THEN** Assigned to me lists "Plan trip" with "Book flights" indented under it
+
 ### Requirement: Parent progress
-A task with at least one non-deleted subtask SHALL show its progress as "completed/total" over its direct subtasks in list rows and in the detail panel, computed from local data so it is correct offline and updates live when a subtask changes on any device. A subtask's own subtasks SHALL count toward that subtask's progress, not its parent's; a deleted subtask SHALL count nowhere, and a completed parent SHALL keep showing the progress of its subtasks. In a list row and on a card the count SHALL be led by a small progress ring showing the share done, in the count's own colour, decorative, so assistive technology reads the count ("3 of 5 subtasks completed") and nothing more. The detail panel's Subtasks heading SHALL show the count, the bar and the share as a whole percentage ("60%", read "60% done"). Progress is derived, never stored or synced, so it converges whenever the subtasks it counts converge.
+A task with at least one non-deleted subtask SHALL show its progress as "completed/total" over its direct subtasks in list rows and in the detail panel, computed from local data so it is correct offline and updates live when a subtask changes on any device. A subtask's own subtasks SHALL count toward that subtask's progress, not its parent's; a deleted subtask SHALL count nowhere, and a completed parent SHALL keep showing the progress of its subtasks. In a list row and on a card the count SHALL be led by a small progress ring showing the share done, in the count's own colour, decorative, so assistive technology reads the count ("3 of 5 subtasks completed") and nothing more. The detail panel's Subtasks heading SHALL show the count, the bar and the share as a whole percentage ("60%", read "60% done"). When any live subtask at any depth has an estimate, the Subtasks heading SHALL also show what the subtasks at every depth are estimated at ("3h 45m estimated"), and, while some of that estimate is done and some is not, what is left of it ("3h left of 3h 45m"): completed subtasks count in the total and not in what is left, deleted ones count nowhere, and the task's own estimate is not in it. It SHALL change no estimate, total, statistic, filter or calendar, which keep using each task's own estimate. Progress and the subtasks' estimate are derived, never stored or synced, so they converge whenever the subtasks it counts converge.
 
 #### Scenario: Progress indicator
 - **WHEN** "Plan trip" has five direct subtasks of which three are completed
@@ -101,8 +125,20 @@ A task with at least one non-deleted subtask SHALL show its progress as "complet
 - **WHEN** the device is offline and the user completes a subtask
 - **THEN** its parent's ring, count and percentage update at once
 
+#### Scenario: What the subtasks are estimated at
+- **WHEN** "Server deployment" is estimated at 30 minutes and its subtasks "Provision" (1 hour, with a subtask "Firewall" of 45 minutes) and "Deploy" (2 hours) are open
+- **THEN** its Subtasks heading reads "3h 45m estimated", and its own estimate still reads 30 minutes
+
+#### Scenario: What is left
+- **WHEN** "Firewall" is completed, on this device or on another after sync
+- **THEN** the heading reads "3h left of 3h 45m", offline as well
+
+#### Scenario: No estimate below
+- **WHEN** none of the subtasks of "Plan trip" has an estimate
+- **THEN** its Subtasks heading shows no estimate
+
 ### Requirement: Completing a parent
-Completing a parent SHALL also complete every open descendant, one completion operation per task, so the result converges on every device, unless the account chose to keep open subtasks: the synced preference `user_prefs.complete_subtasks` is empty by default (complete them) and `keep` completes only the parent; an unknown value reads as empty. Settings → General → Tasks SHALL offer the choice as one switch, "Complete subtasks with parent", on by default, with no helper text; the client SHALL NOT ask on each completion. The choice SHALL apply on every device after sync and offline as soon as it is made, and converge last-writer-wins. A bulk completion SHALL follow the same choice, and so SHALL every other completion the account makes: Close the day, a repeating task whose series ends, automation rules and routines, the agent tools (MCP, the REST agent routes and the in-app assistant on the device), `ot done` (whose `--subtasks=false` completes only the task), and a public link or task page (with its owner's choice). The REST collection route `PATCH /api/v1/tasks/{id}` SHALL keep completing only the task it names (API 1.x). Undo of a completion SHALL reopen every task that completion wrote. Reopening a parent SHALL reopen only the parent. Completing the last open subtask SHALL not complete the parent automatically but SHALL offer a one-key action to complete it. Under concurrent edits, a subtask added to a parent that was completed on another device SHALL remain open and SHALL be kept ("Kept subtasks").
+Completing a parent SHALL also complete every open descendant, one completion operation per task, so the result converges on every device, unless the account chose to keep open subtasks: the synced preference `user_prefs.complete_subtasks` is empty by default (complete them) and `keep` completes only the parent; an unknown value reads as empty. Settings → General → Tasks SHALL offer the choice as one switch, "Complete subtasks with parent", on by default, with no helper text; the client SHALL NOT ask on each completion. The choice SHALL apply on every device after sync and offline as soon as it is made, and converge last-writer-wins. A bulk completion SHALL follow the same choice, and so SHALL every other completion the account makes: Close the day, a repeating task whose series ends, automation rules and routines, the agent tools (MCP, the REST agent routes and the in-app assistant on the device), `ot done` (whose `--subtasks=false` completes only the task), and a public link or task page (with its owner's choice). The REST collection route `PATCH /api/v1/tasks/{id}` SHALL keep completing only the task it names (API 1.x). Undo of a completion SHALL reopen every task that completion wrote. Reopening a parent SHALL reopen only the parent. Completing the last open subtask SHALL not complete the parent but SHALL offer a one-key action to complete it, unless the account chose to complete parents: the synced preference `user_prefs.complete_parent` is empty by default (offer) and `auto` completes the parent in the same batch as its last open subtask, so one Undo reopens both; an unknown value reads as empty. Settings → General → Tasks SHALL offer the choice as a second switch, "Complete parent after subtasks", off by default, with no helper text. With `auto`, a parent SHALL be completed when it is live and open, neither repeats nor is a habit, and every one of its live subtasks is completed once the batch is written (deleted subtasks do not count); the same rule SHALL then apply to its own parent. A subtask that repeats and rolls forward completes nothing above it. The choice SHALL apply on every device after sync and offline as soon as it is made, and converge last-writer-wins. It SHALL be followed by completions made in the apps (a list, the task panel, a key, a bulk completion, the phone apps and their widgets, which share the web engine) and by the agent tools' `complete_tasks` (MCP, the REST agent routes and `ot`, which go through them); the other server paths (automation rules and routines, CalDAV, public links and task pages) SHALL keep completing only what they name. Under concurrent edits, a subtask added to a parent that was completed on another device SHALL remain open and SHALL be kept ("Kept subtasks").
 
 #### Scenario: Complete the parent
 - **WHEN** the user completes "Plan trip" while two of its subtasks are open, with the default choice
@@ -125,8 +161,20 @@ Completing a parent SHALL also complete every open descendant, one completion op
 - **THEN** the next completion on this device keeps open subtasks at once, and the other devices follow after sync
 
 #### Scenario: Last subtask completed
-- **WHEN** the user completes the only remaining open subtask of "Plan trip"
+- **WHEN** the user completes the only remaining open subtask of "Plan trip", with the default choice
 - **THEN** "Plan trip" stays open showing "5/5" and a prompt offers to complete it with Enter
+
+#### Scenario: Complete the parent with its last subtask
+- **WHEN** the user has turned on "Complete parent after subtasks" and completes "Charger", the last open subtask of "Pack", itself the last open subtask of "Plan trip"
+- **THEN** "Charger", "Pack" and "Plan trip" are completed in one batch, no prompt is shown, and one Undo reopens all three
+
+#### Scenario: A repeating parent stays open
+- **WHEN** the user has turned on "Complete parent after subtasks" and completes the last open subtask of the repeating "Weekly review"
+- **THEN** "Weekly review" stays open and keeps its date
+
+#### Scenario: An assistant completes the last subtask
+- **WHEN** the choice is on and an AI assistant completes the last open subtask of "Plan trip" through MCP
+- **THEN** "Plan trip" is completed in the same batch, and the result lists it as completed with its last subtask
 
 #### Scenario: Concurrent complete and add
 - **WHEN** device A completes "Plan trip" offline while device B adds subtask "Insurance" under it offline, and both sync
@@ -311,19 +359,31 @@ In the Subtasks list of a task, in the task panel, on the task page, on the phon
 - **THEN** its line shows neither the date nor the label
 
 ### Requirement: Subtasks follow their parent in Anytime
-An open subtask SHALL be left out of Anytime while its parent, or any open task above it, is not available now: parked in Someday, with a start date after the user's logical today, planned for a time sector whose period begins after today, or blocked by an open task. A parent planned for the current week, month or quarter, or for a carried sector, has begun and SHALL NOT hold its subtasks back; nor SHALL a parent's do-on date or deadline, nor a completed task above. The subtask's own fields SHALL NOT be changed: it SHALL return to Anytime by itself, with its own start, sector, dates and blockers, once the task above becomes available or loses the subtask. The parent itself SHALL be decided by its own fields as before, so an undated blocked parent stays in Anytime, dimmed. There SHALL be no setting for this. The rule SHALL be derived on the device from synced rows without any write, so it works offline and every device agrees once it has synced, and the agent tools and `ot` SHALL list Anytime by the same rule, checked by one shared set of test vectors.
+An open subtask SHALL be left out of Anytime while its parent, or any open task above it, is planned or blocked: it has a do-on date (past, today or ahead), a deadline, a start (Someday or any date, including one that has come) or a time sector of any period, or it is blocked by an open task. A completed task above SHALL NOT hold a subtask back. The subtask's own fields SHALL NOT be changed: a subtask with a date of its own SHALL be listed by that date as before, and an undated one SHALL return to Anytime by itself, with its own start, sector, dates and blockers, once no open task above it is planned or blocked, or it loses its parent. The parent itself SHALL be decided by its own fields as before, so an undated blocked parent stays in Anytime, dimmed. Today and Upcoming SHALL keep deciding per task, so the parent is listed on its day and no subtask is listed a second time for it. There SHALL be no setting for this. The rule SHALL be derived on the device from synced rows without any write, so it works offline and every device agrees once it has synced, and the agent tools and `ot` SHALL list Anytime by the same rule, checked by one shared set of test vectors.
 
 #### Scenario: Parent parked in Someday
 - **WHEN** "Learn the cello" with the undated subtask "Buy strings" is moved to Someday
 - **THEN** Anytime lists neither, and "Buy strings" still has no start of its own
 
+#### Scenario: Parent due tomorrow
+- **WHEN** "Service the boiler", due tomorrow and repeating monthly, has the undated subtasks "Bleed the radiators" and "Check the pressure"
+- **THEN** Anytime lists neither subtask, Upcoming lists "Service the boiler" tomorrow with its subtask progress, and neither subtask gets a due date
+
+#### Scenario: Parent with only a deadline
+- **WHEN** "Tax return" has a deadline next month, no do-on date, and the undated subtask "Find the receipts"
+- **THEN** Anytime lists neither, and "Find the receipts" is listed again once the deadline is cleared
+
+#### Scenario: Subtask with its own date
+- **WHEN** "Plan trip" is due Friday and its subtask "Renew passport" is due Monday
+- **THEN** Upcoming lists "Renew passport" on Monday and "Plan trip" on Friday, and Anytime lists neither
+
 #### Scenario: Parent planned for next month
 - **WHEN** "Paint the fence", with the undated subtask "Buy paint", is planned for Next month on 25 December
-- **THEN** Anytime does not list "Buy paint", and on 1 January it lists it again without any write
+- **THEN** Anytime does not list "Buy paint", nor on 1 January while the parent stays planned for that month, and "Buy paint" still has no sector of its own
 
 #### Scenario: Parent planned for this week
-- **WHEN** "Paint the fence" is planned for This week
-- **THEN** Anytime lists its undated subtask "Buy paint"
+- **WHEN** "Paint the fence" is planned for This week and has the undated subtask "Buy paint"
+- **THEN** Anytime does not list "Buy paint"
 
 #### Scenario: Blocked parent
 - **WHEN** the undated task "Launch" is blocked by the open task "Approve budget" and has the undated subtask "Write the post"
@@ -331,8 +391,23 @@ An open subtask SHALL be left out of Anytime while its parent, or any open task 
 
 #### Scenario: Grandparent deferred
 - **WHEN** a task's parent is undated and the parent's own parent starts next week
-- **THEN** Anytime lists neither the task nor its parent until that start comes
+- **THEN** Anytime lists neither the task nor its parent, before or after that start, until the start is cleared
+
+#### Scenario: Grandparent dated
+- **WHEN** a task's parent is undated and the parent's own parent is due next week
+- **THEN** Anytime lists neither the task nor its parent
 
 #### Scenario: Changed on another device
-- **WHEN** another device parks a parent in Someday and this device syncs while Anytime is open
+- **WHEN** another device gives a parent a due date and this device syncs while Anytime is open
 - **THEN** the parent's subtasks leave Anytime without a reload, and nothing is written by this device
+
+### Requirement: Collapse and expand all subtasks of a project
+A project's menu SHALL offer Collapse all subtasks and Expand all subtasks in the list layout while the project's list has a task with subtasks (GitHub issue #3707). Collapse all subtasks SHALL fold every such task, as folding each with ← would, and Expand all subtasks SHALL open them all. The fold SHALL stay on this device only, in the same per-device set as a fold by hand, written once for the whole project; it is neither synced nor an operation. A fold or an unfold of one task afterwards SHALL work as before.
+
+#### Scenario: Fold a long picking list
+- **WHEN** a project holds two tasks with subtasks and one without, and the user chooses Collapse all subtasks in its menu
+- **THEN** both parents show only their title and progress, and Expand all subtasks shows their subtasks again
+
+#### Scenario: Nothing to fold
+- **WHEN** no task of the project has subtasks
+- **THEN** the project's menu offers neither item

@@ -776,3 +776,37 @@ When the content of a subscribed calendar changes (a task in it is added, change
 #### Scenario: Many changes at once
 - **WHEN** 200 tasks of a subscribed calendar change in one import
 - **THEN** the subscription gets one message, not 200
+
+### Requirement: Cancelled tasks
+A task closed as won't do (`completed_at` set and `skipped` true) SHALL be served with `STATUS:CANCELLED` and its `COMPLETED` time, and without `PERCENT-COMPLETE`. A VTODO or VEVENT sent with `STATUS:CANCELLED` SHALL close the task as won't do (at its `COMPLETED` time when sent, else now); one sent with `STATUS:COMPLETED` SHALL close it as done, clearing the mark; one sent open SHALL reopen it and clear the mark. On a recurring task, `STATUS:CANCELLED` on the series SHALL skip its current occurrence, recording it as skipped. The write becomes ordinary operations, so it converges like any CalDAV write and reaches offline devices on their next sync; it needs the same app password and refuses the same malformed objects as any CalDAV write.
+
+#### Scenario: Served as cancelled
+- **WHEN** a client fetches a task marked Won't do in the app
+- **THEN** its VTODO carries `STATUS:CANCELLED`
+
+#### Scenario: Cancelled by a client
+- **WHEN** a client sends an open task back with `STATUS:CANCELLED`
+- **THEN** the task is closed as won't do and the app shows it faint among completed tasks
+
+#### Scenario: From cancelled to completed
+- **WHEN** a client sends a won't-do task back with `STATUS:COMPLETED`
+- **THEN** the task stays closed and is no longer marked skipped
+
+#### Scenario: Without a password
+- **WHEN** a client sends `STATUS:CANCELLED` without valid credentials
+- **THEN** the server answers 401 and nothing changes
+
+### Requirement: App passwords for contacts
+`POST /api/v1/app-passwords` with `"contacts": true` SHALL create an app password that reaches the user's people as an address book and no calendar; with a scope or `events` it SHALL be refused with 400 `invalid_input`. Every other app password SHALL reach no person. The kind SHALL be fixed for the password's life, and its lists SHALL not be changeable.
+
+#### Scenario: Each its own half
+- **WHEN** a contacts password requests a calendar, or a calendar password a person
+- **THEN** the response is 404
+
+#### Scenario: An older server
+- **WHEN** a binary from before contacts passwords reads one
+- **THEN** it shows no list to it
+
+#### Scenario: Without a session
+- **WHEN** a contacts password is created without credentials
+- **THEN** the response is a 401 `unauthorized` error

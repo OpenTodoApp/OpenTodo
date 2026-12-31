@@ -2,9 +2,24 @@
  "schema": 1,
  "entries": [
   {
-   "version": "1.30.0",
-   "date": "2026-12-26",
-   "body": "Invite someone on your server to cheer on one of your habits, or to do it with you. Choose the four places of your phone's tab bar, from Calendar and Notes to a saved view or a project. The calendar is calmer, with a new phone layout and dots in the Month. Turn on \"Notify me of changes\" in a shared project, and see task names in the Calendar widget, now on the iPhone too."
+   "version": "1.34.0",
+   "date": "2026-12-30",
+   "body": "Reminders now reach the iPhone app on time even when it is closed, once your server's owner allows it, and tasks added on the Apple Watch reach the iPhone again. People lists the days you were in touch, gives each person a photo, and &name in quick add links a task to someone. Select several tasks on the phone lists, order your habits by hand, hide empty sections and make any repeat without typing a rule. One device can keep its own colours, and encrypted accounts are better protected against replayed old versions."
+  },
+  {
+   "version": "1.33.0",
+   "date": "2026-12-29",
+   "body": "People now syncs with your phone's contacts, fills circles by itself, reminds you before a birthday and remembers what you lent. Settings show what each choice does, and Today and Tasks have their own pages. Download a backup from the browser, start on the calendar, and pick a background picture. One List widget on the iPhone, Ring on time on Android, and many fixes."
+  },
+  {
+   "version": "1.32.0",
+   "date": "2026-12-28",
+   "body": "Turn on People to keep the people in your life beside your tasks, and wait on someone who doesn't use the app. Close a task with Won't do, turn an email into a task from Outlook, and choose which fields a task always shows. Notes open on Sheets, the iPhone has a quick sheet for a task, and the server now comes as a package too. Many fixes for the phone apps, imports and sync."
+  },
+  {
+   "version": "1.31.0",
+   "date": "2026-12-27",
+   "body": "Invite someone on your server to cheer on one of your habits, or to do it with you. Put several people on one task, see the open tasks around you in Nearby, and end a quick-add line with \"now\". Habits can be ones to avoid, a task can follow a calendar event or take several time blocks, and the phone's tab bar shows the places you choose. The calendar is calmer, board cards can show a cover, and OpenTodo now speaks Ukrainian."
   },
   {
    "version": "1.29.0",

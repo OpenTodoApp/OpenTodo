@@ -3,7 +3,7 @@
 // the dismissed spans. No network, no clock reads, no randomness.
 import type { Due, Priority } from '../types'
 import { addDaysISO } from '../dateParts'
-import { matchDuration, matchEnergy, matchLabel, matchMember, matchPriority, matchProject, matchSpent, memberQuery, projectMiss, type MemberRef, type ProjectRef } from './attributes'
+import { foldName, matchDuration, matchEnergy, matchLabel, matchMember, matchPerson, matchPriority, matchProject, matchSpent, memberQuery, projectMiss, type MemberRef, type PersonRef, type ProjectRef } from './attributes'
 import { compatibleRule, firstOccurrence } from '../recurrence'
 import { matchByTimeAt, matchDateAt, matchDeadlineAt, matchStartAt, matchTimeAt, ordinalOutOfRangeAt, partWordAt, sectorPhraseAt, wordsAt, type DateContext, type DateMatch, type TimeMatch } from './dates'
 import { resolvePhrase, type SectorWord } from '../sectors'
@@ -14,7 +14,7 @@ import { stripSpans, tokenize, type Span, type Token } from './tokenize'
 import { activeLanguages, vocabulariesFor, type DayMonthOrder } from './vocab'
 import { segmenterFor } from './segment'
 
-export type AttributeKind = 'due' | 'deadline' | 'start' | 'someday' | 'sector' | 'evening' | 'daypart' | 'project' | 'label' | 'priority' | 'estimate' | 'spent' | 'recurrence' | 'reminder' | 'energy' | 'link' | 'assignee'
+export type AttributeKind = 'due' | 'deadline' | 'start' | 'someday' | 'sector' | 'evening' | 'daypart' | 'project' | 'label' | 'priority' | 'estimate' | 'spent' | 'recurrence' | 'reminder' | 'energy' | 'link' | 'assignee' | 'person'
 
 /** One recognised attribute; drives a preview chip. `spans` are removed from the title. */
 export interface Chip {
@@ -23,7 +23,7 @@ export interface Chip {
   key: string
   spans: Span[]
   /** Resolved value: Due, deadline date, project id, label name, priority, minutes, true (evening), the part (daypart), the canonical rule, a reminder, the energy, the URL (link) or the member (assignee). */
-  value: Due | string | number | boolean | ReminderPhrase | MemberRef
+  value: Due | string | number | boolean | ReminderPhrase | MemberRef | PersonRef
 }
 
 export interface ParseContext {
@@ -43,6 +43,8 @@ export interface ParseContext {
   /** Preferred languages (BCP 47 tags); filtered to bundled ones, English appended. */
   languages: readonly string[]
   projects: readonly ProjectRef[]
+  /** The account's labels, for a spoken "label urgent" (quick-add-spoken-tokens); without them the phrase stays text. */
+  labels?: readonly { name: string; deleted_at?: number | null }[]
   /** Spans the user rejected; skipped while the line still has the same text there. */
   dismissed?: readonly Span[]
   /** Numeric date order; defaults to the first active language's order. */
@@ -53,6 +55,8 @@ export interface ParseContext {
   dayParts?: boolean
   /** The account offers energy (task-energy D3): the `~deep` tokens are read. */
   energy?: boolean
+  /** The person's name for the level below Low (own-energy-level D3): `~name` reads as minimal, only with `energy`. */
+  energyOwn?: string
   /** The account uses time sectors (time-sectors D8): "this week", "sometime next month" are read. */
   sectors?: boolean
   /** Read http(s) URLs as link attachments (quick-add-links D1), for the callers that attach them. */
@@ -61,6 +65,8 @@ export interface ParseContext {
   projectId?: string | null
   /** The people the field may assign, per project, only for the projects it offers (quick-add-assignee D2). */
   members?: readonly MemberRef[]
+  /** The user's people (people-in-quick-add D1), only while People is on: an `&name` no member answers to names one of them. */
+  persons?: readonly PersonRef[]
   /** The words of a recognised due date stay in the title (quick-add setting "Keep dates in the title", #3432). */
   keepDates?: boolean
 }
@@ -88,7 +94,7 @@ export interface ParseResult {
   labels: string[]
   priority: Priority | null
   /** Deep, Medium or Low from a `~` token (task-energy D4), only with `energy`; the last one wins. */
-  energy: 'deep' | 'medium' | 'low' | null
+  energy: 'deep' | 'medium' | 'low' | 'minimal' | null
   estimateMinutes: number | null
   /** Minutes already spent from a `30m/2h` token (time-tracking D10): one closed time entry ending at creation. */
   spentMinutes: number | null
@@ -100,6 +106,8 @@ export interface ParseResult {
   links: string[]
   /** The member an `&name` named in the line's target project (quick-add-assignee), or null. */
   assigneeId: string | null
+  /** The person of People an `&name` named, the new task linked to them (people-in-quick-add), or null. */
+  personId: string | null
   /** One chip per attribute in line order (one per label and per reminder). */
   chips: Chip[]
   /** `#tokens` that name no project, or several, in line order; they stay in the title. */
@@ -107,7 +115,7 @@ export interface ParseResult {
 }
 
 /** A `#token` that resolved to no project (smart-title-tokens D4), or an `&name` to no member of a shared target (`of: 'member'`, quick-add-assignee D4). */
-export type Unmatched = ({ span: Span; reason: 'none' } | { span: Span; reason: 'ambiguous'; count: number }) & { of?: 'member' }
+export type Unmatched = ({ span: Span; reason: 'none' } | { span: Span; reason: 'ambiguous'; count: number }) & { of?: 'member' | 'person' }
 
 /** The line's tokens; Chinese is written without spaces, so its segmenter splits the words it knows (#3288). */
 function lineTokens(line: string, ctx: ParseContext): { tokens: Token[]; quoteSpans: Span[]; segmented: boolean } {
@@ -213,18 +221,133 @@ function datedWordAt(line: string, tokens: readonly Token[], i: number, dctx: Da
 /**
  * The first `&name` naming a member of the target project (the line's #project, else the
  * field's) is the assignee (quick-add-assignee D3); a name no member answers to stays
- * text and is added to `unmatched` (D4).
+ * text and is added to `unmatched` (D4). Such a name, or any `&name` where nobody can be
+ * assigned, may name someone in People instead: the first one is linked (people-in-quick-add
+ * D1), and a name several people share stays text with its own chip.
  */
-function resolveAssignee(people: readonly { q: string; span: Span }[], target: string | null | undefined, members: readonly MemberRef[] | undefined, unmatched: Unmatched[]) {
+function resolveAssignee(people: readonly { q: string; span: Span }[], target: string | null | undefined, members: readonly MemberRef[] | undefined, persons: readonly PersonRef[] | undefined, unmatched: Unmatched[]) {
   let assignee: { member: MemberRef; span: Span } | null = null
+  let person: { person: PersonRef; span: Span } | null = null
   for (const p of people) {
     const m = matchMember(p.q, target, members)
-    if (!m) continue
-    if ('member' in m) assignee ??= { member: m.member, span: p.span }
-    else unmatched.push({ span: p.span, ...m, of: 'member' })
+    if (m && 'member' in m) { if (assignee) continue; assignee = { member: m.member, span: p.span }; continue }
+    if (m?.reason === 'ambiguous') { unmatched.push({ span: p.span, ...m, of: 'member' }); continue }
+    const k = matchPerson(p.q, persons)
+    if (k && 'person' in k) { if (!person) person = { person: k.person, span: p.span } }
+    else if (k?.reason === 'ambiguous') unmatched.push({ span: p.span, ...k, of: 'person' })
+    else if (m) unmatched.push({ span: p.span, ...m, of: 'member' })
   }
   unmatched.sort((a, b) => a.span.start - b.span.start)
-  return assignee
+  return { assignee, person }
+}
+
+/** What a line recognised, for its chips: `someday` and `sector` only when they count. */
+interface LineAttributes {
+  due: Due | null
+  dueSpans: (Span | undefined)[]
+  recurrence: { value: string; span: Span } | null
+  reminders: { value: ReminderPhrase; span: Span }[]
+  evening: Span | null
+  dayPart: { value: 'morning' | 'afternoon'; span: Span } | null
+  someday: Span | null
+  sector: SectorHit | null
+  deadline: { value: string; span: Span } | null
+  start: { value: Due; span: Span } | null
+  project: { id: string; span: Span } | null
+  labels: { value: string; span: Span }[]
+  priority: { value: Priority; span: Span } | null
+  energies: { value: 'deep' | 'medium' | 'low' | 'minimal'; span: Span }[]
+  estimate: { value: number; span: Span } | null
+  spent: number | null
+  assignee: { member: MemberRef; span: Span } | null
+  person: { person: PersonRef; span: Span } | null
+}
+
+/** One chip per recognised attribute but links, in the order the preview builds them. */
+function attributeChips(chip: (kind: AttributeKind, spans: Span[], value: Chip['value']) => void, a: LineAttributes) {
+  const dueSpans = [...new Set(a.dueSpans.filter((s): s is Span => !!s))].sort((x, y) => x.start - y.start)
+  if (a.due && dueSpans.length) chip('due', dueSpans, a.due)
+  if (a.recurrence) chip('recurrence', [a.recurrence.span], a.recurrence.value)
+  for (const r of a.reminders) chip('reminder', [r.span], r.value)
+  if (a.evening) chip('evening', [a.evening], true)
+  if (a.dayPart) chip('daypart', [a.dayPart.span], a.dayPart.value)
+  if (a.someday) chip('someday', [a.someday], 'someday')
+  if (a.sector) chip('sector', [a.sector.span], a.sector.value)
+  if (a.deadline) chip('deadline', [a.deadline.span], a.deadline.value)
+  if (a.start) chip('start', [a.start.span], a.start.value)
+  if (a.project) chip('project', [a.project.span], a.project.id)
+  for (const l of a.labels) chip('label', [l.span], l.value)
+  if (a.priority) chip('priority', [a.priority.span], a.priority.value)
+  if (a.energies.length) chip('energy', a.energies.map((e) => e.span), a.energies[a.energies.length - 1].value)
+  if (a.estimate) chip('estimate', [a.estimate.span], a.estimate.value)
+  // The spent chip shares the token's span: dismissing either keeps the whole token as text.
+  if (a.estimate && a.spent !== null) chip('spent', [a.estimate.span], a.spent)
+  if (a.assignee) chip('assignee', [a.assignee.span], a.assignee.member)
+  if (a.person) chip('person', [a.person.span], a.person.person)
+}
+
+/** A now word at token `i` outside a live dismissal (quick-add-now), or null. */
+function nowWordAt(line: string, tokens: readonly Token[], i: number, dctx: DateContext, dismissed: readonly Span[]): { span: Span; from: number; to: number } | null {
+  const n = wordsAt(tokens, i, dctx, 'nowWords')
+  const span = n ? spanOf(line, tokens, i, i + n) : null
+  return span && !overlaps(span, dismissed) ? { span, from: i, to: i + n } : null
+}
+
+/** The current minute on the calendar day of now (`now` before the day start is the day after `today`, quick-add-now). */
+function nowTime(span: Span, ctx: ParseContext): { value: string; date: string; span: Span } | null {
+  if (!ctx.now) return null
+  return { value: ctx.now, date: minutesOf(ctx.now) < (ctx.dayStart ?? 0) ? addDaysISO(ctx.today, 1) : ctx.today, span }
+}
+
+/** The longest name a spoken attribute can have, in words. */
+const SPOKEN_NAME_WORDS = 6
+
+/** A spoken name's tokens folded like a project name, closing punctuation dropped ("Home." → "home"). */
+function foldedWords(tokens: readonly Token[], from: number, to: number): string | null {
+  let out = ''
+  for (let k = from; k < to; k++) {
+    if (tokens[k].quoted) return null
+    out += foldName(tokens[k].text.replace(/[.,;:!?]+$/, ''))
+  }
+  return out || null
+}
+
+/** A spoken project or label at token `i`: a project or label word, then the longest existing name (quick-add-spoken-tokens). */
+type SpokenHit = { kind: 'project'; id: string; span: Span; from: number; to: number } | { kind: 'label'; name: string; span: Span; from: number; to: number }
+
+function spokenAt(line: string, tokens: readonly Token[], i: number, dctx: DateContext, ctx: ParseContext, dismissed: readonly Span[]): SpokenHit | null {
+  for (const kind of ['project', 'label'] as const) {
+    const n = wordsAt(tokens, i, dctx, kind === 'project' ? 'projectWords' : 'labelWords')
+    if (!n) continue
+    for (let len = Math.min(SPOKEN_NAME_WORDS, tokens.length - i - n); len >= 1; len--) {
+      const want = foldedWords(tokens, i + n, i + n + len)
+      if (!want) continue
+      const span = spanOf(line, tokens, i, i + n + len)
+      if (overlaps(span, dismissed)) continue
+      if (kind === 'project') {
+        // The same ranking as `#name`, but the whole name: a spoken prefix is not guessed.
+        const p = matchProject(`#${want}`, ctx.projects)
+        if (p && foldName(p.name) === want) return { kind, id: p.id, span, from: i, to: i + n + len }
+      } else {
+        const l = ctx.labels?.find((x) => !x.deleted_at && foldName(x.name) === want)
+        if (l) return { kind, name: l.name, span, from: i, to: i + n + len }
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * The spoken attributes after the last title word (quick-add-spoken-tokens): a `#project` or an earlier
+ * spoken one wins, a label already typed is not added twice, and the rest stay text. Returns the project.
+ */
+function keptSpoken(spoken: readonly SpokenHit[], titleEnd: number, project: { id: string; span: Span } | null, labels: { value: string; span: Span }[]): { id: string; span: Span } | null {
+  for (const h of spoken) {
+    if (h.from < titleEnd) continue
+    if (h.kind === 'project') project ??= { id: h.id, span: h.span }
+    else if (!labels.some((l) => foldName(l.value) === foldName(h.name))) labels.push({ value: h.name, span: h.span })
+  }
+  return project
 }
 
 export function parse(line: string, ctx: ParseContext): ParseResult {
@@ -245,6 +368,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   // A bare month ("September") is replaced by a later complete date phrase (quick-add-month-and-every-other D1).
   let date: { value: string; span: Span; bare?: true } | null = null
   let time: { value: string; date?: string; minutes?: number; span: Span } | null = null
+  let dateEnd = -1 // the token after the date phrase: a dotted time there needs no "at" word (#3870)
   let project: { id: string; span: Span } | null = null
   let priority: { value: Priority; span: Span } | null = null
   let estimate: { value: number; span: Span } | null = null
@@ -270,14 +394,18 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   const reminders: { value: ReminderPhrase; span: Span }[] = []
   const labels: { value: string; span: Span }[] = []
   // Every energy token leaves the title; the last one is the value (task-energy D4).
-  const energies: { value: 'deep' | 'medium' | 'low'; span: Span }[] = []
+  const energies: { value: 'deep' | 'medium' | 'low' | 'minimal'; span: Span }[] = []
   const unmatched: Unmatched[] = []
   const people: { q: string; span: Span }[] = [] // `&name` tokens, resolved once the line's #project is known (quick-add-assignee D3)
+  // A now word counts only as the last word of the title (quick-add-now): `titleEnd` is the last token left as text.
+  let nowHit: { span: Span; from: number } | null = null, titleEnd = -1
+  // Spoken "project Home" / "label urgent" (quick-add-spoken-tokens): read like a now word, only after the last title word.
+  const spoken: SpokenHit[] = []
 
   let i = 0
   while (i < tokens.length) {
     const tok = tokens[i]
-    if (tok.quoted || links.has(i)) { i++; continue }
+    if (tok.quoted || links.has(i)) { if (tok.quoted) titleEnd = i; i++; continue }
     const one = spanOf(line, tokens, i, i + 1)
     const free = !overlaps(one, dismissed)
 
@@ -298,7 +426,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       if (q !== null) { people.push({ q, span: one }); i++; continue }
       const label = matchLabel(tok.text)
       if (label !== null) { labels.push({ value: label, span: one }); i++; continue }
-      const energy = ctx.energy ? matchEnergy(tok.text) : null
+      const energy = ctx.energy ? matchEnergy(tok.text, ctx.energyOwn) : null
       if (energy) {
         energies.push({ value: energy, span: one })
         i++
@@ -329,6 +457,8 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       }
     }
 
+    const sp = spokenAt(line, tokens, i, dctx, ctx, dismissed)
+    if (sp) { spoken.push(sp); i = sp.to; continue }
     // A deadline or start word directly before a date phrase: the first of each wins (deadlines D7, quick-add-start D1).
     const dw = datedWordAt(line, tokens, i, dctx, dismissed, !deadline, !start)
     if (dw?.kind === 'deadline') { deadline = dw; i = dw.to; continue }
@@ -364,12 +494,13 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       if (matched) continue
     }
 
-    // Date, time, recurrence and reminder phrases: the longest wins, a date on a
-    // tie. The first date, time and rule win; reminders accumulate. A match whose
-    // range overlaps a live dismissal is ignored.
+    // Date, time, recurrence and reminder phrases: the longest wins; on a tie a rule
+    // ("last friday of every month"), then a date. The first date, time and rule win; reminders
+    // accumulate. A match whose range overlaps a live dismissal is ignored.
     let dm: DateMatch | null = date && !date.bare ? null : matchDateAt(tokens, i, dctx)
     // After a bare month only a complete date phrase counts; another bare month stays text.
     if (date && dm?.bare) dm = null
+    dctx.dottedAt = date && !date.bare && i === dateEnd ? i : -1
     let tm: TimeMatch | null = time ? null : matchTimeAt(tokens, i, dctx) ?? matchByTimeAt(tokens, i, dctx)
     let rm: RecurrenceMatch | null = matchRecurrenceAt(tokens, i, dctx)
     // After the first rule only a literal match still counts (it keeps "cada 2 lunes" whole).
@@ -383,9 +514,9 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     const tSpan: Span | null = tm ? spanOf(line, tokens, tm.from, tm.to) : null
     const rSpan: Span | null = rm ? spanOf(line, tokens, rm.from, rm.to) : null
     const mSpan: Span | null = mm ? spanOf(line, tokens, mm.from, mm.to) : null
-    if (dSpan && overlaps(dSpan, dismissed)) dm = null
     if (tSpan && overlaps(tSpan, dismissed)) tm = null
     if (rSpan && overlaps(rSpan, dismissed)) rm = null
+    if (dSpan && (overlaps(dSpan, dismissed) || (rm && !rm.literal && dm?.to === rm.to))) dm = null
     if (mSpan && overlaps(mSpan, dismissed)) mm = null
     const phraseEnd = Math.max(rm?.to ?? 0, mm?.to ?? 0)
     if (phraseEnd > Math.max(dm?.to ?? 0, tm?.to ?? 0)) {
@@ -400,15 +531,20 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     } else if (dm && dSpan && (!tm || dm.to >= tm.to)) {
       date = { value: dm.date, span: dSpan, bare: dm.bare }
       i = partAfter(dm.to)
+      dateEnd = i
     } else if (tm && tSpan) {
       time = { value: tm.time, date: tm.date, minutes: tm.minutes, span: tSpan }
       i = tm.to
     } else {
+      const nw: { span: Span; from: number; to: number } | null = !nowHit && ctx.now ? nowWordAt(line, tokens, i, dctx, dismissed) : null
+      if (nw) { nowHit = nw; i = nw.to; continue }
       const sm: SectorHit | null = ctx.sectors && !sector ? sectorAt(line, tokens, i, ctx, dctx, dismissed) : null
-      if (sm) { sector = sm; i += sm.n; continue }
+      // A sector or someday phrase stays text on a line with a time, so it counts as a title word for a now word.
+      if (sm) { sector = sm; titleEnd = i; i += sm.n; continue }
       // A someday phrase counts only if the line ends up without a date (below).
       const n: number = someday ? 0 : wordsAt(tokens, i, dctx, 'somedayWords')
       const span: Span | null = n ? spanOf(line, tokens, i, i + n) : null
+      titleEnd = i
       if (span && !overlaps(span, dismissed)) {
         someday = span
         i += n
@@ -417,6 +553,10 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       }
     }
   }
+  // A now word as the last title word, on a line with no other date, time or rule: the current
+  // minute on the calendar day of now, which no rule moves (quick-add-now).
+  if (nowHit && !date && !time && !recurrence && titleEnd < nowHit.from) time = nowTime(nowHit.span, ctx)
+  project = keptSpoken(spoken, titleEnd, project, labels)
   // A time range's length is the estimate unless the line types one (quick-add-time-ranges D1).
   if (!estimate && time?.minutes) estimate = { value: time.minutes, span: time.span }
   // A sector phrase, like a someday phrase, counts only if the line ends up without a date (time-sectors D8).
@@ -424,28 +564,10 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
 
   const due = lineDue(date, time, recurrence, deadline?.value, ctx)
 
-  const assignee = resolveAssignee(people, project?.id ?? ctx.projectId, ctx.members, unmatched)
+  const { assignee, person } = resolveAssignee(people, project?.id ?? ctx.projectId, ctx.members, ctx.persons, unmatched)
   const chips: Chip[] = []
-  const chip = (kind: AttributeKind, spans: Span[], value: Chip['value']) =>
-    chips.push({ kind, key: `${kind}:${spans[0].start}`, spans, value })
-  const dueSpans = [...new Set([date?.span, time?.span].filter((s): s is Span => !!s))].sort((a, b) => a.start - b.start)
-  if (due && dueSpans.length) chip('due', dueSpans, due)
-  if (recurrence) chip('recurrence', [recurrence.span], recurrence.value)
-  for (const r of reminders) chip('reminder', [r.span], r.value)
-  if (evening) chip('evening', [evening], true)
-  if (dayPart) chip('daypart', [dayPart.span], dayPart.value)
-  if (parked && someday) chip('someday', [someday], 'someday')
-  if (sectored && sector) chip('sector', [sector.span], sector.value)
-  if (deadline) chip('deadline', [deadline.span], deadline.value)
-  if (start) chip('start', [start.span], start.value)
-  if (project) chip('project', [project.span], project.id)
-  for (const l of labels) chip('label', [l.span], l.value)
-  if (priority) chip('priority', [priority.span], priority.value)
-  if (energies.length) chip('energy', energies.map((e) => e.span), energies[energies.length - 1].value)
-  if (estimate) chip('estimate', [estimate.span], estimate.value)
-  // The spent chip shares the token's span: dismissing either keeps the whole token as text.
-  if (estimate && spent !== null) chip('spent', [estimate.span], spent)
-  if (assignee) chip('assignee', [assignee.span], assignee.member)
+  const chip = (kind: AttributeKind, spans: Span[], value: Chip['value']) => chips.push({ kind, key: `${kind}:${spans[0].start}`, spans, value })
+  attributeChips(chip, { due, dueSpans: [date?.span, time?.span], recurrence, reminders, evening, dayPart, someday: parked ? someday : null, sector: sectored ? sector : null, deadline, start, project, labels, priority, energies, estimate, spent, assignee, person })
   const kept = keptLinks(line, chips.flatMap((c) => c.spans), quoteSpans, links)
   for (const l of kept) chip('link', [l.span], l.url)
   chips.sort((a, b) => a.spans[0].start - b.spans[0].start)
@@ -473,6 +595,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     reminders: reminders.map((r) => r.value),
     links: kept.map((l) => l.url),
     assigneeId: assignee?.member.id ?? null,
+    personId: person?.person.id ?? null,
     chips,
     unmatched,
   }

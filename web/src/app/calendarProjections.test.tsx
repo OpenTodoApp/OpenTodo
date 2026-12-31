@@ -83,8 +83,8 @@ describe('Projected occurrences in the calendar', () => {
     let r = await render(<CalendarView mode="week" date="2026-10-19" />)
     await waitFor(() => projectedIn(r.container, '2026-10-19').length === 1, 'next Monday\'s projection')
     expect(r.container.querySelector('[data-drop-lane="2026-10-19"] [data-projected]')).toBeTruthy()
-    // The Week names its days only; the Day view carries the capacity (rows-one-system D7).
-    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')).toBeNull()
+    // The Week head carries the same figure as the Day view.
+    expect(r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')?.textContent).toBe('45m / 8h')
     await r.unmount()
     r = await render(<CalendarView mode="day" date="2026-10-19" />)
     await waitFor(() => r.container.querySelector('[data-day-header="2026-10-19"] [data-capacity]')?.textContent?.includes('45m / 8h') ?? false, 'the Day view\'s capacity')
@@ -218,5 +218,24 @@ describe('Projected occurrences in the Month', () => {
     } finally {
       window.matchMedia = original
     }
+  })
+})
+
+describe('dragging a projected occurrence (#4024)', () => {
+  it('shows the label that follows the pointer, with the series title', async () => {
+    await createTask({ title: 'Evening run', due: { date: '2026-10-12', time: '18:00' }, recurrence: 'every day', estimate_minutes: 30 })
+    const r = await render(<CalendarView mode="week" date="2026-10-12" />)
+    await waitFor(() => r.container.querySelectorAll('[data-projected][data-projection-movable]').length > 0, 'a movable projection')
+    const block = r.container.querySelector('[data-projected][data-projection-movable]')!
+    const init = { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: 50 }
+    const { act } = await import('react')
+    await act(async () => { block.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientY: 10 })) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: 20 })) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientY: 200 })) })
+    await waitFor(() => document.querySelector('[data-drag-label]') !== null, 'the drag label')
+    expect(document.querySelector('[data-drag-label]')!.textContent).toContain('Evening run')
+    await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
+    await act(async () => { window.dispatchEvent(new PointerEvent('pointerup', { ...init, clientY: 200 })) })
+    await r.unmount()
   })
 })

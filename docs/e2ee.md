@@ -33,11 +33,14 @@ Encrypted, in your personal data (Inbox, your own projects, labels, saved views)
 | review | `tomorrow_note` (the line for tomorrow you leave when you [close the day](method/rhythms.md#close-the-day)) |
 | objective | `title` (a quarterly or weekly [objective](objectives.md)) |
 | memory | `text` (a fact the [assistant remembers](assistant-memory.md)) |
-| preferences | `priority_name_1` to `priority_name_4` (your [names for the priority levels](priorities.md); a task's priority itself stays a plaintext number) |
+| preferences | `priority_name_1` to `priority_name_4` and `workspace_priority_names` (your [names for the priority levels](priorities.md), also per workspace; a task's priority itself stays a plaintext number), `energy_own` (your name for the [energy level below Low](method/set-up.md#energy-levels); a task's energy itself stays plaintext) |
 | note | `title`, `description` and `notes_doc` of a [standalone note](notes.md), and text appended to a note or a task (`appends.<id>`) |
 | routine | `name` of a [routine](routines.md) of your own (a routine of a shared project stays plaintext) |
 | calendar frame | `title` of a [frame](frames.md) |
 | slot | `title` of a [slot](slots.md) |
+| person | `name`, `nickname`, `ways`, `about`, `remember`, `died_on`, `dates`, `gifts`, `lives_in`, `timezone` and `details` of a [person you keep](people.md) |
+| day in touch | `how` and `what` of a day you were in touch with a [person you keep](people.md); not the day itself or whose it is |
+| circle, tie, link to a task | a circle's `name` and `rule` (who is in it by themselves), a tie's `kind` (what one person is to another) and the `name` a link holds |
 | saved location | `name`, `address` and `geo` (the coordinates, one ciphertext string) of a [saved location](locations-and-places.md) |
 
 When a view sorts by a custom field, its plaintext sort setting carries only `field:<definition-id>`. The device resolves that id to the decrypted field name and matches definitions locally; the field name remains encrypted and never enters the operation log.

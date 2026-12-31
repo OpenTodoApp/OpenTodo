@@ -104,6 +104,11 @@ export const DEFS: Record<string, Node> = {
       },
       "message": {
         "type": "string"
+      },
+      "route": {
+        "type": "string",
+        "maxLength": 2000,
+        "x-since": 6
       }
     },
     "required": [
@@ -401,7 +406,10 @@ export const DEFS: Record<string, Node> = {
       "move",
       "display",
       "select",
-      "win"
+      "win",
+      "edit-title",
+      "priority",
+      "labels"
     ],
     "x-since": 1
   },
@@ -458,6 +466,17 @@ export const DEFS: Record<string, Node> = {
       "layout": {
         "type": "string",
         "maxLength": 20
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "x-since": 3
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 100000,
+        "x-since": 6
       }
     },
     "required": [
@@ -503,6 +522,10 @@ export const DEFS: Record<string, Node> = {
       },
       "task": {
         "$ref": "#/$defs/ShellTaskIntent"
+      },
+      "selected": {
+        "type": "boolean",
+        "x-since": 3
       }
     },
     "required": [
@@ -539,6 +562,58 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellSwipeAction": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "sheet": {
+        "$ref": "#/$defs/ShellSheet"
+      },
+      "destructive": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "action"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellSwipeSide": {
+    "type": "object",
+    "properties": {
+      "primary": {
+        "$ref": "#/$defs/ShellSwipeAction"
+      },
+      "more": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSwipeAction"
+        },
+        "maxItems": 2
+      }
+    },
+    "required": [
+      "more"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
   "ShellRowView": {
     "type": "object",
     "properties": {
@@ -553,6 +628,10 @@ export const DEFS: Record<string, Node> = {
       },
       "done": {
         "type": "boolean"
+      },
+      "wontDo": {
+        "type": "boolean",
+        "x-since": 3
       },
       "priority": {
         "type": "integer"
@@ -576,6 +655,10 @@ export const DEFS: Record<string, Node> = {
       "detailed": {
         "type": "boolean"
       },
+      "fullTitle": {
+        "type": "boolean",
+        "x-since": 3
+      },
       "notes": {
         "type": "string",
         "maxLength": 300
@@ -586,6 +669,14 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellRowAction"
         },
         "maxItems": 12
+      },
+      "swipeRight": {
+        "$ref": "#/$defs/ShellSwipeSide",
+        "x-since": 5
+      },
+      "swipeLeft": {
+        "$ref": "#/$defs/ShellSwipeSide",
+        "x-since": 5
       },
       "route": {
         "type": "string",
@@ -669,6 +760,10 @@ export const DEFS: Record<string, Node> = {
       },
       "across": {
         "type": "boolean"
+      },
+      "together": {
+        "type": "boolean",
+        "x-since": 4
       },
       "actions": {
         "type": "array",
@@ -863,6 +958,35 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellListSelect": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "done": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 4
+      }
+    },
+    "required": [
+      "title",
+      "done",
+      "actions"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
   "ShellListView": {
     "type": "object",
     "properties": {
@@ -935,6 +1059,38 @@ export const DEFS: Record<string, Node> = {
       "mark": {
         "type": "string",
         "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "select": {
+        "$ref": "#/$defs/ShellListSelect",
+        "x-since": 4
+      },
+      "projects": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellProjectCard"
+        },
+        "maxItems": 500,
+        "x-since": 6
+      },
+      "places": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellListPlace"
+        },
+        "maxItems": 6,
+        "x-since": 6
+      },
+      "create": {
+        "$ref": "#/$defs/ShellProjectCreate",
+        "x-since": 6
+      },
+      "projectMenu": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellProjectAction"
+        },
+        "maxItems": 8,
+        "x-since": 6
       }
     },
     "required": [
@@ -1136,6 +1292,10 @@ export const DEFS: Record<string, Node> = {
       },
       "locked": {
         "type": "boolean"
+      },
+      "status": {
+        "$ref": "#/$defs/ShellSidebarStatus",
+        "x-since": 3
       }
     },
     "required": [
@@ -1145,6 +1305,39 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 1
+  },
+  "ShellSidebarStatus": {
+    "type": "object",
+    "properties": {
+      "severity": {
+        "$ref": "#/$defs/ShellSyncSeverity"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "a11y": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "required": [
+      "severity",
+      "text",
+      "a11y"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellSyncSeverity": {
+    "type": "string",
+    "enum": [
+      "warning",
+      "error"
+    ],
+    "x-since": 3
   },
   "ShellFindQuery": {
     "type": "object",
@@ -1228,6 +1421,39 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 1
+  },
+  "ShellQuickAddPresetRequest": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16000
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellQuickAddPresetDraft": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "$ref": "#/$defs/ShellIntentStatus"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "required": [
+      "status",
+      "text"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
   },
   "ShellQuickAddRange": {
     "type": "object",
@@ -1635,6 +1861,570 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellTaskRef": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellTaskSheetRow": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "value": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "action": {
+        "$ref": "#/$defs/ShellRowAction"
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 8
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "value"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellTaskSheetWords": {
+    "type": "object",
+    "properties": {
+      "when": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "details": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "done": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "when",
+      "details",
+      "title",
+      "done"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellTaskSheet": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "readOnly": {
+        "type": "boolean"
+      },
+      "route": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "when": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "picks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 6
+      },
+      "choose": {
+        "$ref": "#/$defs/ShellRowAction"
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTaskSheetRow"
+        },
+        "maxItems": 6
+      },
+      "words": {
+        "$ref": "#/$defs/ShellTaskSheetWords"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "done",
+      "route",
+      "when",
+      "picks",
+      "rows",
+      "words"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellProjectIntent": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "on": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellProjectAction": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "destructive": {
+        "type": "boolean"
+      },
+      "project": {
+        "$ref": "#/$defs/ShellProjectIntent"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "project"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellProjectCard": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "mark": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "count": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "done": {
+        "type": "integer"
+      },
+      "total": {
+        "type": "integer"
+      },
+      "next": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "favourite": {
+        "type": "boolean"
+      },
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "a11y": {
+        "type": "string",
+        "maxLength": 1000
+      },
+      "menu": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellProjectAction"
+        },
+        "maxItems": 8
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "route",
+      "a11y",
+      "menu"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellListPlace": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "route"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellProjectCreate": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "field": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "confirm": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "cancel": {
+        "type": "string",
+        "maxLength": 100
+      }
+    },
+    "required": [
+      "label",
+      "title",
+      "field",
+      "confirm",
+      "cancel"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellTaskLabel": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellTaskSubtask": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "route": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "toggle": {
+        "$ref": "#/$defs/ShellTaskIntent"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "done",
+      "route"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellTaskPageWords": {
+    "type": "object",
+    "properties": {
+      "back": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "schedule": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "details": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "subtasks": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "progress": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "addSubtask": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "done": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "menu": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "when": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "undo": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "complete": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "reopen": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "back",
+      "title",
+      "notes",
+      "schedule",
+      "details",
+      "subtasks",
+      "addSubtask",
+      "done",
+      "menu",
+      "when",
+      "undo",
+      "complete",
+      "reopen"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellTaskPage": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "priority": {
+        "type": "integer"
+      },
+      "readOnly": {
+        "type": "boolean"
+      },
+      "route": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 100000
+      },
+      "notesNative": {
+        "type": "boolean"
+      },
+      "when": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "picks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 6
+      },
+      "choose": {
+        "$ref": "#/$defs/ShellRowAction"
+      },
+      "schedule": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTaskSheetRow"
+        },
+        "maxItems": 6
+      },
+      "details": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTaskSheetRow"
+        },
+        "maxItems": 8
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTaskLabel"
+        },
+        "maxItems": 30
+      },
+      "subtasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTaskSubtask"
+        },
+        "maxItems": 200
+      },
+      "more": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTaskSheetRow"
+        },
+        "maxItems": 6
+      },
+      "menu": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 12
+      },
+      "words": {
+        "$ref": "#/$defs/ShellTaskPageWords"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "done",
+      "route",
+      "notes",
+      "notesNative",
+      "when",
+      "picks",
+      "schedule",
+      "details",
+      "labels",
+      "subtasks",
+      "more",
+      "menu",
+      "words"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
   "ShellFileChunk": {
     "type": "object",
     "properties": {
@@ -1901,6 +2691,92 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellApplePushEnvironment": {
+    "type": "string",
+    "enum": [
+      "production",
+      "development"
+    ],
+    "x-since": 5
+  },
+  "ShellApplePushRegistration": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "pattern": "^[0-9a-f]+$",
+        "maxLength": 200
+      },
+      "environment": {
+        "$ref": "#/$defs/ShellApplePushEnvironment"
+      },
+      "dueToken": {
+        "type": "string",
+        "minLength": 43,
+        "maxLength": 43
+      }
+    },
+    "required": [
+      "token",
+      "environment",
+      "dueToken"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellApplePushToken": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "pattern": "^[0-9a-f]+$",
+        "maxLength": 200
+      },
+      "environment": {
+        "$ref": "#/$defs/ShellApplePushEnvironment"
+      }
+    },
+    "required": [
+      "token",
+      "environment"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellApplePushError": {
+    "type": "string",
+    "enum": [
+      "denied",
+      "unavailable",
+      "failed"
+    ],
+    "x-since": 5
+  },
+  "ShellApplePushState": {
+    "type": "object",
+    "properties": {
+      "available": {
+        "type": "boolean"
+      },
+      "authorized": {
+        "type": "boolean"
+      },
+      "registered": {
+        "type": "boolean"
+      },
+      "tokenChanged": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "available",
+      "authorized",
+      "registered",
+      "tokenChanged"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
   "ShellReminder": {
     "type": "object",
     "properties": {
@@ -1925,6 +2801,9 @@ export const DEFS: Record<string, Node> = {
         "const": true
       },
       "silent": {
+        "const": true
+      },
+      "onTime": {
         "const": true
       }
     },
@@ -2003,9 +2882,15 @@ export const DEFS: Record<string, Node> = {
       "withdraw-reminders",
       "list-reorder",
       "list-move",
+      "list-select",
       "row-details",
       "capture",
-      "battery-settings"
+      "battery-settings",
+      "workspace-lists",
+      "add-tile",
+      "add-widget",
+      "apple-push",
+      "projects-native"
     ],
     "x-since": 0
   },
@@ -2071,6 +2956,22 @@ export const DEFS: Record<string, Node> = {
       "denied"
     ],
     "x-since": 0
+  },
+  "ShellPlace": {
+    "type": "string",
+    "enum": [
+      "tile",
+      "widget"
+    ],
+    "x-since": 5
+  },
+  "ShellPlaced": {
+    "type": "string",
+    "enum": [
+      "added",
+      "not-added"
+    ],
+    "x-since": 5
   },
   "ShellCaptureSource": {
     "type": "string",
@@ -2215,6 +3116,12 @@ export const DEFS: Record<string, Node> = {
       },
       "titleWeight": {
         "type": "integer"
+      },
+      "textScale": {
+        "type": "number"
+      },
+      "priorityOutline": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -2376,11 +3283,18 @@ export const DEFS: Record<string, Node> = {
       "title": {
         "type": "string"
       },
+      "project": {
+        "type": "string"
+      },
       "due": {
         "type": "string"
       },
       "time": {
         "type": "string"
+      },
+      "overdue": {
+        "type": "boolean",
+        "x-since": 4
       },
       "priority": {
         "type": "integer"
@@ -2555,6 +3469,11 @@ export const DEFS: Record<string, Node> = {
       "name": {
         "type": "string"
       },
+      "workspaceId": {
+        "x-since": 5,
+        "type": "string",
+        "maxLength": 200
+      },
       "count": {
         "type": "integer"
       },
@@ -2573,6 +3492,97 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 0
+  },
+  "ShellWidgetSlice": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer"
+      },
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProjectRow"
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "count",
+      "tasks"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
+  "ShellWorkspaceLists": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "hidden": {
+        "const": true
+      },
+      "today": {
+        "$ref": "#/$defs/ShellWidgetSlice"
+      },
+      "inbox": {
+        "$ref": "#/$defs/ShellWidgetSlice"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "today",
+      "inbox"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
+  "ShellWidgetWorkspace": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "default": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellWidgetLabel": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -2660,6 +3670,30 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 50
       },
+      "workspaceLists": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWorkspaceLists"
+        },
+        "maxItems": 50,
+        "x-since": 4
+      },
+      "workspaces": {
+        "x-since": 5,
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetWorkspace"
+        },
+        "maxItems": 50
+      },
+      "labels": {
+        "x-since": 5,
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetLabel"
+        },
+        "maxItems": 200
+      },
       "deadlineDates": {
         "const": true
       },
@@ -2687,6 +3721,7 @@ export const METHODS: Record<string, string> = {
   "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
+  "addToPhone": "ShellPlace",
   "ackCaptures": "ShellCaptureIds",
   "publishWidget": "ShellWidgetData"
 }
@@ -2715,6 +3750,16 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellQuickAddLine",
       "data": "ShellQuickAddPreview"
+    },
+    "task-sheet": {
+      "since": 3,
+      "args": "ShellTaskRef",
+      "data": "ShellTaskSheet"
+    },
+    "task-page": {
+      "since": 6,
+      "args": "ShellTaskRef",
+      "data": "ShellTaskPage"
     },
     "find": {
       "since": 1,
@@ -2759,10 +3804,20 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "args": "ShellTaskIntent",
       "data": "ShellIntentResult"
     },
+    "project": {
+      "since": 6,
+      "args": "ShellProjectIntent",
+      "data": "ShellIntentResult"
+    },
     "undo": {
       "since": 1,
       "args": "ShellUndo",
       "data": "ShellIntentResult"
+    },
+    "quick-add-preset": {
+      "since": 5,
+      "args": "ShellQuickAddPresetRequest",
+      "data": "ShellQuickAddPresetDraft"
     },
     "quick-add": {
       "since": 1,

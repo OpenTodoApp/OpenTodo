@@ -195,9 +195,9 @@ func (s seriesRow) current(tasks []Entity, today string) (string, bool, error) {
 	return s.rule.Bounded(b.End).NextFree(date, today, today, b.Taken-1, b.Except)
 }
 
-// movedDates are the series' due, deadline and start moved from its current
+// MovedDates are the series' due, deadline and start moved from its current
 // occurrence date `from` to `to`, keeping the due's time and zone.
-func movedDates(row Entity, from, to string) map[string]json.RawMessage {
+func MovedDates(row Entity, from, to string) map[string]json.RawMessage {
 	out := map[string]json.RawMessage{}
 	due := recurringDue{Date: to}
 	if cur := decodeRecurringDue(row["due"]); cur != nil {
@@ -221,7 +221,7 @@ func (s seriesRow) standOn(date, today string) Entity {
 	}
 	out := Entity{}
 	maps.Copy(out, s.row)
-	maps.Copy(out, movedDates(s.row, from, date))
+	maps.Copy(out, MovedDates(s.row, from, date))
 	return out
 }
 
@@ -278,6 +278,10 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 			rec[f] = JSONOf(v)
 		}
 	}
+	// The co-assignees, like the assignee (multiple-assignees).
+	if l := idList(row["co_assignees"]); len(l) > 0 {
+		rec["co_assignees"] = JSONOf(l)
+	}
 	if loc := row["location"]; !IsNull(loc) && !encrypted {
 		rec["location"] = loc
 	}
@@ -291,7 +295,7 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 	if StringOf(row["start"]) == "someday" {
 		rec["start"] = JSONOf("someday")
 	}
-	maps.Copy(rec, movedDates(row, from, date))
+	maps.Copy(rec, MovedDates(row, from, date))
 	return rec
 }
 
@@ -401,7 +405,7 @@ func PlanActOn(id string, row Entity, date string, action OccurrenceAction, task
 		}
 		return ActPlan{}, ErrNotAnOccurrence
 	}
-	plan.Series = movedDates(at, date, next)
+	plan.Series = MovedDates(at, date, next)
 	// A plain series' skip of its current occurrence writes no record (D3).
 	if action.Kind == "skip" && string(row["habit"]) != "true" {
 		plan.Record, plan.RecordID, plan.Open = nil, "", false
@@ -451,7 +455,7 @@ func PlanRepair(id string, row Entity, tasks []Entity, today string, now int64) 
 			out["completed_at"] = JSONOf(now)
 			break
 		}
-		maps.Copy(out, movedDates(row, due.Date, next))
+		maps.Copy(out, MovedDates(row, due.Date, next))
 	}
 	if len(out) == 0 {
 		return nil, nil

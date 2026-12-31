@@ -21,7 +21,7 @@ import { PageActions, usePageBar } from '../../ui'
 import { click, flush, key, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { noteViewOf } from '../NotesEditor'
 import { panelOccupant, resetPanel } from '../panel'
-import { navigate, NOTES_VIEW_KEY } from '../router'
+import { navigate } from '../router'
 import { ProjectNote } from '../ProjectNote'
 import { NOTE_FILTERS_KEY, NOTE_TOKENS_KEY, NotesPage } from './NotesPage'
 import { NotePage } from './NoteEditor'
@@ -54,8 +54,11 @@ const titles = (root: ParentNode) => [...root.querySelectorAll('[data-note-title
 const rows = (root: ParentNode) => root.querySelectorAll('[data-note-key]')
 const para = (text: string): RNode => ({ type: 'paragraph', attrs: {}, runs: [{ text, marks: {} }] })
 
-/** The pinned cards of the notes home (notes-atlas D2), by note key. */
-const cards = (c: ParentNode) => [...c.querySelectorAll<HTMLElement>('[data-note-card]')].map((e) => e.dataset.noteCard)
+/** The pinned notes, by the pin on their sheet (notes-sheets D2). */
+const pins = (c: ParentNode) => [...c.querySelectorAll<HTMLElement>('[data-note-key][data-pinned]')].map((e) => e.dataset.noteKey)
+
+/** The List, in place of the Sheets (notes-sheets D1). */
+const asList = () => navigate({ view: 'notes', list: true })
 
 async function page(id?: string) {
   const r = await render(<NotesPage id={id} />)
@@ -299,11 +302,13 @@ describe('keyboard', () => {
 })
 
 describe('opening notes', () => {
-  it('A standalone note is a page on a computer too, beside its margin (notes-atlas D1)', async () => {
+  it('A standalone note is a page on a computer too; Details open when asked for (notes-sheets D5)', async () => {
     const id = await createNote({ title: 'Wi-Fi' })
     const { container } = await page(id)
     await waitFor(() => !!container.querySelector(`[data-note-page="${id}"]`), 'the note page')
-    await waitFor(() => !!container.querySelector('[data-details-place="margin"]'), 'the margin')
+    expect(document.querySelector('[data-note-details]')).toBeNull()
+    await click(container.querySelector('[data-note-details-open]')!)
+    await waitFor(() => !!document.querySelector('[data-note-details]'), 'the Details')
     expect(panelOccupant()).toBeNull()
   })
 
@@ -370,8 +375,9 @@ describe('opening notes', () => {
 })
 
 describe('phones', () => {
-  it('Phone filters: no pickers or Filters sheet, the chips in the field; rows are one line at least 48 px; no New note in the header', async () => {
+  it('Phone filters: no pickers or Filters sheet, the chips in the field; rows of the List are at least 48 px; no New note in the header', async () => {
     width = 390
+    asList()
     await createNote({ title: 'One' })
     const { container } = await page()
     await waitFor(() => rows(container).length === 1, 'one row')
@@ -479,7 +485,7 @@ describe('writing from the search field', () => {
 
   it('the new note opens with the caret in its body', async () => {
     width = 390
-    localStorage.setItem(NOTES_VIEW_KEY, 'list') // a phone opens the Stream unless the List was chosen (notes-stream D1)
+    asList()
     await createNote({ title: 'Existing' })
     const { container, unmount } = await page()
     await waitFor(() => rows(container).length === 1, 'one row')
@@ -552,7 +558,7 @@ describe('writing from the search field', () => {
 
   it('on a phone the New note row is at least 48 px tall', async () => {
     width = 390
-    localStorage.setItem(NOTES_VIEW_KEY, 'list')
+    asList()
     const { container } = await page()
     await type(search(container), 'Idea')
     await waitFor(() => !!newRow(container), 'the New note row')
@@ -561,41 +567,42 @@ describe('writing from the search field', () => {
 })
 
 describe('pinned notes', () => {
-  it('Pin from the row menu: a card under Pinned on the home, the row stays under All notes; `p` on the row unpins', async () => {
+  it('Pin from the menu of a sheet: the note goes first on the wall, once; `p` on the sheet unpins', async () => {
     const wifi = await createNote({ title: 'Wi-Fi', description: 'home-5G' })
     await createNote({ title: 'Trip', description: 'ferry' })
     const { container } = await page()
     await waitFor(() => rows(container).length === 2, 'two rows')
-    expect(groupTitles(container)).toEqual(['All notes'])
-    expect(cards(container)).toEqual([])
+    expect(titles(container)).toEqual(['Trip', 'Wi-Fi'])
+    expect(pins(container)).toEqual([])
     await click(container.querySelector(`[data-note-key="note:${wifi}"] [data-note-menu]`)!)
     await waitFor(() => !!menuItem('Pin'), 'the menu')
     await click(menuItem('Pin')!)
-    await waitFor(() => cards(container).length === 1, 'the card')
-    expect(cards(container)).toEqual([`note:${wifi}`])
-    expect(titles(container)).toEqual(['Trip', 'Wi-Fi'])
+    await waitFor(() => pins(container).length === 1, 'pinned')
+    expect(pins(container)).toEqual([`note:${wifi}`])
+    expect(titles(container)).toEqual(['Wi-Fi', 'Trip'])
     expect(isFavourite(await prefs(), 'note', wifi)).toBe(true)
     await type(search(container), 'ferry')
-    await waitFor(() => cards(container).length === 0 && groupTitles(container).length === 0, 'no home while searching')
+    await waitFor(() => titles(container).join() === 'Trip', 'the search alone')
     await type(search(container), '')
-    await waitFor(() => cards(container).length === 1, 'the card again')
+    await waitFor(() => pins(container).length === 1, 'pinned again')
     const button = container.querySelector<HTMLElement>(`[data-note-key="note:${wifi}"] [data-note-open]`)!
     button.focus()
     await key(button, 'p')
-    await waitFor(() => cards(container).length === 0, 'unpinned')
+    await waitFor(() => pins(container).length === 0, 'unpinned')
+    expect(titles(container)).toEqual(['Trip', 'Wi-Fi'])
     expect(isFavourite(await prefs(), 'note', wifi)).toBe(false)
   })
 
-  it('Trash and restore: a pinned note leaves Pinned in the Trash and is back after the restore', async () => {
+  it('Trash and restore: a pinned note leaves the wall in the Trash and is back after the restore', async () => {
     const wifi = await createNote({ title: 'Wi-Fi' })
     await createNote({ title: 'Other' })
     await pin('note', wifi)
     const { container } = await page()
-    await waitFor(() => cards(container).length === 1, 'the card')
+    await waitFor(() => pins(container).length === 1, 'pinned')
     const trashed = await trashNote(wifi)
-    await waitFor(() => cards(container).length === 0, 'no card while in the Trash')
+    await waitFor(() => titles(container).join() === 'Other', 'gone while in the Trash')
     await undoBatch(trashed.entry!.id)
-    await waitFor(() => cards(container).length === 1, 'pinned again')
+    await waitFor(() => pins(container).length === 1, 'pinned again')
   })
 
   it('task notes are not pinnable: their rows have no menu', async () => {
@@ -666,6 +673,7 @@ describe('the row (notes-foglio D1)', () => {
     await createTask({ title: 'Call the plumber', project_id: p, labels: ['l-err'], description: 'ask about the boiler' })
     await createTask({ title: 'Loose', description: 'no project' })
     localStorage.setItem(NOTE_TOKENS_KEY, JSON.stringify([{ key: 'kind', value: 'task' }]))
+    asList()
     const { container } = await page()
     await waitFor(() => rows(container).length === 2, 'two rows')
     const row = container.querySelector('[data-note-key^="task:"][data-note-key]')!
@@ -707,7 +715,6 @@ describe('sorting the list', () => {
     for (const title of ['Week 10', 'Wi-Fi', 'Week 2', '']) await writeOne(title)
     const { container, unmount } = await page()
     await waitFor(() => rows(container).length === 4, 'four rows')
-    expect(groupTitles(container)).toEqual(['All notes'])
     await click(moreActions())
     await waitFor(() => !!sortItem('title'), 'the menu')
     expect(sortItem('changed')!.getAttribute('role')).toBe('menuitemradio')
@@ -715,10 +722,10 @@ describe('sorting the list', () => {
     await key(document.activeElement!, 'End')
     expect(document.activeElement).toBe(sortItem('title'))
     await click(document.activeElement!) // Enter on a native button activates it
-    await waitFor(() => groupTitles(container)[0] === 'A–Z', 'A–Z')
+    await waitFor(() => titles(container)[0] === 'Week 2', 'A to Z')
     expect(titles(container)).toEqual(['Week 2', 'Week 10', 'Wi-Fi', 'Untitled note'])
     await pick('title')
-    await waitFor(() => groupTitles(container)[0] === 'Z–A', 'Z–A')
+    await waitFor(() => titles(container)[0] === 'Wi-Fi', 'Z to A')
     expect(titles(container)).toEqual(['Wi-Fi', 'Week 10', 'Week 2', 'Untitled note'])
     await click(moreActions())
     await waitFor(() => !!sortItem('title'), 'the menu')
@@ -727,22 +734,22 @@ describe('sorting the list', () => {
     await key(document.activeElement!, 'Escape')
     await unmount()
     const again = await page()
-    await waitFor(() => groupTitles(again.container)[0] === 'Z–A', 'remembered')
+    await waitFor(() => titles(again.container)[0] === 'Wi-Fi', 'remembered')
   })
 
-  it('Pinned cards keep their order and every note follows under A–Z', async () => {
+  it('Pinned notes keep their order and the others follow under A–Z', async () => {
     const wifi = await createNote({ title: 'Wi-Fi' })
     const packing = await createNote({ title: 'Packing list' })
     await createNote({ title: 'Zebra' })
     await createNote({ title: 'Apples' })
     await pin('note', wifi)
     await pin('note', packing)
+    asList()
     const { container } = await page()
-    await waitFor(() => cards(container).length === 2, 'the cards')
+    await waitFor(() => groupTitles(container).join() === 'Pinned,Recent', 'the two groups')
     await pick('title')
-    await waitFor(() => groupTitles(container)[0] === 'A–Z', 'A–Z')
-    expect(cards(container)).toEqual([`note:${wifi}`, `note:${packing}`])
-    expect(titles(container)).toEqual(['Apples', 'Packing list', 'Wi-Fi', 'Zebra'])
+    await waitFor(() => groupTitles(container).join() === 'Pinned,A–Z', 'A–Z')
+    expect(titles(container)).toEqual(['Wi-Fi', 'Packing list', 'Apples', 'Zebra'])
   })
 
   it('Search ranks: words keep the search ranking, clearing them lists A to Z again', async () => {
@@ -777,7 +784,6 @@ describe('sorting the list', () => {
     expect(titles(container)).toEqual(['First', 'Second'])
     await pick('created')
     await waitFor(() => titles(container)[0] === 'Second', 'newest created first')
-    expect(groupTitles(container)).toEqual(['Newest'])
   })
 
   it('Graph mode keeps the graph items in the menu, without Sort', async () => {
@@ -836,7 +842,7 @@ describe('templates (note-templates)', () => {
     await waitFor(() => !!menuItem('Use as template'), 'the menu')
     await click(menuItem('Use as template')!)
     await waitFor(async () => (await db.notes.get(id))?.template === true, 'marked')
-    await waitFor(() => !!container.querySelector(`[data-note-key="note:${id}"] [data-note-template]`), 'the Template word')
+    await waitFor(() => container.querySelector(`[data-note-key="note:${id}"] [data-note-state]`)?.textContent === 'Template', 'the Template word')
   })
 
   it('"Use from the open template": a new note opens and the template stays', async () => {

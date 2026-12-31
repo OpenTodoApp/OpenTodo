@@ -62,17 +62,17 @@ export function EventBlockView({ block, date, lane, lanes, overlap, pxPerMinute,
           else if (e.clientY <= rect.top + edge) onDragStart!(e, { taskId: block.id, kind: 'resize-start', blockEnd: block.end, blockDate: date })
           else onDragStart!(e, { taskId: block.id, kind: 'move', grabOffset: e.clientY - rect.top })
         }}
-        className={`absolute z-raised overflow-hidden px-1.5 text-start ${movable ? 'cursor-grab touch-manipulation' : ''} ${height < 20 ? 'py-0 text-hint leading-none' : 'py-0.5 text-meta'} ${ev.free ? 'rounded-control border border-dashed border-hue-solid bg-transparent text-hue' : 'ui-block ui-block--event'} ${dim} ${selected ? 'ring-2 ring-accent' : ''} focus-visible:outline-2 focus-visible:outline-focus`}
+        className={`absolute z-raised overflow-hidden px-1.5 text-start ${movable ? 'cursor-grab touch-manipulation' : ''} ${height < 20 ? 'py-0 text-hint leading-none' : 'py-0.5 text-meta'} ${ev.free ? 'rounded-control border border-dashed border-hue-solid bg-transparent text-hue' : 'ui-block--outline'} ${dim} ${selected ? 'ring-2 ring-accent' : ''} focus-visible:outline-2 focus-visible:outline-focus`}
         style={{
           top: block.start * pxPerMinute, height,
           insetInlineStart: `calc(${(lane / lanes) * 100}% + 2px)`,
           width: `calc(${100 / lanes}% - 4px)`,
         }}
       >
-        <span className="flex min-w-0 items-center gap-1 font-medium">{!ev.free && <span aria-hidden className="ui-block-dot" />}<span dir="auto" className="truncate">{ev.summary || t('Busy')}</span></span>
+        <span className="flex min-w-0 items-center gap-1 font-medium"><span dir="auto" className="truncate">{ev.summary || t('Busy')}</span></span>
         {/* Named by its visible summary, then the time, location and calendar as hidden text (WCAG 2.5.3 Label in Name): the short time line below is not read twice. */}
         <span className="sr-only">{eventLabel(ev, sub, zone).slice((ev.summary || t('Busy')).length)}</span>
-        {height >= 30 && <span aria-hidden className="block truncate text-hint tabular-nums" data-event-time>{formatWallTime(toHHMM(block.start))}{ev.location ? ` · ${ev.location}` : ''}</span>}
+        {height >= 30 && <span aria-hidden className="block truncate text-hint tabular-nums text-muted" data-event-time>{formatWallTime(toHHMM(block.start))}{ev.location ? ` · ${ev.location}` : ''}</span>}
         {movable && <span data-resize-start-handle aria-hidden className="absolute inset-x-0 top-0 h-1.5 cursor-ns-resize touch-none" />}
         {movable && <span data-resize-handle aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" />}
       </button>

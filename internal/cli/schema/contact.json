@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "contact",
+  "description": "A contact read from an address book (OpenSpec people-address-book).",
+  "type": "object",
+  "required": ["name", "ways", "saved"],
+  "properties": {
+    "name": {"type": "string"},
+    "nickname": {"type": "string"},
+    "ways": {"type": "array", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["phone", "email", "address", "link"]}, "label": {"type": "string"}, "value": {"type": "string"}}}, "description": "how to reach them"},
+    "about": {"type": "string"},
+    "remember": {"type": "string"},
+    "saved": {"type": "boolean", "description": "already in People"}
+  }
+}

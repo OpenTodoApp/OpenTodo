@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, PersonTieFields, PersonTouchFields, CircleFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link' | 'circle' | 'person_tie' | 'person_touch'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link', 'circle', 'person_tie', 'person_touch']
 
 export interface Op {
   id: string
@@ -83,6 +83,11 @@ export interface Task extends TaskFields {
   /** Duration estimate in minutes (positive integer, at most 10080) or null. */
   estimate_minutes: number | null
   /**
+   * The task's time blocks besides the one at its due (task-time-blocks D1). Optional:
+   * rows stored before the field read as undefined; read it with `timeBlocks()`.
+   */
+  time_blocks?: TimeBlock[]
+  /**
    * The day the task must be finished by, a bare "YYYY-MM-DD" with no time or zone,
    * separate from the planned `due` date (OpenSpec change `deadlines`). Optional:
    * rows stored before the field read as undefined; read it with `?? null`.
@@ -138,6 +143,21 @@ export interface Task extends TaskFields {
    * a personal task, and refuses anything else with reason `not_a_member`.
    */
   assignee_id: string | null
+  /**
+   * The other people assigned besides `assignee_id` (OpenSpec change
+   * multiple-assignees, design D1): member account ids, written as one whole list.
+   * Ask `taskPeople`/`isAssignedTo` in `lib/people.ts`, never `assignee_id` alone.
+   * Rows stored before the field read as undefined.
+   */
+  co_assignees?: string[]
+  /**
+   * Someone outside the app the task waits on (OpenSpec change people-outside-the-app,
+   * design D1): a name the user typed, "" or undefined for none. Content, encrypted
+   * with the title. Ask `waitingOn` in `lib/people.ts`; writing a member clears it.
+   */
+  waiting_on?: string
+  /** The day `waiting_on` was set ("YYYY-MM-DD"), for "3d"; null or undefined without one. */
+  waiting_since?: string | null
   /**
    * Section of the task's project or null (OpenSpec `board-view`). A reference to a
    * deleted section, a section of another project or one not received yet is shown
@@ -234,6 +254,16 @@ export interface Task extends TaskFields {
  * A task's location (task-locations D1): at least a name, an address or a
  * coordinate pair; `lat` and `lon` both present or both absent.
  */
+/** One of a task's time blocks besides the one at its due (task.time_blocks, task-time-blocks D1): a floating day, wall time and length. */
+export interface TimeBlock {
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:MM */
+  time: string
+  /** 1 to 1440 */
+  minutes: number
+}
+
 /** A piece's link to the series it continues (task.split_from, series-split D2). */
 export interface SplitFrom {
   series: string
@@ -426,6 +456,63 @@ export interface GoalMetricEntry extends GoalMetricEntryFields {
   _e2ee?: RowEncryption
 }
 
+/** One way to reach a person (OpenSpec change people, design D1). */
+export interface PersonWay {
+  kind: 'phone' | 'email' | 'address' | 'link'
+  label: string
+  value: string
+}
+
+/** Someone the user keeps, who has no account here and is never contacted (people D1). */
+export interface Person extends PersonFields {
+  id: string
+  name: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** Joins a person and a task; any other role is kept and ignored (people D1). */
+export interface PersonLink extends PersonLinkFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** A day of a person's that comes round every year: YYYY-MM-DD, or --MM-DD without a year. */
+export interface PersonDate {
+  kind: 'birthday' | 'other'
+  label: string
+  date: string
+}
+
+/** A line of the user's own about a person, such as their shoe size. */
+export interface PersonDetail {
+  label: string
+  value: string
+}
+
+/** What `other_id` is to `person_id` (OpenSpec change people-orbit, D1). */
+export interface PersonTie extends PersonTieFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** A day the user was in touch with a person (OpenSpec change people-history, D1). */
+export interface PersonTouch extends PersonTouchFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** A group of people with a rhythm in days, 0 for none (OpenSpec change people-in-touch, D1). */
+export interface Circle extends CircleFields {
+  id: string
+  name: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
 /**
  * One fact the user asked the assistant to remember (OpenSpec change
  * `assistant-memory`): personal, at most 20 live, sent with every assistant
@@ -457,17 +544,17 @@ export interface Origin {
   title?: string
 }
 
-/** A custom field value: text, link, date (YYYY-MM-DD) and choice are strings; null clears. */
+/** A custom field value: text, link, date (YYYY-MM-DD) and choice are strings, a multiple choice its options one per line; null clears. */
 export type FieldValue = string | number | boolean | null
 
 /** A custom field definition's type; carried as a string so a later type is additive. */
-export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'link' | 'checkbox'
+export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'choices' | 'link' | 'checkbox'
 
 /**
  * A custom field definition of one project (OpenSpec `custom-fields`, design D1),
  * or of a workspace when `project_id` is empty (`workspace-fields`, D1).
  * `project_id`, `workspace_id` and `type` never change after creation; `options` holds a choice
- * field's options, one per line, in display order (`""` otherwise).
+ * or multiple choice field's options, one per line, in display order (`""` otherwise).
  */
 export interface FieldDef extends FieldDefFields {
   id: string
@@ -699,7 +786,7 @@ export interface OnDropRule {
 }
 
 /** Trigger kinds of an automation rule (automation-rules "Rule validation"). */
-export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual',
+export const RULE_TRIGGERS = ['task.created', 'task.completed', 'task.reopened', 'label.added', 'label.removed', 'assigned.to_me', 'task.moved', 'task.changed', 'due.reached', 'overdue', 'schedule', 'manual', 'webhook',
   'note.created', 'note.edited', 'note.label.added'] as const
 /** The fields a `task.changed` trigger can watch (task-changed-trigger D2), in display order. */
 export const TASK_CHANGE_FIELDS = ['due', 'deadline', 'start', 'project', 'section', 'priority', 'assignee'] as const
@@ -804,7 +891,7 @@ export interface RoutineRun {
   at: number
   outcome: RuleRun['outcome'] | 'ended' | 'proposal' | 'waiting_device' | 'missed'
   reason?: string
-  source: 'event' | 'schedule' | 'due' | 'manual' | 'mcp' | 'test'
+  source: 'event' | 'schedule' | 'due' | 'manual' | 'webhook' | 'mcp' | 'test'
   run_as: string
   test: boolean
   steps_count: number
@@ -1129,7 +1216,7 @@ export interface ProjectPrefs extends ProjectPrefsFields {
 }
 
 /** Date and time preference values (OpenSpec `date-time-preferences`); unknown values read as 'system'. */
-export type DateFormatPref = 'system' | 'day-month' | 'month-day' | 'iso'
+export type DateFormatPref = 'system' | 'day-month' | 'day-month-dots' | 'month-day' | 'iso'
 /** Interface language preference (app-localization D1): 'system' or a shipped language code. */
 export type LanguagePref = 'system' | LanguageCode
 export type TimeFormatPref = 'system' | '12h' | '24h'
@@ -1216,6 +1303,8 @@ export interface UserPrefs extends UserPrefsFields {
   sidebar_order?: string
   /** The phone tab bar's four places (tab-bar-places D2); empty is the default bar. */
   tab_bar?: string
+  /** The fields of a task and how they show (task-fields D1); empty is the default layout. */
+  task_fields?: string
   /** Countdown presets (focus-everywhere D5): comma-separated minutes (5-180, at most four); '' or unreadable reads as 10,20,40. */
   focus_presets?: string
   /** Background noise (focus-everywhere D6): off | white | pink | brown; '' and anything else read as off. */
@@ -1302,7 +1391,10 @@ export interface ActivityEvent {
   device?: string
   /** Server pages only: display names resolved by the server. */
   actorName?: string
+  /** The task's current title. */
   taskTitle?: string
+  /** The task's title at the event's time (activity-title-then): from the server, or worked out on the device; absent when unknown. */
+  taskTitleThen?: string
   /** Feed (activity-feed): the shared project the event belongs to; set by the feed route and the local feed. */
   projectId?: string
   projectName?: string
@@ -1355,6 +1447,15 @@ export interface PushSubscriptionStatus {
  * Reminders are on by default, the others off.
  */
 export type PushNotify = Record<'reminder' | 'assigned' | 'mentioned' | 'unblocked' | 'status' | 'page' | 'routine', boolean>
+
+/** GET and PUT /api/v1/settings/push/apple-relay (OpenSpec change ios-push-relay). */
+export interface AppleRelaySetting {
+  enabled: boolean
+  /** The relay's address in use. */
+  url: string
+  /** The environment variable that sets the address, if one does. */
+  urlFixedBy: string | null
+}
 
 /** Answer of POST /api/v1/push/test (OpenSpec `push-test-delivery`). */
 export interface PushTestResponse {
@@ -1543,10 +1644,14 @@ export interface CalendarEvent {
   end: CalendarWhen
   allDay: boolean
   free: boolean
+  /** Names the event to a task that follows it; stays the same when the event moves (event-linked-tasks D1). Absent from older servers. */
+  link?: string
   /** The version to send with a change: events of connected calendars only (calendar-event-edits). */
   rev?: string
   /** Whether OpenTodo may change or delete the event, and why not; absent for subscribed calendars. */
   access?: CalendarEventAccess
+  /** Who is in it, for the person whose calendar it is while People is on (people-in-meetings D2). */
+  guests?: { name: string; email: string }[]
   /** An assistant's change the user can still undo. */
   changedBy?: { kind: 'assistant'; name: string }
 }
@@ -1680,6 +1785,8 @@ export interface CalendarConnection {
   /** "Edit events in OpenTodo" and "Let assistants edit events"; absent from older servers: off. */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** "Write tasks into: None": only shows calendars, never writes to the account (calsync-read-only); absent from older servers: false. */
+  read_only?: boolean
 }
 
 /** The owner's Google client for calendar sync; never the secret. */
@@ -1718,6 +1825,8 @@ export interface CalendarConnectionPatch {
   /** "Edit events in OpenTodo" and "Let assistants edit events" (calendar-event-edits D12). */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** true writes tasks into no calendar; a target ends it (calsync-read-only). */
+  read_only?: boolean
 }
 
 /**
@@ -1736,7 +1845,8 @@ export interface SyncScope {
 
 /** The filter of an issue connection (OpenSpec issue-connections "Filter"). */
 export interface IssueFilter {
-  scope: 'assigned' | 'repositories'
+  /** `all`: every issue of the listed repositories, whoever it is assigned to (GitHub, GitLab, Gitea; #3613). */
+  scope: 'assigned' | 'repositories' | 'all'
   repositories: string[]
   labels: string[]
 }
@@ -1805,6 +1915,12 @@ export interface IssueActionResult {
 }
 
 /** The user's task feed URL, without the secret. */
+/** A routine's address (routine-webhook-trigger): never its secret. */
+export interface RoutineHook {
+  created_at: number
+  last_used_at: number | null
+}
+
 export interface CalendarFeed {
   createdAt: number
   lastUsedAt: number | null
@@ -2096,6 +2212,8 @@ export interface AppPassword {
   scope?: SyncScope
   /** Shows the calendars as events instead of to-dos (caldav-events); absent means to-dos. */
   events?: boolean
+  /** Reaches the user's people as an address book, and no calendar (people-on-phone). */
+  contacts?: boolean
 }
 
 export interface WebhookDelivery {
@@ -2254,6 +2372,7 @@ export const AUDIT_EVENT_NAMES = [
   'passkey.registered', 'passkey.deleted',
   'token.created', 'token.revoked', 'app_password.created', 'app_password.revoked',
   'calendar_feed.created', 'calendar_feed.rotated', 'calendar_feed.revoked',
+  'routine_hook.created', 'routine_hook.rotated', 'routine_hook.removed',
   'email_inbox.created', 'email_inbox.rotated', 'email_inbox.updated',
   'issue_connection.created', 'issue_connection.updated', 'issue_connection.deleted',
   'agent_connection.created', 'agent_connection.updated', 'agent_connection.deleted', 'agent_delegation.closed',
@@ -2285,7 +2404,8 @@ export const AUDIT_EVENT_NAMES = [
   'workspace_invite.created', 'workspace_invite.accepted', 'workspace_invite.revoked',
   'member_invitation.created', 'member_invitation.accepted', 'member_invitation.declined', 'member_invitation.cancelled',
   'agent.created', 'agent.renamed', 'agent.disabled', 'agent.reactivated', 'agent.deleted',
-  'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed',
+  'agent.workspace_access', 'agent.left_out',
+  'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed', 'contacts.read',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
   'form_link.created', 'form_link.revoked',
@@ -2330,7 +2450,7 @@ export type ImportFormat =
   | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
-  | 'omnifocus-csv'
+  | 'omnifocus-csv' | 'omnifocus-backup'
   | 'super-productivity-json'
   | 'tududi-db'
   | 'vikunja-export'
@@ -2342,6 +2462,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'vikunja-export',
   'tududi-db',
   'super-productivity-json',
+  'omnifocus-backup',
   'omnifocus-csv',
   'notion-csv',
   'ics',
@@ -2492,6 +2613,13 @@ export interface AgentAccount {
   ownerId: string
   createdAt: number
   disabledAt?: number
+}
+
+/** An agent account's access to all your projects of one workspace (agent-project-access). */
+export interface AgentWorkspaceAccess {
+  workspaceId: string
+  allProjects: boolean
+  leftOut: string[]
 }
 
 /** An agent account's A2A connection as the API shows it: whether a credential is set, never the credential. */

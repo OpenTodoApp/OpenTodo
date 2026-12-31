@@ -23,11 +23,18 @@ const (
 	Done     = "done"
 	Tiny     = "tiny"
 	Skipped  = "skipped"
+	Slipped  = "slipped"
 	Missed   = "missed"
 	Partial  = "partial"
 	Rest     = "rest"
 	Pending  = "pending"
 	Upcoming = "upcoming"
+)
+
+// Habit modes (habit-avoidance D1).
+const (
+	ModeBuild = ""
+	ModeAvoid = "avoid"
 )
 
 // Stats is a habit's streak and its forgiving measure (web HabitStats).
@@ -88,6 +95,10 @@ func IsOpen(t opsync.Entity) bool {
 
 // IsGraduated reports a graduated habit (habits-home D7).
 func IsGraduated(t opsync.Entity) bool { return !opsync.IsNull(t["habit_graduated_at"]) }
+
+// IsAvoid reports an avoidance habit (habit-avoidance D1): unlogged scheduled
+// days count as clean and slips are logged explicitly.
+func IsAvoid(t opsync.Entity) bool { return t.String("habit_mode") == ModeAvoid }
 
 // Rule is the calendar rule of a task, ok false for none, an invalid one or a
 // completion-relative one.
@@ -150,6 +161,8 @@ func markOf(t opsync.Entity) string {
 		return markOpen
 	case string(t["skipped"]) == "true":
 		return Skipped
+	case string(t["slipped"]) == "true":
+		return Slipped
 	case string(t["tiny"]) == "true":
 		return Tiny
 	}
@@ -318,6 +331,9 @@ func ComputeWith(id string, series opsync.Entity, tasks []opsync.Entity, today s
 	if m == nil || due == "" {
 		return nil
 	}
+	if IsAvoid(series) {
+		return avoidStats(series, m, due, today)
+	}
 	if target, period, ok := Target(series); ok {
 		return targetStats(m, due, today, target, period, opts.weekStart())
 	}
@@ -390,13 +406,110 @@ func ComputeWith(id string, series opsync.Entity, tasks []opsync.Entity, today s
 	return st
 }
 
+// avoidStats is an avoidance habit's numbers (habit-avoidance D2): completed
+// scheduled days before today without a slip or skip count as clean; a slip on
+// today resets the current streak to 0 immediately; never pending or overdue.
+func avoidStats(series opsync.Entity, m *measure, due, today string) *Stats {
+	var past []string
+	for z, end := dayOf(firstDay(due, m.records)), dayOf(today); z < end; z++ {
+		if d := isoOf(z); m.isScheduled(d) {
+			past = append(past, d)
+		}
+	}
+	clean := func(d string) bool {
+		r := m.records[d]
+		return r != Slipped && r != Skipped
+	}
+	best, run := 0, 0
+	for _, d := range past {
+		r := m.records[d]
+		if r == Slipped {
+			run = 0
+		} else if r != Skipped {
+			run++
+			best = max(best, run)
+		}
+	}
+	slippedToday := m.records[today] == Slipped
+	current := 0
+	if !slippedToday {
+		for _, p := range slices.Backward(past) {
+			r := m.records[p]
+			if r == Slipped {
+				break
+			}
+			if r != Skipped {
+				current++
+			}
+		}
+	}
+	best = max(best, current)
+	last := past[max(0, len(past)-7):]
+	keptN := 0
+	for _, d := range last {
+		if clean(d) {
+			keptN++
+		}
+	}
+	rule, _ := Rule(series)
+	a := StrengthAlpha(Frequency(rule, due))
+	s := 0.0
+	dates := past
+	if slippedToday {
+		dates = append(append([]string{}, past...), today)
+	}
+	for _, d := range dates {
+		r := m.records[d]
+		if r == Skipped {
+			continue
+		}
+		v := 1.0
+		if r == Slipped {
+			v = 0
+		}
+		s = s*(1-a) + a*v
+	}
+	n := len(past)
+	slippedAt := func(i int) bool { return i >= 0 && i < n && m.records[past[i]] == Slipped }
+	gap := 0
+	for i := n - 2; i >= 0 && slippedAt(i); i-- {
+		gap++
+	}
+	atRisk := slippedAt(n-1) && slippedAt(n-2)
+	if slippedToday {
+		atRisk = slippedAt(n - 1)
+	}
+	return &Stats{
+		Current: current, Best: best, Pending: false, Overdue: false,
+		Kept: keptN, KeptOf: len(last), Strength: round(s),
+		AtRisk:      atRisk,
+		BackOnTrack: !slippedToday && n > 0 && clean(past[n-1]) && gap >= 2,
+	}
+}
+
 func round(s float64) int { return int(math.Floor(s*100 + 0.5)) }
 
-// KeptDays is the number of done and tiny days over the lineage.
-func KeptDays(id string, series opsync.Entity, tasks []opsync.Entity) int {
+// KeptDays is the number of done and tiny days over the lineage (or clean
+// completed scheduled days up to today for an avoidance habit).
+func KeptDays(id string, series opsync.Entity, tasks []opsync.Entity, today string) int {
 	m := measureOf(id, series, tasks, Options{})
 	if m == nil {
 		return 0
+	}
+	if IsAvoid(series) {
+		due := dueDate(series)
+		if due == "" || today == "" {
+			return 0
+		}
+		n := 0
+		for z, end := dayOf(firstDay(due, m.records)), dayOf(today); z < end; z++ {
+			if d := isoOf(z); m.isScheduled(d) {
+				if r := m.records[d]; r != Slipped && r != Skipped {
+					n++
+				}
+			}
+		}
+		return n
 	}
 	n := 0
 	for _, r := range m.records {
@@ -426,12 +539,15 @@ func DaysWith(id string, series opsync.Entity, tasks []opsync.Entity, from, to, 
 	if due != "" {
 		first = firstDay(due, records)
 	}
+	avoid := IsAvoid(series)
 	target, period, isTarget := Target(series)
 	var out []Day
 	for z, end := dayOf(from), dayOf(to); z <= end; z++ {
 		d := isoOf(z)
 		state := ""
-		if m != nil && isTarget {
+		if avoid {
+			state = avoidDayState(m, due, first, records, d, today)
+		} else if m != nil && isTarget {
 			state = targetDayState(records, first, d, today, target, period, opts.weekStart())
 		} else {
 			state = dayState(m, due, first, records, d)
@@ -439,6 +555,23 @@ func DaysWith(id string, series opsync.Entity, tasks []opsync.Entity, from, to, 
 		out = append(out, Day{Date: d, State: state})
 	}
 	return out
+}
+
+func avoidDayState(m *measure, due, first string, records map[string]string, date, today string) string {
+	r := records[date]
+	if r == Slipped || r == Skipped {
+		return r
+	}
+	if m == nil || due == "" || first == "" {
+		return Blank
+	}
+	if date < first || !m.sched(date) {
+		return Blank
+	}
+	if date > today {
+		return Upcoming
+	}
+	return Done
 }
 
 func dayState(m *measure, due, first string, records map[string]string, date string) string {
@@ -467,7 +600,7 @@ func dayState(m *measure, due, first string, records map[string]string, date str
 	return Upcoming
 }
 
-// Editable reports a day that can be set to done, tiny, skipped or cleared
+// Editable reports a day that can be set to done, tiny, skipped, slipped or cleared
 // (web editableDay): a scheduled day of the habit's history up to today.
 func Editable(d Day, today string) bool {
 	// An overdue habit's own day and the scheduled days after it are over too
@@ -475,7 +608,7 @@ func Editable(d Day, today string) bool {
 	if (d.State == Pending || d.State == Upcoming) && d.Date < today {
 		return true
 	}
-	return d.Date <= today && (d.State == Done || d.State == Tiny || d.State == Partial || d.State == Skipped || d.State == Missed || d.State == Rest)
+	return d.Date <= today && (d.State == Done || d.State == Tiny || d.State == Partial || d.State == Skipped || d.State == Slipped || d.State == Missed || d.State == Rest)
 }
 
 // PreviousScheduled is the latest scheduled date strictly before before, ""

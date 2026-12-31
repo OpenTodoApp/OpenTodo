@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes, type ReactNode, type RefObject, isValidElement, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
-import { MenuCloseContext, MenuSeparator, MenuTailContext, useRovingMenu } from '../Menu'
+import { MenuCloseContext, MenuSeparator, MenuTailContext } from '../Menu'
 import { Tooltip } from '../Tooltip'
 import { Popover } from './Popover'
 
@@ -51,7 +51,6 @@ export function Menu({ label, title, trigger, triggerClassName = '', triggerProp
   const set = (v: boolean) => { if (openProp === undefined) setOwn(v); onOpenChange?.(v) }
   const ref = useRef<HTMLButtonElement>(null)
   const close = () => set(false)
-  const roving = useRovingMenu()
   // Items the surroundings add at the end (the phone bar's Help): this menu holds them from
   // the first time it is a menu, also while a picker step shows in its place.
   const tail = useContext(MenuTailContext)
@@ -71,7 +70,7 @@ export function Menu({ label, title, trigger, triggerClassName = '', triggerProp
       {/* Headless, it opens only at an anchor: there is no trigger to place it at or give focus back to. */}
       <Popover open={open && (!headless || !!anchor?.current)} onClose={close} anchor={anchor?.current ? anchor : ref} label={title ?? label} align={align} width={width} className={className} role={kind} anchored={anchored} onBack={onBack}>
         {kind === 'menu'
-          ? <MenuCloseContext.Provider value={close}><div role="none" onKeyDown={roving}><MenuTailContext.Provider value={null}>{content}</MenuTailContext.Provider>{tail && !headless && <><MenuSeparator />{tail.render(ref.current)}</>}</div></MenuCloseContext.Provider>
+          ? <MenuCloseContext.Provider value={close}><div role="none"><MenuTailContext.Provider value={null}>{content}</MenuTailContext.Provider>{tail && !headless && <><MenuSeparator />{tail.render(ref.current)}</>}</div></MenuCloseContext.Provider>
           : <MenuTailContext.Provider value={null}>{content}</MenuTailContext.Provider>}
       </Popover>
     </>

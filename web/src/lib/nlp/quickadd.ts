@@ -25,7 +25,7 @@ export interface QuickAddInput {
   /** Morning or Afternoon (day-parts D5). */
   day_part?: 'morning' | 'afternoon'
   /** Deep, Medium or Low from a `~` token (task-energy D4). */
-  energy?: 'deep' | 'medium' | 'low'
+  energy?: 'deep' | 'medium' | 'low' | 'minimal'
   /** The time sector from a sector phrase (time-sectors D8). */
   sector?: string
   /** The canonical rule (quick-add-recurrence). */
@@ -36,6 +36,8 @@ export interface QuickAddInput {
   description?: string
   /** URLs to attach as links (quick-add-links D2). */
   links?: string[]
+  /** The person of People an `&name` named (people-in-quick-add D2): linked in the creating batch. */
+  person_id?: string
   /** Files pasted into the field (quick-add-files D1), attached to the new task. */
   files?: File[]
   /** The member an `&name` named (quick-add-assignee); the server re-checks membership. */
@@ -127,11 +129,12 @@ export async function toTaskInput(
   if (r.spentMinutes) out.spent_minutes = r.spentMinutes
   if (r.links.length) out.links = r.links
   if (r.assigneeId) out.assignee_id = r.assigneeId
+  if (r.personId) out.person_id = r.personId
   return out
 }
 
 /** Tokens typed a character at a time (`#home`, `@call`, `p1`, `+30m`, `30m/2h`, `~deep`, a link, `&sam`). */
-const TOKEN_KINDS: ReadonlySet<Chip['kind']> = new Set(['project', 'label', 'priority', 'estimate', 'spent', 'energy', 'link', 'assignee'])
+const TOKEN_KINDS: ReadonlySet<Chip['kind']> = new Set(['project', 'label', 'priority', 'estimate', 'spent', 'energy', 'link', 'assignee', 'person'])
 
 /**
  * Index of the chip Backspace may highlight: the last chip, and only when its text

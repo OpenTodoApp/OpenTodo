@@ -5,6 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../db'
+import { quickScheduleUndoable } from '../../app/undoable'
 import { publishEncryption } from '../e2ee'
 import { createTask, deleteTask, resetDeviceId } from '../ops'
 import type { Task } from '../types'
@@ -20,6 +21,7 @@ const sheets: unknown[][] = []
 const ctx = (order: readonly Task[] = []): IntentContext => ({
   tasks: () => all,
   dayOrder: () => order,
+  quickSchedule: quickScheduleUndoable,
   reorder: async (...a) => { reorders.push(a); return a[0] === '/inbox' ? { entry: null, label: 'Moved' } : null },
   step: async (...a) => { steps.push(a); return a[2] === -1 ? { entry: null, label: 'Order changed' } : null },
   rowMenu: (id) => void menus.push(id),
@@ -58,6 +60,42 @@ afterEach(() => {
 })
 
 describe('the task intent', () => {
+  it('uses the row schedule rules for quick swipes, preserves the time and undoes the change', async () => {
+    const id = await createTask({ title: 'Call Ada', due: { date: TODAY, time: '10:30' } })
+    await refresh()
+    const result = await runTaskIntent({ action: 'swipe-tomorrow', ids: [id] }, ctx())
+    expect(result).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect((await task(id)).due).toMatchObject({ date: '2026-10-31', time: '10:30' })
+    if ('undo' in result && result.undo) await runUndo({ token: result.undo })
+    expect((await task(id)).due).toMatchObject({ date: TODAY, time: '10:30' })
+  })
+
+  it('opens the configured editor or picker for just one live row', async () => {
+    const id = await createTask({ title: 'Call Ada' })
+    await refresh()
+    for (const sheet of ['edit-title', 'priority', 'labels'] as const) {
+      expect(await runTaskIntent({ action: 'sheet', ids: [id], sheet }, ctx())).toEqual({ status: 'applied' })
+      expect(sheets.at(-1)).toEqual([sheet, [id], undefined])
+      expect(await runTaskIntent({ action: 'sheet', ids: ['gone'], sheet }, ctx())).toMatchObject({ error: 'not-found' })
+    }
+    expect(sheets).toHaveLength(3)
+    expect(await runTaskIntent({ action: 'duplicate', ids: [id, 'gone'] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'duplicate', ids: [id] }, ctx())).toEqual({ status: 'applied' })
+    expect(await db.tasks.count()).toBe(2)
+  })
+
+  it('rejects stale swipe actions after the task becomes read-only', async () => {
+    const id = await createTask({ title: 'Call Ada', project_id: 'p' })
+    await refresh()
+    await db.memberships.put({ projectId: 'p', role: 'viewer', ownerId: 'someone', members: [] })
+    for (const action of ['duplicate', 'swipe-today', 'complete', 'delete', 'sheet']) {
+      expect(await runTaskIntent({ action, ids: [id], sheet: 'priority' }, ctx())).toMatchObject({ error: 'forbidden' })
+    }
+    expect(sheets).toHaveLength(0)
+    expect(await db.tasks.count()).toBe(1)
+    expect((await task(id)).deleted_at).toBeFalsy()
+  })
+
   it('completes, and the answer undoes it', async () => {
     const id = await createTask({ title: 'Call Ada', due: { date: TODAY } })
     await refresh()
@@ -114,6 +152,20 @@ describe('the task intent', () => {
     expect((await task(live)).completed_at).toBeFalsy()
   })
 
+  it('renames one task from the quick sheet, and the answer undoes it (native-task-sheet D2)', async () => {
+    const id = await createTask({ title: 'Call Ada', due: { date: TODAY } })
+    await refresh()
+    const r = await runTaskIntent({ action: 'rename', ids: [id], title: '  Call Ada at 5  ' }, ctx())
+    expect(r).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect((await task(id)).title).toBe('Call Ada at 5')
+    expect(await runUndo({ token: (r as { undo: string }).undo })).toEqual({ status: 'applied' })
+    expect((await task(id)).title).toBe('Call Ada')
+    expect(await runTaskIntent({ action: 'rename', ids: [id], title: '   ' }, ctx())).toMatchObject({ error: 'invalid' })
+    const other = await createTask({ title: 'Other' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'rename', ids: [id, other], title: 'Both' }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
   it('answers queued while offline, the write waiting in the outbox', async () => {
     const id = await createTask({ title: 'Offline', due: { date: TODAY } })
     await refresh()
@@ -159,6 +211,24 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'evening' }, today)).toEqual({ status: 'applied', message: 'Moved to Evening' })
     expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'gone' }, today)).toMatchObject({ error: 'invalid' })
     expect(moves).toEqual([[a, 'evening', undefined, undefined], [a, 'gone', undefined, undefined]])
+  })
+
+  it('carries ticked rows together through the list its route names, and nowhere else (native-list-select)', async () => {
+    const a = await createTask({ title: 'A' })
+    const b = await createTask({ title: 'B' })
+    const c = await createTask({ title: 'C' })
+    await refresh()
+    const gathers: unknown[][] = []
+    const lists = { ...ctx(), gather: async (...g: unknown[]) => { gathers.push(g); return g[4] === 'gone' ? null : { entry: null, label: '2 tasks moved' } } }
+    expect(await runTaskIntent({ action: 'reorder', ids: [a, b], section: 'later', route: '/inbox', after: c }, lists)).toEqual({ status: 'applied', message: '2 tasks moved' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [a, b], section: 'gone', route: '/inbox' }, lists)).toMatchObject({ error: 'invalid' })
+    // Today drags no ticked rows together, and a drop needs a place.
+    expect(await runTaskIntent({ action: 'reorder', ids: [a, b], section: 'evening' }, lists)).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [a, b], route: '/inbox' }, lists)).toMatchObject({ error: 'invalid' })
+    expect(gathers).toEqual([['/inbox', [a, b], undefined, c, 'later'], ['/inbox', [a, b], undefined, undefined, 'gone']])
+    // More actions: the web selection with the ticks.
+    expect(await runTaskIntent({ action: 'sheet', ids: [a, b], sheet: 'select', view: 'inbox' }, ctx())).toEqual({ status: 'applied' })
+    expect(sheets).toEqual([['select', [a, b], 'inbox']])
   })
 
   it('steps a row and opens its web menu (native-row-menu)', async () => {
@@ -212,5 +282,25 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'add-section', ids: [], section: 'p1' }, ctx())).toEqual({ status: 'applied' })
     expect(asked.section.mock.calls).toEqual([['s1', 'menu'], ['p1', 'add']])
     expect(await runTaskIntent({ action: 'section-menu', ids: [] }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
+  it('writes the notes, adds a subtask and opens the web page from the native task page (native-task-page D2)', async () => {
+    const id = await createTask({ title: 'Get quotes', description: 'Ask Marco.' })
+    await refresh()
+    const r = await runTaskIntent({ action: 'notes', ids: [id], notes: 'Ask Marco and Ada.' }, ctx())
+    expect(r).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect((await task(id)).description).toBe('Ask Marco and Ada.')
+    expect(await runUndo({ token: (r as { undo: string }).undo })).toEqual({ status: 'applied' })
+    expect((await task(id)).description).toBe('Ask Marco.')
+    expect(await runTaskIntent({ action: 'notes', ids: [id] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'add-subtask', ids: [id], title: '  Call Ada ' }, ctx())).toEqual({ status: 'applied' })
+    const subs = (await db.tasks.toArray()).filter((t) => t.parent_id === id)
+    expect(subs.map((t) => t.title)).toEqual(['Call Ada'])
+    expect(await runTaskIntent({ action: 'add-subtask', ids: [id], title: ' ' }, ctx())).toMatchObject({ error: 'invalid' })
+    const opened: string[] = []
+    expect(await runTaskIntent({ action: 'page', ids: [], route: `/task/${id}` }, { ...ctx(), openPage: (p) => void opened.push(p) })).toEqual({ status: 'applied' })
+    expect(opened).toEqual([`/task/${id}`])
+    expect(await runTaskIntent({ action: 'page', ids: [] }, { ...ctx(), openPage: (p) => void opened.push(p) })).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'page', ids: [], route: '/today' }, ctx())).toMatchObject({ error: 'invalid' })
   })
 })

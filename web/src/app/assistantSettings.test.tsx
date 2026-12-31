@@ -103,6 +103,7 @@ describe('OwnerAssistantSummary (settings-redesign)', () => {
     expect(html).toContain('Everyone uses Anthropic (Claude) (claude-opus-5-5).')
     expect(html).toContain('500,000 tokens')
     expect(html).toContain('Not allowed.')
+    expect(html).toMatch(/<dl[^>]*data-assistant-facts[^>]*>.*Providers allowed.*Monthly tokens per person.*Members’ own keys.*Encrypted accounts.*<\/dl>/)
     expect(html).toMatch(/<button[^>]*>.*Configure<\/button>/)
     expect(html).not.toContain('type="password"')
   })
@@ -148,10 +149,10 @@ describe('UserAssistantSettings suggest-after-add row (assistant-suggest-after-a
     onWithdraw: noop, onOwnKey: noop, onAutoApply: noop, onClear: noop,
   })
 
-  it('shows the Suggest after adding row with its description, and the switch reflects the value', async () => {
+  it('shows the Suggest after adding row, its line only in search (settings-see-and-try D4), and the switch reflects the value', async () => {
     const off = await render(<UserAssistantSettings part="device" {...props(false, noop)} />)
     expect(off.container.textContent).toContain('Suggest after adding')
-    expect(off.container.textContent).toContain('This device: after an add, the assistant proposes a title, project, subtasks. You review.')
+    expect(off.container.textContent).not.toContain('This device: after an add')
     expect(off.container.querySelector('[role="switch"][aria-checked="false"]')).toBeTruthy()
     await off.unmount()
     const on = await render(<UserAssistantSettings part="device" {...props(true, noop)} />)
@@ -210,6 +211,7 @@ describe('Which assistant you use', () => {
     expect(html).toContain('do not count toward the server’s monthly limit')
     expect(html).not.toContain('Test connection')
     expect(html).not.toContain('type="password"')
+    expect(html).not.toContain('Use the server’s assistant')
   })
   it('keeps a key stored for the server’s provider usable and removable', () => {
     const html = render({ ...serverStatus, server_own_key_set: true, own_key_set: true, own_key_in_use: true })

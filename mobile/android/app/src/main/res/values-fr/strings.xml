@@ -80,13 +80,14 @@
     <string name="widget_inbox_empty">Rien dans la boîte de réception.</string>
     <string name="widget_inbox_locked">Verrouillé. Tâches dans la boîte de réception : %1$d</string>
     <string name="widget_project">Projet</string>
-    <string name="widget_project_description">Les tâches d’un projet</string>
-    <string name="widget_project_choose">Choisissez un projet.</string>
+    <string name="widget_project_description">Aujourd’hui, Boîte de réception, un projet ou une vue enregistrée</string>
+    <string name="widget_project_choose">Choisir une liste.</string>
     <string name="widget_project_empty">Plus rien dans ce projet.</string>
-    <string name="widget_project_locked">Verrouillé. Tâches du projet : %1$d</string>
-    <string name="widget_project_pick">Choisir un projet</string>
-    <string name="widget_project_pick_label">Choisir le projet, actuellement %1$s</string>
-    <string name="widget_project_unlock">Déverrouillez OpenTodo pour choisir un projet.</string>
+    <string name="widget_project_locked">Verrouillé. Tâches : %1$d</string>
+    <string name="widget_project_pick">Choisir une liste</string>
+    <string name="widget_project_pick_label">Choisir une liste, actuellement %1$s</string>
+    <string name="widget_project_unlock">Déverrouillez OpenTodo pour choisir une liste.</string>
+    <string name="widget_all_workspaces">Tous les espaces de travail</string>
     <string name="widget_project_views">Vues</string>
     <string name="widget_tomorrow">Demain</string>
     <string name="widget_calendar">Calendrier</string>
@@ -148,4 +149,15 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans OpenTodo</string>
+    <string name="quick_add_preset_title">Préréglage d\'ajout rapide</string>
+    <string name="quick_add_preset_workspace">Espace de travail</string>
+    <string name="quick_add_preset_project">Projet</string>
+    <string name="quick_add_preset_labels">Étiquettes</string>
+    <string name="quick_add_preset_priority">Priorité</string>
+    <string name="quick_add_preset_due">Échéance</string>
+    <string name="quick_add_preset_current">Espace actuel</string>
+    <string name="quick_add_preset_none">Aucun</string>
+    <string name="quick_add_preset_default">Par défaut</string>
+    <string name="quick_add_preset_save">Enregistrer</string>
+    <string name="quick_add_preset_unlock">Déverrouillez OpenTodo pour choisir des espaces, projets ou étiquettes.</string>
 </resources>

@@ -38,7 +38,7 @@ export function scopeDecision(scope) {
 
 /**
  * The mode the popup works in from the stored settings: Quick save only with a
- * server, a token it may receive, and a scope that saves; else Capture screen.
+ * server, a token it may receive, and a scope that saves; else Review in OpenTodo.
  */
 export function effectiveMode({ server, mode, token, scope } = {}) {
   if (mode !== MODE_QUICK || !server || !token || !tokenAllowed(server)) return MODE_CAPTURE

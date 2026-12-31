@@ -6,7 +6,7 @@ import SwiftUI
 /// A component task adds its states here. Debug builds only.
 struct GalleryState: Identifiable {
     let name: String
-    let content: () -> AnyView
+    let content: @MainActor () -> AnyView
     var id: String { name }
 }
 
@@ -57,6 +57,13 @@ enum KitGallery {
             }
             .frame(height: 320))
         },
+        // native-task-sheet: a task's quick sheet over a list, and one shared read-only.
+        GalleryState(name: "task-sheet") {
+            AnyView(TaskSheetView(surface: TaskSheetSurface(showing: galleryTaskSheet(readOnly: false)), still: true).frame(height: 440))
+        },
+        GalleryState(name: "task-sheet-read-only") {
+            AnyView(TaskSheetView(surface: TaskSheetSurface(showing: galleryTaskSheet(readOnly: true)), still: true).frame(height: 360))
+        },
         GalleryState(name: "section-header") {
             AnyView(VStack(spacing: 0) {
                 SectionHeader(title: "Earlier", count: 3, countLabel: "3 open tasks", action: "Reschedule")
@@ -89,6 +96,33 @@ enum KitGallery {
             })
         },
     ]
+}
+
+/// The task-sheet fixture's sheet (mobile/contract/fixtures/task-sheet.json), by hand.
+private func galleryTaskSheet(readOnly: Bool) -> ShellTaskSheet {
+    let ids = ["t-dentist"]
+    func pick(_ id: String, _ label: String, _ icon: String, _ task: ShellTaskIntent, _ on: Bool = false) -> ShellRowAction {
+        ShellRowAction(id: id, label: label, icon: icon, task: task, selected: on ? true : nil)
+    }
+    let picks = readOnly ? [] : [
+        pick("today", "Today", "calendar-check", ShellTaskIntent(action: "reschedule", ids: ids, date: "2026-10-22")),
+        pick("tomorrow", "Tomorrow", "sunrise", ShellTaskIntent(action: "reschedule", ids: ids, date: "2026-10-23"), true),
+        pick("next-week", "Next week", "calendar-range", ShellTaskIntent(action: "reschedule", ids: ids, date: "2026-10-25")),
+        pick("no-date", "No date", "calendar-x", ShellTaskIntent(action: "clear-date", ids: ids)),
+    ]
+    let choices = (1...4).map { p in
+        pick("priority:\(p)", p == 4 ? "No priority" : "Priority \(p)", "flag", ShellTaskIntent(action: "priority", ids: ids, priority: p), p == 2)
+    }
+    return ShellTaskSheet(
+        id: "t-dentist", title: "Call the dentist", done: false, readOnly: readOnly ? true : nil, route: "/task/t-dentist", when: "Tomorrow",
+        picks: picks,
+        choose: readOnly ? nil : pick("choose", "Choose…", "calendar-days", ShellTaskIntent(action: "sheet", ids: ids, sheet: .date)),
+        rows: [
+            ShellTaskSheetRow(id: "project", label: "Project", value: "Home", color: "#64748b",
+                              action: readOnly ? nil : pick("move", "Move to project", "folder-input", ShellTaskIntent(action: "sheet", ids: ids, sheet: .move))),
+            ShellTaskSheetRow(id: "priority", label: "Priority", value: "Priority 2", choices: readOnly ? nil : choices),
+        ],
+        words: ShellTaskSheetWords(when: "When", details: "Open details", title: "Title", done: "Done"))
 }
 
 private let galleryWeek: [ShellListStripDay] = [("Fri", 2), ("Sat", 0), ("Sun", 1), ("Mon", 0), ("Tue", 4), ("Wed", 0), ("Thu", 0)].enumerated().map { i, d in

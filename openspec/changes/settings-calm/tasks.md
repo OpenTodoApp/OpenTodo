@@ -2,8 +2,8 @@
 
 ## 1. Navigation consolidation & calmer row rhythm
 
-- [ ] 1.1 Update `web/src/app/SettingsView.tsx` so sections with sub-pages open their first visible sub-page directly at ≥ 1024 px (`twoColumn`) while keeping the mobile overview drill-down below 1024 px, and add `LEGACY_SUBPAGES` in-place redirects; verify with `cd web && npm test -- src/app/settingsNavigation.test.tsx`.
-- [ ] 1.2 Consolidate fragmented sub-pages in `web/src/app/settingsSections.ts`, `web/src/app/settingsPages.tsx`, and `web/src/lib/settingsCopy.ts` (`appearance/layout` merging Sidebar + Task details, single-page `language`, `integrations/calendars`, `server/defaults`), update locale strings, and verify with `cd web && npm test -- src/lib/settingsCopy.test.ts src/app/settingsAnatomy.test.tsx && make i18n-check`.
+- [x] 1.1 Done by `settings-see-and-try` (each page opens on its settings; detail views instead of overviews; legacy addresses repaired). Was: Update `web/src/app/SettingsView.tsx` so sections with sub-pages open their first visible sub-page directly at ≥ 1024 px (`twoColumn`) while keeping the mobile overview drill-down below 1024 px, and add `LEGACY_SUBPAGES` in-place redirects; verify with `cd web && npm test -- src/app/settingsNavigation.test.tsx`.
+- [x] 1.2 Done by `settings-see-and-try` (Appearance, Today, Tasks, Reminders, Capture, Account and Integrations each on one page; Layout as Appearance's detail view; maps on Server › Defaults). Was: Consolidate fragmented sub-pages in `web/src/app/settingsSections.ts`, `web/src/app/settingsPages.tsx`, and `web/src/lib/settingsCopy.ts` (`appearance/layout` merging Sidebar + Task details, single-page `language`, `integrations/calendars`, `server/defaults`), update locale strings, and verify with `cd web && npm test -- src/lib/settingsCopy.test.ts src/app/settingsAnatomy.test.tsx && make i18n-check`.
 - [ ] 1.3 Refine `web/src/ui/patterns/SettingsSection.tsx` and `SettingsView.tsx` spacing (`space-y-10` between sections, `py-3.5` row rhythm, non-truncating select widths in `data-setting-control`), and verify with `cd web && npm test -- src/app/settingsAnatomy.test.tsx && npm run build`.
 
 ## 2. Progressive disclosure on heavy pages (≤ 1.5 screens)
@@ -20,8 +20,8 @@
 
 ## 4. Docs, heights verification & final checks
 
-- [ ] 4.1 Update `docs/interface-guide.md`, `docs/settings.md`, and `ROADMAP.md` (`UX polish (2026-11 feedback)` table), and add `changelog.d/Changed/settings-calm.md`; verify with `make docs && make docs-check`.
-- [ ] 4.2 Run `STRICT=1 node scripts/ux-audit/settings-heights.mjs` against the rebuilt binary to confirm every Settings page is ≤ 1.5 screens at 1280×800 and 390×844 with 0 touch controls under 44 px, and run `make check`.
+- [ ] 4.1 Update `docs/interface-guide.md` and `docs/settings.md` (ROADMAP.md stays as it is, maintainer 2026-12-22), and add `changelog.d/Changed/settings-calm.md`; verify with `make docs && make docs-check`.
+- [ ] 4.2 (Shared with `settings-see-and-try` 3.4.) Run `STRICT=1 node scripts/ux-audit/settings-heights.mjs` against the rebuilt binary to confirm every Settings page is ≤ 1.5 screens at 1280×800 and 390×844 with 0 touch controls under 44 px, and run `make check`.
 
 ## Workflow follow-up
 

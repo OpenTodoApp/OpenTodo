@@ -20,7 +20,7 @@ import { ActionFields, ConditionFields } from '../rules/RuleFields'
 import { pickerNames, type RoutineNames } from './data'
 
 export const ENUM_LABEL = translatedMap<string>({
-  deep: msg('Deep'), medium: msg('Medium'), low: msg('Low'), due: msg('date'), deadline: msg('deadline'), priority: msg('priority'), created: msg('creation'),
+  deep: msg('Deep'), medium: msg('Medium'), low: msg('Low'), minimal: msg('Minimal'), due: msg('date'), deadline: msg('deadline'), priority: msg('priority'), created: msg('creation'),
   title: msg('title'), text: msg('text'), asc: msg('ascending'), desc: msg('descending'), start: msg('the start'), end: msg('the end'),
   lines: msg('lines'), short: msg('short'), changed: msg('last change'),
   at_risk: msg('at risk'), back_on_track: msg('back on track'), done: msg('done'), tiny: msg('the tiny version'), skipped: msg('skipped'),

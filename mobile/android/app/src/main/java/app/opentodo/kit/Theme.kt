@@ -74,6 +74,14 @@ class KitTheme(private val store: ThemeStore) {
     val typeface: ShellTypeface
         get() = current?.typeface ?: ShellTypeface.INTER
 
+    /** The device's text size from Settings → Appearance, within 85 % to 200 % like the web app's; null follows the system's font scale. */
+    val textScale: Float?
+        get() = current?.textScale?.takeIf { it.isFinite() && it > 0 }?.coerceIn(0.85, 2.0)?.toFloat()
+
+    /** Settings → Appearance → Priority circles (#4109): filled unless the page says Outline. */
+    val priorityFilled: Boolean
+        get() = current?.priorityOutline != true
+
     companion object {
         val DEFAULT_RADIUS = ShellRadius(
             chip = Tokens.Radius.CHIP.toDouble(),

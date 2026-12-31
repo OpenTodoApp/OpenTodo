@@ -46,25 +46,34 @@ type Vocab struct {
 	// (time-sectors D8): "this-week" → ["this week", "sometime this week"].
 	SectorPhrases map[string][]string `json:"sectorPhrases"`
 	EveningWords  []string            `json:"eveningWords"`
+	// NowWords make a task due now, today, only as the last word of the title
+	// (quick-add-now).
+	NowWords []string `json:"nowWords"`
+	// ProjectWords and LabelWords are the spoken attribute words
+	// (quick-add-spoken-tokens): "project Home" reads as #Home and "label
+	// urgent" as @urgent, for an existing name at the end of the title.
+	ProjectWords []string `json:"projectWords"`
+	LabelWords   []string `json:"labelWords"`
 	// MorningWords, AfternoonWords and PartWords are the day-part phrases
 	// (OpenSpec change day-parts, D5), read only with Context.DayParts.
-	MorningWords   []string          `json:"morningWords"`
-	AfternoonWords []string          `json:"afternoonWords"`
-	PartWords      PartWords         `json:"partWords"`
-	NextBefore     []string          `json:"nextBefore"`
-	NextAfter      []string          `json:"nextAfter"`
-	ThisBefore     []string          `json:"thisBefore"`
-	InWords        []string          `json:"inWords"`
-	OneWords       []string          `json:"oneWords"`
-	CountWords     map[string]int    `json:"countWords,omitempty"`
-	Units          Units             `json:"units"`
-	OfWords        []string          `json:"ofWords"`
-	AtWords        []string          `json:"atWords"`
-	HourWords      []string          `json:"hourWords"`
-	HourSuffixH    bool              `json:"hourSuffixH"`
-	TimeWords      map[string]string `json:"timeWords"`
-	Am             []string          `json:"am"`
-	Pm             []string          `json:"pm"`
+	MorningWords     []string          `json:"morningWords"`
+	AfternoonWords   []string          `json:"afternoonWords"`
+	PartWords        PartWords         `json:"partWords"`
+	NextBefore       []string          `json:"nextBefore"`
+	NextAfter        []string          `json:"nextAfter"`
+	ThisBefore       []string          `json:"thisBefore"`
+	InWords          []string          `json:"inWords"`
+	OneWords         []string          `json:"oneWords"`
+	CountWords       map[string]int    `json:"countWords,omitempty"`
+	ImplicitOneUnits []string          `json:"implicitOneUnits,omitempty"`
+	Units            Units             `json:"units"`
+	OfWords          []string          `json:"ofWords"`
+	AtWords          []string          `json:"atWords"`
+	HourWords        []string          `json:"hourWords"`
+	HourSuffixH      bool              `json:"hourSuffixH"`
+	TimeWords        map[string]string `json:"timeWords"`
+	Am               []string          `json:"am"`
+	Pm               []string          `json:"pm"`
 	// HalfWords ("half") put a time half an hour before the hour, Dutch "om
 	// half 4" = 03:30; GuardedAbbreviations are weekday abbreviations that are
 	// also ordinary words (Dutch "ma", "zo"), read as a weekday only in a date
@@ -104,6 +113,7 @@ type Vocab struct {
 	WeekOnWords []string `json:"weekOnWords"`
 	// Latvian ordinal intervals and weekdays directly after a week interval.
 	DottedIntervalCounts   bool `json:"dottedIntervalCounts"`
+	DottedClockMeridiem    bool `json:"dottedClockMeridiem"`
 	BareWeekdaysAfterWeeks bool `json:"bareWeekdaysAfterWeeks"`
 	// CardinalMonthDays marks languages where recurring day-of-month rules use bare cardinals
 	// ("chaque 15", "todo dia 15"); MonthDayAfter lists trailing day words ("15-го числа", "15. datumā").
@@ -179,7 +189,7 @@ func containsWords(haystack, needle []string) bool {
 }
 
 // Bundled lists the bundled language codes in the web app's order.
-var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca", "sv"}
+var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca", "sv", "da", "uk"}
 
 // ActiveLanguages reduces preferred tags ("de-CH", "ja") to bundled codes in
 // order, always ending with English.

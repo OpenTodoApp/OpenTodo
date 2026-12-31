@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "circle",
+  "description": "A circle of people you keep, as the REST API returns it (OpenSpec people), its name decrypted when this machine holds the account key, \"[encrypted]\" when it cannot be.",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": {"type": "string"},
+    "name": {"type": "string", "description": "one line of 1 to 80 characters"},
+    "color": {"type": "string", "description": "#rrggbb, or empty"},
+    "every": {"type": "number", "description": "how often to hear from the people in it, in days; 0 for no rhythm"},
+    "position": {"type": "number"},
+    "created_at": {"type": "number"},
+    "deleted_at": {"type": ["number", "null"]}
+  }
+}

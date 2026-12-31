@@ -10,12 +10,14 @@ import type { IconName } from '../ui'
 import type { SettingsSectionId } from './router'
 import { t, msg, translatedList, currentLanguage, currentLocale } from '../lib/i18n'
 
-export type SettingsGroupId = 'you' | 'work' | 'together' | 'server'
+export type SettingsGroupId = 'you' | 'work' | 'extras' | 'together' | 'server'
 
 /** The list's groups, in order. */
 export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; label: string }[] = translatedList([
   { id: 'you' as const, label: msg('You') },
-  { id: 'work' as const, label: msg('How you work') },
+  // settings-see-and-try: Your day (Today, Tasks, Notifications, Capture), then Extras (Features).
+  { id: 'work' as const, label: msg('Your day') },
+  { id: 'extras' as const, label: msg('Extras') },
   { id: 'together' as const, label: msg('Together and connected') },
   { id: 'server' as const, label: msg('This server') },
 ], 'label')
@@ -39,14 +41,19 @@ export interface SettingsPage {
   line?: () => string
   /** Set apart below the rows before it on the overview, by a gap (ai-settings-clarity D1). */
   apart?: boolean
+  /**
+   * A detail view (settings-see-and-try D1): a list or a flow opened from a row of the
+   * section's page, at /settings/<section>/<id>. It is on no overview and not in the pane.
+   */
+  detail?: true
 }
 
 /**
  * Whom a page's settings apply to (OpenSpec change settings-foundation, design D4):
- * everyone on this server, or this device only. Absent means the viewer's account,
- * which needs no line.
+ * everyone on this server, or this device only. `account` says it once beside the
+ * page's title, "On all your devices" (settings-see-and-try D5); absent says nothing.
  */
-export type SettingsScope = 'server' | 'device'
+export type SettingsScope = 'server' | 'device' | 'account'
 
 export interface SettingsSection {
   id: SettingsSectionId
@@ -80,39 +87,65 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'account', label: msg('Account'), group: 'you', icon: 'user-check',
     description: () => t('Profile, security and sessions, language and region, and invitations'),
     pages: pages([
+      // settings-see-and-try D1: the profile is the page; security, language and invitations open from it as detail views.
       page({ id: 'profile', label: msg('Profile'), icon: 'user-round', help: 'settings/account', anchors: ['profile', 'how-you-work'] }),
       // Security holds the sign-in settings, end-to-end encryption, the sessions and the recent activity (settings-calm D2).
       page({ id: 'security', label: msg('Security'), icon: 'shield-check', help: 'settings/security', anchors: ['security', 'session', 'sessions', 'encryption', 'activity'],
-        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')] }),
+        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')], detail: true }),
       // The language, the date and time formats and the calendar grid (settings-calm D2), a page of Account since settings-regroup.
-      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language' }),
+      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language', detail: true }),
       // Invitations to join a project or workspace (member-add-consent).
-      page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'] }),
+      page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'], detail: true }),
     ]),
   },
   {
     id: 'appearance', label: msg('Appearance'), group: 'you', icon: 'palette', description: () => t('Light or dark, colour theme, density, the sidebar and how tasks open'),
+    // settings-see-and-try D1: one page with a preview; the sidebar and task details are a detail view of it.
+    scope: 'account',
     pages: pages([
       page({ id: 'theme', label: msg('Theme and density'), icon: 'palette' }),
       // The sidebar and task details, in one page (settings-calm D2); task-side-panel D1 sets how tasks open.
-      page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance' }),
+      page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance', detail: true }),
     ]),
+  },
+  // settings-see-and-try: how the app opens and how Today fills, on one page with a preview of Today.
+  {
+    id: 'today', label: msg('Today'), group: 'work', icon: 'sun', description: () => t('Start view, briefing, day parts, the Today limit and the daily focus'),
+    scope: 'account',
+    pages: pages([page({ id: 'day', label: msg('Today'), icon: 'sun', help: 'settings/today' })]),
   },
   // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
   {
-    id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Start view, briefing, priorities, completing tasks and the keyboard'),
+    id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Priorities, completing tasks and the keyboard'),
+    // settings-see-and-try: one page; priority-names, keep-open-subtasks D1 and the keyboard (this device) are its groups.
+    scope: 'account',
+    pages: pages([page({ id: 'tasks', label: msg('Tasks'), icon: 'list-checks', help: 'settings/general' })]),
+  },
+  {
+    id: 'notifications', label: msg('Notifications'), group: 'work', icon: 'bell',
+    description: () => t('Default reminders, push notifications on this device, delivery channels and the weekly digest'),
     pages: pages([
-      page({ id: 'start', label: msg('Start view and briefing'), icon: 'house', help: 'settings/start-view' }),
-      // priority-names: the person's names for the four levels.
-      page({ id: 'priorities', label: msg('Priorities'), icon: 'flag', help: 'settings/priorities' }),
-      // keep-open-subtasks D1: completing a parent.
-      page({ id: 'tasks', label: msg('Completing tasks'), icon: 'list-checks', help: 'settings/tasks' }),
-      page({ id: 'keyboard', label: msg('Keyboard'), icon: 'keyboard', help: 'settings/keyboard', scope: 'device' }),
+      // settings-see-and-try D1: Reminders is the page, with its preview; push, channels and the digest are its detail views.
+      page({ id: 'reminders', label: msg('Reminders'), icon: 'alarm-clock', help: 'settings/default-reminders', scope: 'account' }),
+      page({ id: 'push', label: msg('Push notifications'), icon: 'bell', help: 'settings/notifications', demo: [msg('push notifications')], detail: true, scope: 'device' }),
+      page({ id: 'channels', label: msg('Delivery channels'), icon: 'send', help: 'settings/notification-channels', detail: true }),
+      page({ id: 'digest', label: msg('Weekly digest'), icon: 'mail', help: 'settings/digest', demo: [msg('the weekly digest')], detail: true }),
+    ]),
+  },
+  {
+    id: 'capture', label: msg('Capture'), group: 'work', icon: 'send',
+    description: () => t('Quick add, voice, the bookmarklet and extension, and email to task'),
+    pages: pages([
+      // settings-see-and-try D1: quick add is the page; voice, the browser and email open from it as detail views.
+      page({ id: 'quick-add', label: msg('Quick add'), icon: 'zap', help: 'settings/quick-add' }),
+      page({ id: 'voice', label: msg('Voice capture'), icon: 'mic', help: 'settings/voice', scope: 'device', detail: true }),
+      page({ id: 'browser', label: msg('Bookmarklet and extension'), icon: 'globe', help: 'settings/capture', detail: true }),
+      page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')], detail: true }),
     ]),
   },
   // settings-features-section D1: the optional features; settings-regroup D1: with the settings of the focus timer, notes and maps.
   {
-    id: 'features', label: msg('Features'), group: 'work', icon: 'sliders-horizontal',
+    id: 'features', label: msg('Features'), group: 'extras', icon: 'sliders-horizontal',
     description: () => t('Turn features on, and the settings of the focus timer, notes and maps'),
     pages: pages([
       page({ id: 'all', label: msg('All features'), icon: 'sliders-horizontal', help: 'settings/features' }),
@@ -120,26 +153,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       // daily-notes: one note per day.
       page({ id: 'notes', label: msg('Notes'), icon: 'notebook-pen', help: 'settings/notes' }),
       page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
-    ]),
-  },
-  {
-    id: 'notifications', label: msg('Notifications'), group: 'work', icon: 'bell',
-    description: () => t('Default reminders, push notifications on this device, delivery channels and the weekly digest'),
-    pages: pages([
-      page({ id: 'reminders', label: msg('Reminders'), icon: 'alarm-clock', help: 'settings/default-reminders' }),
-      page({ id: 'push', label: msg('Push notifications'), icon: 'bell', help: 'settings/notifications', demo: [msg('push notifications')] }),
-      page({ id: 'channels', label: msg('Delivery channels'), icon: 'send', help: 'settings/notification-channels' }),
-      page({ id: 'digest', label: msg('Weekly digest'), icon: 'mail', help: 'settings/digest', demo: [msg('the weekly digest')] }),
-    ]),
-  },
-  {
-    id: 'capture', label: msg('Capture'), group: 'work', icon: 'send',
-    description: () => t('Quick add, voice, the bookmarklet and extension, and email to task'),
-    pages: pages([
-      page({ id: 'quick-add', label: msg('Quick add'), icon: 'zap', help: 'settings/quick-add' }),
-      page({ id: 'voice', label: msg('Voice capture'), icon: 'mic', help: 'settings/voice', scope: 'device' }),
-      page({ id: 'browser', label: msg('Bookmarklet and extension'), icon: 'globe', help: 'settings/capture' }),
-      page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')] }),
     ]),
   },
   // workspaces: the account's workspaces, their members, groups and invite links.
@@ -169,14 +182,17 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'integrations', label: msg('Integrations'), group: 'together', icon: 'link',
     description: () => t('Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks, links to other apps and API tokens'),
     pages: pages([
+      // settings-see-and-try D1: calendars are the page; issues, webhooks, your apps, links and tokens open from it as detail views.
       // CalDAV apps, feeds and sync in one page with tabs (settings-calm D2).
       page({ id: 'calendars', label: msg('Calendars'), icon: 'calendar-sync', help: 'settings/caldav',
         demo: [msg('calendar apps (CalDAV)'), msg('calendar feeds'), msg('calendar sync')] }),
-      page({ id: 'issues', label: msg('Issues'), icon: 'git-pull-request', help: 'settings/issues' }),
-      page({ id: 'webhooks', label: msg('Webhooks'), icon: 'webhook', help: 'settings/webhooks', demo: [msg('webhooks')] }),
-      page({ id: 'app-links', label: msg('Links to other apps'), icon: 'external-link', help: 'settings/app-links' }),
+      page({ id: 'issues', label: msg('Issues'), icon: 'git-pull-request', help: 'settings/issues', detail: true }),
+      page({ id: 'webhooks', label: msg('Webhooks'), icon: 'webhook', help: 'settings/webhooks', demo: [msg('webhooks')], detail: true }),
+      // The other apps of the family, whose icons are at the foot of the sidebar (your-apps).
+      page({ id: 'your-apps', label: msg('Your apps'), icon: 'blocks', help: 'settings/your-apps', detail: true }),
+      page({ id: 'app-links', label: msg('Links to other apps'), icon: 'external-link', help: 'settings/app-links', detail: true }),
       // Keys for scripts, the command line and AI apps (account-access "API tokens in Settings").
-      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
+      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')], detail: true }),
     ]),
   },
   { id: 'data', label: msg('Data'), group: 'together', icon: 'download', description: () => t('Export, import, sync status and archived projects') },
@@ -209,7 +225,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     ]),
   },
   // welcome-note: the version, docs, website, feedback and support links. Reached from the list's
-  // footer line and the sidebar's brand line, not listed among the sections (settings-regroup D1).
+  // footer line, not listed among the sections (settings-regroup D1).
   { id: 'about', label: msg('About'), group: 'you', icon: 'heart', unlisted: true, description: () => t('Version, documentation, website, feedback and support') },
 ], 'label')
 
@@ -245,20 +261,21 @@ export function firstSection(user: User): SettingsSection {
  * (an admin's People) has no overview: it is that page, so the list is empty.
  */
 export function visiblePages(user: User, section: SettingsSection, hosted = getHosted()): SettingsPage[] {
-  const list = (section.pages ?? []).filter((p) => !p.visible || p.visible(user, hosted))
+  const list = (section.pages ?? []).filter((p) => !p.detail && (!p.visible || p.visible(user, hosted)))
   return list.length > 1 ? list : []
 }
 
 /** The pages a section with one visible page renders as itself (see visiblePages). */
 export function soleVisiblePage(user: User, section: SettingsSection, hosted = getHosted()): SettingsPage | null {
-  const list = (section.pages ?? []).filter((p) => !p.visible || p.visible(user, hosted))
+  const list = (section.pages ?? []).filter((p) => !p.detail && (!p.visible || p.visible(user, hosted)))
   return list.length === 1 ? list[0] : null
 }
 
-/** The sub-page for a route's page id, or null (none, unknown, or not visible). */
+/** The sub-page or detail view for a route's page id, or null (none, unknown, or not visible). */
 export function resolvePage(user: User, section: SettingsSection, id: string | undefined, hosted = getHosted()): SettingsPage | null {
   if (!id) return null
-  return visiblePages(user, section, hosted).find((p) => p.id === id) ?? null
+  const detail = (section.pages ?? []).find((p) => p.detail && p.id === id && (!p.visible || p.visible(user, hosted)))
+  return detail ?? visiblePages(user, section, hosted).find((p) => p.id === id) ?? null
 }
 
 /** Features the demo refuses in a section or one of its pages, for the note at the top. */

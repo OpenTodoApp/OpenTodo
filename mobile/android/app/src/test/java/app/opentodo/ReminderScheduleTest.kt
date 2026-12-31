@@ -72,6 +72,19 @@ class ReminderScheduleTest {
         assertEquals(false, UrgentAlarms.armAsAlarmClock(urgent.copy(urgent = false), exact = true))
     }
 
+    /** android-reminders-alarm-clock (#3661): Ring on time arms an ordinary reminder as an alarm clock, kept in the stored schedule. */
+    @Test fun ringOnTimeIsAnAlarmClockWhenExact() {
+        val json = """[{"id":"a","taskId":"t","fireAt":${now + hour},"onTime":true},{"id":"c","taskId":"t","fireAt":${now + hour}}]"""
+        val list = ReminderSchedule.parse(json, now)
+        assertEquals(listOf(true, false), list.map { it.onTime })
+        assertEquals(list, ReminderSchedule.parse(ReminderSchedule.toJson(list), null))
+        assertTrue(UrgentAlarms.armAsAlarmClock(list[0], exact = true))
+        assertEquals(false, UrgentAlarms.armAsAlarmClock(list[0], exact = false))
+        assertEquals(false, UrgentAlarms.armAsAlarmClock(list[1], exact = true))
+        // Still an ordinary reminder when shown: only urgent rings as an alarm.
+        assertEquals(false, list[0].urgent)
+    }
+
     /** android-urgent-alarms D4: exact alarms first, then full-screen, each only where Android asks for it and once. */
     @Test fun urgentAlarmsAskEachMissingPermissionOnce() {
         fun ask(sdk: Int, exact: Boolean = false, full: Boolean = false, askedExact: Boolean = false, askedFull: Boolean = false) =

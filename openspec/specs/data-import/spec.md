@@ -408,11 +408,19 @@ A Todoist date string SHALL become the task's due date. Date strings are written
 - **THEN** it is imported as a recurring task with the rule `every monday` and its next Monday as due date
 
 ### Requirement: TickTick structure
-A TickTick CSV backup SHALL be recognised despite the preamble before its header, whose quoted values may span several lines. Lists SHALL become projects with folders as parent projects, the board column name SHALL become the section, and checklist items SHALL become subtasks.
+A TickTick CSV backup SHALL be recognised despite the preamble before its header, whose quoted values may span several lines. Lists SHALL become projects with folders as parent projects, the board column name SHALL become the section, and checklist items SHALL become subtasks. Each checklist item SHALL become its own subtask, also when several items share a line of the file. Text of a checklist task that belongs to no item SHALL be the task's description. The items of a completed or abandoned task SHALL be imported completed, at the task's completion time. The import SHALL write these tasks through the operation log like every other import, so offline devices receive them on their next sync and converge.
 
 #### Scenario: Checklist becomes subtasks
 - **WHEN** a TickTick task is a checklist with three items, one checked
 - **THEN** it is imported with three subtasks, one of them completed
+
+#### Scenario: Description above a checklist
+- **WHEN** a TickTick checklist task holds two lines of text and then four items on one line
+- **THEN** it is imported with the two lines as its description and four subtasks
+
+#### Scenario: Items of a completed checklist
+- **WHEN** a completed TickTick task has a checklist with unchecked items
+- **THEN** its subtasks are imported completed and none of them shows as open work
 
 #### Scenario: Folder and list
 - **WHEN** a list "Groceries" sits in the folder "Home"
@@ -1179,3 +1187,93 @@ The importer SHALL read TickTick's habit export, an Excel workbook (`.xlsx`) wit
 
 - **WHEN** a person imports the same habit export twice
 - **THEN** the second preview skips every habit as already imported
+
+### Requirement: OmniFocus backup structure and attributes
+The server SHALL import OmniFocus's backup or database package as the named format `omnifocus-backup`: a ZIP of a `.ofocus-backup` or `.ofocus` package, whose transaction archives are named `<14 digits>=…zip` and each hold a `contents.xml` in the namespace `http://www.omnigroup.com/namespace/OmniFocus/v2`, or a single such `contents.xml`. It SHALL be detected by that layout or that namespace. Transactions SHALL be applied in name order, honouring `add`, `update` and `delete` and ignoring `reference`. The mapping SHALL be:
+- folders to projects, nested folders and the projects in a folder to its sub-projects;
+- projects to projects (done or dropped ones archived with a warning, on-hold ones active with a warning);
+- actions and action groups to tasks and subtasks in their project, actions in the Inbox to the Inbox or the target project;
+- the order of folders, projects and actions within each level kept as OmniFocus ranks it;
+- the context and every tag of an action to labels;
+- `start` to the start date, `due` to the due date and time, `planned` to the due date with `due` then the deadline, `completed` to `completed_at`, a dropped action completed with a warning;
+- `estimated-minutes` to the estimate, `flagged` to priority 1, the note's text to the description;
+- `repetition-rule` to a recurrence rule, "after completion" when the repetition method repeats from completion; a rule that cannot be expressed SHALL leave the task without a repeat and warn with the rule.
+
+The source id SHALL be the OmniFocus id, so importing a newer backup skips what was imported. Choosing `omnifocus-csv` for a backup, or `omnifocus-backup` for a CSV export, SHALL read the file in the format it is. Imports run on the server and write ordinary ops, so offline behaviour and convergence are those of any import.
+
+#### Scenario: Folders, projects and order
+- **WHEN** a backup has folder "Work" holding project "Launch" with actions ranked "Write copy", "Review", "Ship", and the XML lists them in another order
+- **THEN** "Launch" is created as a sub-project of "Work" and its tasks are in the order "Write copy", "Review", "Ship"
+
+#### Scenario: Repeats
+- **WHEN** an action has `repetition-rule` `FREQ=WEEKLY;INTERVAL=2` with method `fixed`, and another `FREQ=DAILY` with method `start-after-completion`
+- **THEN** the first task repeats every 2 weeks and the second every day after completion
+
+#### Scenario: Later transactions win
+- **WHEN** the master names an action "Draft" and a later dated transaction updates it to "Final draft" and deletes another action
+- **THEN** the import creates "Final draft" and not the deleted action
+
+#### Scenario: Format chosen for the other OmniFocus file
+- **WHEN** someone picks OmniFocus in "Switching from…" (format `omnifocus-csv`) and uploads a compressed backup
+- **THEN** the preview reports `omnifocus-backup` and reads its folders and repeats
+
+#### Scenario: Re-import of a newer backup
+- **WHEN** a backup was imported and a newer backup of the same database is imported
+- **THEN** the items already imported are reported as `skip` with reason `already_imported`
+
+### Requirement: OmniFocus backup limits
+An OmniFocus backup SHALL be read in memory under the archive limits: at most 1,000 entries in the outer archive and in each inner one, and all archives together unpacked to at most ten times the upload limit, counted while reading. Unsafe entry names SHALL be refused. The XML SHALL be refused when it has a document type declaration, is nested more than 64 elements deep or is not well formed, and entity references other than the predefined five SHALL not be expanded. A package that is encrypted SHALL be refused with a message telling how to export a readable backup. A refused file SHALL write nothing and create no job.
+
+#### Scenario: Archive bomb
+- **WHEN** a backup ZIP holds a transaction ZIP that unpacks past ten times the upload limit
+- **THEN** the preview fails saying the archive is too large when unpacked, and nothing is imported
+
+#### Scenario: Entity expansion
+- **WHEN** a `contents.xml` declares a DOCTYPE with entities
+- **THEN** the preview fails as an unreadable file and no entity is expanded
+
+#### Scenario: Encrypted database
+- **WHEN** the uploaded package holds an `encrypted` file or transactions that are not ZIP archives
+- **THEN** the preview fails saying the database is encrypted and how to export a backup document
+
+### Requirement: Default reminders on imported tasks
+A task the importer creates from another app's file SHALL get the importing person's default reminder by the rule of "Default reminder when a task gets a due date": when it has a due date, its source gave it no relative reminder, and it is neither completed nor a habit. The firing time SHALL be computed in the time zone chosen for the import. A default reminder whose firing time lies before the import SHALL be created with `dismissed_at` set to the import time, so no notification is sent for it. A task from an OpenTodo export SHALL keep only the reminders of its file. The reminder SHALL be written as operations of the import, reach every device by sync and converge like any reminder, and undoing the import SHALL remove it.
+
+#### Scenario: Dated task from Todoist
+- **WHEN** "Tasks with a time" is "30 minutes before" and a Todoist task due 2030-03-04 at 10:00 with no reminder is imported in Europe/Berlin
+- **THEN** the task has one relative reminder with `offset_minutes` -30 that fires at 09:30 Berlin time on that day
+
+#### Scenario: Overdue task
+- **WHEN** a task due on a past date is imported while a default for tasks with a date is set
+- **THEN** its default reminder is created dismissed and no notification is sent
+
+#### Scenario: Source reminder kept alone
+- **WHEN** an imported task carries a reminder 5 minutes before its due time
+- **THEN** it has only that reminder
+
+#### Scenario: No default set
+- **WHEN** the person has no default reminder and imports dated tasks
+- **THEN** only the reminders of the file are created
+
+### Requirement: Default reminders for a past import
+`POST /api/v1/import/jobs/{id}/reminders` SHALL give the person's default reminder to each task that one of the caller's finished imports created and that is live, open, not a habit, has a due date and has never had a reminder, live or deleted, computed in the time zone of that import, with a firing time already past created dismissed. It SHALL answer `{tasks}`, the number of tasks that got one, write through the operation log, record the reminders with the import so undoing it removes them, and add none when called again. It SHALL need a signed-in session or token (401 without), answer 404 for an unknown job or another account's job and 409 while the caller runs another import or undo, and be refused on the public demo. Settings → Import → Past imports SHALL offer **Add reminders** on a finished import that created tasks while a default reminder is set, behind a confirmation, and say how many tasks got one. The action needs the server; the reminders reach the person's devices by sync.
+
+#### Scenario: Tasks imported before the fix
+- **WHEN** a Todoist import created dated tasks with no reminder and the person, with a default set, chooses Add reminders on it
+- **THEN** each open dated task of that import gets the default reminder, the ones due in the past dismissed, and the screen says how many
+
+#### Scenario: Reminder removed on purpose
+- **WHEN** the person deleted the reminder of an imported task and then chooses Add reminders on its import
+- **THEN** that task stays without a reminder
+
+#### Scenario: Twice
+- **WHEN** Add reminders runs a second time on the same import
+- **THEN** it adds no reminder and answers `{tasks: 0}`
+
+#### Scenario: Another account's import
+- **WHEN** a signed-in person calls the route with the id of another account's import
+- **THEN** it is refused with 404 `not_found` and nothing is written
+
+#### Scenario: Unauthenticated request
+- **WHEN** a request without a session or token calls `POST /api/v1/import/jobs/{id}/reminders`
+- **THEN** it is refused with 401 and nothing is written

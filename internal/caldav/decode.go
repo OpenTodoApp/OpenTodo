@@ -36,6 +36,7 @@ func Decode(body []byte) (*Inbound, error) {
 	}
 	in := d.in
 	in.Completed = d.status == "COMPLETED" || d.status == "CANCELLED" || (d.status == "" && in.CompletedAt != nil)
+	in.Cancelled = d.status == "CANCELLED"
 	if !in.Completed {
 		in.CompletedAt = nil
 	}
@@ -306,7 +307,7 @@ func (d *decoder) opentodoProp(p Prop) {
 	// is kept in ical_extra and leaves the energy alone.
 	if p.Name == "X-OPENTODO-ENERGY" {
 		in.EnergySent = true
-		if e := strings.ToLower(v); e == "deep" || e == "medium" || e == "low" {
+		if e := strings.ToLower(v); e == "deep" || e == "medium" || e == "low" || e == "minimal" {
 			in.Energy = &e
 		} else {
 			d.keep(p)

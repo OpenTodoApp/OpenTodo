@@ -61,9 +61,9 @@ func wireWebhooks(ctx context.Context, cfg config.Config, o Options, db *sql.DB,
 // wireObserver installs the post-commit observer: webhooks first, then the
 // automation rules (automation-rules D5), then calendar sync's debounced
 // trigger (calendar-two-way D9), then the request emails (desk-forms D8), then
-// the jobs signal: any job may be due earlier now (a new reminder, a trashed
+// iPhone refresh wakes (ios-push-relay D8), then the jobs signal: any job may be due earlier now (a new reminder, a trashed
 // item).
-func wireObserver(syncSvc *opsync.Service, hooks *webhook.Service, engine *rules.Engine, sig *jobs.Signal, cal *calsync.Worker, requests *atomic.Pointer[opsync.Observer]) {
+func wireObserver(syncSvc *opsync.Service, hooks *webhook.Service, engine *rules.Engine, sig *jobs.Signal, cal *calsync.Worker, requests *atomic.Pointer[opsync.Observer], apple opsync.Observer) {
 	syncSvc.SetObserver(func(ctx context.Context, changes []opsync.Change) {
 		hooks.Observe(ctx, changes)
 		if engine != nil {
@@ -75,6 +75,7 @@ func wireObserver(syncSvc *opsync.Service, hooks *webhook.Service, engine *rules
 		if o := requests.Load(); o != nil {
 			(*o)(ctx, changes)
 		}
+		apple(ctx, changes)
 		sig.Changed()
 	})
 }
@@ -154,7 +155,7 @@ func openChannels(ctx context.Context, cfg config.Config, o Options, db *sql.DB,
 		Encrypted: keys.Enabled, BaseOrigin: origin})
 	syncSvc.AddSink(svc)
 	if pushSvc != nil {
-		pushSvc.SetReminderHook(func(ctx context.Context, r push.DueReminder) {
+		pushSvc.AddReminderHook(func(ctx context.Context, r push.DueReminder) {
 			svc.Reminder(ctx, channels.Reminder{UserID: r.UserID, ID: r.ID, TaskID: r.TaskID, FireAt: r.FireAt, Title: r.Title})
 		})
 	}

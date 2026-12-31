@@ -10,8 +10,8 @@ import { bumpLocalEpoch, db, entityTables, getMeta, localEpoch, setMeta, tableOf
 import { ensureFeedBaselines } from './feed'
 import { CLOCK_OFFSET_META, hlcObserveServerTime, hlcOffset } from './hlc'
 import { restampSkewed, splitClockSkew } from './clockSkew'
-import { applyOps, getDeviceId, onLocalMutation, readField } from './ops'
-import { followSharedDueChanges } from './reminders'
+import { applyOps, getDeviceId, onLocalMutation, readField, reconcileHeldNotes, type HeldNotes } from './ops'
+import { fillInheritedReminders, followDeviceZone, followSharedDueChanges } from './reminders'
 import { refreshNotifications } from './notifications'
 import { dropUnconfirmed, forgetRejected, storeMemberships, type RejectedNotice } from './sharing'
 import { storeWorkspacesFromSync } from './workspaces'
@@ -24,7 +24,7 @@ import { refreshEvents } from './calendarFeeds'
 import { ENTITIES, type Clock, type Op, type RowEncryption, type SyncResponse, type SyncState } from './types'
 import { isEnabled, loadEncryptionState, refreshFromServer, syncBlocked } from './e2ee'
 import { HELD_RETRY_MS, heldCount, holdOps, limitMessage, UNKNOWN_FIELD_REASON, requeueHeld, splitRejected } from './limits'
-import { catchUpEncryption, decryptIncoming, holdSealedIncoming, LockedError, markSent, normalizeOnSight, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
+import { catchUpEncryption, decryptIncoming, holdSealedIncoming, LockedError, markSent, normalizeOnSight, openNewContent, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
 import { t } from './i18n'
 import { uuid } from './ids'
 import { onTestTeardown } from './testTeardown'
@@ -49,6 +49,37 @@ const EVENTS_PATH = '/api/v1/sync/events'
 /** Meta key: this device is making its first copy of the account (notes-compaction-at-scale D3). */
 export const FIRST_COPY_META = 'firstCopy'
 
+/**
+ * The kinds this device was sent and did not know, each with the cursor to pull again
+ * from once it does (OpenSpec change new-kinds-after-update): `{ person: 1200 }`.
+ */
+export const UNKNOWN_KINDS_META = 'unknownKinds'
+type UnknownKinds = Record<string, number>
+
+/**
+ * After an update that taught this device new kinds, moves the cursor back to before the
+ * first operation it skipped. A device from before this record was kept cannot say what
+ * it skipped, so it pulls everything once; operations it has change nothing.
+ */
+async function rewindForNewKinds(): Promise<void> {
+  await db.transaction('rw', db.meta, async () => {
+    const skipped = await getMeta<UnknownKinds | null>(UNKNOWN_KINDS_META, null)
+    const known = Object.keys(skipped ?? {}).filter((k) => (ENTITIES as readonly string[]).includes(k))
+    if (skipped && known.length === 0) return
+    const from = skipped ? Math.min(...known.map((k) => skipped[k]!)) : 0
+    if (from < await getMeta<number>('cursor', 0)) await setMeta('cursor', from)
+    await setMeta(UNKNOWN_KINDS_META, Object.fromEntries(Object.entries(skipped ?? {}).filter(([k]) => !known.includes(k))))
+  })
+}
+
+/** Records the kinds of a page this device skips, before the cursor moves past them. */
+async function noteUnknownKinds(ops: readonly Op[], before: number): Promise<void> {
+  const kinds = new Set(ops.map((o) => o.entity as string).filter((k) => !(ENTITIES as readonly string[]).includes(k)))
+  if (kinds.size === 0) return
+  const skipped = await getMeta<UnknownKinds>(UNKNOWN_KINDS_META, {})
+  await setMeta(UNKNOWN_KINDS_META, { ...Object.fromEntries([...kinds].map((k) => [k, before])), ...skipped })
+}
+
 interface Snapshot {
   state: SyncState
   pending: number
@@ -69,6 +100,7 @@ let activeExchangeProgress: { at: number } | null = null
 let debounce: ReturnType<typeof setTimeout> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let started = false
+let awaitingAccount = false
 /** True until notifications were fetched once in this session (task-assignment). */
 let needNotifications = true
 /** When ops held back by a server limit were last offered again (multi-tenant-host). */
@@ -188,7 +220,18 @@ export function pushPendingNotes(): void {
   if (noteQuiet || noteMaxWait) fireNotePush()
 }
 
+/**
+ * The app can show a local copy before it knows which account the server will
+ * use. Hold manual pulls as well as scheduled requests. Once allowed, startSync
+ * already exchanges the entire outbox. A standalone client can still sync once.
+ */
+export function holdSyncForAccount(): () => void {
+  awaitingAccount = true
+  return () => { awaitingAccount = false }
+}
+
 export function requestSync(delay = 250): void {
+  if (awaitingAccount) return
   // Another tab runs the sync loop: ask it (one tab syncs).
   if (started && !leader && channel) {
     post({ type: 'sync' })
@@ -199,6 +242,7 @@ export function requestSync(delay = 250): void {
 }
 
 export function syncNow(): Promise<void> {
+  if (awaitingAccount) return Promise.resolve()
   if (started && !leader && channel) return syncViaLeader()
   if (running) {
     again = true
@@ -219,6 +263,7 @@ export function syncNow(): Promise<void> {
   return current
 }
 
+/** What the browser says; it can be wrong, so it never decides whether to try. */
 function isOffline(): boolean {
   return !platform.network.online()
 }
@@ -306,10 +351,6 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     const pending = (await db.outbox.count()) + (await heldCount())
     alive()
     publish({ pending })
-    if (isOffline()) {
-      publish({ state: 'offline' })
-      return
-    }
     // End-to-end encryption (OpenSpec e2ee, design D5): a device without the key
     // of an encrypted account neither pulls nor pushes.
     // The same while the server has lost the key record (encryption-state-integrity).
@@ -319,7 +360,10 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       publish({ state: 'locked', error: null })
       return
     }
-    publish({ state: 'syncing', error: null })
+    // `navigator.onLine` is only a hint: an Android WebView can keep saying false after
+    // the network is back, and no `online` event follows. So the exchange always asks
+    // the server; the hint only keeps "Offline" on screen until an answer arrives.
+    publish({ state: isOffline() ? 'offline' : 'syncing', error: null })
     const device = await getDeviceId()
     alive()
     // Ops a server limit held back (multi-tenant-host D5) are offered again
@@ -335,10 +379,15 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     let received = needNotifications
     let skewRounds = 0
     let seriesOps: Op[] = []
+    // The notes of a long pull, reconciled after its last page (#3762).
+    const heldNotes: HeldNotes = new Map()
     // The requests still to send from one read of the outbox (sync-batch-groups):
     // each carries whole entities, since the server places an entity by the
     // request that first carries it. Ops queued meanwhile go in the next plan.
     let planned: number[][] = []
+    await rewindForNewKinds()
+    await openNewContent()
+    alive()
     for (;;) {
       const cursor = await getMeta<number>('cursor', 0)
       if (planned.length === 0) planned = planBatches(await db.outbox.orderBy('local').toArray()).map((b) => b.map((o) => o.local as number))
@@ -421,8 +470,14 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       alive()
       if (res.memberships) await storeMemberships(res.memberships)
       alive()
-      await applyOps(incoming.ops, { wire: incoming.wire })
+      // A page of a long pull holds its notes; the last page reconciles them all.
+      const longPull = res.hasMore || heldNotes.size > 0
+      await applyOps(incoming.ops, { wire: incoming.wire, ...(longPull ? { holdNotes: heldNotes } : {}) })
       alive()
+      if (!res.hasMore && heldNotes.size > 0) {
+        await reconcileHeldNotes(heldNotes)
+        alive()
+      }
       if (res.ops.length > 0) {
         received = true
         perfMarkAfterPaint(REMOTE_APPLIED)
@@ -439,6 +494,12 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       alive()
       // Reminders are personal: another member moving a shared task does not move ours.
       await followSharedDueChanges(res.ops)
+      alive()
+      // Offset reminders with nothing to count from yet may now count from a task above (subtask-reminders-follow-parent D4).
+      if (!res.hasMore) await fillInheritedReminders()
+      alive()
+      // A travelling device: floating reminders follow its new zone (reminders-follow-zone).
+      if (!res.hasMore) await followDeviceZone()
       alive()
       // Series standing on an exception move on; empty records on an encrypted
       // account get their series' content (series-exceptions M5, D12).
@@ -492,6 +553,8 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
         continue
       }
       alive()
+      // A joined project's history (backfill) lies anywhere before the cursor.
+      await noteUnknownKinds(res.ops, res.backfillSeq ? 0 : cursor)
       await setMeta('cursor', res.cursor)
       if (firstCopy && !res.hasMore) await setMeta(FIRST_COPY_META, false)
       // Confirms a page of a joined project's history once it was applied (sync-convergence).
@@ -579,7 +642,7 @@ function reportFailure(err: unknown): void {
     publish({ state: 'locked', error: null })
     return
   }
-  if (isTransientNetworkError(err) || isOffline()) {
+  if (isTransientNetworkError(err)) {
     // No answer (the network failed, or the request timed out): offline, and
     // the exchange is tried again with backoff. Any other TypeError is a bug
     // and shows as an error, not as "offline" (client-sync-robustness).
@@ -746,11 +809,9 @@ function connectLive(): void {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
   }
-  // Pointless while offline; the `online` handler calls us again.
-  if (isOffline()) return
   void getDeviceId().then(
     (device) => {
-      if (!started || !leader || source || isOffline() || quiet()) return
+      if (!started || !leader || source || quiet()) return
       const es = new EventSource(`${EVENTS_PATH}?device=${encodeURIComponent(device)}`)
       source = es
       openTimer = setTimeout(() => failLive(es), OPEN_TIMEOUT_MS)
@@ -920,6 +981,7 @@ export function stopSync(): void {
  * status, refusal notice and held-ops retry, as after a fresh import.
  */
 resettable('sync', () => {
+  awaitingAccount = false
   if (started) stopSync()
   lastHeldRetry = 0
   heldReason = null

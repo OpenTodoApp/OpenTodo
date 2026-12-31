@@ -55,6 +55,16 @@ describe('UsersView row menus', () => {
     await m.unmount()
   })
 
+  it('the menu uses the same lowercase shortcuts as the focused user row', async () => {
+    const onDeactivate = vi.fn()
+    const m = await menuOf({ onDeactivate }, member.email)
+    await key(document.activeElement!, 'd')
+    expect(onDeactivate).toHaveBeenCalledOnce()
+    expect(onDeactivate).toHaveBeenCalledWith(expect.objectContaining({ email: member.email }))
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    await m.unmount()
+  })
+
   it('disables every action offline', async () => {
     const m = await menuOf({ offline: true }, member.email)
     expect(m.items.length).toBeGreaterThan(0)

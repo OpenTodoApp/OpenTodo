@@ -167,7 +167,10 @@ type projectOut struct {
 	Aisles   bool `json:"aisles"`
 	// NoNextAction marks a project that needs no next action (loop-next-structure):
 	// never stalled or without a next action.
-	NoNextAction bool    `json:"no_next_action"`
+	NoNextAction bool `json:"no_next_action"`
+	// OutOfAnytime marks a project whose tasks, sub-projects' too, Anytime leaves
+	// out (keep-project-out-of-anytime).
+	OutOfAnytime bool    `json:"out_of_anytime"`
 	ParentID     *string `json:"parent_id,omitempty"`
 	Shared       bool    `json:"shared"`
 	Role         string  `json:"role,omitempty"`
@@ -207,7 +210,7 @@ func (snap *snapshot) openCounts() map[string]int {
 func (snap *snapshot) renderProject(p opsync.Entity, counts map[string]int) projectOut {
 	id := str(p, "id")
 	out := projectOut{ID: id, Untrusted: projectText{Name: str(p, "name"), Description: str(p, "description")}, Color: str(p, "color"),
-		Archived: p.Bool("archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: p.Bool("reusable"), Aisles: p.Bool("reusable") && p.Bool("aisles"), NoNextAction: p.Bool("no_next_action"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
+		Archived: p.Bool("archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: p.Bool("reusable"), Aisles: p.Bool("reusable") && p.Bool("aisles"), NoNextAction: p.Bool("no_next_action"), OutOfAnytime: p.Bool("out_of_anytime"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
 		Encrypted: e2ee.IsCiphertext(rawStr(p, "name")) || e2ee.IsCiphertext(rawStr(p, "description"))}
 	if acc, ok := snap.shared[id]; ok {
 		out.Shared, out.Role = true, acc.Role
@@ -482,6 +485,11 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 	}
 	items := []keyed[taskOut]{}
 	inInbox := snap.inboxRule()
+	// Projects kept out of Anytime, unless the call names one (keep-project-out-of-anytime D3).
+	outOfAnytime := func(string) bool { return false }
+	if q.view == "anytime" && q.projectID == "" {
+		outOfAnytime = snap.outOfAnytime()
+	}
 	var flows flow.States
 	if q.available != nil {
 		flows = snap.flowStates(today)
@@ -521,7 +529,7 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 				continue
 			}
 		case "anytime":
-			if !inbox.Anytime(plannedOf(t)) || snap.heldBack(t, today) {
+			if !inbox.Anytime(plannedOf(t)) || outOfAnytime(pid) || snap.heldBack(t) {
 				continue
 			}
 		}
@@ -744,10 +752,10 @@ func (r *Registry) getTask(ctx context.Context, c Caller, a args) (map[string]an
 // ---- today_summary ----
 
 // assignedToSomeoneElse is the personal views' rule (personal-views-assignee),
-// the same as the web app's: a task with an assignee other than the user.
+// the same as the web app's: a task assigned only to people other than the
+// user (multiple-assignees: a co-assignee counts as assigned).
 func assignedToSomeoneElse(t opsync.Entity, userID string) bool {
-	aid := str(t, "assignee_id")
-	return aid != "" && aid != userID
+	return opsync.AssignedToOthersOnly(t, userID)
 }
 
 type projectCount struct {
@@ -789,6 +797,10 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			continue
 		}
 		date, _ := localDue(d, loc)
+		// An avoidance habit's due date is its first-day anchor, never a task to do or late.
+		if habits.IsAvoid(t) {
+			continue
+		}
 		// A habit is never late (#2948, #3482): a day not kept is missed, and the
 		// habit is today's. A target habit is today's while its period's target is open.
 		if date < today && isTargetHabit(t) {
@@ -878,11 +890,10 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 	return out, nil
 }
 
-// plannedOf is the part of a task the Someday and Anytime rules read.
-// heldBack reports a task whose parent, or an open task above it, is not
-// available now (anytime-follows-parent): such a subtask is not in Anytime.
-func (snap *snapshot) heldBack(t opsync.Entity, today string) bool {
-	return inbox.HeldBack(str(t, "parent_id"), today, func(id string) (inbox.Above, bool) {
+// heldBack reports a task whose parent, or an open task above it, is planned
+// or blocked (anytime-follows-dated-parent): such a subtask is not in Anytime.
+func (snap *snapshot) heldBack(t opsync.Entity) bool {
+	return inbox.HeldBack(str(t, "parent_id"), func(id string) (inbox.Above, bool) {
 		a := snap.task(id)
 		if a == nil {
 			return inbox.Above{}, false
@@ -891,6 +902,16 @@ func (snap *snapshot) heldBack(t opsync.Entity, today string) bool {
 	})
 }
 
+// outOfAnytime reports the projects Anytime leaves out (keep-project-out-of-anytime).
+func (snap *snapshot) outOfAnytime() func(projectID string) bool {
+	projects := make(map[string]inbox.Project, len(snap.projList))
+	for _, p := range snap.projList {
+		projects[p.String("id")] = inbox.Project{ParentID: p.String("parent_id"), Out: p.Bool("out_of_anytime")}
+	}
+	return func(id string) bool { return inbox.OutOfAnytime(id, projects) }
+}
+
+// plannedOf is the part of a task the Someday and Anytime rules read.
 func plannedOf(t opsync.Entity) inbox.Planned {
 	return inbox.Planned{Start: t.String("start"), HasDue: taskDue(t) != nil, HasDeadline: t.String("deadline") != "", Sector: t.String("sector"),
 		Completed: !isOpen(t), Deleted: deleted(t)}

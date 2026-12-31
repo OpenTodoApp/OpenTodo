@@ -195,6 +195,14 @@ describe('issues panel', () => {
     const bar = editor.querySelector('[data-issue-actions]')!
     expect(bar.className).toContain('sticky')
     expect(buttons(bar).map((b) => b.textContent)).toEqual(['Cancel', 'Test', 'Connect'])
+    // GitHub, GitLab, Gitea and Redmine offer every issue of the listed places (#3613, #3969); Jira does not, and falls back.
+    const which = () => editor.querySelector<HTMLSelectElement>('select[aria-label="Which issues"]')!
+    await choose(which(), 'all')
+    expect(editor.querySelector('input[aria-label="Repositories or projects"]')).not.toBeNull()
+    await choose(service, 'jira')
+    expect([...which().options].map((o) => o.value)).toEqual(['assigned', 'repositories'])
+    expect(which().value).toBe('repositories')
+    await choose(service, 'github')
     // GitLab makes the host editable.
     await choose(service, 'gitlab')
     expect(editor.querySelector<HTMLInputElement>('input[aria-label="Host"]')!.readOnly).toBe(false)
@@ -205,6 +213,12 @@ describe('issues panel', () => {
     await choose(service, 'redmine')
     expect(editor.querySelector<HTMLInputElement>('input[aria-label="Host"]')!.value).toBe('')
     expect(editor.querySelector('input[aria-label="Only with these labels"]')).toBeNull()
+    // Redmine offers every issue of the listed projects too (#3969), in its own words.
+    expect([...which().options].map((o) => [o.value, o.textContent])).toEqual([['assigned', 'Assigned to you'], ['repositories', 'Assigned to you in these projects'], ['all', 'All issues in these projects']])
+    await choose(which(), 'all')
+    expect(editor.querySelector('input[aria-label="Projects"]')).not.toBeNull()
+    await choose(service, 'openproject')
+    expect(which().value).toBe('repositories')
     await r.unmount()
   })
 
@@ -215,6 +229,10 @@ describe('issues panel', () => {
     expect(stateLine({ ...healthy, state: 'stopped', stopped_reason: 'token_missing' }, NOW)).toBe('No token is stored, for example after a restore. Enter it again.')
     expect(stateLine({ ...healthy, state: 'pending', last_success_at: null }, NOW)).toBe('Waiting for the first poll')
     expect(filterText({ ...healthy, filter: { scope: 'assigned', repositories: [], labels: [] } })).toBe('Assigned to you')
+    // Every issue of the listed repositories (#3613).
+    expect(filterText({ ...healthy, filter: { scope: 'all', repositories: ['acme/web', 'acme/api'], labels: [] } })).toBe('All issues · 2 repositories')
+    expect(draftBody({ ...draftOf(healthy), scope: 'all', repositories: 'acme/web' }).filter).toMatchObject({ scope: 'all', repositories: ['acme/web'] })
+    expect(filterText({ ...healthy, provider: 'redmine', filter: { scope: 'all', repositories: ['website', 'api'], labels: [] } })).toBe('All issues · website, api')
     const edit = draftBody(draftOf(healthy))
     expect('token' in edit).toBe(false)
     expect(edit.filter).toEqual(healthy.filter)

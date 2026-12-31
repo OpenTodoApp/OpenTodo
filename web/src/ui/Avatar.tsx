@@ -22,25 +22,28 @@ export function avatarHue(accountId: string): HueName {
   return HUE_NAMES[h % HUE_NAMES.length]
 }
 
-const SIZES = { xs: 'h-4 w-4 text-[9px]', sm: 'h-6 w-6 text-hint', md: 'h-8 w-8 text-meta', lg: 'h-10 w-10 text-meta' } as const // style-lint-allow: initials inside a 20 px circle
+const SIZES = { xs: 'h-4 w-4 text-[9px]', sm: 'h-6 w-6 text-hint', md: 'h-8 w-8 text-meta', lg: 'h-10 w-10 text-meta', xl: 'h-14 w-14 text-h2', hero: 'h-20 w-20 text-display', fill: 'h-full w-full' } as const // style-lint-allow: initials inside a 20 px circle
 
 export interface AvatarProps {
   id: string
   name: string
+  /** `fill` takes the size and the text of what is around it. */
   size?: keyof typeof SIZES
   /** Decorative next to a visible name (default); otherwise the name is announced. */
   decorative?: boolean
   /** The profile picture's address; the initials stay underneath as the fallback. */
   src?: string
   className?: string
+  /** Another colour than the one the id gives. */
+  hue?: HueName
 }
 
-export function Avatar({ id, name, size = 'sm', decorative = true, src, className }: AvatarProps) {
+export function Avatar({ id, name, size = 'sm', decorative = true, src, className, hue }: AvatarProps) {
   const [failed, setFailed] = useState<string | null>(null)
   const picture = src && failed !== src ? src : undefined
   return (
     <span
-      data-hue={avatarHue(id)}
+      data-hue={hue ?? avatarHue(id)}
       data-avatar-picture={picture ? true : undefined}
       className={`relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-hue-soft font-semibold text-hue before:content-[attr(data-initials)] ${SIZES[size]}${className ? ` ${className}` : ''}`}
       {...(decorative ? { 'aria-hidden': true, 'data-initials': initials(name) } : { role: 'img', 'aria-label': name })}

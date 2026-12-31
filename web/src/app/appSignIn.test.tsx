@@ -7,6 +7,7 @@ import { click, mockFetch, render, waitFor } from '../ui/test-utils'
 import { AppSignIn } from './AppSignIn'
 import { AppSessions } from './AppSessions'
 import { OAuthConsent } from './OAuthConsent'
+import { setConsentQuery } from './OAuthConsentHost'
 import { useOauthAuthorizeReturn } from './oauthReturn'
 
 afterEach(() => { vi.unstubAllGlobals() })
@@ -62,21 +63,65 @@ describe('AppSignIn', () => {
 })
 
 describe('the sign-in return', () => {
-  function Return() { useOauthAuthorizeReturn(true); return null }
+  afterEach(() => { sessionStorage.clear(); setConsentQuery(null); vi.restoreAllMocks() })
+
+  /** Opens the app at `address`, signed in or not, and returns where it sent the browser. */
+  async function open(address: string, ready = true): Promise<unknown[]> {
+    window.history.replaceState(null, '', address)
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, origin: window.location.origin, href: window.location.href, search: window.location.search, assign })
+    function Return() { useOauthAuthorizeReturn(ready); return null }
+    const { unmount } = await render(<Return />)
+    await unmount()
+    vi.unstubAllGlobals()
+    return assign.mock.calls.map(([to]) => to)
+  }
+  const appSignIn = `${window.location.origin}/app/sign-in?${query}`
+  const authorize = `${window.location.origin}/oauth/authorize?client_id=c1&state=s1`
+  const asked = (next: string) => `/?oauth=${encodeURIComponent(next)}`
 
   it('returns a signed-in browser to this server’s /app/sign-in, and nowhere else', async () => {
-    for (const [next, followed] of [[`${window.location.origin}/app/sign-in?${query}`, true], ['https://evil.example/app/sign-in', false]] as const) {
-      window.history.replaceState(null, '', `/?oauth=${encodeURIComponent(next)}`)
-      const assign = vi.fn()
-      vi.stubGlobal('location', { ...window.location, origin: window.location.origin, href: window.location.href, search: window.location.search, assign })
-      const replace = vi.spyOn(window.history, 'replaceState')
-      const { unmount } = await render(<Return />)
-      await waitFor(() => replace.mock.calls.length > 0, 'the parameter removed')
-      expect(assign.mock.calls.length).toBe(followed ? 1 : 0)
-      await unmount()
-      replace.mockRestore()
-      vi.unstubAllGlobals()
+    expect(await open(asked(appSignIn))).toEqual([appSignIn])
+    expect(window.location.search).toBe('')
+    expect(await open(asked('https://evil.example/app/sign-in'))).toEqual([])
+    expect(window.location.search).toBe('')
+  })
+
+  it('returns after a sign-in that left the page for a provider, once', async () => {
+    for (const next of [appSignIn, authorize]) {
+      expect(await open(asked(next), false)).toEqual([])
+      expect(await open('/')).toEqual([next])
+      expect(await open('/')).toEqual([])
     }
+  })
+
+  it('keeps the address for ten minutes, no longer', async () => {
+    const now = vi.spyOn(Date, 'now')
+    for (const [after, followed] of [[10 * 60_000, [appSignIn]], [10 * 60_000 + 1, []]] as const) {
+      now.mockReturnValue(1_000_000)
+      await open(asked(appSignIn), false)
+      now.mockReturnValue(1_000_000 + after)
+      expect(await open('/')).toEqual(followed)
+    }
+  })
+
+  it('keeps and follows only the two addresses of this server', async () => {
+    await open(asked('https://evil.example/app/sign-in'), false)
+    await open(asked(`${window.location.origin}/api/v1/export`), false)
+    expect(sessionStorage.length).toBe(0)
+    // What the tab holds is checked again when it is read.
+    for (const [address, followed] of [[appSignIn, [appSignIn]], ['https://evil.example/app/sign-in', []]] as const) {
+      sessionStorage.setItem('opentodo.oauthReturn', JSON.stringify({ address, at: Date.now() }))
+      expect(await open('/')).toEqual(followed)
+    }
+  })
+
+  it('leaves a confirmation that is already waiting alone', async () => {
+    await open(asked(appSignIn), false)
+    setConsentQuery(`client_id=opentodo-app&${query}`)
+    expect(await open('/')).toEqual([])
+    setConsentQuery(null)
+    expect(await open('/')).toEqual([])
   })
 })
 

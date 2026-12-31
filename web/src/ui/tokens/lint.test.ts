@@ -367,4 +367,13 @@ describe('token lint', () => {
     expect(toneProblems('x.tsx', '<button className="disabled:opacity-50 opacity-0 group-hover:opacity-100 bg-faint/30 border-accent/40" />')).toEqual([])
     expect(toneProblems('x.tsx', "const ghost = 'opacity-40' // tone-lint-allow: a dragged ghost")).toEqual([])
   })
+
+  // `sm:surface-overlay` made no CSS while surface-overlay was a plain class, and every dialog lost its frame.
+  it('a class of index.css used behind a variant is declared with @utility', () => {
+    const plain = new Set([...css.matchAll(/^\s*\.([a-z][\w-]*)\s*[,{]/gm)].map((m) => m[1]!))
+    for (const m of css.matchAll(/@utility ([\w-]+)/g)) plain.delete(m[1]!)
+    const found = Object.entries(code).flatMap(([path, src]) =>
+      [...src.matchAll(/(?<=[\s"'`])(?:(?:sm|md|lg|xl|max-\w+|dark|hover|focus|group-hover|pointer-coarse):)+([a-z][\w-]*)/g)].filter((m) => plain.has(m[1]!)).map((m) => `${path}: ${m[0]}`))
+    expect(found).toEqual([])
+  })
 })

@@ -174,7 +174,7 @@ function planningPatch(p: string, it: Args, patch: Record<string, unknown>): voi
   }
   if ('energy' in it) {
     const v = it.energy
-    if (v !== null && v !== '' && !['deep', 'medium', 'low'].includes(v as string)) throw new ArgError(`${p}energy: must be deep, medium, low or null`)
+    if (v !== null && v !== '' && !['deep', 'medium', 'low', 'minimal'].includes(v as string)) throw new ArgError(`${p}energy: must be deep, medium, low, minimal or null`)
     patch.energy = v ?? ''
   }
 }

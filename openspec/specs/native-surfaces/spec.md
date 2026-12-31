@@ -127,7 +127,7 @@ The native Today SHALL keep its last content on the device under the same rules 
 - **THEN** the row leaves at once, and the task is completed once, when the web app is ready
 
 ### Requirement: Native lists on Android
-With Native screens on, Inbox, Upcoming, a project in its List layout and a label in the Android app SHALL be native surfaces that show what the phone lists show, in the same order and with the same words: the groups and sections with their headings and counts, the rows with their details, the empty state, Upcoming's week of days under its title (drawn as the phone draws it: fixed circles that stay pinned under the header), each Upcoming day's events, a project's colour, sections, folds and completed tasks, and a label's colour. Rows SHALL behave as in the native Today: complete with a tap on the circle or a swipe right, schedule with a swipe left, the row's actions on a hold (Move to project among them), the task's page on a tap, and Undo; reordering these lists stays in the web list. Folding a section SHALL be stored where the web list stores it. Every change SHALL be an intent the web app applies through its own operations, offline included. Lists in other layouts and the other lists stay web pages inside the native frame.
+With Native screens on, Inbox, Upcoming, a project in its List layout and a label in the Android app SHALL be native surfaces that show what the phone lists show, in the same order and with the same words: the groups and sections with their headings and counts, the rows with their details, the empty state, Upcoming's week of days under its title (drawn as the phone draws it: fixed circles that stay pinned under the header), each Upcoming day's events, a project's colour, sections, folds and completed tasks, and a label's colour. Rows SHALL behave as in the native Today: complete with a tap on the circle or a swipe right, schedule with a swipe left, the row's actions on a hold (Move to project among them), reorder by a hold and a move as "Native lists reorder by a drag" says, the task's page on a tap, and Undo. Folding a section SHALL be stored where the web list stores it. Every change SHALL be an intent the web app applies through its own operations, offline included. Lists in other layouts and the other lists stay web pages inside the native frame.
 
 #### Scenario: Complete in the Inbox
 - **WHEN** the person swipes a task to the right in the native Inbox
@@ -270,3 +270,197 @@ The Apple Watch SHALL offer two complications. **Today**: in a round slot one nu
 #### Scenario: Locked
 - **WHEN** the phone's encrypted account is locked
 - **THEN** the complication shows today's count and no title
+
+### Requirement: The bar on the side on iPhone Duo
+With Native screens on, the iOS app SHALL draw its tab bar (as an upright strip, Add at its foot) and its tablet rail on the edge iOS keeps for an app's bars when iOS names one, with a task's panel beside the rail. The tab bar on the side SHALL stand in the system's own column on that edge, under the status bar. On an iPhone's inner display held upright the rail SHALL lie along the bottom. Elsewhere the bar stays at the bottom and the rail on the left. Presentation only, offline; folding or rotating keeps the route and scroll.
+
+#### Scenario: Closed
+- **WHEN** Native screens are on and the person opens OpenTodo on an iPhone Duo's outer display
+- **THEN** the four tabs and Add stand in a strip on the right edge and the list fills the rest
+
+#### Scenario: Closed, the bar under the status bar
+- **WHEN** Native screens are on and the person opens Projects on an iPhone Duo's outer display, where the time and battery stand in a column on the right edge
+- **THEN** the tabs and Add stand in that same column, under the time and battery, and the page reaches that column, without a second strip beside it
+
+#### Scenario: Open and held sideways
+- **WHEN** the person unfolds the iPhone Duo and holds it sideways
+- **THEN** the rail is on the right edge, and a task opened from Today floats beside it
+
+#### Scenario: Open and held upright
+- **WHEN** the person holds the unfolded iPhone Duo upright
+- **THEN** the rail lies along the bottom of the display
+
+#### Scenario: Other devices
+- **WHEN** the person uses an iPad or another iPhone
+- **THEN** the bar and the rail are where they were
+
+### Requirement: The native frame on iPhone
+With Native screens on, the iPhone app on iOS 17 or later SHALL draw the phone's tab bar, its add button and the navigation between screens natively, around the web pages. The tab bar SHALL behave as `app-shell` "Phone navigation" specifies and as the Android frame draws it: the destinations in the person's order with Search last, the counts on Inbox and Today, the holds, minimising while scrolling, and none of that movement under Reduce Motion. Opening a deeper page SHALL push a screen with the iOS slide. On a pushed page, the left-edge swipe SHALL follow the finger and return to the previous screen when released far enough. At a tab's root it SHALL open the menu drawer. Every web page SHALL keep its content, its header, its sheets and its dialogs. On iPad and on iOS 16 the app SHALL show the web screens as without the frame. The frame writes no data and works fully offline.
+
+#### Scenario: Back by swiping
+- **WHEN** the person opens a task from Today and swipes from the left edge past half the screen
+- **THEN** the task page follows the finger over Today's previous screen, and on release Today shows with the task page gone
+
+#### Scenario: Drawer at a root
+- **WHEN** the person swipes right from the left edge on Today
+- **THEN** the menu drawer opens, as it does without the frame
+
+#### Scenario: Switch tabs
+- **WHEN** Native screens is on and the person taps Upcoming in the tab bar on Today
+- **THEN** Upcoming shows without a web transition, and the tab bar does not redraw or move
+
+#### Scenario: An iPad
+- **WHEN** the app runs on an iPad with Native screens on
+- **THEN** the app shows the web screens as without the frame
+
+### Requirement: Native lists on iPhone
+With Native screens on, Inbox, Upcoming, a project in its List layout and a label in the iPhone app on iOS 17 or later SHALL be native surfaces inside the native frame that show and do what the native lists on Android show and do: the groups and sections with their headings and counts, the rows with their details, the empty state, Upcoming's week and each day's events, a project's colour, dot, header line, sections, folds and completed tasks, a label's colour, the Inbox's Process, a parent's fold for its subtasks, and Display options and a project's layouts in the menu. Rows SHALL behave as in the native Today on iPhone, with Move to project in the hold menu. Every change SHALL be an intent the web app applies through its own operations. Moving between native lists SHALL draw a list shown before in this run at once, and a cold start SHALL draw the last native list left, under the rules of "Today opens at once". Lists in other layouts and the other lists stay web pages inside the native frame.
+
+#### Scenario: Upcoming's week on iPhone
+- **WHEN** Upcoming lists five tasks tomorrow and one on the third day, and the person taps the third day's pill on iPhone
+- **THEN** tomorrow's pill shows three dots, the third day's one, the other days none, and the list scrolls to the third day
+
+#### Scenario: Back to the Inbox on iPhone
+- **WHEN** the person goes from the native Inbox to Today and back to the Inbox on iPhone
+- **THEN** the Inbox's rows show in the first frame, then the live list
+
+#### Scenario: A board on iPhone
+- **WHEN** the person chooses Board from a native project's menu on iPhone
+- **THEN** the project's web board shows inside the native frame
+
+### Requirement: Native quick add on iPhone
+With Native screens on, the frame's add button, the Inbox hold and a section's "+" in a native list SHALL open a native quick-add sheet on iPhone with iOS 17 or later, which shows and does what the native sheet on Android does: it rises with the keyboard, tints the recognised words in their chips' colours, shows the chips, misses, dashed dates and dashed Project and Label chips as the person types, offers the date, priority, project and label tools, adds the task through the web app with Undo, and stays open and empty for the next task. The words, chips and tokens SHALL come from the web app. A locked account, a web app without the view and the add button in Notes SHALL open the web sheet, and "More options" SHALL open it with the line as typed.
+
+#### Scenario: Add from a native list on iPhone
+- **WHEN** the person taps the add button over the native Inbox on iPhone and types "Call Sam tomorrow p1"
+- **THEN** the sheet is up with the keyboard, "tomorrow" and "p1" are tinted with their chips shown, send adds the task, the toast offers Undo, and the field is empty and focused
+
+#### Scenario: A section's "+" on iPhone
+- **WHEN** the person taps the "+" of a project's "Errands" section on iPhone and sends "Buy stamps"
+- **THEN** the task is added to the project in the "Errands" section
+
+#### Scenario: A locked account on iPhone
+- **WHEN** the account is locked and the person taps the add button on iPhone
+- **THEN** the web sheet opens and shows the lock
+
+### Requirement: Native Today on iPhone
+With Native screens on, Today in the iPhone app on iOS 17 or later SHALL be a native surface inside the native frame that shows and does what the native Today on Android shows and does: the tiles, the cards, the Earlier group with its Reschedule action, the day's groups, today's events, Done today when it is shown, and the empty state, in the same order and with the same words; complete with the circle or a swipe to the right, schedule with a swipe to the left, the row's actions on a hold, reorder by a hold and a move where Today allows it, and the task's page on a tap. Every action SHALL be reachable with VoiceOver without a gesture. Every change SHALL be an intent the web app applies through its own operations with Undo. Sheets, Select and Display options SHALL show the web Today under them, as on Android. On iPad and on iOS 16 Today SHALL stay the web Today.
+
+#### Scenario: Complete by swipe on iPhone
+- **WHEN** the person swipes "Water the plants" to the right in the native Today on iPhone
+- **THEN** the row leaves with the success haptic, a message offers Undo, and the laptop shows the task completed after the next sync
+
+#### Scenario: VoiceOver
+- **WHEN** a VoiceOver user focuses a row and chooses the Schedule action from the rotor
+- **THEN** the date sheet opens for that task, as a swipe to the left does
+
+#### Scenario: Cold start on iPhone
+- **WHEN** the person opens the app with Native screens on, and the last screen was Today
+- **THEN** the last Today shows at once with the tab bar, and the live Today replaces it as soon as the web app has computed it
+
+### Requirement: Native lists keep the web lists' menus
+With Native screens on, in the Android and iPhone apps, every native list's header menu SHALL end with More options, which opens over the native screen the menu the same list shows with Native screens off: a project's, a label's or the Inbox's own menu, or Today's or Upcoming's, with every item it holds. Today's menu SHALL offer Display options. Where the person can edit the project, its menu SHALL offer Add a section, and each section heading SHALL have a menu button that opens the web section's menu. While the person types in a field these menus open in the web list (a Rename, a new section's name, a project's note), the native screen SHALL step aside, as it does under a sheet. Every write SHALL be the web menu's own operation, offline included.
+
+#### Scenario: Archive a project from the native list
+- **WHEN** the person opens a native project's menu, chooses More options, then Archive
+- **THEN** the project's web menu showed over the list, the project is archived, and the laptop shows it archived after the next sync
+
+#### Scenario: Today's briefing
+- **WHEN** the person chooses More options in the native Today's menu
+- **THEN** the web Today's menu shows, with Hide briefing, Show on a display and the other items it offers with Native screens off
+
+#### Scenario: Rename a section
+- **WHEN** the person taps the menu button of the section "Later" in a native project and chooses Rename
+- **THEN** the web list shows with the section's name field focused, and after Enter the native list names the section with the new name
+
+#### Scenario: Add a section
+- **WHEN** the person chooses Add a section in a native project's menu and types "Errands", then Enter
+- **THEN** the project has a section "Errands", in the native list and on the laptop after sync
+
+#### Scenario: A viewer
+- **WHEN** the person only views a shared project
+- **THEN** its native menu offers More options but not Add a section, and its section headings have no menu button
+
+### Requirement: Native lists move a row into another section by a drag
+With Native screens on, in the Android and iPhone apps, a hold and a move SHALL carry a row into another section where the web list's drag carries it: another day of Upcoming, another part of the day in Today with day parts on, another project's group in Today grouped by Project (a project the person may edit), and another section of the Inbox or of a project in its List layout the person may edit. A label's groups, Earlier, Completed, a section's Later group and a sub-project's block SHALL keep their rows. The row SHALL land in the section of the nearest heading or row above it, beside its new neighbours, and SHALL show there at once. The drop SHALL be written as the web list's drop writes it, in one step with Undo: the new day, keeping the time and moving a span whole, and the line's place in the day order; the new part of the day; the new project, without a section; or the new section, the task leaving its parent and going beside its new top-level neighbour, or last in a section that has none. A drop the web app refuses (a timed task into Any time, a series' date already taken, a project the person may not edit, above the first heading) SHALL write nothing, and the row SHALL go back. Offline the change is stored as operations and synced with the next sync. An app or web app from before this change SHALL keep each row in its own section, as before.
+
+#### Scenario: Plan Thursday in Upcoming
+- **WHEN** the person holds "Book dentist" on Tuesday in the native Upcoming and moves it under "Call Ada" on Thursday
+- **THEN** the row shows on Thursday below "Call Ada", a message says the date changed with Undo, and the web Upcoming shows it on Thursday in the same place after the next sync
+
+#### Scenario: Into the evening
+- **WHEN** Today shows its parts of the day and the person drags an untimed task from Morning to Evening
+- **THEN** the task moves to Evening, with Undo
+
+#### Scenario: Into another section
+- **WHEN** the person drags a project's task under the heading "Later", a section with no tasks
+- **THEN** the task moves to Later, last, and the message says "Moved to Later" with Undo
+
+#### Scenario: Into another project's group
+- **WHEN** Today is grouped by Project and the person drags a task of Home into Work's group
+- **THEN** the task moves to Work, without a section, and takes its place in Today's order
+
+#### Scenario: An older web app
+- **WHEN** an app with this change shows a list from a web app before it
+- **THEN** no section is marked `across`, each row moves only within its own section, and nothing else is written
+
+### Requirement: Native lists reorder by a drag
+With Native screens on, in the Android and iPhone apps, a hold and a move SHALL reorder a row among the rows of its section in Upcoming, the Inbox, a project in its List layout the person may edit, and a label, where the web list lets a drag reorder it: Upcoming's days of the day order, every group of a label, and the Inbox's and the project's own sections (not a sub-project's tasks, a section's Later group or Completed). The drop SHALL be written as the web list's drop writes it, with Undo: Upcoming's day order (the one Today shares), the label's own order, or the task positions of the Inbox and the project, where the task keeps its parent and goes beside a sibling and a list sorted otherwise switches to manual order in the same step. A drop the list cannot write (no sibling beside it, a task outside the order) SHALL write nothing, and the row SHALL go back. Offline the change is stored as operations and synced with the next sync, and it converges through the op log as the web list's drop does. An app that does not send the list with its drop SHALL get lists without a drag, as before.
+
+#### Scenario: Plan tomorrow in Upcoming
+- **WHEN** tomorrow lists "Call Ada" above "Book dentist" in the native Upcoming and the person holds "Book dentist" and moves it above "Call Ada"
+- **THEN** the rows stay in the new order, a message offers Undo, and Upcoming in the web app shows the same order after the next sync
+
+#### Scenario: A subtask stays under its parent
+- **WHEN** the person drags a project's task to just below the first subtask of another task
+- **THEN** it goes beside the row above it only if that is its sibling; a top-level task between two subtasks writes nothing and goes back
+
+#### Scenario: An older app
+- **WHEN** an app from before this change shows the native Inbox
+- **THEN** its rows take no drag, as before, and nothing is written
+
+### Requirement: Native rows follow Show on rows and the row layout
+In a native list or the native Today, a task row SHALL show, after the phone row's facts, the task's start, estimate, energy, assignee (in a shared project; "You" for the person) and origin, in the words the web row uses, each left out when the list's Show on rows hides it. In the One line layout the row SHALL show one line of at most four facts. In the Detailed layout the row SHALL show every fact, four to a line, and the first two lines of the task's notes as plain text under the title, read from the notes on the device: nothing for notes the device cannot decrypt, and nothing when Show on rows hides Notes. The web app SHALL send these only to a shell that lists the `row-details` capability; an older shell keeps the phone row's facts.
+
+#### Scenario: The rest of Show on rows
+- **WHEN** a task in the native Inbox has a start, an estimate of 90 minutes, deep energy and an origin, and is assigned to the person in a shared project
+- **THEN** its row shows after its date "Started …", "1h 30m", "Deep", "You" and the origin's words, in that order, and a screen reader reads them with the row
+
+#### Scenario: Hidden on rows
+- **WHEN** the person hides Estimate and Energy under Show on rows for the Inbox
+- **THEN** the native rows of the Inbox no longer show the estimate or the energy, and the other facts stay
+
+#### Scenario: Detailed rows show the notes
+- **WHEN** a project's rows are Detailed and a task's notes start with a heading and a list
+- **THEN** the native row shows the notes as plain text on at most two lines under the title, and every fact under them, four to a line
+
+#### Scenario: One line
+- **WHEN** the person switches the list to One line
+- **THEN** the native rows show no notes and one line of at most four facts
+
+#### Scenario: Notes the device cannot decrypt
+- **WHEN** a task's notes are encrypted with a key this device does not hold
+- **THEN** the Detailed row shows no notes, never ciphertext
+
+#### Scenario: An older app
+- **WHEN** an app that does not list `row-details` opens a native list
+- **THEN** its rows are the phone row's facts only, as before
+
+### Requirement: A native row's hold menu offers the web row's actions
+With Native screens on, a hold on a row in a native Today, Upcoming, Inbox, project or label SHALL offer, in this order: Complete, Schedule…, Today unless the task is due today, Tomorrow unless it is due tomorrow, the three priorities, Move up and Move down where the list reorders that row by a drag, Move to project…, More actions… and Delete; a completed row SHALL offer Reopen, More actions… and Delete. More actions… SHALL open the web row's own menu for that task over the native list, with every item the web row's menu has. Move up and Move down SHALL write the order a drag writes in that list, and at the edge of the row's section SHALL change nothing and say so. Every action SHALL be an intent the web app applies through its own operations with Undo.
+
+#### Scenario: Move up without dragging
+- **WHEN** the person holds "Call the bank", the second task of today in the native Upcoming, and chooses Move up
+- **THEN** it becomes the first task of today, Today shows it first too, and Undo puts it back
+
+#### Scenario: The full menu
+- **WHEN** the person holds a row in the native Inbox and chooses More actions…, then Labels
+- **THEN** the web row's menu opens over the list and its label picker labels the task
+
+#### Scenario: At the edge
+- **WHEN** the person chooses Move up on the first task of a project section
+- **THEN** nothing moves and the app says the task is at the edge of its section
+
+#### Scenario: Today for a task due today
+- **WHEN** the person holds a task already due today
+- **THEN** the menu has Tomorrow and no Today

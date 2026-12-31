@@ -31,7 +31,7 @@ type AwayScope struct {
 }
 
 func (sc AwayScope) covers(row Entity) bool {
-	if a := StringOf(row["assignee_id"]); a != "" && a != sc.Me {
+	if AssignedToOthersOnly(row, sc.Me) {
 		return false
 	}
 	p := StringOf(row["project_id"])
@@ -160,7 +160,7 @@ func planSeriesAway(id string, row Entity, from, to string, tasks []Entity, now 
 			return nil, 0, nil
 		}
 		after := dayAfter(to)
-		out := []AwayWrite{{ID: id, Fields: movedDates(row, due, after), Series: true}}
+		out := []AwayWrite{{ID: id, Fields: MovedDates(row, due, after), Series: true}}
 		rec := OccurrenceID(id, due)
 		if string(row["habit"]) == "true" && !hasRecord(id, rec, tasks) {
 			fields := occurrenceRecord(row, id, due, due, now)

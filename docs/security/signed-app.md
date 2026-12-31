@@ -34,7 +34,7 @@ The official public keys are in `internal/websign/release-keys.json`: a release 
 
 Created on 2026-11-21. Releases before 1.6.0 are unsigned and read **Self-built**.
 
-A key's fingerprint is the SHA-256 of its SubjectPublicKeyInfo. About shows the first 16 characters in four groups (`3F2A 9C41 7B0D E615`). **Verify key** opens [the keys above](#the-keys) on the website's copy of this page, to compare with the fingerprint About shows. It is a link the person opens, not a request the app makes.
+A key's fingerprint is the SHA-256 of its SubjectPublicKeyInfo. About shows the first 16 characters in four groups (`3F2A 9C41 7B0D E615`). **Verify key** opens the website's [key check](https://open-todo.app/security/verify), with the full fingerprint after `#`: the page compares it in your browser with the keys above and says whether it is OpenTodo's. The part after `#` is never sent to a server. It is a link the person opens, not a request the app makes.
 
 ## How a device checks
 
@@ -111,6 +111,7 @@ Check any server with `go run github.com/OpenTodoApp/opentodo/cmd/websign@latest
 - A stolen release key, until a rotation reaches each device.
 - The iOS app, which is a later change.
 - While report-only mode is on, everything: a failed check is recorded and the update is installed.
+- The pages the server serves for others to frame or open outside the app, which the worker leaves to the server unsandboxed: a request form embedded in a site (`/f/<token>?embed=1`) and the [Outlook add-in](../outlook.md)'s `command.html`, `open.html`, `done.html`, their scripts and icons under `/outlook/`.
 - Code that was signed but has a bug: a signature says who built the code, not that it is safe.
 
 ## Tests

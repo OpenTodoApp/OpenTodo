@@ -17,8 +17,8 @@ import SwiftUI
 final class Reminders {
     static let shared = Reminders()
 
-    nonisolated static let identifierPrefix = "opentodo.reminder."
-    static let categoryIdentifier = "opentodo.reminder"
+    nonisolated static let identifierPrefix = DueReminders.identifierPrefix
+    static let categoryIdentifier = DueReminders.categoryIdentifier
     /// The bridge capability of `withdrawReminders` (ios-withdraw-reminders D6).
     nonisolated static let withdrawCapability = "withdraw-reminders"
     /// iOS keeps at most 64 pending notifications per app.
@@ -69,14 +69,20 @@ final class Reminders {
     }
 
     func registerCategory() {
-        // `.foreground`: a local notification cannot change a task by itself, so Done, Snooze
-        // and Dismiss open the shell where the web app performs them (ios-shell D3,
-        // shell-repairs D6). The identifiers are `Notifications.actions`.
-        let done = UNNotificationAction(identifier: "done", title: String(localized: "Done"), options: [.foreground])
-        let snooze = UNNotificationAction(identifier: "snooze", title: String(localized: "Snooze 10 min"), options: [.foreground])
-        let dismiss = UNNotificationAction(identifier: "dismiss", title: String(localized: "Dismiss"), options: [.foreground])
-        let category = UNNotificationCategory(identifier: Self.categoryIdentifier, actions: [done, snooze, dismiss], intentIdentifiers: [])
-        UNUserNotificationCenter.current().setNotificationCategories([category])
+        UNUserNotificationCenter.current().setNotificationCategories([Self.category()])
+    }
+
+    /// The reminders' category: Done, Snooze and Dismiss, which a paired Apple Watch shows on the
+    /// mirrored notification too (watch-companion-ios 2.3).
+    static func category() -> UNNotificationCategory {
+        // Background actions (ios-notification-actions-background D1): the app hands each to a
+        // hidden run of the web app, which performs it, so nothing comes to the front. They need
+        // the phone unlocked: nobody changes tasks from a locked phone, and the run can read the
+        // web app's storage. The identifiers are `Notifications.actions`.
+        let done = UNNotificationAction(identifier: "done", title: String(localized: "Done"), options: [.authenticationRequired])
+        let snooze = UNNotificationAction(identifier: "snooze", title: String(localized: "Snooze 10 min"), options: [.authenticationRequired])
+        let dismiss = UNNotificationAction(identifier: "dismiss", title: String(localized: "Dismiss"), options: [.authenticationRequired])
+        return UNNotificationCategory(identifier: categoryIdentifier, actions: [done, snooze, dismiss], intentIdentifiers: [])
     }
 
     /// The hand-over in progress. The screen and a background run each have a web view and
@@ -146,29 +152,39 @@ final class Reminders {
             Self.showBadge()
         }
         registerCategory()
+        // An urgent reminder always sounds, so it says nothing about the setting.
+        let ordinary = chosen.filter { !$0.urgent }
+        if !ordinary.isEmpty { ApplePush.shared.follow(silent: ordinary.allSatisfy(\.silent)) }
         // Urgent reminders still ahead ring as alarms where AlarmKit is there and allowed; the
         // rest, and an urgent one that could not be armed, are notifications.
         let armed = await AlarmScheduler.replace(Alarms.candidates(chosen), interactive: interactive)
         // What already showed, and when: a late reminder handed over again must not alert twice,
         // but the same reminder snoozed to a later time must (Android's `wasShown`, same minute).
-        let delivered = await center.deliveredNotifications().map { ($0.request.identifier, $0.date) }
+        let delivered = await center.deliveredNotifications().map(DueReminders.shown)
         for reminder in chosen where !armed.contains(reminder.id) {
             let content = UNMutableNotificationContent()
             content.title = reminder.title ?? String(localized: "OpenTodo reminder")
             content.body = reminder.due ?? ""
             content.sound = reminder.silent ? nil : .default
             content.categoryIdentifier = Self.categoryIdentifier
-            content.userInfo = ["reminder": reminder.id, "task": reminder.taskId]
+            // `at`: the firing shown, so a Done answers that occurrence only (#2183).
+            content.userInfo = ["reminder": reminder.id, "task": reminder.taskId, "at": Int64(reminder.fireAt)]
             let identifier = Self.identifierPrefix + reminder.id
             let fireDate = Date(timeIntervalSince1970: reminder.fireAt / 1000)
             let trigger: UNNotificationTrigger
             if fireDate.timeIntervalSinceNow <= 1 {
                 // Handed over late (within `grace`): now, unless it already showed.
-                let shown = delivered.contains { $0.0 == identifier && abs($0.1.timeIntervalSince(fireDate)) < Self.grace / 1000 }
+                let shown = delivered.contains { $0.reminders.contains(identifier) && abs($0.date.timeIntervalSince(fireDate)) < Self.grace / 1000 }
                 if shown { continue }
                 trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
             } else {
-                trigger = UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate), repeats: false)
+                // This very firing already came through the relay, up to a minute early.
+                if delivered.contains(where: { $0.firings[identifier] == Int64(reminder.fireAt) }) { continue }
+                // fire_at is an instant: the components carry the zone they were read in, so a
+                // change of time zone before it fires does not move it (#3706).
+                var when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+                when.timeZone = Calendar.current.timeZone
+                trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
             }
             let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
             try? await center.add(request)
@@ -198,8 +214,14 @@ final class Reminders {
         let withdrawals = Contract.decodeEach(ShellReminderWithdrawal.self, from: json)
         guard !withdrawals.isEmpty else { return }
         let center = UNUserNotificationCenter.current()
-        let delivered = await center.deliveredNotifications().map { (identifier: $0.request.identifier, date: $0.date) }
-        let gone = Self.withdrawn(withdrawals, delivered: delivered)
+        // One that came through the relay has Apple's identifier, so it goes by the reminders it
+        // carries, and one that counts several goes when all of them do.
+        let gone = await center.deliveredNotifications().map(DueReminders.shown)
+            .filter { shown in
+                !shown.reminders.isEmpty
+                    && Self.withdrawn(withdrawals, delivered: shown.reminders.map { (identifier: $0, date: shown.date) }).count == shown.reminders.count
+            }
+            .map(\.identifier)
         if !gone.isEmpty { center.removeDeliveredNotifications(withIdentifiers: gone) }
         AlarmScheduler.stop(withdrawals)
     }
@@ -207,8 +229,7 @@ final class Reminders {
     /// Only the visible app calls this (`BridgeHost`), so it may ask.
     func test() async -> Bool {
         let center = UNUserNotificationCenter.current()
-        guard await requestAuthorization(center) else { return false }
-        Self.showBadge()
+        guard await authorize() else { return false }
         registerCategory()
         let content = UNMutableNotificationContent()
         content.title = String(localized: "OpenTodo reminder")
@@ -236,13 +257,22 @@ final class Reminders {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
-    private func requestAuthorization(_ center: UNUserNotificationCenter) async -> Bool {
-        let settings = await center.notificationSettings()
-        switch settings.authorizationStatus {
+    /// Whether notifications are allowed. Asks nothing.
+    func authorized() async -> Bool {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
         case .authorized, .provisional, .ephemeral: return true
-        case .denied: return false
-        default: return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        default: return false
         }
+    }
+
+    /// Asks for the permission when iOS has not yet; it never asks twice. The badge waited for the answer.
+    func authorize() async -> Bool {
+        if !(await authorized()) {
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            guard granted else { return false }
+        }
+        Self.showBadge()
+        return true
     }
 
     private func removeScheduled() async {

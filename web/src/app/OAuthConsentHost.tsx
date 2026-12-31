@@ -38,9 +38,11 @@ export function setConsentQuery(query: string | null): void {
 
 resettable('oauthConsentHost', () => setConsentQuery(null))
 
+export const consentPending = (): boolean => pending !== null
+
 /** Whether a consent screen is waiting for an answer. */
 export function useConsentPending(): boolean {
-  return useSyncExternalStore(subscribe, () => pending !== null)
+  return useSyncExternalStore(subscribe, consentPending)
 }
 
 /** Shows the consent screen for a pending authorize request, if the app was opened with one. */

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useDemo } from '../lib/demo'
 import { useOnline } from '../lib/online'
-import { canEditTasks, canManageMembers } from '../lib/sharing'
+import { canEditTasks, canManageMembers, sharedWithOthers } from '../lib/sharing'
 import type { Project } from '../lib/types'
 import { useProjectMenu } from './menus/useProjectMenu'
 import { renameProject } from './menus/projectAppearance'
@@ -14,9 +14,6 @@ import { t } from '../lib/i18n'
 import { inMaintenance } from '../lib/reviewCadence'
 import { useLiveTasks, useOpenTaskCount } from '../lib/liveTasks'
 import { percentOf, projectProgressOf, shareOf, showsProgress } from '../lib/progress'
-import { useCompletedInPlacePref, useProjectViewMode, useShowCompletedPref } from '../lib/liveData'
-import { saveCompletedInPlace, saveShowCompleted } from '../lib/sections'
-import { isReusable } from '../lib/reusable'
 import { printItems } from './menus/printItem'
 import { composing } from '../lib/composeKey'
 import { useProjects } from '../lib/localData'
@@ -65,18 +62,8 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const liveTasks = useLiveTasks()
   const share = liveTasks && showsProgress(project) ? shareOf(projectProgressOf(liveTasks).get(project.id)) : null
   const percent = share === null ? null : percentOf(share)
-  // "Show completed tasks" (project-completed-section): a preference of this device, in the list and the board (board-completed-column D1).
-  const layoutMode = useProjectViewMode(project.id)
-  const completedLayout = layoutMode === 'list' || layoutMode === 'board'
-  const showCompleted = useShowCompletedPref(project.id)
-  // In the list layout, shown completed tasks may stay under their parent and in their section (completed-in-place D2).
-  const inPlace = useCompletedInPlacePref(project.id)
-  const inPlaceItem = layoutMode === 'list' && showCompleted
-    ? [{ kind: 'check' as const, id: 'completed-in-place', label: t('Keep completed tasks in place'), icon: 'list-checks' as const, checked: inPlace, onSelect: () => saveCompletedInPlace(project.id, !inPlace) }] : []
   // The whole project menu, shared with the sidebar row (sidebar-project-menu).
   const menu = useProjectMenu(project, { userId, rename: () => setNameEdit({ projectId: project.id, value: project.name }), page: {
-    // A reusable list always shows its ticked items (reusable-lists D7), so it offers no switch.
-    before: completedLayout && !isReusable(project) ? [{ kind: 'check', id: 'show-completed', label: t('Show completed tasks'), icon: 'circle-check-big', checked: showCompleted, onSelect: () => saveShowCompleted(project.id, !showCompleted) }, ...inPlaceItem] : [],
     after: print ? printItems() : [], extra: extraGroups, openTasks, onPublicLinks: setPublicLinks,
   } })
   const { membership, role, editable } = menu
@@ -147,7 +134,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
           <ProgressRing value={share} /><ReadAs label={t('{n}% done', { n: percent })}>{`${percent}%`}</ReadAs>
         </span>
       )}
-      {membership && <span className="text-meta text-muted" data-project-members>{t('{n, plural, one {# member} other {# members}}', { n: membership.members.length })}</span>}
+      {membership && sharedWithOthers(membership) && <span className="text-meta text-muted" data-project-members>{t('{n, plural, one {# member} other {# members}}', { n: membership.members.length })}</span>}
       {role === 'viewer' && <span role="note" className="rounded-chip bg-sunken px-1.5 py-0.5 text-meta text-muted">{t('Read-only')}</span>}
       {/* project-review-cadence: the shared status, inside the existing lead line. */}
       {inMaintenance(project) && <span role="note" data-project-maintenance className="inline-flex items-center gap-1 rounded-chip bg-sunken px-1.5 py-0.5 text-meta text-muted"><Icon name="wrench" size="xs" />{t('In maintenance')}</span>}
@@ -160,7 +147,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   // members and the public links open from Share in the project menu, and 44 px controls
   // there would make the bar grow when the membership arrives. A narrow header's own row
   // shows the same text as its lead line, whole or not at all (tablet-header-room).
-  const phoneMeta = projectLine({ percent, members: membership?.members.length, viewer: role === 'viewer', maintenance: inMaintenance(project), isPublic })
+  const phoneMeta = projectLine({ percent, members: membership && sharedWithOthers(membership) ? membership.members.length : undefined, viewer: role === 'viewer', maintenance: inMaintenance(project), isPublic })
 
   return (
     <>

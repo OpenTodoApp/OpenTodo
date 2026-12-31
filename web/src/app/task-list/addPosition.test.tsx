@@ -58,7 +58,6 @@ describe('Settings → Capture → Quick add → Add new tasks (1.3)', () => {
     const radio = (v: string) => r.container.querySelector<HTMLInputElement>(`input[name="add-position"][value="${v}"]`)!
     await waitFor(() => !!radio('bottom'))
     expect(radio('bottom').checked).toBe(true)
-    expect(r.container.textContent).toContain('Lists sorted by date or priority keep their order.')
     await click(radio('top'))
     await waitFor(async () => readAddPosition(await db.userPrefs.get(USER_PREFS_ID)) === 'top')
     const queued = (await db.outbox.toArray()).filter((o) => o.entity === 'user_prefs' && o.field === 'add_position')

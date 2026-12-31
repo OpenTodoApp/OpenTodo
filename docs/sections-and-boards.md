@@ -28,7 +28,7 @@ Select the **+** on a section heading and type, or choose a **Section** in a tas
 
 ## Rename, reorder or delete a section
 
-Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the heading focused):
+Use a section heading's **⋯** menu (or <kbd>Tab</kbd> to the heading and press <kbd>.</kbd>):
 
 - **Rename** (<kbd>F2</kbd>)
 - **Colour…** and **Icon…** mark the section before its name.
@@ -39,7 +39,7 @@ Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the headin
 - **Archive section** moves it to **Archived sections** at the end of the list; **Unarchive** brings it back. Its tasks still show in Today.
 - **Delete section…** asks first; its open tasks move to **No section**, and **Undo** restores it.
 
-Fold a section with the arrow by its name; folding is kept per device.
+Fold a section with its arrow (kept per device), or [hide empty ones](reusable-list-aisles.md#hide-empty-aisles).
 
 ## Switch to a board
 

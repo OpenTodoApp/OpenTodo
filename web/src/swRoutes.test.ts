@@ -167,6 +167,14 @@ describe('with refusal on', () => {
     expect(fromServer()).toBe(false)
   })
 
+  it("leaves the Outlook add-in's pages and scripts to the server (outlook-add-in)", async () => {
+    expect(navigate('/outlook/done.html')).toBeNull()
+    expect(answer('/outlook/done.js', 'no-cors', 'script')).toBeNull()
+    expect(navigate('/outlook/open.html')).toBeNull()
+    // Only those names: anything else under /outlook/ is handled like any other address.
+    expect(navigate('/outlook/other.html')).not.toBeNull()
+  })
+
   it("leaves a framed request form to the browser, so the server's frame-ancestors apply (#3425)", async () => {
     expect(navigate('/f/otf_abc?embed=1')).toBeNull()
   })

@@ -2,7 +2,7 @@
 // written into the list's own order as the web list's drop writes it. Upcoming moves the day
 // order it shares with Today, a label its own order, the Inbox and a project the task
 // positions. Its own chunk, loaded by the `reorder` intent.
-import { dayDropUndoable, moveTaskByUndoable, moveTaskUndoable, type UndoableResult } from './undoActions'
+import { dayDropUndoable, moveTaskByUndoable, moveTasksUndoable, moveTaskUndoable, type UndoableResult } from './undoActions'
 import { dropInDay, dropInViewGroup, moveInViewOrder, stepInViewOrder, type DayDrop, type OrderHost } from './viewOrderMove'
 import { dayOrderMovable, isTodayProjectGroup, type ListGroup, type ListRow } from './listGroups'
 import { placedPart } from './dayParts'
@@ -145,10 +145,11 @@ export async function dropInProjectGroup(host: OrderHost, order: readonly Task[]
 /**
  * A drop in another section of the Inbox or a project (native-list-move): the task leaves its
  * parent if it had one and goes beside its new top-level neighbour, or last in the section
- * when the section has none; a list sorted otherwise switches to manual order first. Undefined
- * when it stayed in its own section.
+ * when the section has none. A list sorted otherwise keeps its order, as the web list's drop on a
+ * section heading does (android-list-drag): the sort places the task in its new section.
+ * Undefined when it stayed in its own section.
  */
-export async function dropInSection(task: (id: string) => Task | undefined, section: { id: string | null; name: string }, drop: AcrossDrop, manual?: () => void): Promise<UndoableResult | null | undefined> {
+export async function dropInSection(task: (id: string) => Task | undefined, section: { id: string | null; name: string }, drop: AcrossDrop): Promise<UndoableResult | null | undefined> {
   const moved = task(drop.id)
   if (!moved) return null
   let root = moved
@@ -161,6 +162,64 @@ export async function dropInSection(task: (id: string) => Task | undefined, sect
   }
   const above = top(drop.above), below = above ? undefined : top(drop.below)
   const at: TaskTarget['at'] = above ? { after: above.id } : below ? { before: below.id } : 'bottom'
-  manual?.()
   return moveTaskUndoable(drop.id, { parent_id: null, section_id: section.id, at }, t('Moved to {target}', { target: section.name }))
+}
+
+/** Where ticked rows dragged together landed (native-list-select): the ticked tasks in list order, their section, and the unticked rows now above and below them. */
+export interface GatherDrop {
+  ids: readonly string[]
+  section?: string
+  above?: string
+  below?: string
+}
+
+/**
+ * Ticked tasks of the Inbox or a project dragged together (native-list-select), as the web list's drag of
+ * ticked rows writes it (drag-ticked-together): one move with Undo, in their order, beside the row above them,
+ * or before the row below, or last in `section` when it has no row. Tasks that all share the anchor's parent keep
+ * it; otherwise they go to the top level beside the anchor's top-level task (a native list has no sideways
+ * gesture). Null when the drop writes nothing: an unknown task, tasks of several projects, no place.
+ */
+export async function gatherInPositions(task: (id: string) => Task | undefined, section: { id: string | null } | undefined, drop: GatherDrop, manual?: () => void): Promise<UndoableResult | null> {
+  const moved = drop.ids.map(task)
+  if (!moved.length || moved.some((x) => !x)) return null
+  const project = moved[0]!.project_id ?? null
+  if (moved.some((x) => (x!.project_id ?? null) !== project)) return null
+  const ticked = new Set(drop.ids)
+  const root = (x: Task) => {
+    let r = x
+    for (let i = 0; r.parent_id && i < 100; i++) r = task(r.parent_id) ?? r
+    return r
+  }
+  const anchorOf = (id?: string) => {
+    const x = id && !ticked.has(id) ? task(id) : undefined
+    return x && (x.project_id ?? null) === project ? x : undefined
+  }
+  const above = anchorOf(drop.above), below = above ? undefined : anchorOf(drop.below)
+  const anchor = above ?? below
+  let target: TaskTarget
+  if (anchor) {
+    const parent = anchor.parent_id ?? null
+    const keep = parent !== null && moved.every((x) => (x!.parent_id ?? null) === parent)
+    const beside = keep ? anchor : root(anchor)
+    const at = above ? { after: beside.id } : { before: beside.id }
+    target = keep ? { parent_id: parent, at } : { parent_id: null, section_id: beside.section_id ?? null, at }
+  } else if (section) {
+    target = { parent_id: null, section_id: section.id, at: 'bottom' }
+  } else return null
+  manual?.()
+  return moveTasksUndoable(drop.ids, target)
+}
+
+/**
+ * Ticked tasks of Upcoming dragged together into a day (native-list-select), as the web list's drop of ticked
+ * rows on a day: each moves to that day, keeping its time, in one step with Undo. Null when the section is no
+ * day, or every task is already on it.
+ */
+export async function gatherInDay(groups: readonly ListGroup[], drop: GatherDrop): Promise<UndoableResult | null> {
+  const group = groups.find((g) => g.key === drop.section)
+  const date = group?.daySlot?.date
+  if (date === undefined || group?.daySlot?.late) return null
+  const r = await dayDropUndoable(drop.ids, date)
+  return r.entry ? r : null
 }

@@ -6,8 +6,10 @@
 // Outside a shell nothing here runs.
 import { liveQuery, type Subscription } from 'dexie'
 import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
+import { groupBy } from './collections'
 import { calendarTasks } from './calendar'
-import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
+import { habitsEnabled, isOpenHabit, restingHabitIds } from './habits'
+import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, onViewerZoneChange, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
@@ -34,16 +36,15 @@ import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
-import type { Membership } from './types'
-import type { Label, Project, Reminder, Task, UserPrefs, View } from './types'
-import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
+import type { Label, Membership, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
+import { buildTaskTree, progressMap, withoutKept, withoutWaiting, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { pickedForToday } from './todayViewPref'
-import { activeViews, compareTasks, isDashboard, neverLate, runView } from './views'
+import { activeViews, compareTasks, isDashboard, neverLate, runView, type ViewContext } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { readWorkspaceState, type WorkspaceState } from './workspaces'
+import { Partition, readAllHidden, readWorkspaceState, sortWorkspaces, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -64,7 +65,7 @@ const DEBOUNCE_MS = 500
  * The reminders the shell should schedule: live, not dismissed, firing in the next 7
  * days, on an open task outside any trashed or archived project (OpenSpec `reminders`).
  */
-export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; encrypted: boolean; away?: string; silent?: boolean }, projects: readonly ProjectLink[] = []): ShellReminder[] {
+export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; encrypted: boolean; away?: string; silent?: boolean; onTime?: boolean }, projects: readonly ProjectLink[] = []): ShellReminder[] {
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const out: ShellReminder[] = []
@@ -89,9 +90,20 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
     if (r.urgent === true) item.urgent = true
     // reminder-sound D3: the account's Reminder sound off; an urgent reminder keeps its sound.
     else if (opts.silent) item.silent = true
+    // android-reminders-alarm-clock: armed as an alarm clock on a phone that holds back exact alarms (#3661).
+    if (opts.onTime && r.urgent !== true) item.onTime = true
     out.push(item)
   }
   return out.sort((a, b) => a.fireAt - b.fireAt)
+}
+
+/** iOS keeps this many notifications waiting (`Reminders.maxPending`); the later ones are not on the phone. */
+const IOS_PENDING_MAX = 64
+
+/** Through when the phone's own schedule reaches: a week, or up to the first reminder iOS has no room for. */
+export function scheduledUntil(list: readonly ShellReminder[], now: number): number {
+  const left = list[IOS_PENDING_MAX]
+  return left ? left.fireAt - 1 : now + WEEK_MS
 }
 
 /** The most withdrawals handed over at once (the contract's maxItems). */
@@ -138,6 +150,11 @@ function widgetDetails(task: Task, progress: ReadonlyMap<string, Progress>): She
   }
 }
 
+function rowOverdue(task: Task, date: string | undefined, today: string): boolean {
+  // A habit's date names an occurrence. A missed day never becomes overdue.
+  return !!date && date < today && !neverLate(task)
+}
+
 /**
  * The widgets' Today list: titles, times, the project's name and an overdue task's
  * date only while the account is readable on this device, counts otherwise.
@@ -153,8 +170,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
-    // A habit is never late: its series date names its occurrence, a day not kept is missed (#2910, #3482).
-    const overdue = !!due && due.date < today && !neverLate(task)
+    const overdue = rowOverdue(task, due?.date, today)
     const project = task.project_id ? names.get(task.project_id) : undefined
     return {
       id: task.id,
@@ -174,12 +190,14 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
 /**
  * The tasks every widget starts from (android-upcoming-calendar-widgets D2), as the app's
  * own lists: open, not deleted, not kept (keep-open-subtasks D3), outside archived and
- * trashed projects, no graduated habit. `tasks` must be every stored row (a kept task's
- * ancestors decide).
+ * trashed projects, no graduated habit and no avoidance habit (habit-avoidance: an
+ * avoidance habit's due date is its first-day anchor, never a next occurrence to do,
+ * so it would otherwise read as overdue in the Today widget). `tasks` must be every
+ * stored row (a kept task's ancestors decide).
  */
 export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
   const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
-  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && !(task.project_id && trashed.has(task.project_id)))
+  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && task.habit_mode !== 'avoid' && !(task.project_id && trashed.has(task.project_id)))
   return withoutArchived(open, projects)
 }
 
@@ -338,6 +356,8 @@ export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked:
 /** The Project widget's projects and rows per project (android-project-widget D1). */
 const PROJECT_MAX = 50
 const PROJECT_ROWS = 20
+const WORKSPACE_MAX = 50
+const LABEL_MAX = 200
 
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
@@ -345,10 +365,11 @@ const PROJECT_ROWS = 20
  * open tasks and its first 20, in the order the project's Display options choose (`displays`, by
  * project id; Position by default, the task tree's own order; GitHub issue #3230), each subtask
  * after its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while
- * readable; locked, the counts alone.
+ * readable; locked, the counts alone. Quick add presets use the workspace ID when readable.
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map()): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly (Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'> & { workspace_id?: string | null })[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map(), workspaces?: WorkspaceState, today?: string): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id), projects) : null
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
     if (!task.project_id) continue
@@ -363,9 +384,11 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
     const order = display && !(display.sortBy === 'position' && display.sortDir === 'asc') ? compareTasks(display.sortBy, display.sortDir) : null
     const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
     if (locked) return { id: p.id, count: list.length, tasks: [] }
+    const workspaceId = partition ? partition.project(p.id) : undefined
     return {
       id: p.id,
       name: p.name,
+      ...(workspaceId ? { workspaceId } : {}),
       count: list.length,
       tasks: list.slice(0, PROJECT_ROWS).map((task) => {
         const due = localDueOf(task.due)
@@ -373,6 +396,7 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
           id: task.id,
           title: task.title,
           ...(due ? { due: due.date } : {}),
+          ...(today ? { overdue: rowOverdue(task, due?.date, today) } : {}),
           ...(due?.time ? { time: due.time } : {}),
           ...widgetDetails(task, progress),
           priority: task.priority,
@@ -387,11 +411,12 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
  * GitHub issue #3272): in the sidebar's order, each view's open tasks in its own order and
  * grouping, flattened, with the same rows as a project. Locked: id and count only.
  */
-export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: { today: string; labels: readonly Label[]; projects: readonly Project[]; me?: string | null }, locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['views']> {
+export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: Pick<ViewContext, 'today' | 'labels' | 'projects' | 'me' | 'workspaces' | 'workspaceOf'>, locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, markOverdue = false): NonNullable<ShellWidgetData['views']> {
   const out: NonNullable<ShellWidgetData['views']> = []
+  const projectName = new Map(ctx.projects.filter((p) => !p.deleted_at).map((p) => [p.id, p.name]))
   for (const view of activeViews([...views])) {
     if (isDashboard(view)) continue
-    const r = runView(view, { today: ctx.today, labels: ctx.labels, projects: ctx.projects, tasks, me: ctx.me ?? null })
+    const r = runView(view, { ...ctx, tasks, me: ctx.me ?? null })
     if (!r.ok) continue
     const list = r.groups.flatMap((g) => g.tasks).filter((task) => !task.completed_at)
     if (locked) out.push({ id: view.id, count: list.length, tasks: [] })
@@ -400,13 +425,53 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
         id: view.id, name: view.name, count: list.length,
         tasks: list.slice(0, PROJECT_ROWS).map((task) => {
           const due = localDueOf(task.due)
-          return { id: task.id, title: task.title, ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
+          // A view mixes projects, so each row names its own (widget-view-project, #3586).
+          const project = task.project_id ? projectName.get(task.project_id) : undefined
+          return {
+            id: task.id,
+            title: task.title,
+            ...(project ? { project } : {}),
+            ...(due ? { due: due.date } : {}),
+            ...(markOverdue ? { overdue: rowOverdue(task, due?.date, ctx.today) } : {}),
+            ...(due?.time ? { time: due.time } : {}),
+            ...widgetDetails(task, progress),
+            priority: task.priority,
+          }
         }),
       })
     }
     if (out.length === PROJECT_MAX) break
   }
   return out
+}
+
+/**
+ * The account's workspaces for Quick add presets (android-quick-add-presets D1): sorted
+ * as the workspace switcher lists them (default first, then by name), at most 50.
+ * Locked: ids only, no names.
+ */
+export function shellWorkspaces(workspaces: readonly Workspace[], locked: boolean): NonNullable<ShellWidgetData['workspaces']> {
+  return sortWorkspaces(workspaces).slice(0, WORKSPACE_MAX).map((w) => (
+    locked ? { id: w.id } : { id: w.id, name: w.name, ...(w.default ? { default: true } : {}) }
+  ))
+}
+
+/**
+ * Live labels across workspaces for Quick add presets (android-quick-add-presets D1):
+ * sorted by name, at most 200. Locked: ids only, no names.
+ */
+export function shellLabels(labels: readonly Label[], locked: boolean, workspaces?: WorkspaceState): NonNullable<ShellWidgetData['labels']> {
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id)) : null
+  return labels
+    .filter((l) => !l.deleted_at)
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .slice(0, LABEL_MAX)
+    .map((l) => {
+      if (locked) return { id: l.id }
+      const workspaceId = partition ? partition.own(l.workspace_id) : undefined
+      return { id: l.id, name: l.name, ...(workspaceId ? { workspaceId } : {}) }
+    })
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -540,11 +605,25 @@ export async function shellTitlesEnabled(): Promise<boolean> {
   return getMeta<boolean>(META_INCLUDE, true)
 }
 
+const META_ON_TIME = 'shellOnTime'
+
+/** Whether this Android device arms every reminder as an alarm clock (android-reminders-alarm-clock); off by default. */
+export async function shellOnTimeEnabled(): Promise<boolean> {
+  return getMeta<boolean>(META_ON_TIME, false)
+}
+
+/** Sets Ring on time on this device and hands the schedule over again. */
+export async function setShellOnTime(on: boolean): Promise<void> {
+  await setMeta(META_ON_TIME, on)
+  await publishReminders()
+}
+
 /** Sets whether notifications carry task titles; the publisher re-sends the schedule. */
 export async function setShellTitles(on: boolean): Promise<void> {
   await setMeta(META_INCLUDE, on)
   // A push subscription carries the option too (shell-push D6).
   if (has('push')) void import('./shellPush').then((m) => m.syncShellPush()).catch(() => undefined)
+  if (has('apple-push')) void import('./applePush').then((m) => m.syncApplePush()).catch(() => undefined)
 }
 
 /** Whether the device's notifications go through the shell: on until the user turns it off (shell-reminders-on D1). */
@@ -574,6 +653,7 @@ export async function setShellNotifications(on: boolean): Promise<ShellPermissio
   if (!on) {
     // Push delivery goes with the device's notifications (shell-push D6).
     if (has('push')) await import('./shellPush').then((m) => m.disableShellPush()).catch(() => undefined)
+    if (has('apple-push')) await import('./applePush').then((m) => m.disableApplePush()).catch(() => undefined)
     await scheduleReminders([])
     return 'granted'
   }
@@ -608,11 +688,18 @@ export async function recheckShellNotifications(): Promise<void> {
 export async function publishReminders(now = Date.now()): Promise<ShellPermission | null> {
   const enc = encryptionSnapshot()
   const on = await shellNotificationsEnabled()
-  if (!on || (enc.enabled && !enc.unlocked)) return scheduleReminders([])
+  if (!on || (enc.enabled && !enc.unlocked)) {
+    if (has('apple-push')) void import('./applePush').then((m) => m.syncApplePush()).catch(() => undefined)
+    return scheduleReminders([])
+  }
+  // Read before the rows: what syncs in between counts as not yet on the phone (ios-push-relay D8).
+  const cursor = await getMeta<number>('cursor', 0)
   const [reminders, tasks, projects, titles, prefs] = await Promise.all([db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), shellTitlesEnabled(), db.userPrefs.get('me')])
-  // A kept subtask fires no reminder (keep-open-subtasks D3).
-  const list = shellReminders(reminders, withoutKept(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs) }, projects)
+  // A kept subtask, or one under a task in the Trash, fires no reminder (keep-open-subtasks D3, subtask-reminders-follow-parent D5).
+  const onTime = shell()?.platform === 'android' && await shellOnTimeEnabled()
+  const list = shellReminders(reminders, withoutWaiting(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs), onTime }, projects)
   const permission = await scheduleReminders(list)
+  if (has('apple-push') && permission !== 'denied') void import('./applePush').then((m) => m.syncApplePush({ cursor, until: scheduledUntil(list, now) })).catch(() => undefined)
   // ios-withdraw-reminders D4: with every hand-over, so a completion synced in either run closes its notifications.
   if (has('withdraw-reminders')) withdrawReminders(shellWithdrawals(reminders, tasks, now))
   if (!list.length || !shellVisible()) return permission
@@ -643,12 +730,17 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 }
 
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
-async function publishToday(now = Date.now()): Promise<void> {
-  const enc = encryptionSnapshot()
+export async function publishToday(now = Date.now()): Promise<void> {
+  const account = db
   const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray()])
+  if (account !== db) return
+  const enc = encryptionSnapshot()
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
+  // A target habit whose week or month is met rests until the next one, as on Today (habit-rest-everywhere D3).
+  const resting = habitsEnabled(prefs, tasks.some(isOpenHabit)) ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
+  const due = resting.size ? open.filter((task) => !resting.has(task.id)) : open
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
   const inboxDisplay = listDisplayOf('inbox', prefs)
@@ -656,25 +748,48 @@ async function publishToday(now = Date.now()): Promise<void> {
   const progress = progressMap(tasks)
   const liveLabels = labels.filter((l) => !l.deleted_at)
   const liveProjects = projects.filter((p) => !p.deleted_at)
+  // Ownership may come from a project or a parent outside the set the widget displays.
+  const partition = new Partition(workspaces.defaultId, workspaces.list.map(w => w.id), projects, tasks)
+  const workspaceOf = (task: Task) => partition.taskRow(task)
+  const context = { today, labels: liveLabels, projects: liveProjects, me, workspaces: workspaces.list, workspaceOf }
+  const picked = pickedForToday(prefs, views, { ...context, tasks: due })
+  const inbox = { display: inboxDisplay, projects, progress, scoreOf: (pool: readonly Task[]) => inboxUrgency(pool, today, viewerZone(), currentDayStart()) }
+  const workspaceLists = () => {
+    // Split before limiting. A busy Home must not push Work out of its own widget.
+    const hidden = new Set(readAllHidden(prefs))
+    const split = (rows: readonly Task[]) => groupBy(rows, workspaceOf)
+    const openBy = split(open), allBy = split(tasks), dueBy = split(due), pickedBy = split(picked)
+    return workspaces.list.slice(0, PROJECT_MAX).map(w => {
+      const day = shellWidget(dueBy.get(w.id) ?? [], today, now, false, me, projects, progress, pickedBy.get(w.id))
+      const mail = shellInbox(openBy.get(w.id) ?? [], allBy.get(w.id) ?? [], false, inbox)
+      return {
+        id: w.id, name: w.name, ...(hidden.has(w.id) ? { hidden: true as const } : {}),
+        today: { count: day.count, tasks: day.tasks.slice(0, PROJECT_ROWS).map(({ date: _date, ...row }) => row) },
+        inbox: { count: mail.count, tasks: mail.tasks.slice(0, PROJECT_ROWS) },
+      }
+    })
+  }
+  const scopedLists = has('workspace-lists')
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me })),
+    ...shellWidget(due, today, now, locked, me, projects, progress, picked),
+    ...(!locked && scopedLists && workspaces.list.length ? { workspaceLists: workspaceLists() } : {}),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
-    upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today)),
+    upcoming: shellUpcoming(due, today, locked, me, projects, progress, upcomingOptions(tasks, due, projects, prefs, today)),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView, widgetCompleted(tasks, projects)),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
-    inbox: shellInbox(open, tasks, locked, {
-      display: inboxDisplay, workspaces, projects, progress,
-      scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
-    }),
+    inbox: shellInbox(open, tasks, locked, { ...inbox, workspaces }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
     // Each in its project's own order (Display options, project_prefs sort_by and sort_dir).
-    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)]))),
+    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)])), workspaces, scopedLists ? today : undefined),
     // Saved views the Project widget may show instead (widget-saved-view).
-    views: shellViews(open, views, { today, labels: liveLabels, projects: liveProjects, me }, locked, progress),
+    views: shellViews(open, views, context, locked, progress, scopedLists),
+    // Quick add presets (android-quick-add-presets D1): workspaces and labels across workspaces.
+    workspaces: shellWorkspaces(workspaces.list, locked),
+    labels: shellLabels(labels, locked, workspaces),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
@@ -710,6 +825,8 @@ export function startShellPublishers(): () => void {
   // Any change to tasks, reminders, projects (trashed or archived), places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
   const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray(), db.views.toArray(), db.labels.toArray()])).subscribe({ next: run, error: () => undefined })
   const offEnc = onEncryptionChange(run)
+  // A new time zone changes the times written in the notifications and the widgets (reminders-follow-zone).
+  const offZone = onViewerZoneChange(run)
   // The icon badge's Count is kept in this device's storage, which liveQuery does not see.
   const offBadge = has('badge') ? onBadgeModeChange(run) : () => {}
   // Upcoming's Show repeating occurrences is kept in this device's storage too (upcoming-widget-options D2).
@@ -721,6 +838,6 @@ export function startShellPublishers(): () => void {
   const onVisible = () => { if (document.visibilityState === 'visible') void recheckShellNotifications().catch(() => undefined) }
   const canVisible = typeof document !== 'undefined' && has('reminders')
   if (canVisible) document.addEventListener('visibilitychange', onVisible)
-  return () => { stopped = true; stopFocus?.(); sub.unsubscribe(); offEnc(); offBadge(); offProjections(); clearInterval(tick); if (canVisible) document.removeEventListener('visibilitychange', onVisible); if (timer) clearTimeout(timer); started = false }
+  return () => { stopped = true; stopFocus?.(); sub.unsubscribe(); offEnc(); offZone(); offBadge(); offProjections(); clearInterval(tick); if (canVisible) document.removeEventListener('visibilitychange', onVisible); if (timer) clearTimeout(timer); started = false }
 }
 

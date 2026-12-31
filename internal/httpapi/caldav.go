@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -78,6 +79,8 @@ func (s *Server) handleCreateAppPassword(w http.ResponseWriter, r *http.Request)
 		Scope *syncscope.Scope `json:"scope"`
 		// Events shows the calendars as events, not to-dos (caldav-events).
 		Events bool `json:"events"`
+		// Contacts serves the user's people as an address book instead (people-on-phone).
+		Contacts bool `json:"contacts"`
 	}
 	if err := readJSON(r, &in); err != nil {
 		badBody(w, err)
@@ -92,7 +95,17 @@ func (s *Server) handleCreateAppPassword(w http.ResponseWriter, r *http.Request)
 	if s.refuseIfEncrypted(w, r, "CalDAV is not available for accounts with end-to-end encryption") {
 		return
 	}
-	p, plain, err := s.auth.CreateAppPasswordAs(r.Context(), userFrom(r.Context()).ID, in.Name, scope, in.Events)
+	if in.Contacts && (in.Events || !scope.IsAll()) {
+		writeFieldError(w, "contacts", "an app password for contacts has no lists and no events")
+		return
+	}
+	create := func(ctx context.Context, userID, name string) (*auth.AppPassword, string, error) {
+		return s.auth.CreateAppPasswordAs(ctx, userID, name, scope, in.Events)
+	}
+	if in.Contacts {
+		create = s.auth.CreateContactsPassword
+	}
+	p, plain, err := create(r.Context(), userFrom(r.Context()).ID, in.Name)
 	if err != nil {
 		s.internal(w, err)
 		return

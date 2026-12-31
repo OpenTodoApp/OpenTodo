@@ -13,7 +13,7 @@ import { briefingHead } from '../Briefing'
 import { routePath } from '../router'
 import { formatMinutes } from '../../lib/duration'
 import { minutesUntil } from '../../phone/components/TodayGlance'
-import { eventsItem, intent, listWords, moreItem, sectionOf, type RowInput } from './listParts'
+import { eventsItem, intent, listWords, moreItem, selectOf, sectionOf, type RowInput } from './listParts'
 
 
 /** One event of the Today agenda, its time already in the person's format ("All day", "09:00–10:00"). */
@@ -35,6 +35,8 @@ export interface TodayInput extends RowInput {
   reorderable: (group: ListGroup) => boolean
   /** The groups a row of another such group is dragged into (native-list-move): days' parts, or projects' groups. */
   across?: (group: ListGroup) => boolean
+  /** The shell selects on the native screen (native-list-select): the view carries the selection's words. */
+  select?: boolean
   /** Null while the tiles are hidden on this device (phone-today-tiles-option D1). */
   glance: Glance | null
   /** The minute the glance was taken at, for Up next's "in 47m" (absent: no such note). */
@@ -100,9 +102,12 @@ export function todayView(input: TodayInput): ShellListView {
   const own = input.groups.filter((g) => g.key !== 'done').some((g) => g.rows.length > 0 || (g.count ?? 0) > 0)
   // A briefing that says the day is done or clear already speaks for an empty Today (phone-ease D2).
   const speaks = input.briefing?.mode === 'done' || input.briefing?.mode === 'clear'
+  // Habits still to keep are due today, so the empty line would be false (#3891).
+  const habitsDue = input.habits && !!input.habitsKept && input.habitsKept.done < input.habitsKept.total
   return {
     ...base,
-    // Selection is web (design D5): the web Today in selection mode, over which the frame shows the page.
+    // Select: on the native screen in a shell that lists `list-select` (native-list-select), else the web Today in
+    // selection mode, over which the frame shows the page (design D5).
     // Display options as the other lists offer them, then the web Today's whole menu (native-list-menus D1).
     menu: [
       { id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) },
@@ -113,7 +118,8 @@ export function todayView(input: TodayInput): ShellListView {
     tiles: input.glance ? tilesOf(input.glance, input) : [],
     cards: cardsOf(input),
     sections,
-    ...(!own && !speaks ? { empty: { title: t('Nothing due today.') } } : {}),
+    ...(input.select ? { select: selectOf('today') } : {}),
+    ...(!own && !speaks && !habitsDue ? { empty: { title: t('Nothing due today.') } } : {}),
     locked: false,
   }
 }

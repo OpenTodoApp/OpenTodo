@@ -10,19 +10,21 @@
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { Suspense, useMemo, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
+import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isAvoidHabit, isGraduated, isOpenHabit, threadDays, type DayState, type HabitOptions, type HabitStats } from '../../lib/habits'
 import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
 import { act } from '../actionError'
 import { navigate } from '../router'
 import { addStepName, habitHue, measureText } from './habitText'
-import { checkInWithUndo, uncheckWithUndo } from './habitUndo'
+import { checkInWithUndo, pickDay, uncheckWithUndo } from './habitUndo'
 import { CheckInNoteSlot } from './CheckInNoteSlot'
 import { DayMark } from './DayMark'
 import { useHabitOptions } from './useHabitOptions'
 import { amountTarget } from './amountStore'
 import { useRowMenuShortcut } from '../menus/useRowMenuShortcut'
 import { Tooltip } from '../../ui'
+import { compareHabits, habitRank } from '../../lib/habitOrder'
+import { useUserPrefsRow } from '../../lib/localData'
 
 // The phone's one Habits row (calm-mobile) draws the same marks; it may import from this file only (phone-ui-trial D1).
 export { DayMark, habitHue, useHabitOptions }
@@ -30,24 +32,28 @@ export { DayMark, habitHue, useHabitOptions }
 const HabitCardMenu = lazy(() => import('./HabitCardMenu'))
 const AmountHost = lazy(() => import('./AmountDialog').then((m) => ({ default: m.AmountHost })))
 
-const PART_ORDER = (x: Task) => (x.day_part === 'morning' ? 0 : x.day_part === 'afternoon' ? 1 : x.evening ? 2 : 3)
-
 export interface StripHabit { task: Task; kept: boolean }
 
-/** The strip's habits (D3): due today or earlier and open, or kept today, a met target habit left out; in part-of-the-day order, then time and title. */
-export function stripHabits(tasks: readonly Task[], today: string): StripHabit[] {
+/**
+ * The strip's habits (D3): due today or earlier and open, or kept today, a met target habit
+ * left out; in part-of-the-day order, then the person's own order within it (`rank`,
+ * habit-own-order D2), then time and title. `opts` carries the person's first day of the
+ * week, which decides a target habit's period (habit-rest-everywhere D2).
+ */
+export function stripHabits(tasks: readonly Task[], today: string, opts?: HabitOptions, rank: ReadonlyMap<string, number> = new Map()): StripHabit[] {
   const rowsOf = habitRowsOf(tasks)
   const continued = continuedIds(tasks)
   const out: StripHabit[] = []
   for (const x of tasks) {
     if (!isOpenHabit(x) || isGraduated(x) || continued.has(x.id) || !x.due) continue
-    const last = threadDays(x, rowsOf(x), today).at(-1)
+    const last = threadDays(x, rowsOf(x), today, opts).at(-1)
     const kept = last?.state === 'done' || last?.state === 'tiny'
     // A target habit whose period is met rests until the next one (habit-targets D1).
     if (!kept && habitTarget(x) && last?.state === 'rest') continue
     if (kept || x.due.date <= today) out.push({ task: x, kept })
   }
-  return out.sort((a, b) => PART_ORDER(a.task) - PART_ORDER(b.task) || (a.task.due?.time ?? '99').localeCompare(b.task.due?.time ?? '99') || a.task.title.localeCompare(b.task.title))
+  const order = compareHabits(rank)
+  return out.sort((a, b) => order(a.task, b.task))
 }
 
 /** Where Today shows its habits (habits-kept-below): at the top while one is still to do, at the end of the list once all are kept. */
@@ -61,8 +67,9 @@ export function habitsPlace(habits: readonly StripHabit[]): HabitsPlace {
 export function TodayStrip({ tasks, projects, today, place = 'top' }: { tasks: readonly Task[]; projects: readonly Project[]; today: string; place?: HabitsPlace }) {
   // In All workspaces a habit of a workspace with Habits off stays out (all-workspaces D5).
   const taskOn = useTaskFeature()
-  const habits = useMemo(() => stripHabits(tasks, today).filter((h) => taskOn(h.task, 'habits')), [tasks, today, taskOn])
   const opts = useHabitOptions()
+  const stored = useUserPrefsRow()?.habits_manual_order
+  const habits = useMemo(() => stripHabits(tasks, today, opts, habitRank(stored)).filter((h) => taskOn(h.task, 'habits')), [tasks, today, opts, taskOn, stored])
   const amountDialog = amountTarget.use()
   const rowsOf = useMemo(() => habitRowsOf(tasks), [tasks])
   const colours = useMemo(() => new Map(projects.map((p) => [p.id, p.color])), [projects])
@@ -106,10 +113,14 @@ function pillMeasure(stats: HabitStats | null, unit?: string): string | null {
  */
 function HabitPill({ task, kept, stats, state, hue, today }: { task: Task; kept: boolean; stats: HabitStats | null; state: DayState; hue: string; today: string }) {
   const title = task.title || t('Untitled')
+  const avoid = isAvoidHabit(task)
   const amount = habitGoal(task) > 0
   const share = amount && stats?.goal ? Math.min(1, (stats.amount ?? 0) / stats.goal) : undefined
   const measure = pillMeasure(stats, task.habit_unit)
-  const mark: DayState = kept ? state : 'pending'
+  const mark: DayState = avoid ? state : kept ? state : 'pending'
+  const label = avoid
+    ? (kept ? t('Log slip for {title}', { title }) : t('Clear slip for {title}', { title }))
+    : amount ? addStepName(habitStep(task), task.habit_unit, title, task.habit_ask) : t('Check in {title}', { title })
   const [menu, setMenu] = useState<{ x: number; y: number; control: HTMLElement } | null>(null)
   const openMenu = useRowMenuShortcut({ openMenu: () => {
     const control = document.activeElement
@@ -129,15 +140,15 @@ function HabitPill({ task, kept, stats, state, hue, today }: { task: Task; kept:
       }}
       className={`relative flex h-8 min-w-0 max-w-full items-center gap-2 rounded-full ps-1.5 pe-3 transition-colors duration-(--duration-moment)
         ${kept ? 'ui-group-tint' : 'bg-sunken hover:bg-hover'}`}>
-      <button type="button" aria-label={amount ? addStepName(habitStep(task), task.habit_unit, title, task.habit_ask) : t('Check in {title}', { title })}
+      <button type="button" aria-label={label}
         aria-pressed={amount ? undefined : kept} data-kept={kept || undefined} data-strip-check
         onKeyDown={(e) => {
-          if (e.key !== ' ' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || kept || amount) return
+          if (e.key !== ' ' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || kept || amount || avoid) return
           e.preventDefault()
           e.stopPropagation()
           if (!e.repeat) act(checkInWithUndo(task.id, true))
         }}
-        onClick={() => act(kept && !amount ? uncheckWithUndo(task.id) : checkInWithUndo(task.id, false))}
+        onClick={() => act(avoid ? pickDay(task.id, today, kept ? 'slipped' : 'clear') : kept && !amount ? uncheckWithUndo(task.id) : checkInWithUndo(task.id, false))}
         className="touch-target relative z-1 flex shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&>[data-ring=due]]:hover:bg-hue-soft">
         <DayMark state={mark} later={false} share={share} size="sm" />
       </button>

@@ -4,7 +4,7 @@ import { SecretReveal } from './TokensSection'
 import { api, ApiError } from '../lib/api'
 import { useLoaded } from '../lib/useLoaded'
 import { useAction } from '../lib/useAction'
-import type { A2AConnection, AgentAccount } from '../lib/types'
+import type { A2AConnection, AgentAccount, AgentWorkspaceAccess } from '../lib/types'
 import { type ApiToken, connectionSnippet } from '../lib/assistants'
 import { useMemberships, useProjects } from '../lib/localData'
 import type { ProjectRole } from '../lib/types'
@@ -13,6 +13,7 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { formatInstant } from '../lib/dates'
 import { useOnline } from '../lib/online'
 import { AiAccessLine } from './AiAccessLine'
+import { useCurrentWorkspace } from './WorkspaceControl'
 import { loadAiAccess, useAiAccess } from '../lib/aiAccess'
 
 type A2AEditorProps = {
@@ -119,26 +120,42 @@ function A2AEditor({ agentId, connected, busy, switchOn, a2a, a2aCardUrl, setA2A
   )
 }
 
-/** The projects an agent works in: each of yours it may join, with a switch (agent-accounts). */
+/**
+ * The projects an agent works in: a switch for all your projects of the current
+ * workspace (agent-project-access), then each of yours it may join, with a switch
+ * (agent-accounts). With the first on, turning one project off leaves the agent out of it.
+ */
 function AgentProjects({ agentId, agentName, connected }: { agentId: string; agentName: string; connected: boolean }) {
   const projects = useProjects()
   const memberships = useMemberships()
+  const { workspace, name: workspaceName, all: everyWorkspace } = useCurrentWorkspace()
+  const workspaceId = everyWorkspace ? undefined : workspace?.id
   const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('Could not reach the server.')) })
   const joined = useLoaded(async () => new Map((await api.listAgentProjects(agentId)).projects.map((p) => [p.id, p.role])), [agentId],
     { initial: new Map<string, ProjectRole>(), when: connected })
+  const access = useLoaded(async () => (workspaceId ? api.getAgentWorkspaceAccess(agentId, workspaceId) : null), [agentId, workspaceId],
+    { initial: null as AgentWorkspaceAccess | null, when: connected })
   const roles = new Map(memberships.map((m) => [m.projectId, m.role]))
   // Projects you may share: your own, and shared ones where you are an admin.
   const mine = projects.filter((p) => !p.archived && ['owner', 'admin'].includes(roles.get(p.id) ?? 'owner'))
+  const allOn = !!access.data?.allProjects
+  const reload = async () => joined.setData(new Map((await api.listAgentProjects(agentId)).projects.map((p) => [p.id, p.role])))
+  const setAll = (on: boolean) =>
+    void run(async () => {
+      if (!workspaceId) return
+      access.setData(await api.setAgentWorkspaceAccess(agentId, workspaceId, { allProjects: on }))
+      await reload()
+    })
   const toggle = (projectId: string, on: boolean) =>
     void run(async () => {
-      if (on) await api.addMemberById(projectId, agentId, 'editor')
-      else await api.removeMember(projectId, agentId)
-      joined.setData((prev) => {
-        const next = new Map(prev)
-        if (on) next.set(projectId, 'editor')
-        else next.delete(projectId)
-        return next
-      })
+      const left = access.data?.leftOut ?? []
+      if (allOn && workspaceId && (on ? left.includes(projectId) : !left.includes(projectId))) {
+        const leftOut = on ? left.filter((id) => id !== projectId) : [...left, projectId]
+        access.setData(await api.setAgentWorkspaceAccess(agentId, workspaceId, { allProjects: true, leftOut }))
+      }
+      if (on && !allOn) await api.addMemberById(projectId, agentId, 'editor')
+      else if (!on && joined.data.has(projectId) && !allOn) await api.removeMember(projectId, agentId)
+      await reload()
     })
   return (
     <div className="space-y-3" data-agent-projects>
@@ -147,6 +164,13 @@ function AgentProjects({ agentId, agentName, connected }: { agentId: string; age
         <p className="text-meta text-muted">{t('Where the agent works. Its tasks can be assigned to it there.')}</p>
       </div>
       {error && <Notice tone="danger">{error}</Notice>}
+      {workspaceId && (
+        <div className="flex items-center justify-between gap-2 rounded-control border border-soft bg-surface px-3 py-2 text-meta" data-agent-all-projects>
+          <span className="user-text min-w-0 truncate font-medium text-default">{t('All your projects in {workspace}', { workspace: workspaceName })}</span>
+          <Switch checked={allOn} disabled={!connected || busy || access.data === null} onChange={setAll}
+            label={t('{agent} works in all your projects in {workspace}', { agent: agentName, workspace: workspaceName })} hideLabel />
+        </div>
+      )}
       {mine.length === 0 ? (
         <p className="text-meta text-faint">{t('No projects yet.')}</p>
       ) : (
@@ -160,7 +184,7 @@ function AgentProjects({ agentId, agentName, connected }: { agentId: string; age
           ))}
         </ul>
       )}
-      {mine.length > 0 && joined.data.size === 0 && <p className="text-meta text-muted" data-agent-no-projects>{t('It sees nothing until it works in a project.')}</p>}
+      {mine.length > 0 && joined.data.size === 0 && !allOn && <p className="text-meta text-muted" data-agent-no-projects>{t('It sees nothing until it works in a project.')}</p>}
     </div>
   )
 }
@@ -334,7 +358,7 @@ function AgentWorksIn({ agentId, connected }: { agentId: string; connected: bool
   const ids = useLoaded(async () => (await api.listAgentProjects(agentId)).projects.map((p) => p.id), [agentId], { initial: null as string[] | null, when: connected })
   if (!ids.data) return null
   const names = ids.data.map((id) => projects.find((p) => p.id === id)?.name).filter((n): n is string => !!n)
-  return <p className="truncate text-meta text-muted" data-agent-works-in>{names.length ? t('Works in {projects}', { projects: names.join(', ') }) : t('Works in no project')}</p>
+  return <span className="block truncate text-meta text-muted" data-agent-works-in>{names.length ? t('Works in {projects}', { projects: names.join(', ') }) : t('Works in no project')}</span>
 }
 
 function AgentsEmpty({ onNew, disabled }: { onNew: () => void; disabled: boolean }) {
@@ -488,30 +512,25 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
           const isOpen = selectedId === a.id
           const initial = (a.name.trim()[0] || 'A').toUpperCase()
           return (
-            <div key={a.id} className="py-4" data-agent-row={a.id}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-meta font-semibold ${a.disabledAt ? 'bg-sunken text-faint' : 'bg-accent-soft text-on-accent-soft'}`}
-                  >
-                    {initial}
+            <div key={a.id} data-agent-row={a.id}>
+              {/* The row opens the agent (settings-ai 2.2): its name and state, and everything else in the drawer. */}
+              <button type="button" className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-control px-3 py-3.5 text-start hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
+                disabled={!connected || busy} onClick={() => onSelect(a.id)} aria-expanded={isOpen} data-agent-open={a.id}>
+                <span
+                  aria-hidden="true"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-meta font-semibold ${a.disabledAt ? 'bg-sunken text-faint' : 'bg-accent-soft text-on-accent-soft'}`}
+                >
+                  {initial}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className={`truncate text-body font-medium ${a.disabledAt ? 'text-muted' : 'text-strong'}`}>{a.name}</span>
+                    {a.disabledAt && <Badge hue="orange">{t('Disabled')}</Badge>}
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`truncate text-body font-medium ${a.disabledAt ? 'text-muted line-through' : 'text-strong'}`}>{a.name}</span>
-                      <Badge hue="slate">{t('Agent')}</Badge>
-                      {a.disabledAt && <Badge hue="orange">{t('Disabled')}</Badge>}
-                    </div>
-                    <AgentWorksIn key={refresh} agentId={a.id} connected={connected} />
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <Button variant={isOpen ? 'secondary' : 'ghost'} size="sm" className="whitespace-nowrap" disabled={!connected || busy} onClick={() => onSelect(a.id)}>
-                    {isOpen ? t('Close') : t('Manage')}
-                  </Button>
-                </div>
-              </div>
+                  <AgentWorksIn key={refresh} agentId={a.id} connected={connected} />
+                </span>
+                <Icon name="chevron-right" size="sm" className="shrink-0 text-faint rtl:rotate-180" />
+              </button>
 
               {isOpen && (
                 <Dialog title={a.name} onClose={() => onSelect(a.id)} size="lg" placement="side" testId={`agent-detail-${a.id}`}>
@@ -560,7 +579,7 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
           )
         })
       )}
-      {agents.length > 0 && <SettingRow label={t('New agent')} control={newAgent} />}
+      {agents.length > 0 && <div className="py-3">{newAgent}</div>}
     </SettingsSection>
     {isOwner && agents.length > 0 && (
       <SettingsSection title={t('For everyone on this server')} testId="agents-server-section">

@@ -136,7 +136,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Добавить",
+    "message": "Проверить в OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -186,12 +186,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Добавление",
-    "description": "The Capture screen mode."
+    "message": "Проверить в OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "«Сохранить» открывает страницу добавления на вашем сервере, где вы проверяете задачу и сохраняете её. Расширение не хранит токен и ничего не отправляет само.",
-    "description": "What the Capture screen mode does."
+    "message": "«Сохранить» открывает OpenTodo на вашем сервере, где вы проверяете задачу и сохраняете её. Расширение не хранит токен и ничего не отправляет само.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Быстрое сохранение",
@@ -269,6 +269,10 @@
     "message": "Сначала сохраните адрес сервера.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Сначала вставьте токен.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Токены передаются только по https. Используйте адрес https (или localhost); страница добавления продолжит работать.",
     "description": "A token for a plain http address."
@@ -276,5 +280,13 @@
   "tokenAccess": {
     "message": "Для быстрого сохранения нужен доступ к адресу вашего сервера; браузер его не дал.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Укажите адрес своего сервера, чтобы видеть здесь свои списки.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

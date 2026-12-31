@@ -8,6 +8,7 @@
 // once reviewed, so the queue never shifts under the user.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
+import { notesPreview } from '../../lib/notesPreview'
 import { archiveProject } from '../../lib/ops'
 import { freshlyReviewed, markProjectReviewed, pausedCount, reviewAgo, type WalkProject } from '../../lib/review'
 import { REVIEW_EVERY_NAMES } from '../../lib/reviewCadence'
@@ -20,8 +21,7 @@ import { isActivationTarget, useShortcutScope } from '../shortcuts'
 
 /** The first lines of a project's note, as plain text: its outcome. */
 export function outcomeOf(description: string | undefined | null): string {
-  const lines = (description ?? '').split('\n').map((l) => l.replace(/^[#>*\-\s\d.[\]x]+/i, '').replace(/[*_`~]/g, '').trim()).filter(Boolean)
-  const text = lines.slice(0, 2).join(' ')
+  const text = (description ?? '').split('\n').map(notesPreview).filter(Boolean).slice(0, 2).join(' ')
   return text.length > 160 ? `${text.slice(0, 157)}…` : text
 }
 
@@ -155,8 +155,8 @@ export function ProjectWalk({ walk, notDue = [], now, onAdd, paused }: {
         </div>
         {outcome && <p className="user-text mt-2 text-body text-muted" data-walk-outcome>{outcome}</p>}
         <dl className="mt-3 grid gap-1 text-body">
-          <div className="flex flex-wrap gap-x-2"><dt className="text-muted">{t('Next action')}</dt>
-            <dd className="user-text text-default" data-walk-next>{w.nextAction ? w.nextAction.title || t('Untitled') : t('None')}</dd></div>
+          {!w.project.no_next_action && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">{t('Next action')}</dt>
+            <dd className="user-text text-default" data-walk-next>{w.nextAction ? w.nextAction.title || t('Untitled') : t('None')}</dd></div>}
           {w.waiting > 0 && <div className="flex gap-x-2"><dt className="text-muted">{t('Waiting')}</dt><dd>{w.waiting}</dd></div>}
           {w.deferred > 0 && <div className="flex gap-x-2"><dt className="text-muted">{t('Starts later')}</dt><dd>{w.deferred}</dd></div>}
         </dl>

@@ -15,4 +15,4 @@
 
 - [x] 3.1 `docs/home-assistant.md` (Zones, with the automation), `docs/locations-and-places.md`, `docs/api.md`; `changelog.d/Added/home-assistant-zones.md`; the ROADMAP row. Verify: `make docs` and `make docs-check`.
 - [ ] 3.2 Follow-up outside this repository: the integration (`OpenTodoApp/opentodo-homeassistant`) sends the zone list when it starts and when a zone is added, changed or removed; the Home Assistant guide then names the version and drops the automation. Verify: in that repository.
-- [ ] 3.3 Look at the Locations page with a Home Assistant zone at 1280 and 390 px in light and dark (`make shots`). Verify: the shots in the pull request.
+- [x] 3.3 Look at the Locations page with a Home Assistant zone at 1280 and 390 px in light and dark (`make shots`). Verify: the shots in the pull request. Done 2026-12-29 with two zones sent to `PUT /api/v1/places/home-assistant`: they list and pin like any location (shots in the project files, finire-lavori/home-assistant-zones).

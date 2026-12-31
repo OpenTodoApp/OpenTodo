@@ -13,6 +13,7 @@ import { useDemo } from '../lib/demo'
 import { energyLevelsOn, setEnergyLevels } from '../lib/energy'
 import { featureOn, type FeatureId } from '../lib/features'
 import { goalsEnabled, setGoalsOn } from '../lib/goalPrefs'
+import { peopleEnabled, setPeopleOn } from '../lib/peoplePrefs'
 import { setHabitsOn, useHabitsEnabled } from '../lib/habitPrefs'
 import { t } from '../lib/i18n'
 import { useUserPrefsRow, useWorkspaceState } from '../lib/localData'
@@ -28,10 +29,11 @@ import { workspaceApi } from '../lib/workspaceApi'
 import { LearnMore, SettingRow, SettingsSection, Switch, type IconName } from '../ui'
 import { act } from './actionError'
 import { BillingSnippetsRow } from './method/BillingSnippetsRow'
+import { OwnEnergyRow } from './method/OwnEnergyRow'
 import { navigate } from './router'
 import { manages } from './workspaceRoles'
 
-type PersonalKey = 'habits' | 'goals' | 'objectives' | 'sectors' | 'energy' | 'billing' | 'unlinked' | 'formatting'
+type PersonalKey = 'habits' | 'goals' | 'people' | 'objectives' | 'sectors' | 'energy' | 'billing' | 'unlinked' | 'formatting'
 type WorkspaceKey = 'notes' | 'calendar' | 'routines' | 'reviews' | 'focus' | 'tracking' | 'locations'
 type FeatureKey = PersonalKey | WorkspaceKey | 'desk'
 
@@ -39,6 +41,7 @@ type FeatureKey = PersonalKey | WorkspaceKey | 'desk'
 const FEATURE: Record<FeatureKey, { id: string; icon: IconName; helpScreen: string }> = {
   habits: { id: 'habits', icon: 'leaf', helpScreen: 'features/habits' },
   goals: { id: 'goals', icon: 'flag', helpScreen: 'features/goals' },
+  people: { id: 'people', icon: 'users', helpScreen: 'features/people' },
   objectives: { id: 'objectives', icon: 'compass', helpScreen: 'features/objectives' },
   sectors: { id: 'time-sectors', icon: 'calendar-range', helpScreen: 'features/time-sectors' },
   energy: { id: 'energy-levels', icon: 'flame', helpScreen: 'features/energy-levels' },
@@ -166,6 +169,7 @@ export function FeaturesSettings({ isOwner = false }: { isOwner?: boolean }) {
         {W('focus')}
         {W('tracking')}
         <FeatureRow feature="energy" checked={energyLevelsOn(prefs)} onChange={(v) => act(setEnergyLevels(v))} />
+        {energyLevelsOn(prefs) && <OwnEnergyRow prefs={prefs} />}
         <FeatureRow feature="billing" checked={billingOn(prefs)} onChange={(v) => act(setBilling(v))} />
         {billingOn(prefs) && <BillingSnippetsRow stored={prefs?.billing_snippets ?? ''} />}
         {W('locations')}
@@ -174,6 +178,8 @@ export function FeaturesSettings({ isOwner = false }: { isOwner?: boolean }) {
       <SettingsSection {...cardCopy('features-notes')}>
         {W('notes')}
         <HabitsRow scope={scope} />
+        {/* Off by default (OpenSpec change people): off hides the People space, never deletes a person. */}
+        <FeatureRow feature="people" checked={peopleEnabled(prefs)} onChange={(v) => act(setPeopleOn(v))} />
         <FeatureRow feature="unlinked" checked={unlinkedMentionsOn(prefs)} onChange={(v) => act(setUnlinkedMentions(v))} />
         <FeatureRow feature="formatting" checked={formattingButtonOn(prefs)} onChange={(v) => act(setFormattingButton(v))} />
       </SettingsSection>

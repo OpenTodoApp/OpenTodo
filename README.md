@@ -121,6 +121,7 @@ People who use OpenTodo every day build their own apps on its API. These are mad
 | [Dayline](https://open-todo.app/get/community/dayline/) | A native task app, by Olli0103 | iPhone, Mac, Apple Watch |
 | [DoFlow](https://open-todo.app/get/community/doflow/) | A calm to-do list in the style of Microsoft To Do, by Mercu7io | Android, Wear OS, Windows |
 | [Odot](https://open-todo.app/get/community/odot/) | An offline-first Android app, by driftywinds | Android |
+| [Otterdo](https://open-todo.app/get/community/otterdo/) | Home-screen widgets for tasks, habits and issues, by titandrive | Android |
 | [Buddy for OpenTodo](https://open-todo.app/get/community/buddy/) | A keyboard-first desktop companion, by GibaJr | macOS, Windows, Linux |
 | [otclip](https://open-todo.app/get/community/otclip/) | OpenTodo in your terminal, by Jesse Collins | Linux, macOS, Windows |
 | [OpenTodo for Vicinae and Raycast](https://open-todo.app/get/community/vicinae-raycast/) | Your tasks in the keyboard launcher, by RayBB | macOS, Linux, Windows |
@@ -162,6 +163,10 @@ docker compose up -d
 Data is kept in the `opentodo-data` volume. To create the owner account from another machine, enter the one-time setup code the server prints in its log (`docker compose logs opentodo`, [the setup code](docs/self-hosting/docker.md#the-setup-code)). Behind a reverse proxy, set `OPENTODO_BASE_URL=https://todo.example.com`.
 
 The image is published for `linux/amd64` and `linux/arm64`. `:stable` is the latest release, `:1` follows every 1.x release, a minor tag such as `:1.13` gets that line's fixes only, a full version such as `:1.13.3` pins one release, and `:latest` follows the main branch. Upgrades from any release since 0.1.0 work directly, and nothing you rely on breaks within 1.x ([stability](docs/stability.md)). More in [Running with Docker](docs/self-hosting/docker.md).
+
+### Linux packages and Homebrew
+
+Every release has a `.deb` and an `.rpm` that run OpenTodo as a systemd service, and `brew install opentodoapp/tap/opentodo` installs it on a Mac: [Linux packages and Homebrew](docs/self-hosting/linux-packages.md).
 
 ### Single binary
 
@@ -258,7 +263,7 @@ Without code:
 
 ## Support OpenTodo
 
-OpenTodo is free and always will be, with no paid tier to fund it. If it helps you, you can help keep it going:
+OpenTodo is free and always will be. If it helps you and you feel like saying thanks:
 
 <p>
   <a href="https://github.com/sponsors/pixari"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
@@ -268,9 +273,9 @@ OpenTodo is free and always will be, with no paid tier to fund it. If it helps y
 - **[GitHub Sponsors](https://github.com/sponsors/pixari)** or **[Buy Me a Coffee](https://buymeacoffee.com/pixari)**: whichever you prefer. Buy Me a Coffee needs no GitHub account.
 - **Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo) passes a share to the project when you host through it, and [InstaPods](https://app.instapods.com/signup?r=opentodo) through the project's referral link.
 
-The [support page](https://open-todo.app/support/) says what it costs to run and where the money goes.
+More ways to help are on the [support page](https://open-todo.app/support/).
 
-Thank you to everyone who keeps OpenTodo going. Supporters who want to be listed appear here.
+Thank you to everyone who supports OpenTodo. Supporters who want to be listed appear here.
 
 <!-- names added with consent -->
 

@@ -17,7 +17,7 @@ With demo mode on, the server SHALL keep a hidden owner whose random password is
 - **THEN** no account is created twice and live sandboxes are kept
 
 ### Requirement: Seeded demo data
-Each new sandbox SHALL be seeded with projects, sections, a sub-project, labels, recurring tasks, subtasks, comments, a project shared with the sandbox's own demo collaborator, saved views, a dashboard, reminders, completed and trashed items. Every write SHALL go through the op log with server ops and due dates SHALL be relative to the day the sandbox is created.
+Each new sandbox SHALL be seeded with projects, sections, a sub-project, labels, recurring tasks, subtasks, comments, a project shared with the sandbox's own demo collaborator, saved views, a dashboard, reminders, completed and trashed items, notes, habits with kept days, a routine, tracked time, and sample people with People switched on. Every write SHALL go through the op log with server ops and due dates SHALL be relative to the day the sandbox is created.
 
 #### Scenario: Data goes through the op log
 - **WHEN** a sandbox has been seeded
@@ -30,6 +30,10 @@ Each new sandbox SHALL be seeded with projects, sections, a sub-project, labels,
 #### Scenario: Fresh dates
 - **WHEN** a sandbox is created on any day
 - **THEN** tasks due today, overdue and upcoming exist relative to that day
+
+#### Scenario: Every feature has something to show
+- **WHEN** a visitor opens Notes, Habits, Routines or People in a new sandbox
+- **THEN** each shows sample content, a habit has a streak running up to yesterday, and tracked time shows on sample tasks
 
 ### Requirement: Nightly reset
 Every day at 03:00 UTC, and at startup when the last reset predates the most recent 03:00 UTC, the server SHALL delete every sandbox with its accounts, sessions and data and then reclaim the freed disk space. Visitors whose sandbox was deleted SHALL be told so and offered a new one.
@@ -91,7 +95,7 @@ The server SHALL make no outbound request and SHALL send no email even when `OPE
 ### Requirement: Demo sign-in and banner
 With demo mode on, `GET /api/v1/auth/status` SHALL include a `demo` object with a short-lived creation token, the sandbox lifetimes and the next reset, and no credentials. "Try the demo" SHALL create a sandbox and sign the browser into it. Settings SHALL hide or disable restricted controls with a short note.
 
-While signed into a sandbox the app SHALL show a demo banner above the shell that is **one line at every width** from 360 px up, reading "Demo: private sandbox, deleted after {idle} h of inactivity. Don't store anything personal." followed by a "Learn more" link; below 640 px the second sentence is left to the Details control and the rest is cut with an ellipsis rather than wrapped, so the banner never takes a second line. The link SHALL open the demo section of the getting-started guide in the Help panel over the current screen. `{idle}` SHALL be the idle lifetime in hours from the status's `demo.sandboxHours`, remembered on the device so the line is the same offline, never a number fixed in the app. The banner SHALL offer a Dismiss control and a Details control: Dismiss hides the banner on this device until the browser session ends (stored on the device only, never synced, never sent); Details shows the full text (private sandbox, the idle lifetime, the maximum age, the nightly reset, nothing personal) as a tooltip with a fine pointer and as a dialog on touch. While the sandbox's write budget is used up, the line SHALL show the write-limit notice in the banner's place, dismissed or not, and return to the demo line when writes are accepted again. The banner SHALL be a status region for assistive technology and SHALL not be shown in docs screenshots.
+While signed into a sandbox the app SHALL show a demo banner above the shell that is **one line at every width** from 360 px up, reading "Demo: private sandbox, deleted after {idle} h of inactivity. Don't store anything personal." followed by a "Learn more" link and a link to the project's website labelled with its address, "open-todo.app"; below 640 px the second sentence and "Learn more" are left to the Details control and the rest is cut with an ellipsis rather than wrapped, so the banner never takes a second line. The link SHALL open the demo section of the getting-started guide in the Help panel over the current screen. `{idle}` SHALL be the idle lifetime in hours from the status's `demo.sandboxHours`, remembered on the device so the line is the same offline, never a number fixed in the app. The banner SHALL stay for as long as the sandbox is open, with no control to dismiss it, so the website link is always in sight. It SHALL offer a Details control that shows the full text (private sandbox, the idle lifetime, the maximum age, the nightly reset, nothing personal) as a tooltip with a fine pointer and as a dialog on touch. While the sandbox's write budget is used up, the line SHALL show the write-limit notice in the banner's place and return to the demo line when writes are accepted again; the website link SHALL stay beside the notice. The demo's sign-in card and the screen shown after a sandbox expired SHALL carry the same website link. It SHALL open in a new tab, and a server that is not a demo SHALL show it in none of these places. The banner SHALL be a status region for assistive technology and SHALL not be shown in docs screenshots.
 
 #### Scenario: Try the demo
 - **WHEN** a visitor clicks "Try the demo"
@@ -99,22 +103,22 @@ While signed into a sandbox the app SHALL show a demo banner above the shell tha
 
 #### Scenario: One line on a phone
 - **WHEN** a sandbox is open on a 360 px wide screen
-- **THEN** the banner is one line reading "Demo: private sandbox, deleted after 2 h of inactivity." (cut with an ellipsis if it still does not fit) with its Learn more link and its two controls, Details shows the full text, and the first task of the Inbox is two lines higher than before
+- **THEN** the banner is one line reading "Demo: private sandbox, deleted after 2 h of inactivity." (cut with an ellipsis if it still does not fit) with the open-todo.app link whole and its Details control, Details shows the full text and Learn more, and the first task of the Inbox is two lines higher than before
 
 #### Scenario: Lifetime from the server
 - **WHEN** a demo server reports an idle lifetime of 3 hours
 - **THEN** the banner reads "deleted after 3 h of inactivity", also after the tab was reopened offline
 
-#### Scenario: Dismissed for the session
-- **WHEN** a visitor dismisses the banner, opens another view and reloads the tab
-- **THEN** the banner stays hidden; in a new browser session or another browser it is shown again, and nothing was written to the account
+#### Scenario: Always there
+- **WHEN** a visitor opens another view or reloads the tab
+- **THEN** the banner and its website link are still shown, and nothing in the banner hides it
 
 #### Scenario: Learn more
 - **WHEN** a visitor activates Learn more while editing a task
 - **THEN** the demo section of the guide opens in the Help panel beside the screen and the task stays open as it was
 
 #### Scenario: Write limit
-- **WHEN** a sandbox that dismissed the banner reaches its write limit
+- **WHEN** a sandbox reaches its write limit
 - **THEN** the banner's line shows the write-limit notice until writes are accepted again
 
 #### Scenario: Returning visitor
@@ -128,6 +132,10 @@ While signed into a sandbox the app SHALL show a demo banner above the shell tha
 #### Scenario: Status without demo mode
 - **WHEN** demo mode is off and the status is requested
 - **THEN** the response has no `demo` field and no banner is shown
+
+#### Scenario: To the website
+- **WHEN** a visitor activates "open-todo.app" on the demo's sign-in card, in the banner or on the expiry screen, on a computer or a phone
+- **THEN** https://open-todo.app opens in a new tab and the demo stays open as it was
 
 ### Requirement: Sandbox isolation
 A sandbox SHALL only read and write its own personal data and the project shared with its own non-interactive collaborator, whose account has no password and no session. Nothing a sandbox writes SHALL be visible to another sandbox or to anonymous visitors: membership changes stay refused, and assignments, mentions, notifications and activity stay inside the sandbox.

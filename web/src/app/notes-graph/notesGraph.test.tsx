@@ -18,7 +18,7 @@ import { setCurrentUserId } from '../../lib/sharing'
 import { click, flush, key, minWidthPx, render, waitFor } from '../../ui/test-utils'
 import { NOTE_TOKENS_KEY, NotesPage } from '../notes/NotesPage'
 import { resetPanel } from '../panel'
-import { navigate, NOTES_VIEW_KEY, useRoute } from '../router'
+import { navigate, NOTES_VIEW_KEY, NOTES_VIEW_LIST, useRoute } from '../router'
 // The page loads the graph lazily; loaded here first, the chunk is ready when the page asks.
 import './NotesGraph'
 
@@ -94,9 +94,9 @@ describe('Graph mode', () => {
     await act(async () => { navigate({ view: 'notes' }) })
     expect(location.search).toBe('?view=graph')
     click(container.querySelector('[data-notes-mode-option="list"]')!)
-    expect(`${location.pathname}${location.search}`).toBe('/notes')
+    expect(`${location.pathname}${location.search}`).toBe('/notes?view=list')
     await waitFor(after(() => !area()), 'list again')
-    expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe('list')
+    expect(localStorage.getItem(NOTES_VIEW_KEY)).toBe(NOTES_VIEW_LIST)
   })
 
   it('draws the linked notes and the task without a note, hides it on request, and sends nothing', async () => {

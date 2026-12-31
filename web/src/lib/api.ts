@@ -1,3 +1,4 @@
+import type { PersonInput } from './personActions'
 import type { HabitMessage, HabitPartnerMode, HabitPartners } from './habitPartners'
 import { errorMessage } from './i18n/errors'
 import { t } from './i18n/catalog'
@@ -18,18 +19,21 @@ import type {
   SpeechSettings,
   SpeechSettingsInput,
   ConfigWarning,
-  AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
-  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
+  AppleRelaySetting, AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
+  AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, RoutineHook, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
   MemberInvitation, PendingAnswer, SubprojectsResult,
   Webhook, WebhookDelivery, WebhookEvent, WebhookInput, IssueActionResult, IssueConnection, IssueConnectionInput,
   CalendarConnection, CalendarConnectionPatch, CalendarEventPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
   OwnTaskPage, PublishTaskPageInput, TaskPageCreated, TaskPageStatus,
   AutomationsSetting, RuleRun, RulesStatus, RoutineCatalogueEntry, RoutineInboxRun, RoutineRun, RoutineTestResult, RoutineStep, RuleCondition, RuleTrigger,
-  RoutineAIUsage, RoutineProposal, RoutineProposalApplied,
+  RoutineAIUsage, RoutineProposal, RoutineProposalApplied, AgentWorkspaceAccess,
 } from './types'
 import { createSignal } from './store'
 
 export { FileReadError } from './http'
+
+/** The address book to read: a connected account's, or one with an app password (people-address-book). */
+export type AddressBook = { connection_id: string } | { server_url: string; username: string; password: string }
 
 export class ApiError extends Error {
   /** The server's own message (English, a machine contract). */
@@ -37,10 +41,13 @@ export class ApiError extends Error {
   /** `message` is translated by code when the client knows it (app-localization D6). */
   /** The input field a 400 invalid_input names, when the server says (issue-connections). */
   readonly field?: string
-  constructor(public status: number, public code: string, message: string, field?: string) {
+  /** A stale_ciphertext refusal's current timestamp of the field (e2ee-rollback D3): seal again after it. */
+  readonly currentTs?: number
+  constructor(public status: number, public code: string, message: string, field?: string, currentTs?: number) {
     super(errorMessage(code, message))
     this.serverMessage = message
     this.field = field
+    this.currentTs = currentTs
   }
 }
 
@@ -65,7 +72,7 @@ export interface MapResult {
 }
 
 /** The owner's map switch and providers; `locked` names fields set by an OPENTODO_MAPS* variable. */
-/** The search service to credit beside its results (Geoapify's free plan asks for it). */
+/** The search service to credit beside its results, after OpenStreetMap (Geoapify's free plan asks for it). */
 export interface MapAttribution {
   name: string
   url: string
@@ -239,8 +246,8 @@ function uploadAttachmentContent(id: string, blob: Blob, onProgress?: (fraction:
 
 /**
  * The whole server as one backup archive (OpenSpec `multi-tenant-host`: a hosted
- * owner takes their data away). A stale session is confirmed first, as for any
- * sensitive request.
+ * owner takes their data away; `backups`: a self-hosted owner downloads a
+ * backup). A stale session is confirmed first, as for any sensitive request.
  */
 async function downloadServerArchive(retried = false): Promise<{ blob: Blob; filename: string }> {
   const res = await fetchWithTimeout('/api/v1/export/archive', { credentials: 'same-origin', timeoutMs: timeouts.transfer })
@@ -253,7 +260,10 @@ async function downloadServerArchive(retried = false): Promise<{ blob: Blob; fil
     }
   }
   const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'opentodo-archive.tar.gz'
-  return { blob: await res.blob(), filename: name }
+  const blob = await res.blob()
+  // An archive is never empty: an answer without a body is no backup, so nothing is saved.
+  if (blob.size === 0) throw new NetworkError()
+  return { blob, filename: name }
 }
 
 /**
@@ -283,8 +293,8 @@ async function parse<T>(res: Response): Promise<T> {
     return {}
   })
   if (!res.ok) {
-    const err = (data as { error?: { code: string; message: string; field?: string } }).error
-    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field)
+    const err = (data as { error?: { code: string; message: string; field?: string; currentTs?: number } }).error
+    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field, typeof err?.currentTs === 'number' ? err.currentTs : undefined)
   }
   return data as T
 }
@@ -426,6 +436,11 @@ export const api = {
   pushSubscribe: (body: { deviceId: string; endpoint: string; keys: { p256dh: string; auth: string }; includeContent: boolean; notify?: PushNotify }) =>
     request<{ subscription: PushSubscriptionStatus }>('POST', '/api/v1/push/subscriptions', body),
   pushUnsubscribe: (id: string) => request<void>('DELETE', `/api/v1/push/subscriptions/${encodeURIComponent(id)}`),
+  // The iPhone app's registration with the push relay (OpenSpec change ios-push-relay); without dueToken it renews.
+  applePushRegister: (body: { deviceId: string; token: string; environment: string; dueToken?: string; includeContent: boolean }) =>
+    request<{ registration: { id: string } }>('POST', '/api/v1/push/apple', body),
+  applePushSchedule: (id: string, body: { cursor: number; until: number }) => request<{ renew: boolean }>('PUT', `/api/v1/push/apple/${encodeURIComponent(id)}/schedule`, body),
+  applePushRemove: (id: string) => request<void>('DELETE', `/api/v1/push/apple/${encodeURIComponent(id)}`),
   pushTest: (deviceId: string) => request<PushTestResponse>('POST', '/api/v1/push/test', { deviceId }),
   // In-app notifications (task-assignment): server-side account data, cached locally.
   listNotifications: () => request<{ notifications: AppNotification[]; unread: number }>('GET', '/api/v1/notifications'),
@@ -452,6 +467,8 @@ export const api = {
   /** The user's own "Allow AI assistants to make changes" switch. */
   getAgentAccess: () => request<AgentAccess>('GET', '/api/v1/me/agent-access'),
   setAgentAccess: (allowWrites: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_writes: allowWrites }),
+  /** The user's own "Let AI apps see my people" switch (people D8). */
+  setAgentPeople: (allowPeople: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_people: allowPeople }),
   listAgents: () => request<{ agents: import('./types').AgentAccount[] }>('GET', '/api/v1/agents'),
   createAgent: (name: string) => request<import('./types').AgentAccount>('POST', '/api/v1/agents', { name }),
   renameAgent: (id: string, name: string) => request<import('./types').AgentAccount>('PATCH', `/api/v1/agents/${encodeURIComponent(id)}`, { name }),
@@ -463,6 +480,14 @@ export const api = {
   /** Adds one of your agent accounts, or a member of the workspace's directory, by id. */
   addMemberById: (projectId: string, userId: string, role: ProjectRole) =>
     request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/members`, { userId, role }),
+  /** One of your agents in all your projects of a workspace, and the projects it is left out of (agent-project-access). */
+  getAgentWorkspaceAccess: (id: string, workspaceId: string) =>
+    request<AgentWorkspaceAccess>('GET', `/api/v1/agents/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(workspaceId)}/access`),
+  setAgentWorkspaceAccess: (id: string, workspaceId: string, body: { allProjects: boolean; leftOut?: string[] }) =>
+    request<AgentWorkspaceAccess>('PUT', `/api/v1/agents/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(workspaceId)}/access`, body),
+  /** Leaves an agent that reaches the project through workspace access out of it, or lets it back in. */
+  setAgentLeftOut: (projectId: string, agentId: string, leftOut: boolean) =>
+    request<{ leftOut: boolean }>('PUT', `/api/v1/projects/${encodeURIComponent(projectId)}/agents/${encodeURIComponent(agentId)}/left-out`, { leftOut }),
   listAgentTokens: (id: string) => request<{ tokens: ApiToken[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/tokens`),
   createAgentToken: (id: string, name: string, workspaces?: string[]) =>
     request<{ token: ApiToken; secret: string }>('POST', `/api/v1/agents/${encodeURIComponent(id)}/tokens`, workspaces ? { name, scope: 'agent', workspaces } : { name, scope: 'agent' }),
@@ -487,15 +512,21 @@ export const api = {
   putEncryptionKeys: (record: KeyRecord) => request<{ keys: KeyRecord; digestDisabled?: boolean; issueConnectionsStopped?: string[] }>('PUT', '/api/v1/encryption/keys', {
     version: record.version, kdf: record.kdf, salt: record.salt, iterations: record.iterations,
     wrappedByPassphrase: record.wrappedByPassphrase, wrappedByRecovery: record.wrappedByRecovery,
+    // createdAt names the enablement (e2ee-rollback D6); seal is the devices' MAC (D9).
+    ...(record.createdAt ? { createdAt: record.createdAt } : {}), ...(record.seal ? { seal: record.seal } : {}),
   }),
   deleteEncryptionKeys: () => request<void>('DELETE', '/api/v1/encryption/keys'),
   purgeEncryptionHistory: () => request<{ purged: number; notice: string }>('POST', '/api/v1/encryption/purge-history'),
   caldavSwitch: ownerSwitch<CaldavSetting>('caldav'),
+  /** iPhone push through the relay (OpenSpec change ios-push-relay); 404 on a server without push. */
+  appleRelaySwitch: ownerSwitch<AppleRelaySetting, AppleRelaySetting>('push/apple-relay'),
   // Push to calendar apps (OpenSpec change caldav-push); available is false without web push.
   caldavPushSwitch: ownerSwitch<{ enabled: boolean; available: boolean }>('caldav/push'),
   listAppPasswords: () => request<{ appPasswords: AppPassword[] }>('GET', '/api/v1/app-passwords'),
   createAppPassword: (name: string, scope?: SyncScope, events = false) =>
     request<{ appPassword: AppPassword; secret: string }>('POST', '/api/v1/app-passwords', { name, ...(scope ? { scope } : {}), ...(events ? { events: true } : {}) }),
+  /** An app password that reaches People as an address book and nothing else (people-on-phone). */
+  createContactsPassword: (name: string) => request<{ appPassword: AppPassword; secret: string }>('POST', '/api/v1/app-passwords', { name, contacts: true }),
   setAppPasswordScope: (id: string, scope: SyncScope) =>
     request<{ appPassword: AppPassword }>('PATCH', `/api/v1/app-passwords/${encodeURIComponent(id)}`, { scope }),
   revokeAppPassword: (id: string) => request<void>('DELETE', `/api/v1/app-passwords/${encodeURIComponent(id)}`),
@@ -661,8 +692,10 @@ export const api = {
   patchCalendarConnection: (id: string, body: CalendarConnectionPatch) =>
     request<{ connection: CalendarConnection }>('PATCH', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`, body),
   deleteCalendarConnection: (id: string) => request<void>('DELETE', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`),
+  readContacts: (from: AddressBook) => request<{ contacts: PersonInput[] }>('POST', '/api/v1/people/contacts', from),
   syncCalendarConnection: (id: string) =>
-    request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`),
+    // A sync reads the calendars and writes a cycle (up to 2 min, calsync.CycleTimeout): more than a request's 30 s (#3871).
+    request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`, undefined, false, { timeoutMs: 3 * 60_000 }),
   startGoogleCalendar: (connectionId?: string) =>
     request<{ url: string }>('POST', '/api/v1/calendar-sync/google/start', connectionId ? { connection_id: connectionId } : {}),
   getMicrosoftClient: () => request<MicrosoftClientSetting>('GET', '/api/v1/settings/calendar-sync/microsoft'),
@@ -676,6 +709,8 @@ export const api = {
     request<{ results: MapResult[]; attribution?: MapAttribution }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5${near ? `&near=${near.lat.toFixed(2)},${near.lon.toFixed(2)}` : ''}`),
   mapReverse: (lat: number, lon: number, lang: string) =>
     request<{ result: MapResult | null }>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
+  /** The map style the app loads (task-locations), fetched once to try the owner's provider (settings-see-and-try D6). */
+  mapStyle: () => request<unknown>('GET', '/api/v1/maps/style'),
   getMapsSetting: () => request<MapsSetting>('GET', '/api/v1/settings/maps'),
   putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string; geocoder?: 'photon' | 'geoapify'; geocoder_key?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
   /** Automation rules (automation-rules): the server's state, run log and switches; the rules themselves sync. */
@@ -699,6 +734,10 @@ export const api = {
   draftRoutine: (text: string) => request<DraftAnswer>('POST', '/api/v1/assistant/routine-draft', { text }),
   testRoutineDraft: (body: { trigger: RuleTrigger; condition?: RuleCondition | null; steps: RoutineStep[]; task_id?: string; note_id?: string; call_ai?: boolean; project_id?: string; workspace_id?: string }) =>
     request<RoutineTestResult>('POST', '/api/v1/rules/test', body),
+  /** A routine's address (routine-webhook-trigger D5): the URL only when it is made. */
+  routineHook: (id: string) => request<{ hook: RoutineHook | null }>('GET', `/api/v1/rules/${encodeURIComponent(id)}/hook`),
+  makeRoutineHook: (id: string) => request<{ hook: RoutineHook; url: string }>('POST', `/api/v1/rules/${encodeURIComponent(id)}/hook`),
+  removeRoutineHook: (id: string) => request<void>('DELETE', `/api/v1/rules/${encodeURIComponent(id)}/hook`),
   testRoutine: (id: string, body: { run_id: string; task_id?: string; note_id?: string; call_ai?: boolean }) =>
     request<RoutineTestResult>('POST', `/api/v1/rules/${encodeURIComponent(id)}/run`, { ...body, test: true }),
   routineRun: (id: string, runId: string) => request<RoutineRun>('GET', `/api/v1/rules/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}`),
@@ -770,6 +809,8 @@ export const api = {
   listImportJobs: () => request<{ jobs: ImportJob[] }>('GET', '/api/v1/import/jobs'),
   getImportJob: (id: string) => request<{ job: ImportJob }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}`),
   undoImport: (id: string) => request<{ job: ImportJob }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/undo`),
+  /** Gives the tasks a past import created the default reminder (import-default-reminders D3). */
+  addImportReminders: (id: string) => request<{ tasks: number }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/reminders`),
   /** What a job wrote, ids and kinds only (encrypted-reimport D3): the device writes the file's content to them. */
   importJobItems: (id: string) => request<{ items: ImportItem[] }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}/items`),
 

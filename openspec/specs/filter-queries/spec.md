@@ -473,7 +473,7 @@ Rules for the draft:
 - **THEN** the server accepts it as valid
 
 ### Requirement: Energy terms
-`energy` SHALL match tasks that have an energy (OpenSpec `task-energy`), `no energy` tasks that have none, and `energy: value` (quotes allowed, case ignored) tasks whose energy equals `deep`, `medium` or `low`. Any other value SHALL be an error naming the three valid values. All three SHALL be keywords in the published grammar, accepted by the server's validation of saved views, and evaluated on the device from local data with the same open-only default as every other term, offline included; `energy` SHALL be a reserved word. A value a client does not know SHALL match `no energy`.
+`energy` SHALL match tasks that have an energy (OpenSpec `task-energy`), `no energy` tasks that have none, and `energy: value` (quotes allowed, case ignored) tasks whose energy equals `deep`, `medium`, `low` or `minimal`, the last whatever name the person gave it. Any other value SHALL be an error naming the four valid values. All three SHALL be keywords in the published grammar, accepted by the server's validation of saved views, and evaluated on the device from local data with the same open-only default as every other term, offline included; `energy` SHALL be a reserved word. A value a client does not know SHALL match `no energy`.
 
 #### Scenario: End of the day list
 - **WHEN** the user enters `energy: low & unblocked & today`
@@ -481,7 +481,7 @@ Rules for the draft:
 
 #### Scenario: Unknown value
 - **WHEN** the user enters `energy: high`
-- **THEN** the query is not run and the error says the energy is deep, medium or low
+- **THEN** the query is not run and the error says the energy must be deep, medium, low or minimal
 
 #### Scenario: Saved and offline
 - **WHEN** the user saves `energy: deep & #Work` as a view and later opens it on an offline device
@@ -494,6 +494,10 @@ Rules for the draft:
 #### Scenario: Works with the switch off
 - **WHEN** the Energy levels switch is off and the user enters `no energy`
 - **THEN** open tasks without an energy are listed
+
+#### Scenario: A sick day
+- **WHEN** the user named the level below Low "Plague" and enters `energy: minimal`
+- **THEN** the open tasks in that level are listed, and the condition reads with the name "Plague" in the builder
 
 ### Requirement: Query filter on the calendar and Upcoming
 The Calendar (Day, Week, Month and Plan together) and Upcoming SHALL each offer a filter by query in the published grammar, with label checkboxes that add and remove `@label` terms in the query, from Filterâ€¦ in the Calendar's overflow menu and from Upcoming's Filter action. An active filter SHALL be one chip with its words and a clear control in the header's lead line, adding no row of chrome. The filter SHALL narrow the tasks drawn and listed and the deadline markers shown, SHALL leave calendar events, frames and the planning list unaffected, and SHALL leave the day's capacity counting every task, its tooltip saying how many are hidden by the filter. An invalid query SHALL keep the last valid filter active and show the parser's error. Each filter SHALL be remembered per device across reloads, never synced, and evaluated on the device from local data, offline and on unlocked encrypted accounts.
@@ -784,3 +788,29 @@ The Inbox and Today SHALL each offer the query filter of Upcoming, from Customâ€
 #### Scenario: Saved and offline
 - **WHEN** the user saves `billable & #Client A` as a view and opens it on an offline device
 - **THEN** the server accepts the view and the device lists the open billable tasks of "Client A" from local data
+
+### Requirement: Area term
+`area` SHALL match tasks whose own project's flow is Area (project-flow "Areas"), OpenTodo's single action lists; `!area` SHALL therefore match every other task, those of the Inbox and of a sub-project with its own flow inside an area included. It SHALL be a keyword of the published grammar, accepted by the server's query validation for saved views and by the agent tools, evaluated on the device from local data with the same open-only default as every other term, and SHALL follow a project's flow changed on another device after sync without a reload. A custom field named "area" SHALL be reached only through its quoted name. The web and server evaluators SHALL agree, checked by the shared vectors.
+
+#### Scenario: Single actions apart from projects
+- **WHEN** "Home" is an area, "Move house" a parallel project, and the user saves a view `area`
+- **THEN** the view lists the open tasks of "Home" and none of "Move house", and a view `!area & available` lists the available tasks of "Move house" and none of "Home"
+
+#### Scenario: Sub-project of an area
+- **WHEN** the area "Home" has the sequential sub-project "Kitchen renovation"
+- **THEN** the tasks of "Kitchen renovation" match `!area`, not `area`
+
+#### Scenario: Flow changed on another device
+- **WHEN** a saved view `area` is open and another device turns "Errands" into an area
+- **THEN** the open tasks of "Errands" appear in the view after sync, without a reload
+
+### Requirement: Empty values in the condition builder
+In the Filter view's builder, a condition whose field can be empty SHALL offer that as its first value, as the Assignee condition offers Unassigned. The Project, Section and Label pickers SHALL start with "No project", "No section" and "No labels". Due date, Deadline and Start date SHALL start their When list with "No due date", "No deadline" and "No start date", without a comparison. Each SHALL write the keyword the State list writes, and a query holding it SHALL open in that condition. The State list SHALL keep them. The builder SHALL work offline as before.
+
+#### Scenario: No project from the Project condition
+- **WHEN** the user adds a Project condition and picks "No project", the first entry of the project picker
+- **THEN** the query gains `no project`, and editing that condition opens the Project condition with "No project" chosen
+
+#### Scenario: No due date from the Due date condition
+- **WHEN** the user adds a Due date condition and chooses "No due date" under When
+- **THEN** the comparison is hidden and the query gains `no date`

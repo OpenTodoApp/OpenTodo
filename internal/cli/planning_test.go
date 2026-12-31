@@ -92,8 +92,9 @@ func TestPlanningListOutput(t *testing.T) {
 	h.put("task", "idea0001", map[string]any{"title": "Learn the cello", "start": "someday"})
 	h.put("task", "tax00001", map[string]any{"title": "Tax return", "deadline": "2026-11-06", "due": map[string]any{"date": "2026-10-20"}})
 	h.put("task", "late0001", map[string]any{"title": "Late form", "deadline": "2026-10-01"})
-	// A subtask follows its parent in Anytime (anytime-follows-parent).
+	// A subtask follows its parent out of Anytime (anytime-follows-parent, anytime-follows-dated-parent).
 	h.put("task", "strings1", map[string]any{"title": "Buy strings", "parent_id": "idea0001"})
+	h.put("task", "receipt1", map[string]any{"title": "Find the receipts", "parent_id": "tax00001"})
 	h.login()
 	out := h.mustRun("list", "--someday")
 	if !strings.Contains(out, "Learn the cello") || !strings.Contains(out, "(someday)") || strings.Contains(out, "Pay rent") {
@@ -107,7 +108,7 @@ func TestPlanningListOutput(t *testing.T) {
 	if out := h.mustRun("list", "--today"); strings.Contains(strings.SplitN(out, "\n", 2)[0], " BY ") {
 		t.Fatalf("BY column without a deadline:\n%s", out)
 	}
-	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Read a book") || strings.Contains(out, "Late form") || strings.Contains(out, "Learn the cello") || strings.Contains(out, "Buy strings") {
+	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Read a book") || strings.Contains(out, "Late form") || strings.Contains(out, "Learn the cello") || strings.Contains(out, "Buy strings") || strings.Contains(out, "Find the receipts") {
 		t.Fatalf("anytime:\n%s", out)
 	}
 	if code, _, _ := h.run("list", "--someday", "--today"); code != ExitUsage {
@@ -117,6 +118,33 @@ func TestPlanningListOutput(t *testing.T) {
 	_ = json.Unmarshal([]byte(h.mustRun("list", "--someday", "--json")), &list)
 	if len(list) != 1 || list[0]["start"] != "someday" {
 		t.Fatalf("json = %v", list)
+	}
+}
+
+// TestAnytimeLeavesOutProject (OpenSpec change keep-project-out-of-anytime): ot
+// project edit --no-anytime keeps a project and its sub-projects out of ot list
+// --anytime, unless the list names the project; --anytime shows it again.
+func TestAnytimeLeavesOutProject(t *testing.T) {
+	h := newHarness(t)
+	h.put("project", "shop0001", map[string]any{"name": "Shopping"})
+	h.put("project", "bake0001", map[string]any{"name": "Bakery", "parent_id": "shop0001"})
+	h.put("task", "milk0001", map[string]any{"title": "Buy milk", "project_id": "shop0001"})
+	h.put("task", "bred0001", map[string]any{"title": "Buy bread", "project_id": "bake0001"})
+	h.put("task", "call0001", map[string]any{"title": "Call Ana"})
+	h.login()
+	h.mustRun("project", "edit", "Shopping", "--no-anytime")
+	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Call Ana") || strings.Contains(out, "Buy milk") || strings.Contains(out, "Buy bread") {
+		t.Fatalf("anytime:\n%s", out)
+	}
+	if out := h.mustRun("list", "--anytime", "--project", "Shopping"); !strings.Contains(out, "Buy milk") {
+		t.Fatalf("anytime of the project:\n%s", out)
+	}
+	if code, _, _ := h.run("project", "edit", "Shopping", "--anytime", "--no-anytime"); code != ExitUsage {
+		t.Fatalf("--anytime --no-anytime = %d", code)
+	}
+	h.mustRun("project", "edit", "Shopping", "--anytime")
+	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Buy milk") || !strings.Contains(out, "Buy bread") {
+		t.Fatalf("anytime again:\n%s", out)
 	}
 }
 

@@ -56,28 +56,6 @@ struct TodayProvider: TimelineProvider {
     }
 }
 
-/// The completion circle's action (ios-widget-complete D1, D2): hides the row and queues the
-/// tick for the web app, which completes the task as its own op the next time the app runs.
-/// Runs in the widget's process, writes no task data and makes no request.
-struct CompleteTaskIntent: AppIntent {
-    static let title: LocalizedStringResource = "Complete task"
-    static let isDiscoverable = false
-
-    @Parameter(title: "Task")
-    var taskID: String
-
-    init() {}
-
-    init(taskID: String) {
-        self.taskID = taskID
-    }
-
-    func perform() async throws -> some IntentResult {
-        WidgetPublication.complete(taskID: taskID)
-        return .result()
-    }
-}
-
 /// The day as the Today widget draws it (widget-ring-dial D1, D2): what is done and open, the next
 /// task and the dots of the dial, from the publication and the rows ticked on the widget.
 struct TodayDay {
@@ -650,13 +628,14 @@ struct TodayListWidget: Widget {
     }
 }
 
-// MARK: Project widget (ios-project-widget, widget-saved-view)
+// MARK: List widget (widget-list-choice; once the Project widget: ios-project-widget, widget-saved-view)
 
-/// A project or saved view the Project widget can show, from the last publication: picked in the
-/// widget's settings, never fetched. A saved view's id carries the `view:` prefix.
+/// A list the List widget can show: Today, Upcoming or the Inbox, or a project or saved view from the
+/// last publication, picked in the widget's settings, never fetched. A saved view's id carries the
+/// `view:` prefix, the app's own lists `list:` (widget-list-choice D1).
 @available(iOS 17.0, *)
 struct WidgetListEntity: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Project"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "List"
     static let defaultQuery = WidgetListQuery()
 
     let id: String
@@ -664,6 +643,7 @@ struct WidgetListEntity: AppEntity {
     let isView: Bool
 
     var displayRepresentation: DisplayRepresentation {
+        if id.hasPrefix("list:") { return DisplayRepresentation(title: "\(name)") }
         let kind: LocalizedStringResource = isView ? "Saved view" : "Project"
         return DisplayRepresentation(title: "\(name)", subtitle: kind)
     }
@@ -671,8 +651,14 @@ struct WidgetListEntity: AppEntity {
 
 @available(iOS 17.0, *)
 struct WidgetListQuery: EntityQuery {
+    /// Today, Upcoming and the Inbox first, then the projects and the saved views (widget-list-choice D1).
     private func all() -> [WidgetListEntity] {
-        (WidgetPublication.load()?.pickable ?? []).map { WidgetListEntity(id: $0.choice, name: $0.name, isView: $0.isView) }
+        let own = [
+            WidgetListEntity(id: WidgetPublication.todayChoice, name: String(localized: "Today"), isView: false),
+            WidgetListEntity(id: WidgetPublication.upcomingChoice, name: String(localized: "Upcoming"), isView: false),
+            WidgetListEntity(id: WidgetPublication.inboxChoice, name: String(localized: "Inbox"), isView: false),
+        ]
+        return own + (WidgetPublication.load()?.pickable ?? []).map { WidgetListEntity(id: $0.choice, name: $0.name, isView: $0.isView) }
     }
 
     func entities(for identifiers: [WidgetListEntity.ID]) async throws -> [WidgetListEntity] {
@@ -682,13 +668,13 @@ struct WidgetListQuery: EntityQuery {
     func suggestedEntities() async throws -> [WidgetListEntity] { all() }
 }
 
-/// The Project widget's settings: the project, or saved view, it shows (each widget its own).
+/// The List widget's settings: the list it shows (each widget its own); none picked is Today.
 @available(iOS 17.0, *)
 struct ProjectWidgetIntent: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "Project"
-    static let description = IntentDescription("Pick the project or saved view to show.")
+    static let title: LocalizedStringResource = "List"
+    static let description = IntentDescription("Pick the list to show.")
 
-    @Parameter(title: "Project")
+    @Parameter(title: "List")
     var list: WidgetListEntity?
 
     init() {}
@@ -697,7 +683,8 @@ struct ProjectWidgetIntent: WidgetConfigurationIntent {
 struct ProjectEntry: TimelineEntry {
     let date: Date
     let publication: WidgetPublication.Publication?
-    /// The widget's choice: a project's id, or a saved view's with `view:`; nil before one is picked.
+    /// The widget's choice: `list:today`, `list:upcoming`, `list:inbox`, a project's id, or a saved
+    /// view's with `view:`; nil before one is picked, which shows Today (widget-list-choice D1).
     let choice: String?
     var hidden: Set<String> = []
 }
@@ -705,14 +692,12 @@ struct ProjectEntry: TimelineEntry {
 @available(iOS 17.0, *)
 struct ProjectProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> ProjectEntry {
-        let list = WidgetPublication.TaskList(id: "home", name: String(localized: "Home"), count: 3, tasks: [
-            .init(id: "1", title: "Fix the gate", time: nil, priority: 2, overdue: false),
-            .init(id: "2", title: "Order seeds", time: nil, priority: 4, overdue: false),
-            .init(id: "3", title: "Book the plumber", time: "09:00", priority: 4, overdue: false),
-        ])
-        return ProjectEntry(date: Date(), publication: WidgetPublication.Publication(
-            updatedAt: Date().timeIntervalSince1970 * 1000, locked: false, count: 0, overdue: 0, tasks: [],
-            projects: WidgetPublication.TaskLists([list])), choice: "home")
+        ProjectEntry(date: Date(), publication: WidgetPublication.Publication(
+            updatedAt: Date().timeIntervalSince1970 * 1000, locked: false, count: 3, overdue: 0, tasks: [
+                .init(id: "1", title: "Fix the gate", time: nil, priority: 2, overdue: false),
+                .init(id: "2", title: "Order seeds", time: nil, priority: 4, overdue: false),
+                .init(id: "3", title: "Book the plumber", time: "09:00", priority: 4, overdue: false),
+            ]), choice: nil)
     }
 
     private func entry(_ configuration: ProjectWidgetIntent, at date: Date) -> ProjectEntry {
@@ -732,76 +717,177 @@ struct ProjectProvider: AppIntentTimelineProvider {
     }
 }
 
-/// The Project widget (ios-project-widget D1): one project's open tasks, or a saved view's
-/// (widget-saved-view), in its own order with the Today widget's circles and row links; a tap
-/// elsewhere opens the project or the view. As Android's Project widget.
+/// What the List widget draws for its choice (widget-list-choice D1, D2): the list's name, its rows
+/// and count once the ticked ones are left out, what a tap opens and what its + opens.
+struct WidgetListContent {
+    let title: String
+    let rows: [WidgetPublication.Task]
+    let count: Int
+    let link: URL?
+    let add: URL?
+    /// Upcoming: the rows go under a heading for their day.
+    var byDay = false
+
+    /// Nil when the choice is a project or view the publication no longer lists, or before the
+    /// web app publishes the list at all (an older web app without Upcoming).
+    static func of(_ entry: ProjectEntry) -> WidgetListContent? {
+        guard let publication = entry.publication else { return nil }
+        let hidden = entry.hidden
+        let choice = entry.choice ?? WidgetPublication.todayChoice
+        let add = WidgetPublication.addLink(choice)
+        switch choice {
+        case WidgetPublication.todayChoice:
+            return WidgetListContent(title: String(localized: "Today"), rows: publication.visibleTasks(hidden: hidden),
+                                     count: publication.visibleCount(hidden: hidden), link: WidgetPublication.todayLink, add: add)
+        case WidgetPublication.upcomingChoice:
+            guard publication.upcoming != nil else { return nil }
+            return WidgetListContent(title: String(localized: "Upcoming"), rows: publication.visibleUpcoming(hidden: hidden),
+                                     count: publication.visibleUpcomingCount(hidden: hidden), link: WidgetPublication.upcomingLink, add: add, byDay: true)
+        case WidgetPublication.inboxChoice:
+            guard publication.inbox != nil else { return nil }
+            return WidgetListContent(title: String(localized: "Inbox"), rows: publication.visibleInbox(hidden: hidden),
+                                     count: publication.visibleInboxCount(hidden: hidden), link: WidgetPublication.inboxLink, add: add)
+        default:
+            guard let list = publication.list(choice) else { return nil }
+            return WidgetListContent(title: list.name ?? String(localized: "Project"), rows: publication.visibleRows(list, hidden: hidden),
+                                     count: publication.visibleCount(list, hidden: hidden), link: WidgetPublication.listLink(choice), add: add)
+        }
+    }
+
+    /// The rows that fit `lines` (a day's heading takes one), the last line kept for "+N more"
+    /// when some are left over (widget-list-choice D3), grouped by day for Upcoming.
+    func groups(lines: Int) -> (groups: [(day: String?, rows: [WidgetPublication.Task])], more: Int) {
+        var groups: [(day: String?, rows: [WidgetPublication.Task])] = []
+        var used = 0
+        var shown = 0
+        for row in rows {
+            let heading = byDay && groups.last?.day != row.date
+            let need = heading ? 2 : 1
+            let left = rows.count - shown
+            // The last line goes to "+N more" unless this row is the last one.
+            let room = left > 1 || count > rows.count ? lines - 1 : lines
+            guard used + need <= room else { break }
+            if heading || groups.isEmpty { groups.append((day: byDay ? row.date : nil, rows: [])) }
+            groups[groups.count - 1].rows.append(row)
+            used += need
+            shown += 1
+        }
+        return (groups, max(0, count - shown))
+    }
+}
+
+/// The List widget (widget-list-choice): Today, Upcoming, the Inbox, a project's open tasks or a
+/// saved view's, in its order with the Today widget's circles and row links; its + adds to that
+/// list, and a tap elsewhere opens it. As Android's Project widget, with the app's own lists.
 struct ProjectWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: ProjectEntry
 
-    private var list: WidgetPublication.TaskList? { entry.publication?.list(entry.choice) }
+    private var content: WidgetListContent? { WidgetListContent.of(entry) }
 
-    private var rows: [WidgetPublication.Task] {
-        guard let list, let publication = entry.publication else { return [] }
-        return Array(publication.visibleRows(list, hidden: entry.hidden).prefix(family == .systemLarge ? 11 : 5))
-    }
-
-    private var count: Int {
-        guard let list, let publication = entry.publication else { return 0 }
-        return publication.visibleCount(list, hidden: entry.hidden)
-    }
-
-    /// The chosen project or view; Today without one.
-    private var link: URL? {
-        entry.choice.flatMap { list != nil ? WidgetPublication.listLink($0) : nil } ?? WidgetPublication.todayLink
-    }
-
-    private var updated: String {
-        guard let at = entry.publication?.updatedAt, at > 0 else { return "" }
-        let date = Date(timeIntervalSince1970: at / 1000)
-        return String(localized: "Updated \(date.formatted(date: .omitted, time: .shortened))")
-    }
-
-    private var title: String {
-        if let name = list?.name { return name }
-        return String(localized: "Project")
+    private var lines: Int {
+        switch family {
+        case .systemSmall: return 5
+        case .systemLarge: return 13
+        default: return 5
+        }
     }
 
     var body: some View {
+        if family == .accessoryRectangular {
+            lockScreen
+        } else {
+            home.modifier(WidgetBackground()).tint(WidgetLook.accent).widgetURL(content?.link ?? WidgetPublication.todayLink)
+        }
+    }
+
+    private var home: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title).font(.headline).lineLimit(1)
-                Spacer()
-                if list != nil { Text(count, format: .number).font(.subheadline).foregroundStyle(.secondary) }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(content?.title ?? String(localized: "List")).font(.headline).lineLimit(1)
+                Spacer(minLength: 4)
+                if let content {
+                    Text(content.count, format: .number).font(.headline.weight(.bold)).monospacedDigit().foregroundStyle(WidgetLook.accent)
+                    // A small widget opens one address only, so its + is the medium and large sizes' (D4).
+                    if family != .systemSmall, let add = content.add {
+                        Link(destination: add) {
+                            Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(WidgetLook.accent)
+                        }
+                        .accessibilityLabel(Text("Add task"))
+                    }
+                }
             }
             if entry.publication == nil {
                 Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
-            } else if list == nil {
-                Text(entry.choice == nil ? "Touch and hold to pick a project." : "This project is no longer there. Touch and hold to pick another.")
-                    .font(.caption).foregroundStyle(.secondary)
-            } else if rows.isEmpty {
-                Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left here.")
-                    .font(.caption).foregroundStyle(.secondary)
+            } else if let content {
+                if content.rows.isEmpty {
+                    Text(entry.publication?.locked == true && content.count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left here.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    let fit = content.groups(lines: lines)
+                    ForEach(Array(fit.groups.enumerated()), id: \.offset) { _, group in
+                        if let day = group.day {
+                            Text(Self.heading(day, today: entry.publication?.logicalToday(now: entry.date)))
+                                .font(.caption2.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase).lineLimit(1)
+                        }
+                        TaskRows(tasks: group.rows, list: content.link, publication: entry.publication, now: entry.date, details: family != .systemSmall)
+                    }
+                    if fit.more > 0 {
+                        Text("+\(fit.more) more").font(.caption2).foregroundStyle(.secondary).padding(.leading, 30)
+                    }
+                }
             } else {
-                TaskRows(tasks: rows, list: link, publication: entry.publication, now: entry.date)
+                Text(entry.choice?.hasPrefix("list:") == true ? "Open OpenTodo to fill this widget." : "This project is no longer there. Touch and hold to pick another.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }
         }
-        .modifier(WidgetBackground())
-        .widgetURL(link)
+    }
+
+    /// The Lock Screen's rectangle (D3): the list's name and count, then its first two titles.
+    private var lockScreen: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            if let content {
+                Text(verbatim: "\(content.title) · \(content.count)").font(.headline).lineLimit(1)
+                ForEach(content.rows.prefix(2), id: \.id) { task in
+                    Label(task.title ?? String(localized: "Task"), systemImage: "circle").font(.caption).lineLimit(1)
+                }
+                .privacySensitive()
+            } else {
+                Text(content?.title ?? String(localized: "List")).font(.headline)
+                Text("Open OpenTodo to fill this widget.").font(.caption).lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(content?.link ?? WidgetPublication.todayLink)
+    }
+
+    /// An Upcoming day's heading: Tomorrow, or the weekday and date.
+    static func heading(_ day: String, today: String?) -> String {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC") ?? .current
+        guard parts.count == 3, let date = utc.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return day }
+        if let today, let start = utc.date(from: DateComponents(year: Int(today.prefix(4)), month: Int(today.dropFirst(5).prefix(2)), day: Int(today.suffix(2)))),
+           utc.dateComponents([.day], from: start, to: date).day == 1 {
+            return String(localized: "Tomorrow")
+        }
+        var style = Date.FormatStyle(date: .omitted, time: .omitted).weekday(.wide).day().month(.abbreviated)
+        style.timeZone = utc.timeZone
+        return date.formatted(style)
     }
 }
 
 @available(iOS 17.0, *)
 struct ProjectWidget: Widget {
     var body: some WidgetConfiguration {
+        // The kind stays the Project widget's, so a widget already placed keeps its project (widget-list-choice D1).
         AppIntentConfiguration(kind: WidgetPublication.projectKind, intent: ProjectWidgetIntent.self, provider: ProjectProvider()) { entry in
             ProjectWidgetView(entry: entry)
         }
-        .configurationDisplayName("Project")
-        .description("A project's or saved view's open tasks")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .configurationDisplayName("List")
+        .description("Today, Upcoming, Inbox, a project or a saved view")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }
 

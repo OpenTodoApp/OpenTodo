@@ -52,6 +52,11 @@ test('Two packages: the same files, one manifest each', () => {
     assert.deepEqual(fm.background.scripts, ['background.js'])
     assert.equal(fm.background.service_worker, undefined)
     assert.equal(fm.browser_specific_settings.gecko.id, 'share-capture@opentodo')
+    // Firefox's sidebar (extension-sidebar): Chromium has no sidebar_action.
+    assert.equal(fm.sidebar_action.default_panel, 'sidebar.html')
+    assert.equal(fm.sidebar_action.open_at_install, false)
+    assert.equal(cm.sidebar_action, undefined)
+    for (const f of ['sidebar.html', 'sidebar.js', 'sidebar.css']) assert.ok(firefox.has(f), f)
     assert.equal(cm.version, source.version)
     // web-ext lints only the Firefox package: Chrome's keys are checked here.
     const chromeKeys = ['manifest_version', 'name', 'short_name', 'version', 'description', 'default_locale', 'icons', 'action', 'background', 'permissions', 'optional_host_permissions', 'commands', 'options_ui']

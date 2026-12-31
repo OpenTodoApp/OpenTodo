@@ -118,12 +118,12 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     expect(moreToggle(r.container).getAttribute('aria-expanded')).toBe('false')
     expect(moreItems(r.container)).toEqual([])
     await click(moreToggle(r.container))
-    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'places', 'rules', 'trash', 'filter'])
+    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'places', 'nearby', 'rules', 'trash', 'filter'])
     expect(localStorage.getItem('ot.sidebar.more')).toBe('1')
     // A shared project brings Updates; Assigned to me is a built-in view on the Views page now.
     await db.memberships.put({ projectId: 'p1', role: 'editor', ownerId: 'alice', members: [] } as Membership)
     await waitFor(() => moreItems(r.container).includes('feed'))
-    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'feed', 'places', 'rules', 'trash', 'filter'])
+    expect(moreItems(r.container)).toEqual(['completed', 'review', 'stats', 'focus', 'feed', 'places', 'nearby', 'rules', 'trash', 'filter'])
     await r.unmount()
   })
 
@@ -254,7 +254,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await click(trigger)
     // The review state arrives on its own: wait for its marker on the Review entry.
     await waitFor(() => menuItems().length > 0 && !!document.querySelector('[data-menu-label="Review"]')?.textContent?.includes('Review due'), 'the More menu with Review due')
-    expect(menuItems()).toEqual(['Completed', 'Review', 'Statistics', 'Focus', 'Locations', 'Routines', 'Trash', 'New view'])
+    expect(menuItems()).toEqual(['Completed', 'Review', 'Statistics', 'Focus', 'Locations', 'Nearby', 'Routines', 'Trash', 'New view'])
     // Never reviewed: the dot and the words are on the Review entry.
     const reviewItem = document.querySelector('[data-menu-label="Review"]')!
     expect(reviewItem.textContent).toContain('Review due')
@@ -582,6 +582,16 @@ describe('tree defaults and bulk toggles (sidebar-groups 2.2)', () => {
     await click(groupOf(r.container, 'Projects').querySelector('button[aria-label="Add or fold projects"]')!)
     await waitFor(() => !!menuItem('Expand all'))
     expect(menuItem('Sort by name')).toBeFalsy()
+    await r.unmount()
+  })
+
+  it('a shared project whose other members all left has no shared mark (#4104)', async () => {
+    const alone = await createProject({ name: 'Garden' })
+    await db.memberships.put({ projectId: alone, role: 'owner', ownerId: 'u1', members: [{ userId: 'u1', name: 'Ada', email: 'ada@example.com', role: 'owner' }] } as unknown as Membership)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !!r.container.querySelector('[data-sidebar-item]') && spokenText(r.container).includes('Garden'), 'the project row')
+    expect(r.container.querySelector('[data-shared-mark]')).toBeNull()
+    expect(spokenText(r.container)).not.toContain('Shared project')
     await r.unmount()
   })
 
@@ -1216,11 +1226,7 @@ describe('the brand header and the sidebar colour', () => {
     expect(header.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('Personal')
     expect(header.querySelector('[data-workspace-mark]')).not.toBeNull()
     expect(header.querySelector('[data-brand-mark]')).toBeNull()
-    // The brand line keeps the mark alone at the rail's end.
-    const line = r.container.querySelector('[data-brand-line]')!
-    expect(line.querySelector('[data-brand-mark]')).not.toBeNull()
-    expect(line.querySelector('[data-brand-text]')).toBeNull()
-    expect(line.getAttribute('aria-label')).toBe('OpenTodo')
+    expect(r.container.querySelector('[data-brand-mark]')).toBeNull()
     await r.unmount()
   })
 

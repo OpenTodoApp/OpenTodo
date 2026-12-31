@@ -3,7 +3,7 @@
 // down (each only where the row can go), then the object's own groups, then the
 // destructive end (Archive, then Delete in the danger colour, last). The four menus
 // build their groups through `objectMenu`, so the words, icons and order cannot drift.
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CatalogueIcon, categoryLabel, HUES, hueFor, IconPicker, loadCatalogue, searchIcons, type ActionGroup, type ActionItem, type CatalogueEntry, type PickerSpec } from '../../ui'
 import { hueName } from '../../lib/colourNames'
 import { t } from '../../lib/i18n'
@@ -69,7 +69,7 @@ export function ColourChoice({ value, onPick, none = false }: { value: string | 
 /** What an object's appearance holds: a colour, an icon, or both. */
 export interface Appearance {
   colour?: { value: string | null | undefined; pick: (hex: string | null) => unknown; none?: boolean }
-  icon?: { value: string | null | undefined; pick: (name: string | null) => unknown; noneMark?: ReactNode }
+  icon?: { value: string | null | undefined; pick: (name: string | null) => unknown; noneMark?: ReactNode | ((colour: string | undefined) => ReactNode) }
 }
 
 /**
@@ -81,19 +81,33 @@ export interface Appearance {
 export function appearanceItem(a: Appearance): ActionItem {
   return { kind: 'step', id: 'appearance', label: t('Appearance'), icon: 'palette', step: {
     title: t('Appearance'),
-    render: (done, back) => (
-      <div data-appearance-step>
-        {a.colour && <ColourChoice value={a.colour.value} none={a.colour.none} onPick={(hex) => { void a.colour!.pick(hex); if (!a.icon) done() }} />}
-        {a.icon && (
-          <span data-hue={a.colour?.value ? hueFor(a.colour.value) : undefined} className={a.colour?.value ? 'text-hue' : undefined}>
-            <IconPicker value={a.icon.value} color={a.colour?.value ?? undefined} noneMark={a.icon.noneMark} onClose={back}
-              onPick={(name) => { void a.icon!.pick(name); done() }} />
-          </span>
-        )}
-      </div>
-    ),
+    // The icon grid (eight 36 px cells, 302 px with gaps) and a 13-dot colour row
+    // need more than the 240–288 px menus that hold this step: at the menu width
+    // the dots overlapped and the grid scrolled sideways (#3822). 22 rem leaves
+    // room for the insets and the grid's own scrollbar; the menu list stays narrow.
+    ...(a.icon ? { width: 'sm:w-[22rem]' } : {}),
+    render: (done, back) => <AppearanceStep a={a} done={done} back={back} />,
     palette: appearancePalette(a),
   } }
+}
+
+/**
+ * The step's body. The menu was built with the colour it had then, so a colour picked
+ * here is kept here: the selected dot and the icons follow it at once (#4153).
+ */
+function AppearanceStep({ a, done, back }: { a: Appearance; done: () => void; back: () => void }) {
+  const [colour, setColour] = useState(a.colour?.value)
+  return (
+    <div data-appearance-step>
+      {a.colour && <ColourChoice value={colour} none={a.colour.none} onPick={(hex) => { setColour(hex); void a.colour!.pick(hex); if (!a.icon) done() }} />}
+      {a.icon && (
+        <span data-hue={colour ? hueFor(colour) : undefined} className={colour ? 'text-hue' : undefined}>
+          <IconPicker value={a.icon.value} color={colour ?? undefined} noneMark={typeof a.icon.noneMark === 'function' ? a.icon.noneMark(colour ?? undefined) : a.icon.noneMark} onClose={back}
+            onPick={(name) => { void a.icon!.pick(name); done() }} />
+        </span>
+      )}
+    </div>
+  )
 }
 
 type ColourOption = { colour: string | null; name: string }

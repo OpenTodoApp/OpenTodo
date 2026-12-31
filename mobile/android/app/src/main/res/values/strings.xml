@@ -80,13 +80,14 @@
     <string name="widget_inbox_empty">Nothing in the Inbox.</string>
     <string name="widget_inbox_locked">Locked. Inbox tasks: %1$d</string>
     <string name="widget_project">Project</string>
-    <string name="widget_project_description">One project’s tasks</string>
-    <string name="widget_project_choose">Choose a project.</string>
+    <string name="widget_project_description">Today, Inbox, a project or a saved view</string>
+    <string name="widget_project_choose">Choose a list.</string>
     <string name="widget_project_empty">Nothing left in this project.</string>
-    <string name="widget_project_locked">Locked. Project tasks: %1$d</string>
-    <string name="widget_project_pick">Choose a project</string>
-    <string name="widget_project_pick_label">Choose project, now %1$s</string>
-    <string name="widget_project_unlock">Unlock OpenTodo to choose a project.</string>
+    <string name="widget_project_locked">Locked. Tasks: %1$d</string>
+    <string name="widget_project_pick">Choose a list</string>
+    <string name="widget_project_pick_label">Choose list, now %1$s</string>
+    <string name="widget_project_unlock">Unlock OpenTodo to choose a list.</string>
+    <string name="widget_all_workspaces">All workspaces</string>
     <string name="widget_project_views">Views</string>
     <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_calendar">Calendar</string>
@@ -148,4 +149,15 @@
     <string name="widget_menu_refreshing">Refreshing widget…</string>
     <string name="widget_menu_configure">Widget settings</string>
     <string name="widget_menu_open">Open in OpenTodo</string>
+    <string name="quick_add_preset_title">Quick add preset</string>
+    <string name="quick_add_preset_workspace">Workspace</string>
+    <string name="quick_add_preset_project">Project</string>
+    <string name="quick_add_preset_labels">Labels</string>
+    <string name="quick_add_preset_priority">Priority</string>
+    <string name="quick_add_preset_due">Due date</string>
+    <string name="quick_add_preset_current">Current workspace</string>
+    <string name="quick_add_preset_none">None</string>
+    <string name="quick_add_preset_default">Default</string>
+    <string name="quick_add_preset_save">Save</string>
+    <string name="quick_add_preset_unlock">Unlock OpenTodo to pick workspaces, projects or labels.</string>
 </resources>

@@ -20,6 +20,11 @@ type Occurrence struct {
 	End      Point
 	AllDay   bool
 	Free     bool
+	// Repeats: the occurrence belongs to a repeating series (an RRULE or
+	// RDATE, or a RECURRENCE-ID override), event-linked-tasks D1.
+	Repeats bool
+	// GuestList is who is in it (people-in-meetings D1), shared by a series.
+	GuestList []Guest
 }
 
 // Window is the span occurrences are kept for: they must overlap [From, To).
@@ -102,6 +107,7 @@ func ExpandContext(ctx context.Context, events []Event, win Window, limit int) (
 		var keys []string
 		for _, start := range starts(*m, win, w, x) {
 			o := occurrence(*m, start)
+			o.Repeats = m.RRule != "" || len(m.RDates) > 0
 			k := instanceKey(start)
 			if _, dup := byKey[k]; !dup {
 				keys = append(keys, k)
@@ -121,6 +127,7 @@ func ExpandContext(ctx context.Context, events []Event, win Window, limit int) (
 			}
 			o := occurrence(ov, ov.Start)
 			o.Instance = ov.RecurrenceID
+			o.Repeats = true
 			if overlaps(o, win) {
 				if !contains(keys, ov.RecurrenceID) {
 					keys = append(keys, ov.RecurrenceID)
@@ -151,6 +158,7 @@ func ExpandContext(ctx context.Context, events []Event, win Window, limit int) (
 			}
 			o := occurrence(ov, ov.Start)
 			o.Instance = ov.RecurrenceID
+			o.Repeats = true
 			if overlaps(o, win) {
 				out = append(out, o)
 			}
@@ -198,7 +206,7 @@ func occurrence(ev Event, start Point) Occurrence {
 	if end.T.Before(start.T) {
 		end.T = start.T
 	}
-	return Occurrence{UID: ev.UID, Summary: ev.Summary, Location: ev.Location, Start: start, End: end, AllDay: start.AllDay, Free: ev.Free}
+	return Occurrence{UID: ev.UID, Summary: ev.Summary, Location: ev.Location, Start: start, End: end, AllDay: start.AllDay, Free: ev.Free, GuestList: ev.GuestList}
 }
 
 // sortKey orders occurrences; floating and all-day times sort by their wall time.
