@@ -10,6 +10,8 @@ struct PriorityCircle: View {
     let state: CheckState
     let label: String
     var enabled = true
+    /// Closed as Won't do (wont-do D4): the done circle carries a short dash, not the tick (#4069).
+    var wontDo = false
     let onAsk: (Check.Ask) -> Void
 
     @Environment(\.kit) private var kit
@@ -24,7 +26,11 @@ struct PriorityCircle: View {
             ZStack {
                 if Check.filled(current) {
                     Circle().fill(kit.color(Check.fill))
-                    CheckMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    if Check.dashed(current, wontDo: wontDo) {
+                        DashMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    } else {
+                        CheckMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    }
                 } else {
                     Circle().inset(by: Check.ringWidth / 2).stroke(kit.color(Check.ring(priority)), lineWidth: Check.ringWidth)
                 }
@@ -82,6 +88,22 @@ struct SelectMark: View {
         .frame(maxHeight: .infinity)
         .frame(width: Check.targetWidth)
         .accessibilityHidden(true)
+    }
+}
+
+extension Check {
+    /// A done row closed as Won't do shows a dash, as the web row and Android (#4069); a pending tap keeps the tick.
+    static func dashed(_ state: CheckState, wontDo: Bool) -> Bool { wontDo && state == .done }
+}
+
+/// Won't do's mark: a short level dash across the middle, as on Android.
+private struct DashMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height)
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + s * 0.32, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.minX + s * 0.68, y: rect.midY))
+        return p
     }
 }
 

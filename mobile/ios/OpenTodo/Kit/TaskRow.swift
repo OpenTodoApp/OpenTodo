@@ -103,7 +103,7 @@ struct TaskRow: View {
             if let ticked {
                 SelectMark(ticked: ticked)
             } else {
-                PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, onAsk: onCheck)
+                PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, wontDo: row.wontDo, onAsk: onCheck)
             }
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {

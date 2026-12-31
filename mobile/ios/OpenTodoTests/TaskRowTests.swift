@@ -32,6 +32,10 @@ final class TaskRowTests: XCTestCase {
         XCTAssertEqual(RowLook.titleRole(waiting), "muted")
         waiting.done = true
         XCTAssertEqual(RowLook.titleRole(waiting), "faint")
+        // #4069: a task closed as Won't do shows a dash in its done circle, a completed one the tick.
+        XCTAssertTrue(Check.dashed(.done, wontDo: true))
+        XCTAssertFalse(Check.dashed(.done, wontDo: false))
+        XCTAssertFalse(Check.dashed(.open, wontDo: true))
         XCTAssertEqual([RowFact(id: "d", text: "Yesterday", tone: "danger"), RowFact(id: "a", text: "Today", tone: "accent"), RowFact(id: "p", text: "Home")].map(RowLook.factRole), ["danger", "accent", "muted"])
         for role in ["textStrong", "faint", "danger", "accent", "muted", "selected"] { XCTAssertNotNil(FallbackRoles.light[role], role) }
     }
