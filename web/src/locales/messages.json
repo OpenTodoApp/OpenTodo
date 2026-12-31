@@ -4633,7 +4633,7 @@
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
-    "web/src/app/boardShared.ts",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/goals/GoalsScreen.tsx",
     "web/src/app/notes/NoteRow.tsx",
@@ -5381,6 +5381,9 @@
   ],
   "Credited on the theme card.": [
     "web/src/app/themes/templateText.ts"
+  ],
+  "Ctrl-click or ⌘-click to open": [
+    "web/src/lib/richtextEditor.ts"
   ],
   "Current logo": [
     "web/src/app/BrandingPanel.tsx"
@@ -6843,7 +6846,7 @@
   "Edit the query of a saved view; Enter saves it, Esc discards": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Edit the selected task's title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the details": [
+  "Edit the selected task's title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the notes": [
     "web/src/lib/shortcuts.ts"
   ],
   "Edit the title. Tab, Enter or a click away saves it and the decision keys work again. Esc restores it": [
@@ -6877,7 +6880,7 @@
     "web/src/lib/calendarEventEdits.ts",
     "web/src/lib/i18n/errors.ts"
   ],
-  "Editing. Enter saves, Escape cancels, Shift+Enter opens the details.": [
+  "Editing. Enter saves, Escape cancels, Shift+Enter opens the notes.": [
     "web/src/app/task-list/InlineEditor.tsx"
   ],
   "Editor": [
@@ -13534,7 +13537,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
-    "web/src/app/boardShared.ts",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/method/chooseNext.ts",
@@ -13763,7 +13766,7 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Not a request": [
-    "web/src/app/boardShared.ts"
+    "web/src/app/boardColumnName.ts"
   ],
   "Not a rule I understand: {error}. The previous rule is kept.": [
     "web/src/app/RecurrenceField.tsx"
@@ -24370,7 +24373,7 @@
   ],
   "Unassigned": [
     "web/src/app/AssigneePicker.tsx",
-    "web/src/app/boardShared.ts",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -24811,7 +24814,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
-    "web/src/app/boardShared.ts",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/useListView.ts",

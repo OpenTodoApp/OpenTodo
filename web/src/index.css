@@ -2939,3 +2939,9 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 @media (prefers-reduced-motion: reduce) {
   [data-page-plain], [data-page-plain] [data-page-title], [data-page-plain] [data-page-briefing] { transition: none; }
 }
+/* The phone drawer in the native frame (#3642): the page draws only the drawer and its scrim,
+   over a clear background, so the native list stays in view behind them. */
+html[data-frame-drawer], html[data-frame-drawer] body, html[data-frame-drawer] #root,
+html[data-frame-drawer] [data-app-shell] { background: transparent; }
+html[data-frame-drawer] [data-app-shell] > main[data-app-frame],
+html[data-frame-drawer] [data-status-bar-backdrop] { visibility: hidden; }

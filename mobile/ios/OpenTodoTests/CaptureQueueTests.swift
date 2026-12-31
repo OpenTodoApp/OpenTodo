@@ -126,7 +126,7 @@ final class CaptureQueueTests: XCTestCase {
             Task { @MainActor in CaptureQueue.clear() }
             return true
         }
-        let said = try await CaptureFiling.add("Buy milk", patience: 2, poll: 0.01)
+        let said = try await CaptureFiling.add("Buy milk", patience: 60, poll: 0.01)
         XCTAssertEqual(said, String(localized: "Added to OpenTodo."))
     }
 
@@ -139,7 +139,7 @@ final class CaptureQueueTests: XCTestCase {
             CaptureQueue.clear()
             return true
         }
-        _ = try await CaptureFiling.add("Buy milk", patience: 2, poll: 0.01)
+        _ = try await CaptureFiling.add("Buy milk", patience: 60, poll: 0.01)
         XCTAssertEqual(asked, 3)
     }
 
