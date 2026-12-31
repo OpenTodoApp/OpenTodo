@@ -21,6 +21,7 @@ final class ListSurface: ObservableObject {
     static let navigate = "navigate"
     static let sync = "sync"
     static let drawerIntent = "open-drawer"
+    static let projectIntent = "project"
 
     /// The list's route for the `list` view; nil for Today's own `today` view.
     let route: String?
@@ -284,6 +285,20 @@ final class ListSurface: ObservableObject {
                 self.revision += 1
             } else {
                 self.orderAnswered = true
+            }
+        }
+    }
+
+    /// A change from the native Projects tab (native-projects D2): New project, a card's hold menu,
+    /// the header's menu. The answer's route (a new project) opens; its message shows as the toast.
+    func project(_ p: ShellProjectIntent) {
+        guard let ch = channel, let args = try? ContractRaw(encoding: p) else { return }
+        ch.intent(Self.projectIntent, args: args) { [weak self] a in
+            guard let self, case .data(let d) = a, let r = try? d?.decode(ShellIntentResult.self) else { return }
+            if let route = r.route { self.open(route) }
+            if let message = r.message, !message.isEmpty {
+                self.serial += 1
+                self.toast = ListToast(message: message, undo: r.undo, serial: self.serial)
             }
         }
     }

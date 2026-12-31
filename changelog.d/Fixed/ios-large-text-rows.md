@@ -1,0 +1,1 @@
+- **Large text on the iPhone task page.** At the accessibility text sizes a row's name sits above its value, so words like "Reminder" no longer break in two.

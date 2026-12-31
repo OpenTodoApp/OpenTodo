@@ -294,6 +294,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     let quickAdd: QuickAddSurface
     /// The quick sheet of a task over a native list on a phone (native-task-sheet).
     let taskSheet = TaskSheetSurface()
+    /// The native task page behind the quick sheet's Open details (native-task-page).
+    let taskPage = TaskPageSurface()
     /// The tablet's sidebar (native-tablet-ios D2).
     let sidebar = SidebarSurface()
     private let tabletUi = TabletUi()
@@ -417,8 +419,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         list.view.isHidden = true
         listHost = list
         view.list = list.view
-        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet] in
+        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet, taskPage] in
             ZStack {
+                TaskPageView(surface: taskPage)
                 QuickAddSheet(surface: quickAdd)
                 TaskSheetView(surface: taskSheet)
             }
@@ -457,6 +460,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         quickAdd.changed = { [weak self] in self?.sheetChanged() }
         taskSheet.attach(channel)
         taskSheet.changed = { [weak self] in self?.sheetChanged() }
+        taskPage.attach(channel)
+        taskPage.changed = { [weak self] in self?.sheetChanged() }
+        // Open details: the native page on a phone, opening its web parts through the web app.
+        taskSheet.pageWanted = { [weak self] id, route, open in
+            guard let self, !self.tablet, self.channel.connected else { return false }
+            return self.taskPage.open(id: id, route: route, open: open)
+        }
         quickAdd.fallback = { [weak self] in self?.intent("open-quick-add") }
         wire(today)
         listen()
@@ -507,6 +517,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.coldList = nil
                 self.quickAdd.forget()
                 self.taskSheet.close()
+                self.taskPage.close()
                 self.showToday()
             }
         }
@@ -514,7 +525,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A sheet opened or closed: its layer shows while one is open, and the bar hides under it.
     private func sheetChanged() {
-        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown)
+        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown || taskPage.shown)
         showChrome()
     }
 
@@ -631,7 +642,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             _ = later(Double(Tokens.Duration.emphasis) / 1000) { [weak self] in self?.captureSoon() }
         }
         follow(now)
-        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close() }
+        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close(); taskPage.close() }
         showChrome()
         showToday()
         sendFrame(force: changed || force)
@@ -783,7 +794,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -1094,7 +1105,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown
+        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {

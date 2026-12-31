@@ -146,7 +146,7 @@ fun TaskRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (ticked != null) SelectMark(ticked, Modifier.heightIn(min = minHeight))
-        else PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly)
+        else PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly, wontDo = row.wontDo)
         Column(
             Modifier
                 .weight(1f)

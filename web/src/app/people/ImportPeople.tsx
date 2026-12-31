@@ -6,7 +6,7 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { contactsHere, withChanges, type ContactChange } from '../../lib/contactChanges'
 import { formatList, t } from '../../lib/i18n'
-import { importPeople, type PersonInput } from '../../lib/personActions'
+import { importPeople, type Imported, type PersonInput } from '../../lib/personActions'
 import { personKey } from '../../lib/persons'
 import { importPeopleFile, readPeopleFile, type FilePerson, type PeopleFile } from '../../lib/peopleFile'
 import { currentUserId } from '../../lib/sharing'
@@ -32,7 +32,7 @@ function changeAbout({ field, label, from }: ContactChange): string {
 
 const without = <T,>(set: ReadonlySet<T>, gone: (x: T) => boolean) => new Set([...set].filter((x) => !gone(x)))
 
-export function ImportPeople({ people, onClose }: { people: readonly Person[]; onClose: () => void }) {
+export function ImportPeople({ people, onClose, onAdded }: { people: readonly Person[]; onClose: () => void; /** Somebody new is in no circle yet. */ onAdded?: (r: Imported) => void }) {
   const [found, setFound] = useState<PersonInput[]>([])
   const [chosen, setChosen] = useState<ReadonlySet<number>>(new Set())
   /** What to take over for who is already here: "contact:change", by their places. */
@@ -131,7 +131,8 @@ export function ImportPeople({ people, onClose }: { people: readonly Person[]; o
         const picked = found.filter((_, i) => chosen.has(i))
         const r = moving ? await importPeopleFile(moving, picked as FilePerson[]) : await importPeople(picked, edits())
         onClose()
-        if (r.entry) showUndoToast(r.label, r.entry.id)
+        if (r.added.length && onAdded) onAdded(r)
+        else if (r.entry) showUndoToast(r.label, r.entry.id)
       } finally { setBusy(false) }
     })())
   }

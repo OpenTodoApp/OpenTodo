@@ -6,7 +6,9 @@
 import type { ShellRowAction, ShellTaskLabel, ShellTaskPage, ShellTaskSheetRow, ShellTaskSubtask } from '../../generated/bridge'
 import { t } from '../../lib/i18n'
 import { ruleWords } from '../../lib/recurrenceWords'
-import type { Label, Task } from '../../lib/types'
+import { currentPreset, repeatPresets } from '../../lib/repeatPresets'
+import { DEADLINE_PRESETS, RELATIVE_PRESETS } from '../../lib/reminderTime'
+import type { Label, Reminder, Task } from '../../lib/types'
 import { shownTitle } from '../../phone/rowModel'
 import { routePath } from '../router'
 import { hueHex, intent } from './listParts'
@@ -18,6 +20,8 @@ export interface TaskPageInput extends TaskSheetInput {
   /** Its subtasks, in their order. */
   subtasks: readonly Task[]
   reminders: number
+  /** The task's reminders, for the Reminder menu's checks (native-reminders D1); absent: the row opens the web page. */
+  reminderList?: readonly Pick<Reminder, 'id' | 'kind' | 'offset_minutes'>[]
   comments: number
   attachments: number
 }
@@ -36,6 +40,40 @@ export function notesAreNative(notes: string): boolean {
 
 const page = (id: string, label: string, icon: string, route: string): ShellRowAction => ({ id, label, icon, task: intent('page', [], { route }) })
 
+/**
+ * Repeat as a menu (native-repeat D1): the task panel's five presets, the current one marked, Doesn’t
+ * repeat, and Custom…, which opens the web task page for the full rule editor. A rule no preset
+ * matches marks Custom….
+ */
+function repeatChoices(task: Task, input: TaskPageInput, route: string): ShellRowAction[] {
+  const presets = repeatPresets(task, input.zone, input.dateTime, input.today)
+  const current = currentPreset(task, presets)
+  return [
+    ...presets.map((p): ShellRowAction => ({ id: `repeat:${p.id}`, label: p.label, icon: 'repeat', task: intent('repeat', [task.id], { rule: p.rule }), ...(current === p.id ? { selected: true } : {}) })),
+    { id: 'repeat:none', label: t('Doesn’t repeat'), icon: 'x', task: intent('repeat', [task.id]), ...(!task.recurrence ? { selected: true } : {}) },
+    { id: 'repeat:custom', label: t('Custom…'), icon: 'pencil', task: intent('page', [], { route }), ...(task.recurrence && !current ? { selected: true } : {}) },
+  ]
+}
+
+/**
+ * Reminder as a menu (native-reminders D1): the task panel's presets before the due time and, with a
+ * deadline, before the deadline. A preset the task has is checked, and picking it again removes that
+ * reminder; Custom… opens the web task page, where every reminder can be edited.
+ */
+function reminderChoices(task: Task, list: NonNullable<TaskPageInput['reminderList']>, route: string): ShellRowAction[] {
+  const pick = (kind: 'relative' | 'deadline', minutes: number, label: string, icon: string): ShellRowAction => {
+    const have = list.find((r) => r.kind === kind && (r.offset_minutes ?? 0) === minutes)
+    return have
+      ? { id: `remind:${kind}:${minutes}`, label, icon, selected: true, task: intent('unremind', [task.id], { reminder: have.id }) }
+      : { id: `remind:${kind}:${minutes}`, label, icon, task: intent('remind', [task.id], { offset: minutes, ...(kind === 'deadline' ? { from: 'deadline' } : {}) }) }
+  }
+  return [
+    ...RELATIVE_PRESETS.map((p) => pick('relative', p.minutes, p.label, 'bell')),
+    ...(task.deadline ? DEADLINE_PRESETS.map((p) => pick('deadline', p.minutes, p.label, 'hourglass')) : []),
+    { id: 'remind:custom', label: t('Custom…'), icon: 'pencil', task: intent('page', [], { route }) },
+  ]
+}
+
 /** The page for `task`. A read-only task (a project shared read-only) or a completed one carries no changes. */
 export function taskPageView(task: Task, input: TaskPageInput): ShellTaskPage {
   const sheet = taskSheetView(task, input)
@@ -46,8 +84,8 @@ export function taskPageView(task: Task, input: TaskPageInput): ShellTaskPage {
   const notes = task.description ?? ''
   const row = (r: ShellTaskSheetRow) => r
   const schedule: ShellTaskSheetRow[] = [
-    row({ id: 'reminders', label: t('Reminder'), value: input.reminders > 0 ? t('{reminders, plural, one {# reminder} other {# reminders}}', { reminders: input.reminders }) : t('Add a reminder'), ...(editable ? { action: page('reminders', t('Reminder'), 'alarm-clock', route) } : {}) }),
-    row({ id: 'repeat', label: t('Repeat'), value: task.recurrence ? ruleWords(task.recurrence, true) : t('Doesn’t repeat'), ...(editable ? { action: page('repeat', t('Repeat'), 'repeat', route) } : {}) }),
+    row({ id: 'reminders', label: t('Reminder'), value: input.reminders > 0 ? t('{reminders, plural, one {# reminder} other {# reminders}}', { reminders: input.reminders }) : t('Add a reminder'), ...(editable ? (input.reminderList ? { choices: reminderChoices(task, input.reminderList, route) } : { action: page('reminders', t('Reminder'), 'alarm-clock', route) }) : {}) }),
+    row({ id: 'repeat', label: t('Repeat'), value: task.recurrence ? ruleWords(task.recurrence, true) : t('Doesn’t repeat'), ...(editable ? { choices: repeatChoices(task, input, route) } : {}) }),
   ]
   const labels: ShellTaskLabel[] = input.labels.map((l) => { const color = hueHex(l.color); return { name: l.name, ...(color ? { color } : {}) } })
   const details: ShellTaskSheetRow[] = [

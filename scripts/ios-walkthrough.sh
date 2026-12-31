@@ -68,9 +68,12 @@ export_shots() {
   jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "$dir/manifest.json" |
     while IFS="$(printf '\t')" read -r file name; do
       step=$(printf '%s' "$name" | sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//')
+      # Only the numbered steps: XCTest also attaches debug text, UI hierarchies and a screen
+      # recording, and one of those through sips failed and, with set -e, ended the loop.
+      case "$step" in [0-9][0-9]-*) ;; *) continue ;; esac
       case "$file" in
         *.png) cp "$dir/$file" "$out/screenshots/$1-$step.png" ;;
-        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null ;;
+        *) sips -s format png "$dir/$file" --out "$out/screenshots/$1-$step.png" > /dev/null || echo "$1-$step: not an image" >> "$summary" ;;
       esac
     done
 }
@@ -83,13 +86,16 @@ xcodebuild -version
 { echo "iPhone walkthrough $(date -u '+%Y-%m-%d %H:%M UTC'), $(git rev-parse --short HEAD)"
   echo "WKWebView console errors: not collected (the shell's bridge has no console channel)."; echo; } > "$summary"
 
-# label|simulator|appearance|text size
-for run in \
-  "iphone-se|iPhone SE (3rd generation)|light|large" \
-  "iphone-16|iPhone 16|light|large" \
-  "iphone-16-pro-max|iPhone 16 Pro Max|light|large" \
-  "iphone-16-dark-xxxl|iPhone 16|dark|accessibility-extra-extra-extra-large" \
-  "ipad-pro-13|iPad Pro 13-inch (M4)|light|large"; do
+# label|simulator|appearance|text size; WALKTHROUGH_RUNS (lines in the same form) replaces them
+# (scripts/cloud-mac/run.sh).
+runs=${WALKTHROUGH_RUNS:-"iphone-se|iPhone SE (3rd generation)|light|large
+iphone-16|iPhone 16|light|large
+iphone-16-pro-max|iPhone 16 Pro Max|light|large
+iphone-16-dark-xxxl|iPhone 16|dark|accessibility-extra-extra-extra-large
+ipad-pro-13|iPad Pro 13-inch (M4)|light|large"}
+printf '%s\n' "$runs" > "$work/runs"
+while IFS= read -r run <&3; do
+  [ -n "$run" ] || continue
   IFS='|' read -r label name appearance size <<EOF
 $run
 EOF
@@ -117,6 +123,6 @@ EOF
     grep -h -E 'error: |Test Case .* (passed|failed|skipped)' "$out/logs/$label.log" | head -20 || true
     echo; } >> "$summary"
   xcrun simctl shutdown "$udid" || true
-done
+done 3< "$work/runs"
 stop_server
 echo "  $(ls "$out/screenshots" | wc -l | tr -d ' ') screenshots in $out/screenshots, summary in $summary"

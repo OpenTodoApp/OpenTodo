@@ -477,6 +477,25 @@ export const DEFS: Record<string, Node> = {
         "type": "string",
         "maxLength": 100000,
         "x-since": 6
+      },
+      "rule": {
+        "type": "string",
+        "maxLength": 500,
+        "x-since": 6
+      },
+      "offset": {
+        "type": "integer",
+        "x-since": 6
+      },
+      "from": {
+        "type": "string",
+        "maxLength": 20,
+        "x-since": 6
+      },
+      "reminder": {
+        "type": "string",
+        "maxLength": 200,
+        "x-since": 6
       }
     },
     "required": [
@@ -3123,6 +3142,9 @@ export const DEFS: Record<string, Node> = {
       },
       "textScale": {
         "type": "number"
+      },
+      "priorityOutline": {
+        "type": "boolean"
       }
     },
     "required": [

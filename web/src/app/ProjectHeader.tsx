@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useDemo } from '../lib/demo'
 import { useOnline } from '../lib/online'
-import { canEditTasks, canManageMembers } from '../lib/sharing'
+import { canEditTasks, canManageMembers, sharedWithOthers } from '../lib/sharing'
 import type { Project } from '../lib/types'
 import { useProjectMenu } from './menus/useProjectMenu'
 import { renameProject } from './menus/projectAppearance'
@@ -134,7 +134,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
           <ProgressRing value={share} /><ReadAs label={t('{n}% done', { n: percent })}>{`${percent}%`}</ReadAs>
         </span>
       )}
-      {membership && <span className="text-meta text-muted" data-project-members>{t('{n, plural, one {# member} other {# members}}', { n: membership.members.length })}</span>}
+      {membership && sharedWithOthers(membership) && <span className="text-meta text-muted" data-project-members>{t('{n, plural, one {# member} other {# members}}', { n: membership.members.length })}</span>}
       {role === 'viewer' && <span role="note" className="rounded-chip bg-sunken px-1.5 py-0.5 text-meta text-muted">{t('Read-only')}</span>}
       {/* project-review-cadence: the shared status, inside the existing lead line. */}
       {inMaintenance(project) && <span role="note" data-project-maintenance className="inline-flex items-center gap-1 rounded-chip bg-sunken px-1.5 py-0.5 text-meta text-muted"><Icon name="wrench" size="xs" />{t('In maintenance')}</span>}
@@ -147,7 +147,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   // members and the public links open from Share in the project menu, and 44 px controls
   // there would make the bar grow when the membership arrives. A narrow header's own row
   // shows the same text as its lead line, whole or not at all (tablet-header-room).
-  const phoneMeta = projectLine({ percent, members: membership?.members.length, viewer: role === 'viewer', maintenance: inMaintenance(project), isPublic })
+  const phoneMeta = projectLine({ percent, members: membership && sharedWithOthers(membership) ? membership.members.length : undefined, viewer: role === 'viewer', maintenance: inMaintenance(project), isPublic })
 
   return (
     <>

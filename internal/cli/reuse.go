@@ -42,7 +42,8 @@ func (a *App) reportReused(raw json.RawMessage) {
 	}
 }
 
-// projectEdit changes a project's parent (cli-project-parent) and its reusable-list mode.
+// projectEdit changes a project's parent (cli-project-parent), its reusable-list mode and
+// whether Anytime shows it (keep-project-out-of-anytime).
 func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("project edit", g)
 	parent := fs.String("parent", "", "the parent project: name, id or unique id prefix; none for the top level")
@@ -50,16 +51,18 @@ func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) err
 	off := fs.Bool("no-reusable", false, "make it an ordinary project again")
 	aisles := fs.Bool("aisles", false, "sort new items into aisle sections")
 	noAisles := fs.Bool("no-aisles", false, "stop sorting new items into aisle sections")
+	anytime := fs.Bool("anytime", false, "show its tasks in Anytime again")
+	noAnytime := fs.Bool("no-anytime", false, "keep its tasks, and its sub-projects', out of Anytime")
 	pos, err := a.parse(g, fs, "project edit", args)
 	if err != nil {
 		return a.helpOr("project", err)
 	}
-	const usage = "usage: ot project edit <ref> [--parent <project>|none] [--reusable|--no-reusable] [--aisles|--no-aisles]"
+	const usage = "usage: ot project edit <ref> [--parent <project>|none] [--reusable|--no-reusable] [--aisles|--no-aisles] [--anytime|--no-anytime]"
 	if len(pos) != 1 {
 		return usageErr(usage)
 	}
-	if (*on && *off) || (*aisles && *noAisles) {
-		return usageErr("--reusable and --no-reusable (or --aisles and --no-aisles) cannot be combined")
+	if (*on && *off) || (*aisles && *noAisles) || (*anytime && *noAnytime) {
+		return usageErr("--reusable and --no-reusable (or --aisles and --no-aisles, --anytime and --no-anytime) cannot be combined")
 	}
 	patch := map[string]any{}
 	if *on || *off {
@@ -67,6 +70,9 @@ func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) err
 	}
 	if *aisles || *noAisles {
 		patch["aisles"] = *aisles
+	}
+	if *anytime || *noAnytime {
+		patch["out_of_anytime"] = *noAnytime
 	}
 	moving := visited(fs)["parent"]
 	if moving && strings.TrimSpace(*parent) == "" {

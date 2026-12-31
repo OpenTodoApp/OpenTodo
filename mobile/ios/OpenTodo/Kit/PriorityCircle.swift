@@ -32,6 +32,7 @@ struct PriorityCircle: View {
                         CheckMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     }
                 } else {
+                    if kit.priorityFilled, let a = Check.ringFill(priority) { Circle().fill(kit.color(Check.ring(priority)).opacity(a)) }
                     Circle().inset(by: Check.ringWidth / 2).stroke(kit.color(Check.ring(priority)), lineWidth: Check.ringWidth)
                 }
             }

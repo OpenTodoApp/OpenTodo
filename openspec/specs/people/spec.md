@@ -321,7 +321,7 @@ Under the rules of the people tools, `get_person` SHALL return a person's dates,
 - **THEN** it gets `not_found` and nothing changes
 
 ### Requirement: Orbit
-People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The people of a ring SHALL be spread evenly around it, each ring turned against the one inside it, and the same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
+People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The people of a ring SHALL be spread evenly around it, each ring turned against the one inside it, and the same people SHALL be in the same places each time. On a narrow page the picture SHALL have only the rings somebody is on, and on each as many faces as fit without covering one another or a ring's name, those the user has not been in touch with for longest, and say how many more there are; choosing a ring SHALL list its people, and choosing it again everybody. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
 
 #### Scenario: Two rhythms
 - **WHEN** Mum is in a weekly circle and Lena in a yearly one
@@ -339,8 +339,12 @@ People SHALL show on request everyone who has a rhythm around the user, on the r
 - **WHEN** two people are on each of the two inner rings
 - **THEN** they stand on more than one side of the user
 
+#### Scenario: A ring on a phone
+- **WHEN** nine people are on the ring of every month on a phone
+- **THEN** the ring shows some of their faces and the number of the others, and choosing the ring lists all nine
+
 ### Requirement: Places
-A person SHALL have a place where they live, of at most 120 characters, and optionally a time zone; both are content. People SHALL be shown by place on request, the places with most people first, and with the time it is there when a time zone is known; those with no place SHALL come last. No request SHALL leave the device for it.
+A person SHALL have a place where they live, of at most 120 characters, and optionally a time zone; both are content. People SHALL be shown by place on request, the places with most people first, and with the time it is there when a time zone is known; those with no place SHALL come last. Each person SHALL stand there as in the list of people. No request SHALL leave the device for it.
 
 #### Scenario: The same town
 - **WHEN** two people live in "Lisbon" and "lisbon"
@@ -625,7 +629,7 @@ Under a person's name the page SHALL say how long ago the user was in touch, in 
 - **THEN** her face is beside her name at the top of the page, and on a wide screen the band in her colour is above them
 
 ### Requirement: Circles in the user's order
-The Circles view SHALL list circles in the user's own order. Each circle's menu SHALL offer Move up and Move down (not at the first or last place), each one step of undo history, written as the circle's `position` offline and converging by last-writer-wins. Under each face the person's name and how long it has been SHALL be centred. The People page SHALL open on the view (Everyone, Circles, Orbit or Places) last chosen on that device, with no setting.
+The Circles view SHALL list circles in the user's own order. Each circle's menu SHALL offer Move up and Move down (not at the first or last place), each one step of undo history, written as the circle's `position` offline and converging by last-writer-wins. Under each face the person's name and how long it has been SHALL be centred. On a narrow page a circle SHALL show one line of faces with first names, those the user has not been in touch with for longest, and the number of the others, and SHALL open into the rows of the list, which say how long it has been and offer in touch today; it SHALL stay open or closed while the app is open. The People page SHALL open on the view (Everyone, Circles, Orbit or Places) last chosen on that device, with no setting.
 
 #### Scenario: Family first
 - **WHEN** the circles read Work, Friends, Family and the user chooses Move up on Family twice
@@ -634,6 +638,10 @@ The Circles view SHALL list circles in the user's own order. Each circle's menu 
 #### Scenario: Back on Circles
 - **WHEN** the user chose Circles, closed the app and opens People again on the same device
 - **THEN** People shows Circles
+
+#### Scenario: A circle on a phone
+- **WHEN** seven people are in Family and the user opens it on a phone
+- **THEN** its four faces and "+3" give way to seven rows, each with how long it has been
 
 ### Requirement: Lent and borrowed
 A person's page SHALL add something the user lent them or borrowed from them, with what it is and, if known, the day it should be back. It SHALL become a task due that day, whose title says what it is, whom it concerns and which way it goes back, linked as `lent` or `borrowed`, in one step of undo history and offline. Completing the task SHALL take it off the page.
@@ -825,3 +833,43 @@ What to remember, dates, gift ideas and what is known about a person SHALL each 
 #### Scenario: A missing birthday
 - **WHEN** Tom has no birthday and the user chooses Birthday at the end of his details
 - **THEN** the dates open with an empty birthday to fill in
+
+### Requirement: Several people at once
+In Everyone the user SHALL be able to select several people, from the page's menu, with `Ctrl`/`⌘` or Shift and a click, or with the keys tasks and notes use, and then put them all in a circle or take them out of one they are all in, make a new circle of them, set how often to hear from them, or archive them. Each action SHALL be one step of Undo and work offline. While people are selected a tap SHALL tick instead of opening, swipes SHALL rest, and nobody SHALL move in the list; the pinned SHALL be tickable where they stand. Somebody archived SHALL not be ticked, and a circle that fills itself SHALL not be offered. The selection SHALL stay on the device and never be synced.
+
+#### Scenario: Three into Family
+- **WHEN** the user ticks three people and chooses Family
+- **THEN** all three are in Family beside the circles they had, the ticks go, and one Undo takes all three out
+
+#### Scenario: Archived together
+- **WHEN** the user ticks two people and chooses Archive
+- **THEN** both leave the list with the reminders of their dates, and one Undo brings both back
+
+### Requirement: Circles after an import
+After an import that added people without a circle, People SHALL show them one at a time with their name and the circles; choosing a circle SHALL put them in it and show the next. The user SHALL be able to skip somebody, go back, make a new circle, give them a rhythm of their own, and close at any time; what was chosen until then SHALL stay. Going back SHALL show the circles they are in; choosing one again SHALL take them out, and choosing another SHALL replace the one given in this step. It SHALL not be shown when nobody without a circle was added.
+
+#### Scenario: Twenty people
+- **WHEN** the user imports 20 people from a file and taps a circle for each
+- **THEN** 20 taps later everyone is in a circle and the list is shown
+
+#### Scenario: A second thought
+- **WHEN** the user puts Ada in Family, goes back and chooses Work
+- **THEN** Ada is in Work and not in Family
+
+#### Scenario: Only updates
+- **WHEN** an import changes a number of somebody already here and adds nobody
+- **THEN** nothing is asked
+
+### Requirement: People in the phone's tab bar
+People SHALL be one of the places the phone's tab bar can hold (`appearance-preferences` "Tab bar places") while the user has People on, and SHALL be current on the list and on every person's page. With People off the bar SHALL show a default place instead and keep the stored choice.
+
+#### Scenario: In the third place
+- **WHEN** the user chooses People in the third row of Tab bar
+- **THEN** the third tab opens People and is current there
+
+### Requirement: Keys in the list of people
+On the views of People that list people as rows, `j` or `↓` and `k` or `↑` SHALL move to the next and the previous person, Enter SHALL open the focused one, and `c` SHALL say the user was in touch with them today. In Everyone `x` or Space SHALL tick the focused person, Shift with an arrow SHALL extend, `Ctrl`/`⌘`+`A` SHALL tick everybody, and with somebody ticked `.` SHALL open the circles, `e` SHALL archive and Escape SHALL end the selection.
+
+#### Scenario: Down to Bea
+- **WHEN** nobody is focused and the user presses `j` twice and then `c`
+- **THEN** the second person was in touch today

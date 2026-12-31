@@ -421,6 +421,24 @@ describe('a wrapping line and its notes (quick-add-notes)', () => {
     await r.unmount()
   })
 
+  it("on a touch screen without a keyboard, Enter with the on-screen keyboard's Shift still adds (#4149)", async () => {
+    // iOS Safari reports the keyboard's own capital (after a dictated full stop) as shiftKey.
+    const was = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: false, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia
+    try {
+      const added: Record<string, unknown>[] = []
+      const r = await render(<QuickAdd placeholder="Add a task" onAdd={async (input) => { added.push(input as never) }} />)
+      await type(line(r.container), 'Call the plumber.')
+      await key(line(r.container), 'Enter', { shiftKey: true })
+      await waitFor(() => added.length === 1, 'the add')
+      expect(added[0]).toEqual({ title: 'Call the plumber.' })
+      expect(notes(r.container)).toBeNull()
+      await r.unmount()
+    } finally {
+      window.matchMedia = was
+    }
+  })
+
   it('Backspace in empty notes closes them and returns to the end of the line; notes are never parsed', async () => {
     const added: Record<string, unknown>[] = []
     const r = await render(<QuickAdd placeholder="Add a task" onAdd={async (input) => { added.push(input as never) }} />)
