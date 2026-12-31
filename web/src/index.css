@@ -2913,6 +2913,32 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   [data-panel-columns] > [data-panel-facts] { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-inline-start: 1rem; border-inline-start: 1px solid var(--ot-border-soft); }
 }
 
+/* The plain header (plain-header D1-D2): from 768 px a page's own header has no rule under
+   it; the band stays solid so nothing of the list reads under the title, and a soft fade under
+   it takes the rule's place. The actions are quieter until pointed at or focused. Nothing moves. */
+[data-page-plain][class~="sticky"]::after {
+  content: ''; position: absolute; inset-inline: 0; top: 100%; height: 0.75rem; pointer-events: none;
+  background: linear-gradient(var(--ot-surface), transparent);
+}
+[data-page-plain] [data-page-actions] :is(.ui-btn, button) { color: var(--ot-faint); }
+[data-page-plain] [data-page-actions] :is(.ui-btn, button):is(:focus-visible, [aria-expanded="true"]) { color: var(--ot-text); }
+@media (hover: hover) { [data-page-plain] [data-page-actions] :is(.ui-btn, button):hover { color: var(--ot-text); } }
+
+/* The plain header grows shorter while the content scrolls under it (plain-header D3): it keeps
+   the page's width and its place, the day's briefing folds away and the title steps down to the
+   tool size. At rest the title is one step larger, with a little more room above it. */
+[data-page-plain] { transition: padding-top var(--duration-moment) var(--ease-calm); }
+[data-page-plain="rest"] { padding-top: 1rem; }
+[data-page-plain] [data-page-title] { transition: font-size var(--duration-moment) var(--ease-calm), line-height var(--duration-moment) var(--ease-calm); }
+[data-page-plain="rest"] [data-page-title] { font-size: var(--text-h2); line-height: var(--text-h2--line-height); letter-spacing: var(--text-h2--letter-spacing); }
+[data-page-plain] [data-page-briefing] {
+  overflow: hidden; max-height: 2rem;
+  transition: max-height var(--duration-moment) var(--ease-calm), opacity var(--duration-moment) var(--ease-calm), padding var(--duration-moment) var(--ease-calm), margin var(--duration-moment) var(--ease-calm);
+}
+[data-page-plain="scrolled"] [data-page-briefing] { max-height: 0; opacity: 0; padding-bottom: 0; margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  [data-page-plain], [data-page-plain] [data-page-title], [data-page-plain] [data-page-briefing] { transition: none; }
+}
 /* The phone drawer in the native frame (#3642): the page draws only the drawer and its scrim,
    over a clear background, so the native list stays in view behind them. */
 html[data-frame-drawer], html[data-frame-drawer] body, html[data-frame-drawer] #root,
