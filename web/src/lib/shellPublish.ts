@@ -8,12 +8,13 @@ import { liveQuery, type Subscription } from 'dexie'
 import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { groupBy } from './collections'
 import { calendarTasks } from './calendar'
+import { checkableHabits, habitCheckCycle } from './habitCheckCycle'
 import { habitsEnabled, isOpenHabit, restingHabitIds } from './habits'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, onViewerZoneChange, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
-import { db, getMeta, setMeta } from './db'
+import { db, getMeta, localEpoch, setMeta } from './db'
 import { blockedMap } from './dependencies'
 import { inboxTasks } from './inbox'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
@@ -37,7 +38,8 @@ import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
-import type { Label, Membership, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
+import { habitDays, habitGoal, habitRowsOf, habitStats, habitStep, type HabitOptions } from './habits'
+import type { HabitTally, Label, Membership, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
 import { buildTaskTree, progressMap, withoutKept, withoutWaiting, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { pickedForToday } from './todayViewPref'
@@ -195,7 +197,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       overdue,
     }
   })
-  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on', 'tomorrow'] }
+  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on', 'tomorrow', 'habit-check'] }
 }
 
 /** A project as the widgets' rows name it: its name and, when the widget can draw it, its colour (iphone-widgets-glance D1). */
@@ -385,6 +387,7 @@ const PROJECT_MAX = 50
 const PROJECT_ROWS = 20
 const WORKSPACE_MAX = 50
 const LABEL_MAX = 200
+const HABIT_MAX = 50
 
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
@@ -499,6 +502,52 @@ export function shellLabels(labels: readonly Label[], locked: boolean, workspace
       const workspaceId = partition ? partition.own(l.workspace_id) : undefined
       return { id: l.id, name: l.name, ...(workspaceId ? { workspaceId } : {}) }
     })
+}
+
+/**
+ * Active, ungraduated habits for the Habit widget (android-habit-widget D1):
+ * each habit's current check state, current streak, target/amount progress and
+ * 28-day history (oldest first), at most 50. Locked: id, checked and streak only.
+ */
+export function shellHabitHistory(allTasks: readonly Task[], tallies: readonly HabitTally[], today: string, locked: boolean, weekStart = 1): NonNullable<ShellWidgetData['habitHistory']> {
+  const active = checkableHabits(allTasks)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id))
+    .slice(0, HABIT_MAX)
+  if (!active.length) return []
+  const rowsOf = habitRowsOf(allTasks)
+  const opts: HabitOptions = { tallies, weekStart }
+  const from = addDaysISO(today, -27)
+  return active.map((habit) => {
+    const rows = rowsOf(habit)
+    const stats = habitStats(habit, rows, today, opts)
+    const days = habitDays(habit, rows, from, today, today, opts)
+    const todayCell = days.at(-1)
+    const cycle = habitCheckCycle(habit, rows, today, weekStart, stats)
+    const checked = !!cycle.checkedOn || todayCell?.state === 'done' || todayCell?.state === 'tiny'
+    const streak = stats?.current ?? 0
+    if (locked) return { id: habit.id, checked, streak }
+    const goal = habitGoal(habit)
+    const state: 'kept' | 'due' | 'later' = checked ? 'kept' : (!habit.due || habit.due.date <= today || goal > 0 ? 'due' : 'later')
+    return {
+      id: habit.id,
+      title: habit.title,
+      ...cycle,
+      checked,
+      state,
+      streak,
+      ...(stats?.best ? { best: stats.best } : {}),
+      ...(goal > 0 ? {
+        amount: stats?.amount ?? 0,
+        goal,
+        step: habitStep(habit),
+        nextAmount: (stats?.amount ?? 0) + habitStep(habit),
+        ...(habit.habit_unit ? { unit: habit.habit_unit.slice(0, 40) } : {}),
+      } : {}),
+      ...(stats?.target && stats.period ? { target: stats.target, period: stats.period, kept: stats.kept } : {}),
+      ...(habit.habit_color ? { color: habit.habit_color.slice(0, 40) } : {}),
+      days: days.map((d) => ({ day: d.date, state: d.state === 'slipped' ? 'blank' : d.state })),
+    }
+  })
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -759,23 +808,28 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 export async function publishToday(now = Date.now()): Promise<void> {
   const account = db
+  const epoch = localEpoch()
   const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels, tallies, events, subs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray(), db.habitTallies.toArray(), db.calendarEvents.toArray(), db.calendarSubscriptions.toArray()])
-  if (account !== db) return
+  // The account can sign out or lock while the widget data is being read.
+  if (account !== db || epoch !== localEpoch()) return
   const enc = encryptionSnapshot()
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
+  const weekStart = currentDateTime().weekStart
   // A target habit whose week or month is met rests until the next one, as on Today (habit-rest-everywhere D3).
+  const android = shell()?.platform === 'android'
   const habitsOn = habitsEnabled(prefs, tasks.some(isOpenHabit))
   const eventsOn = !locked && todayEventsShown(prefs)
   // The Habits and day widgets' extras load only when they have something to publish (first-load budget).
   const [habitsMod, eventsMod, hiddenEvents] = await Promise.all([
-    habitsOn ? import('./shellHabits') : null,
+    habitsOn && !android ? import('./shellHabits') : null,
     eventsOn ? import('./shellEvents') : null,
     eventsOn ? import('./hiddenEvents').then((m) => m.readHidden()) : null,
   ])
-  if (account !== db) return
-  const resting = habitsOn ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
+  const current = encryptionSnapshot()
+  if (account !== db || epoch !== localEpoch() || locked !== (current.enabled && !current.unlocked)) return
+  const resting = habitsOn ? restingHabitIds(tasks, today, { weekStart }) : new Set<string>()
   const due = resting.size ? open.filter((task) => !resting.has(task.id)) : open
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
@@ -814,7 +868,7 @@ export async function publishToday(now = Date.now()): Promise<void> {
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(due, today, locked, me, projects, progress, upcomingOptions(tasks, due, projects, prefs, today)),
-    calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView, widgetCompleted(tasks, projects)),
+    calendar: shellCalendar(open, projects, today, locked, weekStart, dayView, widgetCompleted(tasks, projects)),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
     inbox: shellInbox(open, tasks, locked, { ...inbox, workspaces }),
@@ -826,6 +880,8 @@ export async function publishToday(now = Date.now()): Promise<void> {
     // Quick add presets (android-quick-add-presets D1): workspaces and labels across workspaces.
     workspaces: shellWorkspaces(workspaces.list, locked),
     labels: shellLabels(labels, locked, workspaces),
+    // The Habit widget's active habits and 28-day history (android-habit-widget D1).
+    ...(android ? { habitHistory: shellHabitHistory(tasks, tallies, today, locked, weekStart) } : {}),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
@@ -835,7 +891,7 @@ export async function publishToday(now = Date.now()): Promise<void> {
     // Today's timed events for the day widget (iphone-widget-events D1), while Today shows them.
     ...(eventsMod && hiddenEvents ? { events: eventsMod.shellEvents(events, subs, prefs, workspaces.all ? ALL_WORKSPACES : workspaces.current, hiddenEvents, today, viewerZone()) } : {}),
     // The Habits widget (iphone-habits-widget D1), while Habits is on.
-    ...(habitsMod ? { habits: habitsMod.shellHabits(tasks, projects, today, locked, prefs?.habits_manual_order, { tallies: tallies.filter((x) => !x.deleted_at), weekStart: currentDateTime().weekStart }) } : {}),
+    ...(habitsMod ? { habits: habitsMod.shellHabits(tasks, projects, today, locked, prefs?.habits_manual_order, { tallies: tallies.filter((x) => !x.deleted_at), weekStart }) } : {}),
   })
 }
 

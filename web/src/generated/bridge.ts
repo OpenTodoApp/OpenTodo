@@ -1218,8 +1218,46 @@ export interface ShellWidgetEvent {
   color?: string
 }
 
-/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3). */
-export type ShellWidgetAction = "complete" | "complete-on" | "tomorrow"
+/** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3). A dated habit check uses `/?habit=<id>@<date>:check|uncheck` (`habit-check`). */
+export type ShellWidgetAction = "complete" | "complete-on" | "tomorrow" | "habit-check"
+
+/** One day's state in the Habit widget's history grid (android-habit-widget D1). */
+export type ShellWidgetHabitHistoryDayState = "blank" | "done" | "tiny" | "partial" | "skipped" | "missed" | "rest" | "pending" | "upcoming"
+
+/** One day cell of a Habit widget's 28-day history. */
+export interface ShellWidgetHabitHistoryDay {
+  day: string
+  state: ShellWidgetHabitHistoryDayState
+}
+
+/** Where a habit's current occurrence stands today. */
+export type ShellWidgetHabitHistoryState = "kept" | "due" | "later"
+
+/** One habit for the Habit widget (android-habit-widget D1). Locked: id, checked and streak only, no title, unit or days. */
+export interface ShellWidgetHabitHistory {
+  id: string
+  title?: string
+  checked: boolean
+  /** Last logical day of the current multi-day cycle, inclusive. */
+  cycleEnd?: string
+  /** Actual check-in date when a check holds through cycleEnd. */
+  checkedOn?: string
+  /** The check on checkedOn was the tiny version, even outside the history grid. */
+  checkedTiny?: boolean
+  state?: ShellWidgetHabitHistoryState
+  streak: number
+  best?: number
+  amount?: number
+  goal?: number
+  nextAmount?: number
+  step?: number
+  unit?: string
+  target?: number
+  period?: string
+  kept?: number
+  color?: string
+  days?: ShellWidgetHabitHistoryDay[]
+}
 
 /** The argument of `publishWidget`: everything every widget and the badge draw, on every change. */
 export interface ShellWidgetData {
@@ -1242,6 +1280,7 @@ export interface ShellWidgetData {
   views?: ShellWidgetProject[]
   workspaceLists?: ShellWorkspaceLists[]
   workspaces?: ShellWidgetWorkspace[]
+  habitHistory?: ShellWidgetHabitHistory[]
   labels?: ShellWidgetLabel[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
@@ -1464,5 +1503,9 @@ export const SINCE = {
   ShellWidgetHabitDay: 6,
   ShellWidgetEvent: 6,
   ShellWidgetAction: 0,
+  ShellWidgetHabitHistoryDayState: 6,
+  ShellWidgetHabitHistoryDay: 6,
+  ShellWidgetHabitHistoryState: 6,
+  ShellWidgetHabitHistory: 6,
   ShellWidgetData: 0,
 } as const
