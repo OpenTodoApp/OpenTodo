@@ -29,6 +29,23 @@ describe('taskPageView', () => {
     expect(v.words.progress).toBe('1 of 2')
   })
 
+  it('offers Repeat as a menu of the task panel\u2019s presets, Doesn\u2019t repeat and Custom\u2026 (native-repeat D1)', () => {
+    const repeat = (t: Task) => taskPageView(t, input()).schedule.find((r) => r.id === 'repeat')!
+    const none = repeat(task({ due: { date: '2026-10-22' } }))
+    expect(none.action).toBeUndefined()
+    expect(none.choices?.map((c) => [c.id, c.label, c.selected ?? false])).toEqual([
+      ['repeat:daily', 'Every day', false], ['repeat:weekdays', 'Every weekday', false], ['repeat:weekly', 'Every week on Thursday', false],
+      ['repeat:monthly', 'Every month on day 22', false], ['repeat:yearly', expect.stringContaining('Every year on'), false],
+      ['repeat:none', 'Doesn\u2019t repeat', true], ['repeat:custom', 'Custom\u2026', false],
+    ])
+    expect(none.choices?.[2].task).toEqual({ action: 'repeat', ids: ['t1'], rule: 'every thursday' })
+    expect(none.choices?.[5].task).toEqual({ action: 'repeat', ids: ['t1'] })
+    expect(none.choices?.[6].task).toEqual({ action: 'page', ids: [], route: '/task/t1' })
+    expect(repeat(task({ recurrence: 'every day' })).choices?.find((c) => c.selected)?.id).toBe('repeat:daily')
+    expect(repeat(task({ recurrence: 'every 3 days' })).choices?.find((c) => c.selected)?.id).toBe('repeat:custom')
+    expect(validate('ShellTaskPage', taskPageView(task(), input()))).toBeNull()
+  })
+
   it('lets each subtask be ticked or reopened', () => {
     const v = taskPageView(task(), input())
     expect(v.subtasks.map((s) => [s.id, s.done, s.toggle?.action])).toEqual([['s1', true, 'reopen'], ['s2', false, 'complete']])

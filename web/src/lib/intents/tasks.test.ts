@@ -166,6 +166,24 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'rename', ids: [id, other], title: 'Both' }, ctx())).toMatchObject({ error: 'invalid' })
   })
 
+  it('sets and stops a task\u2019s repeat from the task page, and the answer undoes it (native-repeat D2)', async () => {
+    const id = await createTask({ title: 'Water the plants', due: { date: TODAY } })
+    await refresh()
+    const r = await runTaskIntent({ action: 'repeat', ids: [id], rule: 'every day' }, ctx())
+    expect(r).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect((await task(id)).recurrence).toBe('every day')
+    expect(await runUndo({ token: (r as { undo: string }).undo })).toEqual({ status: 'applied' })
+    expect((await task(id)).recurrence ?? null).toBeNull()
+    await runTaskIntent({ action: 'repeat', ids: [id], rule: 'every weekday' }, ctx())
+    expect((await task(id)).recurrence).toBeTruthy()
+    expect(await runTaskIntent({ action: 'repeat', ids: [id] }, ctx())).toMatchObject({ status: 'applied' })
+    expect((await task(id)).recurrence ?? null).toBeNull()
+    expect(await runTaskIntent({ action: 'repeat', ids: [id], rule: 'whenever I feel like it' }, ctx())).toMatchObject({ error: 'invalid' })
+    const other = await createTask({ title: 'Other' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'repeat', ids: [id, other], rule: 'every day' }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
   it('answers queued while offline, the write waiting in the outbox', async () => {
     const id = await createTask({ title: 'Offline', due: { date: TODAY } })
     await refresh()
