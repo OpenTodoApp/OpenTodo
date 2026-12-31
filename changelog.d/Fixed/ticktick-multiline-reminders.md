@@ -1,0 +1,1 @@
+- **TickTick imports keep multiple reminders.** OpenTodo now reads each reminder when TickTick puts them on separate lines in the same CSV cell.

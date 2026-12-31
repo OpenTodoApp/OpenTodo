@@ -3,9 +3,40 @@ package importer
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
+
+func TestTickTickMultipleReminders(t *testing.T) {
+	const header = "Date: 2026-01-01\nFolder Name,List Name,Title,Kind,Due Date,Is All Day,Reminder,taskId\n"
+	for _, tc := range []struct {
+		name, allDay, triggers  string
+		first, second, warnings int
+	}{
+		{"newline", "false", "-PT30M\nPT0S", -30, 0, 0},
+		{"comma", "false", "-PT30M,PT0S", -30, 0, 0},
+		{"carriage return", "false", "-PT30M\rPT0S", -30, 0, 0},
+		{"all day", "true", "-PT14H\r\nPT9H", -1380, 0, 0},
+		{"mixed", "false", "-PT30M, invalid\n\n PT0S", -30, 0, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := header + ",Inbox,Demo,TEXT,2030-01-02T10:00:00+0000," + tc.allDay + ",\"" + tc.triggers + "\",t1\n"
+			p, err := parseWith(t, []byte(data), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(p.Rows) != 1 {
+				t.Fatalf("got %d rows, want 1", len(p.Rows))
+			}
+			r := p.Rows[0]
+			want := []Reminder{{Offset: tc.first}, {Offset: tc.second}}
+			if !slices.Equal(r.Reminders, want) || len(r.Warnings) != tc.warnings {
+				t.Fatalf("got reminders %+v and warnings %v, want %+v and %d warnings", r.Reminders, r.Warnings, want, tc.warnings)
+			}
+		})
+	}
+}
 
 // Checklist tasks (OpenSpec change ticktick-checklists). The fixture is
 // synthetic, after the backup described in discussion #1570.

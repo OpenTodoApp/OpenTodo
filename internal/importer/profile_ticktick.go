@@ -169,7 +169,7 @@ func tickTickTaskFields(row *Row, get func(string) string, loc *time.Location) {
 		}
 	}
 	if rem := get("Reminder"); rem != "" {
-		for part := range strings.SplitSeq(rem, ",") {
+		for part := range strings.FieldsFuncSeq(rem, func(r rune) bool { return r == ',' || r == '\n' || r == '\r' }) {
 			if part = strings.TrimSpace(part); part == "" {
 				continue
 			}
