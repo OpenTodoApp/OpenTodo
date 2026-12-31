@@ -1357,7 +1357,6 @@ struct ProjectWidget: Widget {
     }
 }
 
-@main
 // MARK: Habits (iphone-habits-widget)
 
 /// The Habits widget (iphone-habits-widget D1): today's habits as rings in the medium size, the week as
@@ -1568,6 +1567,7 @@ struct HabitsWidget: Widget {
     }
 }
 
+@main
 struct OpenTodoWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
