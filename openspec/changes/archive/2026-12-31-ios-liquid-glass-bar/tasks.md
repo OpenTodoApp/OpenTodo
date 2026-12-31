@@ -6,4 +6,4 @@
 - [x] 1.2 `FrameTests.testGlassOnlyFromIOS26`; verified by the iOS unit tests in CI.
 - [x] 1.5 The fade under the bar (D4); verified on the rented Mac's simulator with a long row under the bar, light and dark.
 - [x] 1.3 Screenshots light, dark, dark with large text and Reduce Transparency, on the rented Mac (`scripts/cloud-mac/run.sh shots`); shown to the maintainer before merging.
-- [ ] 1.4 Changelog fragment `changelog.d/Changed/ios-liquid-glass-bar.md`; `make check`.
+- [x] 1.4 Changelog fragment `changelog.d/Changed/ios-liquid-glass-bar.md`; `make check`.
