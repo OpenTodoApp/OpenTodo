@@ -6,7 +6,7 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
-import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData, ShellWidgetSlice } from '../generated/bridge'
+import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellQuickAddRequest, ShellQuickAddState, ShellSystemBars } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
 export type { ShellApplePushError, ShellApplePushRegistration, ShellApplePushState, ShellApplePushToken, ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
@@ -238,25 +238,6 @@ export function shellOutdated(): boolean {
   return !!s && (s.bridge < BRIDGE_VERSION || olderThan(s.app, MIN_SHELL_APP))
 }
 
-/** Hands the next reminders to the shell; null when the shell cannot schedule. */
-export async function scheduleReminders(list: ShellReminder[]): Promise<ShellPermission | null> {
-  const s = shell()
-  if (!s || !has('reminders') || !s.scheduleReminders) return null
-  const out = await s.scheduleReminders(JSON.stringify(list))
-  return out === 'denied' || out === 'exact-denied' ? out : 'granted'
-}
-
-/**
- * Hands the shell the reminders of recently completed tasks (ios-withdraw-reminders D1);
- * false when the shell does not list `withdraw-reminders`.
- */
-export function withdrawReminders(list: ShellReminderWithdrawal[]): boolean {
-  const s = shell()
-  if (!s || !has('withdraw-reminders') || !s.withdrawReminders) return false
-  s.withdrawReminders(JSON.stringify(list))
-  return true
-}
-
 /** The payload that clears every region (sign-out, lock, the switch turned off). */
 export const NO_GEOFENCES: ShellGeofencePayload = { version: 1, regions: [] }
 
@@ -283,38 +264,6 @@ export async function testNotification(): Promise<boolean | null> {
   const s = shell()
   if (!s || !has('reminders') || !s.testNotification) return null
   return (await s.testNotification()) !== false
-}
-
-/** Publishes the widgets' Today list; false when the shell has no widgets. */
-/** WidgetStore's limit on one publication, in UTF-16 units as both sides measure it. */
-const WIDGET_LIMIT = 512 * 1024
-
-/**
- * The publication within WidgetStore's limit. The workspace lists give up rows first, so
- * the other widgets keep theirs; only if that is not enough does every list keep fewer
- * rows. Counts and links always stay.
- */
-export function widgetJson(data: ShellWidgetData, limit = WIDGET_LIMIT): string {
-  let json = JSON.stringify(data)
-  const lists = data.workspaceLists
-  if (!lists || json.length <= limit) return json
-  for (const rows of [10, 5, 2, 1, 0]) {
-    const cut = (slice: ShellWidgetSlice): ShellWidgetSlice => ({ count: slice.count, tasks: slice.tasks.slice(0, rows) })
-    json = JSON.stringify({ ...data, workspaceLists: lists.map((w) => ({ ...w, today: cut(w.today), inbox: cut(w.inbox) })) })
-    if (json.length <= limit) return json
-  }
-  for (const rows of [10, 5, 2, 1, 0]) {
-    json = JSON.stringify(data, (key, value: unknown) => key === 'tasks' && Array.isArray(value) ? value.slice(0, rows) : value)
-    if (json.length <= limit) return json
-  }
-  return json
-}
-
-export function publishWidget(data: ShellWidgetData): boolean {
-  const s = shell()
-  if (!s || !has('widgets') || !s.publishWidget) return false
-  s.publishWidget(widgetJson(data))
-  return true
 }
 
 /** Stores the raw account key behind the device's biometrics; false when unavailable or refused. */
