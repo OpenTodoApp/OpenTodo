@@ -56,6 +56,15 @@ describe('skills in the panel', () => {
     await r.unmount()
   })
 
+  it('clamps endHour past 24 to 24 so the server accepts night-owl grid prefs', async () => {
+    await setMeta(GRID_PREFS_META_KEY, { startHour: 9, endHour: 27, dayLength: 420 })
+    openAssistantWith({ text: 'my week', skill: 'plan-week', send: true })
+    const r = await panel()
+    await waitFor(() => turns.length > 0, 'the turn sent')
+    expect(turns[0]).toMatchObject({ skill: 'plan-week', workday: { startHour: 9, endHour: 24, dayLength: 420 }, view: 'today' })
+    await r.unmount()
+  })
+
   it('choosing a skill from the menu shows its description before sending', async () => {
     const r = await panel()
     await waitFor(() => !!document.querySelector('[data-assistant-panel] button[aria-label="Skills"]'), 'the Skills button')
