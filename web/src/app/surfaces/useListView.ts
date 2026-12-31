@@ -39,7 +39,7 @@ import { useCalmUpcoming } from '../task-list/ListGroups'
 import { groupFold, type FoldContext } from '../task-list/groupFold'
 import { useListModel, type ListRoute } from '../task-list/useListModel'
 import { useDayBriefing } from '../task-list/useListReady'
-import { COMPLETED_SECTION, listView, notNative, type NativeList } from './listView'
+import { boardGroups, COMPLETED_SECTION, listView, notNative, type NativeList } from './listView'
 
 export interface LiveList {
   /** The view, or null until the tasks are read. */
@@ -129,10 +129,12 @@ export function useListView(path: string): LiveList {
     }
   }, [cal, m.dt])
 
+  // A board in a shell that draws one (native-board D1): its columns are the view's sections.
+  const board = list === 'project' && m.board && has('board-native')
   const view = useMemo((): ShellListView | null => {
     const title = list === 'project' ? project?.name ?? t('Project') : list === 'label' ? m.currentLabel?.name ?? t('Label') : list === 'inbox' ? t('Inbox') : t('Upcoming')
     // A board, a timeline, a gone project or label, or a route that is no list: the page shows.
-    if (!known || (list === 'project' && (!project || m.board || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
+    if (!known || (list === 'project' && (!project || (m.board && !board) || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
     if (!m.loaded && !locked) return null
     const filtered = !!(m.duration || m.queryFilter?.query)
     // A project led by its Sub-projects group is not empty (#3180).
@@ -144,7 +146,7 @@ export function useListView(path: string): LiveList {
     return listView({
       list, route: path, title,
       subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
-      groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, flow: m.flow, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
+      groups: board ? boardGroups(m.columns) : groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, flow: m.flow, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
       memberships: m.memberMap, swipes: customSwipes(swipes) ? swipes : undefined,
       readOnly: m.projectReadOnly,
       // Tree rows carry their fold: a project or the Inbox, and Upcoming with Nest subtasks (native-lists-polish D2).
@@ -152,6 +154,7 @@ export function useListView(path: string): LiveList {
       sectionAdd: m.sectionsEditable,
       // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
       ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),
+      ...(board ? { board: true } : {}),
       ...(list === 'project' && project ? { mark: project.color, layouts: true, ...(m.sectionsEditable ? { addSection: project.id } : {}) } : {}),
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
@@ -159,22 +162,23 @@ export function useListView(path: string): LiveList {
       ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
-      reorderable,
-      across,
-      together,
+      // A card moves to another column of sections by a drag on the native board; the web board's order stays (native-board D3).
+      reorderable: board ? () => false : reorderable,
+      across: board ? (g) => has('list-move') && g.section !== undefined && m.projectEditable : across,
+      together: board ? undefined : together,
       select: has('list-select'),
       earlierActions: !!m.upcomingToday,
       eventsFor,
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
-      ...(m.showCompleted ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
+      ...(m.showCompleted && !board ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
       ...(note && project ? { note: { title: note, route: routePath({ view: 'project', id: project.id }) } } : {}),
       ...(notes ? { notes } : {}),
       ...(routines ? { routines } : {}),
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, together, details, noteRows, swipes])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, together, details, noteRows, swipes, board])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.showCompleted) {
@@ -208,7 +212,7 @@ export function useListView(path: string): LiveList {
   const reorder = useCallback(async (id: string, above?: string, below?: string, section?: string) => {
     const { reorderInList, dropInDayGroup, dropInSection } = await import('../../lib/listReorder')
     // Into another section (native-list-move): another day of Upcoming, another section of the Inbox or a project.
-    const into = section !== undefined && has('list-move') ? groups.find((g) => g.key === section) : undefined
+    const into = section !== undefined && has('list-move') ? (board ? boardGroups(m.columns) : groups).find((g) => g.key === section) : undefined
     if (into && list === 'upcoming') {
       const host = { entity: 'user_prefs' as const, id: USER_PREFS_ID, page: 'upcoming' as const }
       const r = await dropInDayGroup(host, dayOrderRows(groups).map((r) => r.task), groups, m.dayParts, { id, section: into.key, above, below })
@@ -221,7 +225,7 @@ export function useListView(path: string): LiveList {
     if (!above && !below) return null
     const at = orderList()
     return at ? reorderInList(at, id, above, below) : null
-  }, [orderList, groups, list, m])
+  }, [orderList, groups, list, m, board])
   const step = useCallback(async (id: string, by: -1 | 1) => {
     const at = orderList()
     return at ? (await import('../../lib/listReorder')).stepInList(at, id, by) : null

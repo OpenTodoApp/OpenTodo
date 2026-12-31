@@ -48,6 +48,7 @@ enum class ShellCapability(val wire: String) {
     PROJECTS_NATIVE("projects-native"),
     DAY_PICKER("day-picker"),
     SEARCH("search"),
+    BOARD_NATIVE("board-native"),
     ;
 
     companion object {

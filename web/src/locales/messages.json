@@ -1758,6 +1758,7 @@
   ],
   "After {title}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Afternoon": [
@@ -3953,7 +3954,8 @@
     "web/src/app/CalendarSyncPanel.tsx"
   ],
   "Choose a date": [
-    "web/src/app/datetime/DateField.tsx"
+    "web/src/app/datetime/DateField.tsx",
+    "web/src/app/surfaces/taskSheetView.ts"
   ],
   "Choose a day": [
     "web/src/app/notes/DailyNote.tsx"
@@ -4629,9 +4631,9 @@
   ],
   "Completed": [
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/BoardView.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
+    "web/src/app/boardShared.ts",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/goals/GoalsScreen.tsx",
     "web/src/app/notes/NoteRow.tsx",
@@ -11232,6 +11234,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/connections/ConnectionsDialog.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -11719,7 +11722,8 @@
   ],
   "Manage workspaces": [
     "web/src/app/AllWorkspacesEmpty.tsx",
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Manager": [
     "web/src/app/people/words.ts"
@@ -12174,6 +12178,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "More than 30 days ago": [
@@ -13525,11 +13530,11 @@
     "web/src/app/locations/PlacesView.tsx"
   ],
   "No section": [
-    "web/src/app/BoardView.tsx",
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
+    "web/src/app/boardShared.ts",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/method/chooseNext.ts",
@@ -13758,7 +13763,7 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Not a request": [
-    "web/src/app/BoardView.tsx"
+    "web/src/app/boardShared.ts"
   ],
   "Not a rule I understand: {error}. The previous rule is kept.": [
     "web/src/app/RecurrenceField.tsx"
@@ -24365,7 +24370,7 @@
   ],
   "Unassigned": [
     "web/src/app/AssigneePicker.tsx",
-    "web/src/app/BoardView.tsx",
+    "web/src/app/boardShared.ts",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -24803,10 +24808,10 @@
     "web/src/app/routines/RunHistory.tsx"
   ],
   "Untitled section": [
-    "web/src/app/BoardView.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
+    "web/src/app/boardShared.ts",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/useListView.ts",
@@ -25333,6 +25338,7 @@
   ],
   "Waits for the previous step: {title}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Waits for {tasks}": [

@@ -285,6 +285,11 @@ export function AddSection({ projectId, layout }: { projectId: string; layout: '
     takeSectionRequest()
     setOpen(true)
   }, [asked, projectId])
+  // On a board the field is the last column, off screen on a phone: bring it into view.
+  const field = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (open) field.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [open])
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!name.trim()) return
@@ -306,7 +311,7 @@ export function AddSection({ projectId, layout }: { projectId: string; layout: '
   }
   return (
     <form onSubmit={(e) => void submit(e)} className={layout === 'board' ? 'ui-column-add' : 'max-w-xs'}>
-      <input className="ui-input py-1 text-body" autoFocus placeholder={t('Section name, Enter to add')} aria-label={t('New section name')} value={name}
+      <input ref={field} className="ui-input py-1 text-body" autoFocus placeholder={t('Section name, Enter to add')} aria-label={t('New section name')} value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); setName('') } }}
         onBlur={() => { if (!name.trim()) setOpen(false) }} />

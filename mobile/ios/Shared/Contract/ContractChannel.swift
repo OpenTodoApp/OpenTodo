@@ -1189,6 +1189,8 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     public var hue: String?
     /// Upcoming's week (`phone-ui` "Upcoming's week"): the next seven days from tomorrow.
     public var strip: [ShellListStripDay]?
+    /// true: a project in its Board layout (native-board D1); each section is a column, drawn side by side with its cards.
+    public var board: Bool?
     /// false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows.
     public var native: Bool?
     public var primary: ShellListButton?
@@ -1203,7 +1205,7 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     /// The Projects tab's header menu (native-projects D2): From a template…, Archived projects.
     public var projectMenu: [ShellProjectAction]?
 
-    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil, primary: ShellListButton? = nil, mark: String? = nil, select: ShellListSelect? = nil, projects: [ShellProjectCard]? = nil, places: [ShellListPlace]? = nil, create: ShellProjectCreate? = nil, projectMenu: [ShellProjectAction]? = nil) {
+    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, board: Bool? = nil, native: Bool? = nil, primary: ShellListButton? = nil, mark: String? = nil, select: ShellListSelect? = nil, projects: [ShellProjectCard]? = nil, places: [ShellListPlace]? = nil, create: ShellProjectCreate? = nil, projectMenu: [ShellProjectAction]? = nil) {
         self.view = view
         self.title = title
         self.subtitle = subtitle
@@ -1216,6 +1218,7 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         self.locked = locked
         self.hue = hue
         self.strip = strip
+        self.board = board
         self.native = native
         self.primary = primary
         self.mark = mark

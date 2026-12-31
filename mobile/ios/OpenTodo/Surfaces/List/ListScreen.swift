@@ -54,6 +54,12 @@ struct ListScreen: View {
         let blocks = ListModel.blocks(surface.items, across: across)
         // While the list selects (native-list-select): the sections where ticked rows lift together.
         let together = Set(view?.sections.filter { $0.together == true && $0.reorderable }.map(\.id) ?? [])
+        Group {
+        if let view, view.board == true {
+            // A board (native-board D2): its columns side by side under the same header.
+            BoardColumns(view: view, surface: surface, bottom: bottom)
+                .safeAreaInset(edge: .top, spacing: 0) { header(view) }
+        } else {
         ScrollViewReader { proxy in
             List {
                 PageTitle(title: view?.title ?? "", lead: view?.subtitle, mark: ListLook.hue(view?.mark))
@@ -132,6 +138,8 @@ struct ListScreen: View {
                 Button(view?.create?.cancel ?? "", role: .cancel) { newName = "" }
             }
         }
+        }
+        }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 kit.color("canvas")
@@ -190,7 +198,7 @@ struct ListScreen: View {
     }
 
     private func plainHeader(_ view: ShellListView?) -> some View {
-        PageHeader(title: view?.title ?? "", shown: barShown, leading: {
+        PageHeader(title: view?.title ?? "", shown: barShown && view?.board != true, leading: {
             if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
             }

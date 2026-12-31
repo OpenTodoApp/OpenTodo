@@ -1040,6 +1040,7 @@ data class ShellListView(
     val locked: Boolean,
     val hue: String? = null,
     val strip: List<ShellListStripDay>? = null,
+    val board: Boolean? = null,
     val native: Boolean? = null,
     val primary: ShellListButton? = null,
     val mark: String? = null,
@@ -1062,6 +1063,7 @@ data class ShellListView(
         put("locked", locked)
         hue?.let { put("hue", it) }
         strip?.let { put("strip", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        board?.let { put("board", it) }
         native?.let { put("native", it) }
         primary?.let { put("primary", it.toJson()) }
         mark?.let { put("mark", it) }
@@ -1087,6 +1089,7 @@ data class ShellListView(
             locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellListView.locked"), "ShellListView.locked"),
             hue = o.opt("hue")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListView.hue", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
             strip = o.opt("strip")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListView.strip", 7) { v, a -> ShellListStripDay.fromJson(ContractJson.obj(v, a)) } },
+            board = o.opt("board")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListView.board") },
             native = o.opt("native")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListView.native") },
             primary = o.opt("primary")?.takeIf { it != JSONObject.NULL }?.let { ShellListButton.fromJson(ContractJson.obj(it, "ShellListView.primary")) },
             mark = o.opt("mark")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListView.mark", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
