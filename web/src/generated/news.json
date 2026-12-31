@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.35.0",
+   "date": "2026-12-31",
+   "body": "On the iPhone, Projects, the task page, search and boards are now native, with Liquid Glass on iOS 26 and Arabic read right to left. The add row at the top of a list lines up with your tasks, and if you work alone, a Sharing switch hides Share and Assign. Tell every AI app your conventions once, and file or archive many people at a time. On Android, choose your swipe actions and give each Quick add widget its own defaults."
+  },
+  {
    "version": "1.34.0",
    "date": "2026-12-30",
    "body": "Reminders now reach the iPhone app on time even when it is closed, once your server's owner allows it, and tasks added on the Apple Watch reach the iPhone again. People lists the days you were in touch, gives each person a photo, and &name in quick add links a task to someone. Select several tasks on the phone lists, order your habits by hand, hide empty sections and make any repeat without typing a rule. One device can keep its own colours, and encrypted accounts are better protected against replayed old versions."

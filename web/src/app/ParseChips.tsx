@@ -156,7 +156,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
             {c.kind === 'evening' && <Icon name="moon" size="xs" />}
             {(c.kind === 'assignee' || c.kind === 'person') && <Icon name="user-round" size="xs" />}
             {onEdit
-              ? <button type="button" data-chip-edit className="rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-focus" onMouseDown={(e) => e.preventDefault()} onClick={(e) => onEdit(c, i, e.currentTarget)}>
+              ? <button type="button" data-chip-edit className="-my-1 inline-flex h-6 min-w-6 items-center justify-center rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-focus" onMouseDown={(e) => e.preventDefault()} onClick={(e) => onEdit(c, i, e.currentTarget)}>
                   {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
                 </button>
               : c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}

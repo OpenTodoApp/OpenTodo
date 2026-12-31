@@ -1,1 +1,0 @@
-- **Hide sharing if you work alone.** Turn **Sharing** off in Settings → Features and Share, Assign, Assigned to me and publishing pages leave the app. It is on for everyone until you change it. Nothing stops being shared: a project with other people or a public link keeps its Share button.

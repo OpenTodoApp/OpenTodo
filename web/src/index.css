@@ -909,7 +909,7 @@ html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { border-c
 .quick-add-surface .quick-add-lead { height: 2.625rem; }
 .quick-add-surface > .quick-add-lead:first-child { margin-inline-end: -4px; }
 .quick-add-surface > .quick-add-grid { margin-top: 2px; }
-.quick-add-surface :is(.quick-add-field, .quick-add-grid > :first-child) { font-size: var(--text-prose, 0.9375rem); }
+.quick-add-surface :is(.quick-add-field, .quick-add-grid > :first-child) { font-size: var(--ot-text-prose, 0.9375rem); }
 .quick-add-surface .quick-add-lead:has([data-voice-button]) { margin-inline-start: -0.5rem; } /* the microphone as close as the other icons */
 .quick-add-surface [data-kbd-hint] { display: none; }
 /* The + becomes Send while there is text: same place, same size. */

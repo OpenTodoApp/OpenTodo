@@ -1,1 +1,0 @@
-- **The iPad's sidebar always has its workspace switcher (#4125).** With one workspace it shows too, and it ends with Manage workspaces, where a new one is made, as the menu in the web sidebar's header.
