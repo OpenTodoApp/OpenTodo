@@ -870,6 +870,7 @@ struct TaskPageView: View {
                             Text(s.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(s.done ? "muted" : "textStrong"))
                                 .strikethrough(s.done).lineLimit(2)
                                 .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget, alignment: .leading)
+                                .userTextDirection(s.title)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
