@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
 	"github.com/OpenTodoApp/opentodo/internal/auth"
@@ -210,6 +212,7 @@ func (s *Server) agentCaller(ctx context.Context, u *auth.User, tok auth.TokenIn
 		return c, err
 	}
 	c.UserAllowsWrites, c.UserAllowsPeople = grants.Writes, grants.People && s.agentTools.PeopleOn(ctx, switchUserID)
+	c.Instructions = grants.Instructions
 	if c.Encrypted, err = s.keys().Enabled(ctx, switchUserID); err != nil {
 		return c, err
 	}
@@ -268,10 +271,10 @@ func (s *Server) handlePutMCPSettings(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.mcpStatus(r))
 }
 
-// ---- the user's agent access switch ----
+// ---- the user's choices about AI apps ----
 
 func (s *Server) agentAccessStatus(r *http.Request, g agenttools.Grants) map[string]any {
-	return map[string]any{"allow_writes": g.Writes, "allow_people": g.People, "owner_allows_writes": s.mcpSettings.WritesEnabled(r.Context()),
+	return map[string]any{"allow_writes": g.Writes, "allow_people": g.People, "instructions": g.Instructions, "owner_allows_writes": s.mcpSettings.WritesEnabled(r.Context()),
 		"mcp_enabled": s.mcpSettings.Enabled(r.Context())}
 }
 
@@ -290,20 +293,42 @@ func (s *Server) handlePutAgentAccess(w http.ResponseWriter, r *http.Request) {
 		badBody(w, err)
 		return
 	}
-	given := map[string]*bool{}
+	var p agenttools.GrantsPatch
 	for k, v := range in {
-		var on *bool
-		if (k != "allow_writes" && k != "allow_people") || json.Unmarshal(v, &on) != nil || on == nil {
-			writeError(w, http.StatusBadRequest, "invalid_input", "allow_writes and allow_people: must be true or false")
+		switch k {
+		case "allow_writes", "allow_people":
+			var on *bool
+			if json.Unmarshal(v, &on) != nil || on == nil {
+				writeError(w, http.StatusBadRequest, "invalid_input", k+": must be true or false")
+				return
+			}
+			if k == "allow_writes" {
+				p.Writes = on
+			} else {
+				p.People = on
+			}
+		case "instructions":
+			var text *string
+			if json.Unmarshal(v, &text) != nil || text == nil {
+				writeError(w, http.StatusBadRequest, "invalid_input", "instructions: must be a text")
+				return
+			}
+			clean := agenttools.CleanInstructions(*text)
+			if utf8.RuneCountInString(clean) > agenttools.MaxInstructions {
+				writeError(w, http.StatusBadRequest, "invalid_input", fmt.Sprintf("instructions: at most %d characters", agenttools.MaxInstructions))
+				return
+			}
+			p.Instructions = &clean
+		default:
+			writeError(w, http.StatusBadRequest, "invalid_input", k+": unknown field (expected allow_writes, allow_people or instructions)")
 			return
 		}
-		given[k] = on
 	}
-	if len(given) == 0 {
-		writeError(w, http.StatusBadRequest, "invalid_input", "allow_writes or allow_people: is required")
+	if len(in) == 0 {
+		writeError(w, http.StatusBadRequest, "invalid_input", "allow_writes, allow_people or instructions: is required")
 		return
 	}
-	grants, err := s.agentAccess.Set(r.Context(), userFrom(r.Context()).ID, given["allow_writes"], given["allow_people"], s.audit)
+	grants, err := s.agentAccess.Set(r.Context(), userFrom(r.Context()).ID, p, s.audit)
 	if err != nil {
 		s.internal(w, err)
 		return
