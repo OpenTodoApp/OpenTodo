@@ -618,7 +618,8 @@ final class WidgetPublicationTests: XCTestCase {
         Reminders.showBadge(try publication(5), set: record)
         XCTAssertLessThan(Date().timeIntervalSince(start), 0.5, "a busy center does not hold the caller")
         busy.signal()
-        wait(for: [done], timeout: 5)
+        // The queue is the app's own: on a busy simulator a badge of the app itself can hold it for 30 s.
+        wait(for: [done], timeout: 60)
         XCTAssertEqual(log.set, [3, 5])
         XCTAssertFalse(log.onMain)
     }
