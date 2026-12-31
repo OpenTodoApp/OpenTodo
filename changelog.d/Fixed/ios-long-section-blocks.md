@@ -1,0 +1,1 @@
+- **Very long lists no longer slow the iPhone app.** A section of thousands of tasks is grouped in one pass, where before the app did work that grew with the square of the rows each time the list changed.
