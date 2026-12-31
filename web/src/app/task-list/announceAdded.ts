@@ -5,16 +5,29 @@
 import { t } from '../../lib/i18n'
 import type { Placement } from '../../lib/ops'
 import { ACTION_TOAST_MS, showBulkToast } from '../bulk/toastStore'
-import { pinnedBottom, scrollParent } from './revealRow'
+import { floatingTop, pinnedBottom, revealRow, scrollParent } from './revealRow'
 
 /** Whether `row` is fully inside the visible part of its scroller, below whatever is pinned at the top. */
 export function rowInSight(row: HTMLElement): boolean {
   const scroller = scrollParent(row)
   const r = row.getBoundingClientRect()
   const top = scroller ? pinnedBottom(scroller, row) : 0
-  const bottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight
+  const bottom = floatingTop(scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight)
   return r.top >= top - 1 && r.bottom <= bottom + 1
 }
+
+/** How long a new row glows after the add bar created it, in ms (bottom-bar D3). */
+export const JUST_ADDED_MS = 1700
+
+/** Marks `row` as just added for a moment; index.css draws the glow. */
+function glow(row: HTMLElement) {
+  row.setAttribute('data-just-added', '')
+  setTimeout(() => row.setAttribute('data-just-added', 'fading'), JUST_ADDED_MS)
+  setTimeout(() => row.removeAttribute('data-just-added'), JUST_ADDED_MS + GLOW_FADE_MS)
+}
+
+/** How long the glow takes to fade, in ms: index.css's `--duration-moment`. */
+const GLOW_FADE_MS = 400
 
 /**
  * The rendered row of a task, as soon as the list shows it; null when it does not
@@ -55,6 +68,12 @@ export async function announceIfOutOfSight(id: string, opts: {
     if (!opts.elsewhere) return false
     opts.elsewhere()
     return true
+  }
+  // With the add bar at the bottom the new row is brought into sight and glows briefly, instead of a toast (bottom-bar D3).
+  if (row.closest('[data-list-room]')?.querySelector('[data-bottom-bar]')) {
+    if (!(opts.inSight ?? rowInSight)(row)) revealRow(row)
+    glow(row)
+    return false
   }
   if ((opts.inSight ?? rowInSight)(row)) return false
   const label = opts.placement === 'top' ? t('Added to the top of {list}', { list: opts.list })
