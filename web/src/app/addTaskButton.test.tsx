@@ -78,14 +78,16 @@ describe('Add task in the sidebar', () => {
     expect(task.labels).toEqual([lid])
   })
 
-  it('a screen without a quick add opens the command bar in Add mode; the task goes to the Inbox', async () => {
+  it('a screen without a quick add opens the quick add panel (add-row-c); the task goes to the Inbox', async () => {
     navigate({ view: 'trash' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!button(), 'the button')
     await click(button()!)
-    await waitFor(() => !!barField() && document.activeElement === barField(), 'the bar in Add mode, focused')
-    await type(barField()!, 'Renew the passport')
-    await act(async () => { barField()!.form!.requestSubmit() })
+    const panelField = () => document.querySelector<HTMLTextAreaElement>('[data-quick-add-panel] textarea')
+    await waitFor(() => !!panelField() && document.activeElement === panelField(), 'the panel, focused')
+    expect(barField()).toBeNull()
+    await type(panelField()!, 'Renew the passport')
+    await act(async () => { panelField()!.form!.requestSubmit() })
     await waitFor(async () => (await db.tasks.count()) === 1, 'the task')
     const [task] = await db.tasks.toArray()
     expect([task.title, task.project_id ?? null, task.due ?? null]).toEqual(['Renew the passport', null, null])

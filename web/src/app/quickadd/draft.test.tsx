@@ -55,7 +55,7 @@ describe('QuickAdd draft persistence (#2707)', () => {
     await waitFor(() => !!document.querySelector('[data-chip="due"]'), 'due chip appears')
 
     // Dismiss the recognised "tomorrow" chip so it stays plain text.
-    const dismissBtn = document.querySelector<HTMLButtonElement>('[data-chip="due"] button')!
+    const dismissBtn = document.querySelector<HTMLButtonElement>('[data-chip="due"] button[data-chip-dismiss]')!
     await click(dismissBtn)
     await waitFor(() => !document.querySelector('[data-chip="due"]'), 'due chip dismissed')
 
