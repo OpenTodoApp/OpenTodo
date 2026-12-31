@@ -19288,6 +19288,9 @@
   "Share project": [
     "web/src/app/ProjectHeader.tsx"
   ],
+  "Share projects, assign tasks and publish pages.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Share project…": [
     "web/src/app/menus/useProjectMenu.tsx"
   ],
@@ -19321,6 +19324,10 @@
   ],
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
     "web/src/app/ShareSubprojects.tsx"
+  ],
+  "Sharing": [
+    "web/src/lib/features.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Sharing changes: {note}": [
     "web/src/app/ShareDialog.tsx"
@@ -25318,13 +25325,15 @@
   ],
   "Waiting on": [
     "web/src/app/people/words.ts",
-    "web/src/app/task-detail/AssigneeEditor.tsx"
+    "web/src/app/task-detail/AssigneeEditor.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on another task": [
     "web/src/app/filter/conditionText.ts"
   ],
   "Waiting on someone": [
-    "web/src/app/task-detail/Facets.tsx"
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on {name}": [
     "web/src/app/quickadd/BarSuggestions.tsx",

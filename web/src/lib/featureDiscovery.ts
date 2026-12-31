@@ -3,7 +3,7 @@
 // person's own switches that start off, so a feature that is only the person's (People,
 // Goals) is not missed. A feature a release adds goes into NEW_FEATURES: it is offered
 // once to everyone, before the others, even to someone who hid the button.
-import { FEATURES, featureOn, type FeatureId } from './features'
+import { FEATURE_DISCOVERY_ORDER, FEATURES, featureOn, type FeatureId } from './features'
 import type { UserPrefs, Workspace } from './types'
 
 /** The person's own switches that start off, in the order the sheet shows them. */
@@ -42,7 +42,7 @@ export interface MoreFeatures {
  * features (owner or admin of one workspace, never All workspaces).
  */
 export function moreFeatures(ws: Pick<Workspace, 'features'> | null | undefined, manager: boolean, prefs: Prefs, tips: readonly string[]): MoreFeatures {
-  const workspace = manager ? FEATURES.filter((id) => !featureOn(ws, id)) : []
+  const workspace = manager ? FEATURES.filter((id) => FEATURE_DISCOVERY_ORDER.includes(id) && !featureOn(ws, id)) : []
   const personal = PERSONAL_FEATURES.filter((id) => !personalOn(prefs, id) && (id !== 'objectives' || featureOn(ws, 'reviews')))
   const off = new Set<AnyFeature>([...workspace, ...personal])
   const fresh = NEW_FEATURES.filter((id) => off.has(id) && !tips.includes(seenTip(id)))
