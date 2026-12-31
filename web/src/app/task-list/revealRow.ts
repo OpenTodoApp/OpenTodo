@@ -66,19 +66,6 @@ export function pinnedBottom(scroller: HTMLElement, row: HTMLElement): number {
 }
 
 /**
- * Where what floats over the bottom of the content begins (viewport y), else `bottom`: the
- * selection bar (no-layout-jump). Rows stay above it.
- */
-export function floatingTop(bottom: number): number {
-  let top = bottom
-  for (const el of document.querySelectorAll('[data-selection-bar]')) {
-    const r = el.getBoundingClientRect()
-    if (r.height > 0 && r.top < top) top = r.top
-  }
-  return top
-}
-
-/**
  * Scroll so `row` is fully visible below the pinned headers. `first` (the
  * list's first row) scrolls to the very top, so the page's header and quick add
  * show again. Without a scrolling ancestor it falls back to the browser.
@@ -114,7 +101,9 @@ function revealOnce(row: HTMLElement, opts: { first?: boolean }): void {
   }
   const r = row.getBoundingClientRect()
   const box = scroller.getBoundingClientRect()
-  const visibleBottom = floatingTop(box.bottom) - GAP
+  // The selection bar floats over the bottom of the content (no-layout-jump): rows stay above it.
+  const bar = document.querySelector('[data-selection-bar]')?.getBoundingClientRect()
+  const visibleBottom = (bar && bar.height > 0 && bar.top < box.bottom ? bar.top : box.bottom) - GAP
   // What is pinned at the top never reaches past the scroller's middle: a row
   // below it needs no look at the pinned headers, which reads the style of
   // every element of the list (performance-10k: 80 ms a key at 2,000 rows).

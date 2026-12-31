@@ -1,1 +1,0 @@
-- **The add bar takes the project's colour.** When the line names a project, the bar's edge turns that project's colour, so you see where the task goes before you add it.

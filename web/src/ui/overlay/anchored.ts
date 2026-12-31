@@ -20,8 +20,6 @@ export interface AnchorOptions {
   logical?: boolean
   /** Follow outer scrolls and window resizes too, not only size changes of the trigger and the panel. */
   follow?: boolean
-  /** false: stay by the trigger even inside the add bar at the bottom (a tooltip). */
-  barAware?: boolean
 }
 
 const MIRROR: Record<string, string> = { left: 'right', right: 'left' }
@@ -31,16 +29,6 @@ const side = (p: Placement, rtl: boolean) => (rtl ? p.replace(/^(left|right)/, (
  * The panel's viewport position while `open` is truthy (null until the first placement).
  * A new `open` value (another anchor, a new caret) places it afresh.
  */
-/** Room between the add bar and a panel opened from it, in px (add-bar-on-top). */
-const BAR_GAP = 8
-
-/** The add bar's surface when the anchor sits inside the add bar (add-bar-on-top), else null. */
-export function barOf(anchor: ReferenceElement): Element | null {
-  const host = anchor instanceof Element ? anchor : anchor.contextElement
-  const bar = host?.closest('[data-add-bar]')
-  return bar ? bar.querySelector('.quick-add-surface') ?? bar : null
-}
-
 export function useAnchored(open: unknown, anchor: RefObject<ReferenceElement | null>, panel: RefObject<HTMLElement | null>, options: AnchorOptions) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   const opts = useRef(options)
@@ -61,20 +49,16 @@ export function useAnchored(open: unknown, anchor: RefObject<ReferenceElement | 
       const bounds = { padding, rootBoundary: 'layoutViewport' as const }
       // Measure the natural size: drop the previous caps first, and keep the panel's own scroll.
       const scrolled = el.scrollTop
-      // A panel opened from the add bar opens in one place: under the bar, at its start edge,
-      // capped to the room below, and never flips, so it cannot jump while it resizes (add-bar-on-top).
-      const bar = opts.current.barAware === false ? null : barOf(a)
-      el.toggleAttribute('data-from-bar', !!bar)
-      if (fit || bar) Object.assign(el.style, { maxWidth: '', maxHeight: '' })
-      void computePosition(bar ?? a, el, {
+      if (fit) Object.assign(el.style, { maxWidth: '', maxHeight: '' })
+      void computePosition(a, el, {
         strategy: 'fixed',
-        placement: side(bar ? 'bottom-start' : opts.current.placement, rtl),
+        placement: side(opts.current.placement, rtl),
         platform: { ...platform, isRTL: () => rtl },
         middleware: [
-          offset(bar ? BAR_GAP : gap),
-          !bar && flip({ ...bounds, crossAxis: false, fallbackPlacements: fallback?.map((p) => side(p, rtl)) }),
+          offset(gap),
+          flip({ ...bounds, crossAxis: false, fallbackPlacements: fallback?.map((p) => side(p, rtl)) }),
           shift(bounds),
-          (fit || bar) && size({ ...bounds, apply({ availableWidth, availableHeight, elements }) {
+          fit && size({ ...bounds, apply({ availableWidth, availableHeight, elements }) {
             Object.assign(elements.floating.style, { maxWidth: `${Math.max(0, availableWidth)}px`, maxHeight: `${Math.max(0, availableHeight)}px` })
             elements.floating.scrollTop = scrolled
           } }),
