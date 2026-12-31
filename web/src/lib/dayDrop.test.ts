@@ -135,4 +135,17 @@ describe('Upcoming groups take day drops', () => {
     expect(back.label).toBe('Scheduled for today')
     expect((await db.tasks.get(late))!.due).toEqual({ date: TODAY })
   })
+
+  it('a task with a time dropped on another part loses its time and stays in that part (#4123)', async () => {
+    const call = await createTask({ title: 'Call', due: { date: TODAY, time: '09:00' } })
+    const late = await createTask({ title: 'Late call', due: { date: '2026-10-12', time: '08:30' } })
+    const r = await partDropUndoable([call, late], 'evening', TODAY)
+    expect(r.label).toBe('Moved to Evening')
+    expect(await db.tasks.get(call)).toMatchObject({ due: { date: TODAY }, evening: true, day_part: null })
+    expect((await db.tasks.get(call))!.due?.time).toBeUndefined()
+    expect((await db.tasks.get(late))!.due).toEqual({ date: TODAY })
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(call))!.due).toEqual({ date: TODAY, time: '09:00' })
+    expect((await db.tasks.get(late))!.due).toEqual({ date: '2026-10-12', time: '08:30' })
+  })
 })

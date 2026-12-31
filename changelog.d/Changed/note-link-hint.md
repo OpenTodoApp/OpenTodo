@@ -1,0 +1,1 @@
+- **A link in a note says how to open it while you write**: its tooltip reads "Ctrl-click or ⌘-click to open", since a plain click there places the caret (#4113).

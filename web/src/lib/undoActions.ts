@@ -25,7 +25,7 @@ import { linkChanges } from './linkAttachment'
 import { originOf } from './taskOrigin'
 import { labelKey } from './labels'
 import { descendants } from './tree'
-import { dayPartFields, dayPartName, dayPartOf, doOnPatch, type DayPart, type DoOnChoice } from './dayParts'
+import { dayPartFields, dayPartName, dayPartOf, doOnPatch, partDropPatch, type DayPart, type DoOnChoice } from './dayParts'
 import { energyName, type Energy } from './energy'
 import { isRequest, isRequestStatus, requestStatusName, type RequestStatus } from './requests'
 import { sectorPatch } from './sectorWrites'
@@ -843,14 +843,13 @@ export async function dayPartUndoable(ids: readonly string[], part: DayPart | nu
  */
 export async function partDropUndoable(ids: readonly string[], part: DayPart | null, today = logicalToday()): Promise<UndoableResult> {
   const { tasks, all } = await readTicked(ids)
-  const fields = dayPartFields(part)
   let dated = false
   const changes = tasks.flatMap((task): Change[] => {
     if (task.completed_at) return []
     const patch: Partial<Task> = {}
     const late = overdueInToday(task, today) ? dayDropPatch(task, today, today) : null
     if (late) { Object.assign(patch, late); dated = true }
-    if (dayPartOf(task) !== part || (task.day_part ?? null) !== fields.day_part) Object.assign(patch, fields)
+    Object.assign(patch, partDropPatch(task, part, patch.due ?? task.due))
     return Object.keys(patch).length ? [{ entity: 'task', entityId: task.id, patch }] : []
   })
   if (!changes.length) return { entry: null, label: '' }
