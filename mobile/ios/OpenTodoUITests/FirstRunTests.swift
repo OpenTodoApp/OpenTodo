@@ -18,19 +18,46 @@ final class FirstRunTests: XCTestCase {
         add(shot)
     }
 
+    /// The first launch after the unit tests, on a busy CI Mac, has run out of time before the app
+    /// started (for example "Application does not have a process ID"); the next one takes seconds. Only that failure
+    /// of the first launch is set aside, and the app starts again: a second one fails the test.
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-OPENTODO_RESET"]
-        app.launch()
+        var late = false
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        options.issueMatcher = { issue in
+            let known = ["Timed out while launching", "does not have a process ID", "Failed to get background assertion"]
+                .contains { issue.compactDescription.contains($0) }
+            if known { late = true }
+            return known
+        }
+        continueAfterFailure = true
+        XCTExpectFailure("the simulator was too slow to start the app", options: options) { app.launch() }
+        continueAfterFailure = false
+        if late { app.launch() }
         return app
+    }
+
+    /// The address field with the keyboard: on a simulator that has just started, the first tap can be
+    /// lost, and typing then fails with "Neither element nor any descendant has keyboard focus".
+    private func focusedField(_ app: XCUIApplication) -> XCUIElement {
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the first-run screen shows an address field")
+        for _ in 1...4 {
+            field.tap()
+            let focus = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+            if XCTWaiter().wait(for: [focus], timeout: 10) == .completed { return field }
+        }
+        XCTFail("the address field never took the keyboard")
+        return field
     }
 
     func testAPublicHttpAddressIsRefusedWithTheHttpsSuggestion() {
         let app = launch()
-        let field = app.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "the first-run screen shows an address field")
+        let field = focusedField(app)
         attach("first-run")
-        field.tap()
         field.typeText("http://todo.example.com")
         app.buttons["Connect"].tap()
         XCTAssertTrue(app.staticTexts["This server must be reached over https."].waitForExistence(timeout: 5))
@@ -40,9 +67,7 @@ final class FirstRunTests: XCTestCase {
 
     func testAnUnusableAddressSaysSo() {
         let app = launch()
-        let field = app.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
+        let field = focusedField(app)
         field.typeText("not an address")
         XCTAssertFalse(app.buttons["Connect"].isEnabled, "Connect is inactive while the address is not well-formed")
         field.typeText("\n")
@@ -54,11 +79,9 @@ final class FirstRunTests: XCTestCase {
     /// too, as soon as the address is well-formed.
     func testConnectIsActiveOnceTheAddressIsWellFormed() {
         let app = launch()
-        let field = app.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        let field = focusedField(app)
         let connect = app.buttons["Connect"]
         XCTAssertFalse(connect.isEnabled, "nothing typed yet")
-        field.tap()
         field.typeText("todo")
         XCTAssertTrue(connect.isEnabled, "a host name is enough")
         field.typeText(" x")
@@ -73,9 +96,7 @@ final class FirstRunTests: XCTestCase {
     /// over before the check starts. `todo.example.invalid` never resolves, so no server is needed.
     func testAnAddressWithoutASchemeShowsHttps() {
         let app = launch()
-        let field = app.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
+        let field = focusedField(app)
         field.typeText("Todo.Example.invalid")
         // Connect, not Return: the check takes the focus from the field, which iOS 27's typing
         // events report as a failure when it happens during the keystroke.
@@ -88,9 +109,7 @@ final class FirstRunTests: XCTestCase {
     /// ios-setup-address (#1136): plain http, typed on purpose to a local address, says it is not encrypted.
     func testPlainHttpToALocalAddressWarns() {
         let app = launch()
-        let field = app.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
+        let field = focusedField(app)
         field.typeText("192.168.1.20:8080")
         XCTAssertFalse(app.staticTexts["This connection is not encrypted."].exists, "without a scheme the address is https")
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 17) + "http://192.168.1.20:8080")
@@ -107,13 +126,11 @@ final class FirstRunTests: XCTestCase {
     func testTheFirstRunScreenPassesTheAccessibilityAudit() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit needs iOS 17") }
         let app = launch()
-        let field = app.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
         // With a well-formed address typed and submitted with Return, as the screen is used: Connect
         // is active (on the empty screen it is inactive, and an inactive control's text is exempt
         // from the contrast minimum, WCAG 1.4.3), the error line shows, and the keyboard is down (with
         // it up the audit ran out of time in CI). `.invalid` never resolves, so no server is needed.
-        field.tap()
+        let field = focusedField(app)
         field.typeText("todo.example.invalid\n")
         XCTAssertTrue(app.staticTexts["No answer from that address. Check the address and your connection."].waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["Connect"].isEnabled)
