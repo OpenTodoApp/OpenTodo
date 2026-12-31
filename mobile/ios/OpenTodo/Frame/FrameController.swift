@@ -647,6 +647,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         loaded = false
         chromeDue = true
         lastFrame = nil
+        // A new page has nothing over its list yet: a sheet open when the old one went (the app in the
+        // background, the page reloaded) never says it closed, and kept the native list hidden (#3881).
+        covered = false
+        coveredByDrawer = false
     }
 
     /// Whether the web view shows the server's own pages (not a sign-in page of another origin).

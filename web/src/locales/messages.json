@@ -8393,6 +8393,9 @@
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
     "web/src/app/routines/DescribeIt.tsx"
   ],
+  "For example: start task titles with a verb, and use only labels that already exist.": [
+    "web/src/app/AiInstructions.tsx"
+  ],
   "For phones that hold reminders back. Android lists them as alarms.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -10209,6 +10212,11 @@
   ],
   "Instruction": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Instructions for AI apps": [
+    "web/src/app/AiInstructions.tsx",
+    "web/src/app/auditFormat.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Integrations": [
     "web/src/app/settingsSections.ts"
@@ -13871,6 +13879,9 @@
   "Not encrypted": [
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/ServerArchivePanel.tsx"
+  ],
+  "Not end-to-end encrypted: the server stores this text as you write it.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Not enough free disk space on the server: {detail}": [
     "web/src/lib/restore.ts"
@@ -18958,6 +18969,9 @@
   "Sending ping…": [
     "web/src/app/WebhooksPanel.tsx"
   ],
+  "Sent to every AI app and agent when it connects.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Sent to the requester": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
@@ -23695,7 +23709,6 @@
     "web/src/app/filter/conditionText.ts"
   ],
   "Title:": [
-    "web/src/app/QuickAdd.tsx",
     "web/src/app/quickadd/FieldRows.tsx"
   ],
   "Titles": [
@@ -29561,6 +29574,9 @@
   ],
   "{n, plural, one {# character left} other {# characters left}}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
+  ],
+  "{n, plural, one {# character too long} other {# characters too long}}": [
+    "web/src/app/AiInstructions.tsx"
   ],
   "{n, plural, one {# check-in with a note} other {# check-ins with a note}}": [
     "web/src/app/habits/CheckIns.tsx"

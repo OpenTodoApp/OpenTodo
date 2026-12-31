@@ -75,6 +75,9 @@ type Caller struct {
 	UserAllowsWrites  bool
 	// UserAllowsPeople is the user's "Let AI apps see my people" switch (people D8).
 	UserAllowsPeople bool
+	// Instructions is the user's own text for AI apps, sent with initialize
+	// (mcp-custom-instructions). It permits nothing.
+	Instructions string
 	// Encrypted is true for an account with end-to-end encryption.
 	Encrypted bool
 	// IsAgentAccount is true when the authenticated user is a dedicated
