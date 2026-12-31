@@ -8969,5 +8969,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Todos: marcar la persona enfocada (Shift+↑ / ↓ amplía, Ctrl+A marca todas, . elige un círculo, e archiva, Esc termina)",
   "In Everyone: end the selection": "Todos: terminar la selección",
   "focused person": "persona enfocada",
-  "Remind at {time}": "Recordar a las {time}"
+  "Remind at {time}": "Recordar a las {time}",
+  "Add a task about this person…": "Añade una tarea sobre esta persona…",
+  "Add a task for {day}…": "Añade una tarea para {day}…",
+  "More details": "Más detalles",
+  "Task added": "Tarea añadida",
+  "tomorrow 10:00 · #project · @label · !1": "mañana 10:00 · #proyecto · @etiqueta · !1"
 }

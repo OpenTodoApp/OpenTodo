@@ -8969,5 +8969,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "所有人: 勾选焦点人员 (Shift+↑ / ↓ 扩展, Ctrl+A 全部勾选, . 选择圈子, e 归档, Esc 结束)",
   "In Everyone: end the selection": "所有人: 结束选择",
   "focused person": "焦点人员",
-  "Remind at {time}": "在 {time} 提醒"
+  "Remind at {time}": "在 {time} 提醒",
+  "Add a task about this person…": "添加关于此人的任务…",
+  "Add a task for {day}…": "为{day}添加任务…",
+  "More details": "更多详情",
+  "Task added": "已添加任务",
+  "tomorrow 10:00 · #project · @label · !1": "明天 10:00 · #项目 · @标签 · !1"
 }
