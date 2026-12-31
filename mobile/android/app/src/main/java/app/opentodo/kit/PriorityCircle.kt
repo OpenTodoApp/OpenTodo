@@ -59,6 +59,7 @@ fun PriorityCircle(
     onAsk: (Check.Ask) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    wontDo: Boolean = false,
 ) {
     val kit = Kit.current
     val view = LocalView.current
@@ -100,7 +101,11 @@ fun PriorityCircle(
                 if (Check.filled(shown)) {
                     drawCircle(fill, r)
                     val s = size.minDimension
-                    val path = Path().apply {
+                    // Won't do (wont-do D4): a dash, as on the web row, not the tick (#4069).
+                    val path = if (wontDo && shown == CheckState.DONE) Path().apply {
+                        moveTo(s * 0.32f, s * 0.5f)
+                        lineTo(s * 0.68f, s * 0.5f)
+                    } else Path().apply {
                         moveTo(s * 0.3f, s * 0.52f)
                         lineTo(s * 0.44f, s * 0.66f)
                         lineTo(s * 0.71f, s * 0.38f)

@@ -4,7 +4,7 @@
 // day's goal checks the day in as any check-in does, falling below it clears that
 // check-in. Pure functions of the local rows, like habitLog.ts.
 import { amountsOf, habitGoal, pieceFor } from './habits'
-import { planBackToToday, planLog, planPastDay } from './habitLog'
+import { planBackToToday, planLog, planOverdueCheckIn, planPastDay } from './habitLog'
 import { nameId, occurrenceId } from './ids'
 import { lineageOf } from './lineage'
 import type { Change } from './ops'
@@ -54,7 +54,10 @@ export function planAmount(series: Task, tasks: readonly Task[], tallies: readon
     : { entity: 'habit_tally', entityId: id, patch: { series_id: piece.id, date, device, count: next, created_at: now, deleted_at: null } }]
   const record = tasks.find((x) => x.id === occurrenceId(piece.id, date) && !x.deleted_at && x.completed_at && !x.skipped)
   if (amount >= goal && !record) {
-    const log = planLog(series, tasks, date, 'done', '', now, today)
+    // A day left short (#4144): reaching today's amount records today, and the series moves
+    // on from its open day as an overdue habit's check-in does, instead of completing that day.
+    const overdue = date === today ? planOverdueCheckIn(series, tasks, false, now, today, true) : null
+    const log = overdue ?? planLog(series, tasks, date, 'done', '', now, today)
     if (Array.isArray(log)) changes.push(...log)
   } else if (amount < goal && record) {
     changes.push(...(planPastDay(series, tasks, date, 'clear', now, today) ?? []))

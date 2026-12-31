@@ -177,6 +177,17 @@ describe('columns layout', () => {
     expect(r2.container.querySelector(`[data-columns-total] [data-total="${cost}"]`)?.textContent).toBe('40')
     await r2.unmount()
 
+    // #4140: 10.1 + 20.2 is 30.3, not the float's 30.299999999999997.
+    const sums = await createProject({ name: 'Groceries' })
+    const amount2 = await createField(sums, { name: 'Amount', type: 'number' })
+    await setFieldValue(await createTask({ title: 'Bread', project_id: sums }), amount2, 10.1)
+    await setFieldValue(await createTask({ title: 'Milk', project_id: sums }), amount2, 20.2)
+    const r4 = await render(<TaskListView route={{ view: 'project', id: sums }} />)
+    await columnsOn(r4.container)
+    await waitFor(() => !!r4.container.querySelector('[data-columns-total]'))
+    expect(r4.container.querySelector(`[data-columns-total] [data-total="${amount2}"]`)?.textContent).toBe('30.3')
+    await r4.unmount()
+
     const empty = await createProject({ name: 'Empty' })
     await createField(empty, { name: 'Cost', type: 'number' })
     await createTask({ title: 'Nothing yet', project_id: empty })

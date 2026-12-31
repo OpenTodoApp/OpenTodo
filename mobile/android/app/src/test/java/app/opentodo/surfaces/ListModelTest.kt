@@ -273,6 +273,22 @@ class ListModelTest {
     }
 
     @Test
+    fun aRowDraggedToTheTopOfARunWithNoHeadingLandsFirst() {
+        // Today: its first part has no heading, and the Overdue card above is not part of the run (#4116).
+        val j = across()
+        val sections = j.getJSONArray("sections")
+        for (i in 0 until sections.length()) sections.getJSONObject(i).takeIf { it.getString("id") == "section:" }?.remove("title")
+        val items = ListModel.items(ShellListView.fromJson(j))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        val late = items.indexOfFirst { it.key == "row:late" }
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, call, late - call, across))
+        // The second row dragged to the very top: first, not back where it was.
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, late, call - late, across))
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, late, ListModel.Aim.Line(call), across))
+    }
+
+    @Test
     fun theLineFollowsTheItemUnderTheFingerAndAHeadingTakesTheRow() {
         val items = ListModel.items(ShellListView.fromJson(across()))
         val across = setOf("section:", "section:s-later")

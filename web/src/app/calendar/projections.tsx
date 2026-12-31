@@ -15,6 +15,7 @@ import { t } from '../../lib/i18n'
 import { useMembershipMap } from '../../lib/localData'
 import { MAX_PROJECTIONS, projectedOccurrences, type Projection } from '../../lib/occurrences'
 import { planSeries } from '../../lib/plan'
+import { seriesRule } from '../../lib/recurring'
 import { roleOf } from '../../lib/sharing'
 import type { Project, Task } from '../../lib/types'
 import { Icon, Tooltip, type HueName } from '../../ui'
@@ -97,6 +98,18 @@ export function commitProjectionDrop(id: string, target: { type: string; date?: 
   const seriesId = id.slice('proj:'.length, id.lastIndexOf(':'))
   if (target.type === 'slot' && target.date && target.start !== undefined) act(moveProjectionTo({ seriesId, occurrence }, target.date, hhmm(target.start)))
   else if (target.type === 'lane' && target.date) act(moveProjectionTo({ seriesId, occurrence }, target.date, null))
+  return true
+}
+
+/**
+ * A habit's current occurrence dropped on another day or time (#4028): it moves alone,
+ * as a later occurrence does, and the habit keeps its schedule. `stored` is the series'
+ * own row. False for anything else (a plain task or repeating task moves as before).
+ */
+export function moveHabitOccurrence(stored: Task | undefined, date: string, time?: string | null): boolean {
+  const rule = seriesRule(stored)
+  if (!stored?.habit || !stored.due || !rule || rule.afterCompletion) return false
+  act(moveProjectionTo({ seriesId: stored.id, occurrence: stored.due.date }, date, time))
   return true
 }
 
