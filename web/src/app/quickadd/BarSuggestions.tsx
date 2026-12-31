@@ -22,7 +22,7 @@ export function useBarSuggestions(opts: {
   value: string
   /** The kinds of chip the line already has, joined with spaces. */
   chipKinds: string
-  /** The project the line's chip names, or empty: the bar takes its colour (bottom-bar D5). */
+  /** The project the line's chip names, or empty: the bar takes its colour (bar-project-tint D1). */
   projectId: string
   projects: readonly (ProjectRef & { name: string })[]
   labels: readonly LabelRef[]
@@ -106,7 +106,7 @@ export function useBarSuggestions(opts: {
     </div>
   ) : null
 
-  // The bar takes the tint of the project the line names, unless that colour reads as grey (bottom-bar D5).
+  // The bar takes the tint of the project the line names, unless that colour reads as grey (bar-project-tint D1).
   const color = on && projectId ? (projects.find((p) => p.id === projectId) as { color?: string | null } | undefined)?.color : null
   const hue = color ? hueFor(color) : 'slate'
   const tint: CSSProperties | undefined = hue === 'slate' ? undefined : ({ '--bar-tint': `var(--ot-hue-${hue}-solid)` } as CSSProperties)

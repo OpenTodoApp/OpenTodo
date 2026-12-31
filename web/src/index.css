@@ -2934,7 +2934,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 0 0 1px color-mix(in oklab, var(--ot-accent) 48%, var(--ot-border)),
     0 0 0 4px color-mix(in oklab, var(--ot-accent) 7%, transparent), 0 1px 2px var(--ot-shadow-near), 0 26px 56px -24px var(--ot-shadow-far);
 }
-/* The bar takes the tint of the project the line names (bottom-bar D5): a hairline edge and a
+/* The bar takes the tint of the project the line names (bar-project-tint D1): a hairline edge and a
    faint wash at rest, the focus edge in that colour. Grey projects keep the accent. */
 .bottom-bar .quick-add-surface[style*="--bar-tint"] {
   background: linear-gradient(180deg, color-mix(in oklab, var(--bar-tint) 7%, transparent), transparent 70%), var(--ot-pop);
