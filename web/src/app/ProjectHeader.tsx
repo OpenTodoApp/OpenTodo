@@ -56,8 +56,8 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const online = useOnline()
   const demo = useDemo()
   const [publicLinks, setPublicLinks] = useState(0)
-  // With Sharing off, an invite link still waiting keeps Share on the page (sharing-switch D3); not asked for while it is on.
-  const [invited, setInvited] = useState(false)
+  // Invite links still waiting, asked for only with Sharing off: they keep Share on the page (sharing-switch D3).
+  const [invites, setInvites] = useState(0)
 
   const openTasks = useOpenTaskCount(project.id)
   // The project's own progress beside its title (task-progress D4): the All projects rule, patched per write; an area never finishes and a reusable list is restocked, so neither has one (showsProgress).
@@ -71,18 +71,13 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const { membership, role, editable, shares } = menu
   const managesLinks = canManageMembers(role) && !demo
   const isPublic = online && managesLinks && publicLinks > 0
-  const showShare = shares || isPublic || invited
+  const showShare = shares || isPublic || invites > 0
   useEffect(() => {
+    setInvites(0)
     if (!online || !managesLinks) { setPublicLinks(0); return }
     let cancelled = false
     api.listPublicLinks(project.id).then((r) => { if (!cancelled) setPublicLinks(r.links.length) }, () => { if (!cancelled) setPublicLinks(0) })
-    return () => { cancelled = true }
-  }, [online, managesLinks, project.id])
-  useEffect(() => {
-    setInvited(false)
-    if (shares || !online || !managesLinks) return
-    let cancelled = false
-    api.listProjectInvites(project.id).then((r) => { if (!cancelled) setInvited(r.invites.length > 0) }, () => {})
+    if (!shares) api.listProjectInvites(project.id).then((r) => { if (!cancelled) setInvites(r.invites.length) }, () => {})
     return () => { cancelled = true }
   }, [shares, online, managesLinks, project.id])
   const showActivity = menu.activity

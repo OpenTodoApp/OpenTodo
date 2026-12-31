@@ -43,7 +43,7 @@ const LINES: Partial<Record<FeatureId, string>> = {
 }
 
 /** What a feature is for, in one line in the interface language (start-guide-discovery D1). */
-export const featureLine = (id: FeatureId): string => { const line = LINES[id]; return line ? t(line) : '' }
+export const featureLine = (id: FeatureId): string => t(LINES[id] ?? '')
 
 /** Whether the workspace allows the feature: anything but an explicit `false` is on. */
 export function featureOn(ws: Pick<Workspace, 'features'> | null | undefined, id: FeatureId): boolean {
