@@ -1,0 +1,1 @@
+- **The iPhone app speaks Arabic.** On an iPhone set to Arabic, the native screens, the tab bar, widgets and notifications are in Arabic and laid out right to left, as the web app already was.
