@@ -1242,7 +1242,7 @@
     "web/src/app/FirstDay.tsx",
     "web/src/app/MonthView.tsx",
     "web/src/app/QuickAdd.tsx",
-    "web/src/app/QuickAddPanel.tsx",
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/calendar/PlanAgenda.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
@@ -1250,7 +1250,7 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Add a task about this person…": [
-    "web/src/app/QuickAddPanel.tsx"
+    "web/src/app/QuickAddPanelView.tsx"
   ],
   "Add a task assigned to you…": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -1279,7 +1279,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task for {day}…": [
-    "web/src/app/QuickAddPanel.tsx"
+    "web/src/app/QuickAddPanelView.tsx"
   ],
   "Add a task labelled {label}…": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -1294,7 +1294,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to your Inbox…": [
-    "web/src/app/QuickAddPanel.tsx",
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to {project}…": [
@@ -19314,6 +19314,9 @@
   "Share project": [
     "web/src/app/ProjectHeader.tsx"
   ],
+  "Share projects, assign tasks and publish pages.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Share project…": [
     "web/src/app/menus/useProjectMenu.tsx"
   ],
@@ -19347,6 +19350,10 @@
   ],
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
     "web/src/app/ShareSubprojects.tsx"
+  ],
+  "Sharing": [
+    "web/src/lib/features.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Sharing changes: {note}": [
     "web/src/app/ShareDialog.tsx"
@@ -25347,13 +25354,15 @@
   ],
   "Waiting on": [
     "web/src/app/people/words.ts",
-    "web/src/app/task-detail/AssigneeEditor.tsx"
+    "web/src/app/task-detail/AssigneeEditor.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on another task": [
     "web/src/app/filter/conditionText.ts"
   ],
   "Waiting on someone": [
-    "web/src/app/task-detail/Facets.tsx"
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on {name}": [
     "web/src/app/quickadd/BarSuggestions.tsx",
@@ -28759,7 +28768,7 @@
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
   "today": [
-    "web/src/app/QuickAddPanel.tsx",
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx",

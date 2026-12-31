@@ -90,8 +90,8 @@ describe('featureOn', () => {
     for (const [view, screen] of Object.entries(ROUTE_SCREENS)) if (screen) byScreen.set(screen, (byScreen.get(screen) ?? new Set()).add(ROUTE_FEATURES[view as keyof typeof ROUTE_FEATURES]))
     for (const [screen, features] of byScreen) expect([screen, features.size]).toEqual([screen, 1])
     const gated = new Set(Object.values(ROUTE_FEATURES))
-    // Time tracking has no page of its own; every other feature has one.
-    expect([...gated].sort()).toEqual(FEATURES.filter((f) => f !== 'time-tracking').sort())
+    // Time tracking and Sharing have no page of their own; every other feature has one.
+    expect([...gated].sort()).toEqual(FEATURES.filter((f) => f !== 'time-tracking' && f !== 'sharing').sort())
   })
 })
 
@@ -108,7 +108,8 @@ describe('nothing of a feature that is off stays visible', () => {
       // Each list loses only what belongs to the feature.
       expect(more(allBut(f)).filter((m) => m.id !== 'features').length).toBe(more(allBut(null)).filter((m) => ROUTE_FEATURES[m.route.view] !== f).length)
       // What is off stays findable (simple-core, #2746): Add features in More, Turn on in the palette.
-      expect(more(allBut(f)).map((m) => m.id)).toContain('features')
+      // Sharing is on from the start, so off is a choice: More does not offer it again (sharing-switch D2).
+      expect(more(allBut(f)).some((m) => m.id === 'features')).toBe(f !== 'sharing')
       expect(commands(withSlot(allBut(f))).map((c) => c.id)).toContain(`feature:on:${f}`)
     })
   }
