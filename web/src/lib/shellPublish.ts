@@ -9,9 +9,6 @@ import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { groupBy } from './collections'
 import { calendarTasks } from './calendar'
 import { habitsEnabled, isOpenHabit, restingHabitIds } from './habits'
-import { shellHabits } from './shellHabits'
-import { shellEvents } from './shellEvents'
-import { readHidden } from './hiddenEvents'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, onViewerZoneChange, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
@@ -754,7 +751,7 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 export async function publishToday(now = Date.now()): Promise<void> {
   const account = db
-  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels, tallies, events, subs, hiddenEvents] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray(), db.habitTallies.toArray(), db.calendarEvents.toArray(), db.calendarSubscriptions.toArray(), readHidden()])
+  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels, tallies, events, subs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray(), db.habitTallies.toArray(), db.calendarEvents.toArray(), db.calendarSubscriptions.toArray()])
   if (account !== db) return
   const enc = encryptionSnapshot()
   const today = logicalToday(undefined, now)
@@ -762,6 +759,14 @@ export async function publishToday(now = Date.now()): Promise<void> {
   const open = widgetTasks(tasks, projects)
   // A target habit whose week or month is met rests until the next one, as on Today (habit-rest-everywhere D3).
   const habitsOn = habitsEnabled(prefs, tasks.some(isOpenHabit))
+  const eventsOn = !locked && todayEventsShown(prefs)
+  // The Habits and day widgets' extras load only when they have something to publish (first-load budget).
+  const [habitsMod, eventsMod, hiddenEvents] = await Promise.all([
+    habitsOn ? import('./shellHabits') : null,
+    eventsOn ? import('./shellEvents') : null,
+    eventsOn ? import('./hiddenEvents').then((m) => m.readHidden()) : null,
+  ])
+  if (account !== db) return
   const resting = habitsOn ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
   const due = resting.size ? open.filter((task) => !resting.has(task.id)) : open
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
@@ -820,9 +825,9 @@ export async function publishToday(now = Date.now()): Promise<void> {
     // locked account publishes no rows, so not this either.
     ...(!locked && deadlineDatesOn(prefs) ? { deadlineDates: true as const } : {}),
     // Today's timed events for the day widget (iphone-widget-events D1), while Today shows them.
-    ...(!locked && todayEventsShown(prefs) ? { events: shellEvents(events, subs, prefs, workspaces.all ? ALL_WORKSPACES : workspaces.current, hiddenEvents, today, viewerZone()) } : {}),
+    ...(eventsMod && hiddenEvents ? { events: eventsMod.shellEvents(events, subs, prefs, workspaces.all ? ALL_WORKSPACES : workspaces.current, hiddenEvents, today, viewerZone()) } : {}),
     // The Habits widget (iphone-habits-widget D1), while Habits is on.
-    ...(habitsOn ? { habits: shellHabits(tasks, projects, today, locked, prefs?.habits_manual_order, { tallies: tallies.filter((x) => !x.deleted_at), weekStart: currentDateTime().weekStart }) } : {}),
+    ...(habitsMod ? { habits: habitsMod.shellHabits(tasks, projects, today, locked, prefs?.habits_manual_order, { tallies: tallies.filter((x) => !x.deleted_at), weekStart: currentDateTime().weekStart }) } : {}),
   })
 }
 
