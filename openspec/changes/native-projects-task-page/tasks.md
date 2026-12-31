@@ -9,7 +9,7 @@
 
 - [x] 2.1 The shell lists `projects-native`; `ListScreen` draws the project cards, places, New project and the menu, and sends the `project` intent — `ListScreenTests` on `list-projects.json`
 - [x] 2.2 `TaskPageSurface` follows the view and sends the intents; Open details opens it, falls back to the route — `TaskSheetTests` on `task-page.json`
-- [ ] 2.3 Build and tests on a Mac (cloud Mac scripts in `mobile/ios/scripts/cloud-mac/`), screenshots on iPhone and iPad, light and dark, on the pull request
+- [x] 2.3 Build and tests on a Mac (cloud Mac scripts in `mobile/ios/scripts/cloud-mac/`), screenshots on iPhone and iPad, light and dark, on the pull request
 
 ## 3. Records
 
