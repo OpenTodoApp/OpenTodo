@@ -733,6 +733,7 @@
   "Ask about your tasks…": "Запитати про ваші завдання…",
   "Ask for your fingerprint or screen lock when the app opens.": "Запитувати відбиток пальця або розблокування екрана під час відкриття програми.",
   "Ask how much at each check-in": "Запитувати кількість під час кожної відмітки",
+  "Ask how it went after each check-in": "Запитувати, як минуло, після кожної відмітки",
   "Ask questions and see what other people build.": "Ставте запитання та дивіться, що будують інші люди.",
   "Ask the assistant": "Запитайте помічника.",
   "Ask the electrician for a quote": "Запитайте цінову пропозицію у електрика.",
@@ -8966,5 +8967,6 @@
   "In People: you were in touch with the focused person today": "Люди: сьогодні ви були на зв’язку з вибраною людиною",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Усі: позначити вибрану людину (Shift+↑ / ↓ розширює, Ctrl+A позначає всіх, . вибирає коло, e архівує, Esc завершує)",
   "In Everyone: end the selection": "Усі: завершити вибір",
-  "focused person": "вибрана людина"
+  "focused person": "вибрана людина",
+  "Remind at {time}": "Нагадати о {time}"
 }

@@ -8409,6 +8409,7 @@
   "App lock": "قفل التطبيق",
   "Ask for your fingerprint or screen lock when the app opens.": "اطلب بصمتك أو قفل الشاشة عند فتح التطبيق.",
   "Ask how much at each check-in": "اسأل عن الكمية عند كل تسجيل",
+  "Ask how it went after each check-in": "اسأل كيف سار الأمر بعد كل تسجيل",
   "Copy subtasks to project": "نسخ المهام الفرعية إلى مشروع",
   "Copied {subtasks} to {target}": "نُسخت {subtasks} إلى {target}",
   "Share with": "مشاركة مع",
@@ -8966,5 +8967,6 @@
   "In People: you were in touch with the focused person today": "الأشخاص: تواصلت اليوم مع الشخص المحدد",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "الجميع: وضع علامة على الشخص المحدد (Shift+↑ / ↓ يوسّع, Ctrl+A يحدد الجميع, . يختار دائرة, e يؤرشف, Esc ينهي)",
   "In Everyone: end the selection": "الجميع: إنهاء التحديد",
-  "focused person": "الشخص المحدد"
+  "focused person": "الشخص المحدد",
+  "Remind at {time}": "تذكير الساعة {time}"
 }

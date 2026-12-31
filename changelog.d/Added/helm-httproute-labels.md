@@ -1,0 +1,1 @@
+- **Labels on the Helm chart's HTTPRoute.** Set `httpRoute.labels` to add your own labels to the route, for example so external-dns with a label filter picks it up. Existing installs render the same manifests. See [Running on Kubernetes](docs/self-hosting/kubernetes.md#gateway-api).

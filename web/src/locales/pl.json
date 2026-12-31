@@ -8409,6 +8409,7 @@
   "App lock": "Blokada aplikacji",
   "Ask for your fingerprint or screen lock when the app opens.": "Pytaj o odcisk palca lub blokadę ekranu przy otwieraniu aplikacji.",
   "Ask how much at each check-in": "Pytaj o ilość przy każdym odhaczeniu",
+  "Ask how it went after each check-in": "Pytaj, jak poszło, po każdym odhaczeniu",
   "Copy subtasks to project": "Kopiuj podzadania do projektu",
   "Copied {subtasks} to {target}": "Skopiowano {subtasks} do: {target}",
   "Share with": "Udostępnij dla",
@@ -8966,5 +8967,6 @@
   "In People: you were in touch with the focused person today": "Osoby: dzisiejszy kontakt z wybraną osobą",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Wszyscy: zaznacz wybraną osobę (Shift+↑ / ↓ rozszerza, Ctrl+A zaznacza wszystkie, . wybiera krąg, e archiwizuje, Esc kończy)",
   "In Everyone: end the selection": "Wszyscy: zakończ zaznaczanie",
-  "focused person": "wybrana osoba"
+  "focused person": "wybrana osoba",
+  "Remind at {time}": "Przypomnij o {time}"
 }
