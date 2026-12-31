@@ -7,7 +7,7 @@
 // so it stops counting the row as soon as it no longer sticks.
 // No scroll padding on the scroller: the browser would read the stuck field itself
 // as covered and scroll the list back up each time the field takes focus.
-import type { RefObject } from 'react'
+import { type RefObject, useEffect } from 'react'
 import { type BelowHeader, useBelowStickyHeader } from '../bulk/useBelowStickyHeader'
 
 /**
@@ -24,4 +24,26 @@ export const BOTTOM_BAR_QUERY = '(min-width: 48rem) and (not ((pointer: coarse) 
 /** Where the sticky quick add sticks: just below the sticky page header, where it rests. */
 export function useStickyQuickAdd(el: RefObject<HTMLElement | null>, active: boolean, headerKey?: string): BelowHeader {
   return useBelowStickyHeader(el, active, headerKey)
+}
+
+/** Room kept between a toast and the add bar, in px. */
+const BAR_TOAST_GAP = 8
+
+/**
+ * Lifts the toasts above the add bar at the bottom while it shows (bottom-bar D1): publishes how far
+ * above the toasts' resting place the bar's top is, as `--bar-lift` on the root.
+ */
+export function useBarLift(el: RefObject<HTMLElement | null>, active: boolean): void {
+  useEffect(() => {
+    const bar = el.current?.querySelector<HTMLElement>('.bottom-bar-inner')
+    if (!active || !bar) return
+    const root = document.documentElement.style
+    const rest = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const update = () => root.setProperty('--bar-lift', `${Math.max(0, Math.round(window.innerHeight - bar.getBoundingClientRect().top + BAR_TOAST_GAP - rest()))}px`)
+    update()
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    ro?.observe(bar)
+    window.addEventListener('resize', update)
+    return () => { ro?.disconnect(); window.removeEventListener('resize', update); root.removeProperty('--bar-lift') }
+  }, [el, active])
 }

@@ -1,0 +1,1 @@
+- **The add bar at the bottom on a computer.** From 768 px the field to add a task floats at the bottom of the list, always in reach; its lists and cards open just above it, and a new task glows where it lands.

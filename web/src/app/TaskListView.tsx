@@ -33,7 +33,7 @@ import { SubProjectsGroup } from './SubProjects'
 import { CompleteParentPrompt, EmptyState, FilteredEmpty, HiddenNote, ListPageActions, MissingTarget, phoneGroups, placeholderFor, ReadOnlyQuickAdd, RowPickerDialogs } from './task-list/ListChrome'
 import { GroupedList, LogbookMore, useRowRenderer } from './task-list/ListGroups'
 import { useMediaQuery } from '../ui/useMediaQuery'
-import { BOTTOM_BAR_QUERY, STICKY_QUICK_ADD, useStickyQuickAdd } from './task-list/stickyQuickAdd'
+import { BOTTOM_BAR_QUERY, STICKY_QUICK_ADD, useBarLift, useStickyQuickAdd } from './task-list/stickyQuickAdd'
 import { useAddLines } from './task-list/belowLine'
 import type { ListRoute } from './task-list/useListModel'
 import { useListScreen } from './task-list/useListScreen'
@@ -104,6 +104,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   // Sidebar navigation can replace the header while keeping the quick add row mounted (#2212).
   // From 768 px, except a phone held in landscape (the `pins` variant), the add field is the bar at the bottom (bottom-bar D1).
   const bottomBar = useMediaQuery(BOTTOM_BAR_QUERY)
+  useBarLift(quickAddRow, bottomBar && ready && route.view !== 'completed' && !projectCalendar)
   const quickAddTop = useStickyQuickAdd(quickAddRow, ready && route.view !== 'completed' && !projectCalendar && !bottomBar,
     headerProject ? `project:${headerProject.id}` : route.view)
   if (route.view === 'project' && m.projects.length > 0 && !currentProject) return <MissingTarget kind="project" />

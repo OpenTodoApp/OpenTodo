@@ -16,7 +16,7 @@ The quick add row moves after the list and becomes `position: sticky; bottom: 0`
 
 ### D3 · The landing
 
-`addedWhere.ts` already knows where a task went. The page asks whether the new row is rendered; if so it scrolls it into view (nearest) and sets `data-just-added` for 1.7 s, else the note over the bar replaces the toast.
+`announceIfOutOfSight` already finds the new row. With the bar, a rendered row is revealed with `revealRow` (which now keeps rows above whatever floats at the bottom, `floatingTop`) and gets `data-just-added` for 1.7 s, instead of the "Added to the bottom of …" toast; a task that went to another list keeps its toast, lifted above the bar by `--bar-lift`.
 
 ### D4 · Suggestions on the device
 

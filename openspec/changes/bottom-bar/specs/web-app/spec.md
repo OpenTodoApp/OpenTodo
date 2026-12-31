@@ -35,7 +35,7 @@ Every choice the add bar opens SHALL appear just above the bar, at its left edge
 
 ### Requirement: Where a new task went
 
-After the add bar creates a task, the page SHALL show where it went. When the new task's row is on the page, the page SHALL bring it into sight if needed and the row SHALL glow briefly. When it is not, a note over the bar SHALL say where it went, "Added to {place}" with the day when it has one, and a Show control that opens that place; the note SHALL leave after a few seconds and SHALL be announced to screen readers. It SHALL take the place of the toast that says the same. With reduced motion the glow and the note SHALL appear and leave without motion.
+After the add bar creates a task, the page SHALL show where it went. When the new task's row is on the page, the page SHALL bring it into sight above the bar if needed and the row SHALL glow briefly, instead of the "Added to the bottom of …" toast. When it is not, the toast that says where it went ("Added to {place}" with Open) SHALL show above the bar. With reduced motion the glow SHALL appear and leave without motion.
 
 #### Scenario: Added to the list in view
 
@@ -45,7 +45,7 @@ After the add bar creates a task, the page SHALL show where it went. When the ne
 #### Scenario: Added somewhere else
 
 - **WHEN** the person adds "Send the invoice #Work friday" on Today
-- **THEN** a note over the bar reads "Added to Work · Friday" with Show, which opens Work
+- **THEN** the toast that says where it went shows above the bar, never over it
 
 ### Requirement: Suggestions over the add bar
 

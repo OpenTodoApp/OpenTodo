@@ -2935,3 +2935,9 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     0 0 0 4px color-mix(in oklab, var(--ot-accent) 7%, transparent), 0 1px 2px var(--ot-shadow-near), 0 26px 56px -24px var(--ot-shadow-far);
 }
 html:root[data-contrast="high"] .bottom-bar .quick-add-surface { box-shadow: none; border-color: var(--ot-border-input); }
+/* While tasks are selected the selection bar takes the add bar's place (bottom-bar D1). */
+:root[data-selection-docked] .bottom-bar-inner { visibility: hidden; }
+/* The new row the add bar created glows for a moment (bottom-bar D3). */
+[data-just-added] { animation: just-added 1.7s var(--ease-calm) both; }
+@keyframes just-added { 0%, 30% { background-color: color-mix(in oklab, var(--ot-accent) 16%, transparent); } 100% { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { [data-just-added] { animation: none; background-color: color-mix(in oklab, var(--ot-accent) 12%, transparent); } }
