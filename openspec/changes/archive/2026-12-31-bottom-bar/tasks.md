@@ -7,10 +7,10 @@
 
 ## 2. Suggestions (pull request 2)
 
-- [ ] 2.1 lib: suggestions from the open tasks (project, label, person), on the device; verify with unit tests
-- [ ] 2.2 "with" and "waiting for" in the parser's 15 languages, the day from similar tasks; verify with unit tests in English, Italian and German
-- [ ] 2.3 The pills over the bar, Tab, live region; verify with component tests and the a11y tour
+- [x] 2.1 lib: suggestions from the open tasks (project, label, person), on the device; verify with unit tests
+- [x] 2.2 "with" and "waiting for" in the parser's 15 languages, the day from similar tasks; verify with unit tests in English, Italian and German
+- [x] 2.3 The pills over the bar, Tab, live region; verify with component tests and the a11y tour
 
 ## 3. Close
 
-- [ ] 3.1 Design decision row, changelog fragment, docs for adding a task; verify with `make docs-check` and `make check`
+- [x] 3.1 Design decision row, changelog fragment, docs for adding a task; verify with `make docs-check` and `make check`
