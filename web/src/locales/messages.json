@@ -9424,6 +9424,9 @@
   "Hide this one": [
     "web/src/app/calendar/HideEventActions.tsx"
   ],
+  "Hide until start time": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Hide what is not now|method": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -21117,6 +21120,9 @@
   "Tasks by the energy they need": [
     "web/src/app/personalFeatures.ts"
   ],
+  "Tasks due today appear at their start time.": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Tasks for a place, on a map": [
     "web/src/lib/features.ts"
   ],
@@ -25310,9 +25316,6 @@
   "Wait a minute, then try again.": [
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx"
-  ],
-  "Wait for start times": [
-    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Waiting": [
     "web/src/app/CalendarSyncPanel.tsx",
