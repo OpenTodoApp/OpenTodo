@@ -11,7 +11,7 @@ import { canEditTask, membershipMap } from '../sharing'
 import { encryptionSnapshot } from '../e2ee'
 import { taskIndexOf } from '../liveTasks'
 import type { Priority, Task } from '../types'
-import { completeUndoable, plainEditUndoable, titleUndoable, trashUndoable, type UndoableResult } from '../undoActions'
+import { completeUndoable, plainEditUndoable, recurrenceUndoable, titleUndoable, trashUndoable, type UndoableResult } from '../undoActions'
 import { createSubtask } from '../ops'
 import { t } from '../i18n'
 import { undoBatch } from '../undo'
@@ -149,6 +149,13 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       if (!title || ids.length !== 1) return { error: 'invalid', message: 'add-subtask needs one task and a title' }
       await createSubtask(ids[0], title)
       return { status: status() }
+    }
+    case 'repeat': {
+      // The task page's Repeat menu (native-repeat D2): as the task panel's presets write it, with its Undo; no rule stops it.
+      if (ids.length !== 1) return { error: 'invalid', message: 'repeat needs one task' }
+      const r = await recurrenceUndoable(ids[0], args.rule ?? null)
+      if (!r.ok) return { error: 'invalid', message: r.error }
+      return 'entry' in r ? answer(r.label, r.entry?.id) : answer(t('Task updated'), null)
     }
     case 'priority': {
       const p = args.priority
