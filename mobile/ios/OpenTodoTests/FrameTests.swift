@@ -135,6 +135,17 @@ final class FrameBarTests: XCTestCase {
         XCTAssertEqual(FrameTabBar.icon(.projects), "FrameProjects")
     }
 
+    /// ios-liquid-glass-bar: the bar is glass exactly where iOS has Liquid Glass.
+    func testGlassOnlyFromIOS26() {
+        if #available(iOS 26.0, *) {
+            XCTAssertTrue(FrameGlass.on)
+            XCTAssertEqual(FrameGlass.currentTint, "accentText")
+        } else {
+            XCTAssertFalse(FrameGlass.on)
+            XCTAssertEqual(FrameGlass.currentTint, "accent")
+        }
+    }
+
     /// tab-bar-places D6: the person's places replace the built-in tabs; a built-in one keeps its tab.
     func testThePersonsPlaces() {
         let ui = FrameUi()
