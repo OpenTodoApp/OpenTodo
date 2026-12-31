@@ -1,4 +1,4 @@
-// Wait for start times (GitHub issue #3195, OpenSpec change start-time-due-today): with the
+// Hide until start time (GitHub issue #3195, OpenSpec change start-time-due-today): with the
 // account's synced `user_prefs.start_time_hold` on, a task due today whose start time is later
 // today stays out of Today until then. Off by default, so Today lists it all day as before.
 import { currentUserPrefsRow } from './localData'

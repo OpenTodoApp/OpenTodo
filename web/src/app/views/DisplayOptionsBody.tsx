@@ -121,7 +121,8 @@ export function DisplayOptionsBody<V extends PanelValue = ViewDisplay>({ value, 
         )}
         {startHold && (
           <div className="pt-1" data-display-start-hold>
-            <Switch checked={startHold.on} onChange={startHold.onChange} label={t('Wait for start times')} />
+            <Switch checked={startHold.on} onChange={startHold.onChange} label={t('Hide until start time')}
+              description={t('Tasks due today appear at their start time.')} />
           </div>
         )}
         {value.subtasks !== undefined && (

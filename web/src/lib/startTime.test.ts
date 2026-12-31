@@ -46,7 +46,7 @@ describe('deferral by time (D2)', () => {
     expect(inToday(task('2026-10-21', '23:00'), '2026-10-21')).toBe(true)
   })
 
-  it('with Wait for start times on, a task due today waits for its start time; an overdue one does not (#3195)', () => {
+  it('with Hide until start time on, a task due today waits for its start time; an overdue one does not (#3195)', () => {
     advanceStartClock([], at('2026-10-21T08:30:00'))
     const due = { ...task('2026-10-21', '23:59'), due: { date: '2026-10-21' } } as Task
     const deadline = { ...task('2026-10-21', '23:59'), deadline: '2026-10-21' } as Task
