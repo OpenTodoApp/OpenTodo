@@ -642,6 +642,10 @@ export const DEFS: Record<string, Node> = {
       "contextual": {
         "type": "boolean"
       },
+      "waiting": {
+        "type": "boolean",
+        "x-since": 6
+      },
       "fold": {
         "$ref": "#/$defs/ShellRowFold"
       },

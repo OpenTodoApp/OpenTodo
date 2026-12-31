@@ -224,6 +224,8 @@ export interface ShellRowView {
   priority: number
   depth?: number
   contextual?: boolean
+  /** A step waiting in sequence (project-flow-modes D6): the title drawn muted, its first fact saying after which step. Absent: not waiting. */
+  waiting?: boolean
   fold?: ShellRowFold
   facts: ShellRowFact[]
   detailed?: boolean

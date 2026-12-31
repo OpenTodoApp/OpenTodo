@@ -26,6 +26,12 @@ final class TaskRowTests: XCTestCase {
         done.done = true
         XCTAssertEqual(RowLook.titleRole(row), "textStrong")
         XCTAssertEqual(RowLook.titleRole(done), "faint")
+        // #4049: a step waiting in sequence is muted, and faint once done.
+        var waiting = row
+        waiting.waiting = true
+        XCTAssertEqual(RowLook.titleRole(waiting), "muted")
+        waiting.done = true
+        XCTAssertEqual(RowLook.titleRole(waiting), "faint")
         XCTAssertEqual([RowFact(id: "d", text: "Yesterday", tone: "danger"), RowFact(id: "a", text: "Today", tone: "accent"), RowFact(id: "p", text: "Home")].map(RowLook.factRole), ["danger", "accent", "muted"])
         for role in ["textStrong", "faint", "danger", "accent", "muted", "selected"] { XCTAssertNotNil(FallbackRoles.light[role], role) }
     }

@@ -25,6 +25,8 @@ struct RowModel: Equatable, Identifiable {
     var done = false
     /// Closed as Won't do (wont-do D4): faint like done, without the strike.
     var wontDo = false
+    /// A step waiting in sequence (project-flow-modes D6): the title muted, its first fact "After <step>".
+    var waiting = false
     var facts: [RowFact] = []
     /// The name VoiceOver reads for the row, as the web app words it; the title when nil.
     var accessibleName: String?
@@ -53,8 +55,8 @@ enum RowLook {
         return stride(from: 0, to: row.facts.count, by: maxFacts).map { Array(row.facts[$0..<min($0 + maxFacts, row.facts.count)]) }
     }
 
-    /// The title's role: faint and struck through when done, strong otherwise.
-    static func titleRole(_ row: RowModel) -> String { row.done ? "faint" : "textStrong" }
+    /// The title's role: faint and struck through when done, muted while it waits in sequence, strong otherwise.
+    static func titleRole(_ row: RowModel) -> String { row.done ? "faint" : row.waiting ? "muted" : "textStrong" }
 
     /// A fact's role by its tone.
     static func factRole(_ fact: RowFact) -> String {

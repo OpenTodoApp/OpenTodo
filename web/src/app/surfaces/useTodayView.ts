@@ -90,7 +90,7 @@ export function useTodayView(now: number): LiveToday {
   const view = useMemo(() => (!ready && !locked ? null : todayView({
     title: t('Today'),
     subtitle: [lead.text, lead.tracked].filter(Boolean).join(' · '),
-    groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
+    groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, flow: m.flow, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
     memberships: m.memberMap, swipes: customSwipes(swipes) ? swipes : undefined,
     // With Nest subtasks on, a parent row carries its fold (native-lists-polish D2).
     folds: m.nested,
