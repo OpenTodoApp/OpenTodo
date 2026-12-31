@@ -240,4 +240,43 @@ final class TaskSheetTests: XCTestCase {
         XCTAssertEqual(opened, ["/task/t-quotes"])
         XCTAssertFalse(p.open(id: "t-quotes", route: "/task/t-quotes", open: { _ in }), "no more asking in this run")
     }
+
+    // MARK: - The task page's notes as read
+
+    func testNotesRenderInlineMarkdownAndKeepListsAndHeadingsAsText() {
+        let text = NotesText.rendered("# Plan\nAsk about **lead times**, *soon*, `v2`.\n- one\n- two")
+        XCTAssertEqual(String(text.characters), "# Plan\nAsk about lead times, soon, v2.\n- one\n- two")
+        func intent(_ word: String) -> InlinePresentationIntent? {
+            text.runs.first { String(text[$0.range].characters) == word }?.inlinePresentationIntent
+        }
+        XCTAssertEqual(intent("lead times"), .stronglyEmphasized)
+        XCTAssertEqual(intent("soon"), .emphasized)
+        XCTAssertEqual(intent("v2"), .code)
+    }
+
+    func testNotesKeepOnlyWebLinks() {
+        let text = NotesText.rendered("[site](https://example.com) [plain](http://example.com) [run](javascript:alert(1)) [mail](mailto:a@example.com) [app](opentodo://x)")
+        let links = text.runs.compactMap { run in run.link.map { (String(text[run.range].characters), $0.absoluteString) } }
+        XCTAssertEqual(links.map(\.0), ["site", "plain"])
+        XCTAssertEqual(links.map(\.1), ["https://example.com", "http://example.com"])
+        XCTAssertEqual(String(text.characters), "site plain run mail app")
+    }
+
+    func testNotesWithoutMarkdownStayAsWritten() {
+        let source = "Line one\n\n  indented * not bold"
+        XCTAssertEqual(String(NotesText.rendered(source).characters), source)
+    }
+
+    // MARK: - Text people wrote, in its own direction
+
+    func testUserTextTakesItsDirectionFromItsFirstLetter() {
+        XCTAssertEqual(UserText.rightToLeft("Get three quotes"), false)
+        XCTAssertEqual(UserText.rightToLeft("اشترِ الحليب"), true)
+        XCTAssertEqual(UserText.rightToLeft("12:30 اجتماع with Sam"), true, "figures and punctuation are skipped")
+        XCTAssertEqual(UserText.rightToLeft("– מרים called"), true)
+        XCTAssertEqual(UserText.rightToLeft("**Ask** عن الأسعار"), false, "the first letter decides, as plaintext does")
+        XCTAssertNil(UserText.rightToLeft(""))
+        XCTAssertNil(UserText.rightToLeft("  123 — 45 "))
+    }
 }
+
