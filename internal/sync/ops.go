@@ -245,6 +245,10 @@ var Schema = map[string]map[string]Field{
 		// habit-ask-amount D1: the check button asks how much instead of
 		// adding the step, where a field can open. Not content; additive.
 		"habit_ask": {Kind: kBool, Default: `false`},
+		// habit-note-ask D1: a check-in opens "How did it go?" only on a habit
+		// that asks; false (every habit, old ones too) writes the check-in
+		// alone. Not content; additive.
+		"habit_ask_note": {Kind: kBool, Default: `false`},
 		// An occurrence record logged as the habit's tiny version (habits-home
 		// D5): set in the completion batch, never copied from the series; a
 		// full completion writes false. Not content; additive.
