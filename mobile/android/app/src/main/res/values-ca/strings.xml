@@ -31,6 +31,16 @@
     <string name="reminder_generic">Recordatori</string>
     <string name="reminder_text">Recordatori d’una tasca</string>
     <string name="action_snooze">Ajorna 10 min</string>
+    <string name="action_snooze_30m">D’aquí a 30 min</string>
+    <string name="action_snooze_1h">D’aquí a 1 hora</string>
+    <string name="action_snooze_3h">D’aquí a 3 hores</string>
+    <string name="action_snooze_tomorrow">Demà a les 9:00</string>
+    <string name="action_snooze_until">Ajorna fins a…</string>
+    <string name="notif_action_remove">Treu</string>
+    <string name="notif_action_add">Afegeix</string>
+    <string name="notif_actions_title">Accions de les notificacions</string>
+    <string name="notif_actions_configure">Configura</string>
+    <string name="notif_actions_preview">Botons seleccionats (%1$d/%2$d)</string>
     <string name="action_dismiss">Descarta</string>
     <string name="action_done">Fet</string>
     <string name="location_arrived">Has arribat al lloc d’aquest recordatori</string>
