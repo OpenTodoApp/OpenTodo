@@ -16,7 +16,7 @@ import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { pushOverlay } from '../ui'
-import { reportListCovered } from '../lib/surfaceRequests'
+import { reportFrameDrawer, reportListCovered } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import { registerShortcutScope } from './shortcuts/dispatch'
@@ -494,6 +494,29 @@ describe('the channel host', () => {
     expect(answer('k1')!.data).toMatchObject({ status: 'applied' })
     expect(answer('k2')!.error).toMatchObject({ code: 'not-found' })
     off()
+    await r.unmount()
+  })
+
+  it('says the phone drawer alone covers the list, and draws only the drawer meanwhile (#3642)', async () => {
+    asShell(['surfaces', 'frame-drawer'], 6)
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const reports = () => sent.filter((m) => m.name === 'covered').map((m) => m.data as { covered: boolean; drawer?: boolean })
+    const root = document.documentElement
+    let drawer: { pop: () => void } | undefined
+    await act(async () => { reportFrameDrawer(true); drawer = pushOverlay(() => {}) })
+    await waitFor(() => reports().length === 1, 'covered by the drawer')
+    expect(reports()[0]).toEqual({ covered: true, drawer: true })
+    expect(root.hasAttribute('data-frame-drawer')).toBe(true)
+    // A dialog from the drawer: the page is covered as before.
+    let dialog: { pop: () => void } | undefined
+    await act(async () => { dialog = pushOverlay(() => {}) })
+    await waitFor(() => reports().length === 2, 'a dialog over the drawer')
+    expect(reports()[1]).toEqual({ covered: true })
+    await act(async () => { dialog!.pop(); drawer!.pop(); reportFrameDrawer(false) })
+    await waitFor(() => reports().length === 3, 'uncovered')
+    expect(reports()[2]).toEqual({ covered: false })
+    await waitFor(() => !root.hasAttribute('data-frame-drawer'), 'the page draws itself again')
     await r.unmount()
   })
 

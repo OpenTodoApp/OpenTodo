@@ -1,7 +1,7 @@
 import XCTest
 
 /// The native screens against a real server, failing when one breaks: search opens a task's sheet,
-/// a card dragged on the board changes section, Repeat and Reminder are native menus on the task
+/// the menu's drawer keeps the native list behind it, a card dragged on the board changes section, Repeat and Reminder are native menus on the task
 /// page, each screen passes the system's accessibility audit for names. scripts/ios-walkthrough.sh
 /// runs it once after the walkthrough, on the account it seeds; without OPENTODO_WALKTHROUGH_URL it
 /// is skipped. What it checks on the server it reads through the REST API.
@@ -42,6 +42,19 @@ final class NativeScreensTests: XCTestCase {
         try tap("Get three quotes for the kitchen", prefix: true)
         XCTAssertTrue(wait(for: "Open details", timeout: 5), "a result opens its quick sheet")
         try audit("search")
+    }
+
+    /// #3642: the menu on Inbox opens the web drawer over the native list, not over the web Inbox.
+    func testTheMenuOnInboxKeepsTheNativeListBehind() throws {
+        try tap("Inbox")
+        let row = try element("Read the article Lena sent", prefix: true)
+        try tap("Open menu")
+        XCTAssertTrue(wait(for: "Anytime", timeout: 5), "the menu opens the drawer")
+        // VoiceOver reads the drawer alone; the native list is drawn behind it, and the web Inbox is not.
+        XCTAssertNil(find("Complete Read the article Lena sent"), "no web Inbox behind the drawer")
+        try audit("drawer")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5) && row.isHittable, "the native list is back once the drawer closes")
     }
 
     func testBoardDragMovesACard() throws {

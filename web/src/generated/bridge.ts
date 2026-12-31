@@ -319,6 +319,8 @@ export interface ShellListEmpty {
 /** The `covered` event (native-today-android D5): the page shows something over its list (a sheet, a dialog, a menu, the drawer, or the list in selection mode), so a native screen standing in for the list steps aside until it is uncovered. */
 export interface ShellCovered {
   covered: boolean
+  /** True when the only thing over the list is the phone drawer, for a shell with `frame-drawer` (#3642): the page then draws only the drawer, over a clear background, and the native list stays shown behind it. */
+  drawer?: boolean
 }
 
 /** The words a native list draws that no part of the list carries, in the person's language: the toast's Undo, the name of the menus' button, the line under a section sent in part, and the pull's Syncing. */
@@ -942,7 +944,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "day-picker" | "search" | "board-native"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "day-picker" | "search" | "board-native" | "frame-drawer"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"

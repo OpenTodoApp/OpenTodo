@@ -18,7 +18,7 @@ import type { Task } from '../lib/types'
 import type { ProjectViewMode } from '../lib/sections'
 import { toggleCollapsed } from './task-list/collapsedRows'
 import { useProjectLayoutRead } from '../lib/liveData'
-import { requestRowMenu, requestRowPicker, requestSelect, useListCovered } from '../lib/surfaceRequests'
+import { requestRowMenu, requestRowPicker, requestSelect, useFrameDrawer, useListCovered } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
@@ -155,23 +155,39 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
 /**
  * Tells the shell when the page shows something over its list (native-today-android D5): an
  * overlay of the stack (a sheet, a dialog, a menu, the drawer) or a list selecting or editing a row. A
- * native screen standing in for the list steps aside meanwhile.
+ * native screen standing in for the list steps aside meanwhile, except behind the phone drawer
+ * alone (#3642): then `drawer` is true and the page draws only the drawer, over a clear background.
  */
 function CoveredReport({ channel }: { channel: ShellChannel }) {
   const depth = useOverlayDepth()
   const listCovered = useListCovered()
   const typing = useTypingInList()
+  const frameDrawer = useFrameDrawer()
   const covered = depth > 0 || listCovered || typing
-  const sent = useRef(false)
+  const drawer = covered && frameDrawer && has('frame-drawer') && depth === 1 && !listCovered && !typing
+  const sent = useRef({ covered: false, drawer: false })
   useEffect(() => {
-    if (covered === sent.current) return
+    if (covered === sent.current.covered && drawer === sent.current.drawer) return
     // Uncovered a moment later: a menu that closes into a field (Rename, Add a section) keeps the page shown (native-list-menus D3).
-    const send = () => { sent.current = covered; channel.event('covered', { covered }) }
+    const send = () => {
+      sent.current = { covered, drawer }
+      channel.event('covered', drawer ? { covered, drawer } : { covered })
+      clearDrawn(drawer)
+    }
     if (covered) return send()
     const id = setTimeout(send, UNCOVER_MS)
     return () => clearTimeout(id)
-  }, [channel, covered])
+  }, [channel, covered, drawer])
+  useEffect(() => () => clearDrawn(false), [])
   return null
+}
+
+/** The page draws only the drawer (#3642), until a moment after the shell was told otherwise, so the native list is back in front first. */
+function clearDrawn(on: boolean): void {
+  const root = document.documentElement
+  if (on) return void root.setAttribute('data-frame-drawer', '')
+  if (!root.hasAttribute('data-frame-drawer')) return
+  requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-frame-drawer')))
 }
 
 /** How long the page waits before it says it is uncovered. */

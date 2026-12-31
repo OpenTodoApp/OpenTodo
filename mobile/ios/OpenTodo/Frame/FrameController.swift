@@ -59,6 +59,16 @@ final class FrameHostView: UIView {
     var drawerOpen = false {
         didSet { if drawerOpen != oldValue { setNeedsLayout() } }
     }
+    /// On a phone, the web app's drawer over the native list (#3642): the page, see-through but for
+    /// the drawer and its scrim, is drawn over the list instead of under it.
+    var pageOverList = false {
+        didSet { if pageOverList != oldValue { setNeedsLayout() } }
+    }
+    enum PhoneLayer: Equatable { case under, page, list, over }
+    /// The phone's layers, back to front: the list over the page, or under it while the drawer is open.
+    static func phoneOrder(pageOverList: Bool) -> [PhoneLayer] {
+        pageOverList ? [.under, .list, .page, .over] : [.under, .page, .list, .over]
+    }
     /// A tap outside the drawer or the panel; it dims nothing, as on the web.
     let scrim = UIControl()
     var onScrim: () -> Void = {}
@@ -213,8 +223,9 @@ final class FrameHostView: UIView {
         // Front to back by the order touches reach them: on a phone the list over the page; on a
         // tablet the panel over the scrim over the list, then the rail, then the drawer (with the
         // scrim over the rest while it is open); the bar and the quick-add sheet over everything.
+        let layers: [PhoneLayer: UIView?] = [.under: under, .page: page, .list: list, .over: over]
         let order: [UIView?] = tablet == nil
-            ? [under, page, list, over]
+            ? Self.phoneOrder(pageOverList: pageOverList).map { layers[$0] ?? nil }
             : panel && !drawerOpen ? [list, scrim, under, page, over, rail] : drawerOpen ? [under, page, list, over, rail, scrim, sidebar] : [under, page, list, over, rail]
         for v in order { if let v { bringSubviewToFront(v) } }
         if let bar { bringSubviewToFront(bar) }
@@ -322,6 +333,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var peek: String?
     /// The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside.
     private var covered = false
+    /// The only thing over the page is the phone's drawer (#3642): the list stays, under the page.
+    private var coveredByDrawer = false
+    /// The web view's own colours while the page is see-through over the list.
+    private var pageColors: (UIColor?, UIColor?, UIColor?)?
     /// The launch drew a native list from its kept view; it stays until the page says where it is.
     private var coldList: ListSurface?
     private var listWaitDue: Task<Void, Never>?
@@ -515,7 +530,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         }
         channel.on("covered") { [weak self] d in
             guard let self else { return }
-            self.covered = Self.read(d, ShellCovered.self)?.covered == true
+            let c = Self.read(d, ShellCovered.self)
+            self.covered = c?.covered == true
+            self.coveredByDrawer = c?.drawer == true
             self.showToday()
         }
         // A locked or signed-out account leaves no picture of its pages behind (D6).
@@ -928,6 +945,22 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         return topList ? listFor(top.route) : nil
     }
 
+    /// The page see-through over the list while the drawer is open, its own colours back after.
+    private func seeThroughPage(_ on: Bool) {
+        if on {
+            if pageColors == nil { pageColors = (webView.backgroundColor, webView.scrollView.backgroundColor, webView.underPageBackgroundColor) }
+            webView.isOpaque = false
+            webView.backgroundColor = .clear
+            webView.scrollView.backgroundColor = .clear
+            webView.underPageBackgroundColor = .clear
+        } else if let (bg, scroll, under) = pageColors {
+            pageColors = nil
+            webView.backgroundColor = bg
+            webView.scrollView.backgroundColor = scroll
+            webView.underPageBackgroundColor = under
+        }
+    }
+
     /// A native list stands in for the web list while the frame is hosted, the page is on the
     /// list with nothing above it, and the web app sends its view (not locked, drawn natively).
     /// It steps aside while the page covers its list (a sheet, a dialog, selection), which it then
@@ -945,7 +978,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // A sheet or a dialog of the task in the pane opens inside the pane: the list stays, and the
         // page keeps its width, which would otherwise grow to the whole window and draw the page
         // anew without the sheet (#3881).
-        let shown = wanted.map { ($0.drawable || waiting) && (!covered || paneTask) } ?? false
+        // The phone's drawer: the list stays, under the see-through page that draws the drawer (#3642).
+        let drawerOverList = covered && coveredByDrawer && !tablet
+        let shown = wanted.map { ($0.drawable || waiting) && (!covered || paneTask || drawerOverList) } ?? false
         // Still waiting for its first view: the page shows if none comes in time.
         listWaitDue?.cancel()
         listWaitDue = nil
@@ -955,10 +990,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         view.list?.isHidden = !shown
         // Beside a pane task's sheet or dialog the list stays in view, under the panel's scrim for a
         // tap (which closes the pane), and VoiceOver leaves it out until the sheet closes (#3881).
-        view.list?.accessibilityElementsHidden = paneTask && covered
+        let pageOverList = drawerOverList && shown
+        view.list?.accessibilityElementsHidden = (paneTask && covered) || pageOverList
+        view.pageOverList = pageOverList
+        seeThroughPage(pageOverList)
         applyTablet(listShown: shown)
         webView.alpha = detail && shown && !paneTask ? 0 : 1
-        listCoversPage = shown && !paneTask
+        listCoversPage = shown && !paneTask && !pageOverList
         webView.accessibilityElementsHidden = listCoversPage || search.shown
         let open = paneTask ? stack.top?.route : nil
         for s in [today] + lists.map(\.surface) where s.openRoute != (s === wanted ? open : nil) { s.openRoute = s === wanted ? open : nil }

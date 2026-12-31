@@ -1102,9 +1102,12 @@ public struct ShellListEmpty: Codable, Equatable, Sendable, ContractValidating {
 /// The `covered` event (native-today-android D5): the page shows something over its list (a sheet, a dialog, a menu, the drawer, or the list in selection mode), so a native screen standing in for the list steps aside until it is uncovered.
 public struct ShellCovered: Codable, Equatable, Sendable, ContractValidating {
     public var covered: Bool
+    /// True when the only thing over the list is the phone drawer, for a shell with `frame-drawer` (#3642): the page then draws only the drawer, over a clear background, and the native list stays shown behind it.
+    public var drawer: Bool?
 
-    public init(covered: Bool) {
+    public init(covered: Bool, drawer: Bool? = nil) {
         self.covered = covered
+        self.drawer = drawer
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
