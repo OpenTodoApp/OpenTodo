@@ -3080,7 +3080,8 @@ export const DEFS: Record<string, Node> = {
       "day-picker",
       "search",
       "board-native",
-      "frame-drawer"
+      "frame-drawer",
+      "pinned-list"
     ],
     "x-since": 0
   },
@@ -3121,6 +3122,18 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 0
+  },
+  "ShellPinnedList": {
+    "type": "object",
+    "properties": {
+      "list": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 210
+      }
+    },
+    "additionalProperties": false,
+    "x-since": 6
   },
   "ShellQuickAddRequest": {
     "type": "object",
@@ -4178,6 +4191,7 @@ export const METHODS: Record<string, string> = {
   "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
+  "pinList": "ShellPinnedList",
   "addToPhone": "ShellPlace",
   "ackCaptures": "ShellCaptureIds",
   "publishWidget": "ShellWidgetData"

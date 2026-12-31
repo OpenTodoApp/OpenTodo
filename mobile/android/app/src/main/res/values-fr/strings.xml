@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Déverrouiller par empreinte ou visage</string>
     <string name="biometric_unlock_title">Déverrouiller OpenTodo</string>
     <string name="biometric_use_passphrase">Utiliser la phrase secrète</string>
+    <string name="pinned_list">Liste épinglée</string>
+    <string name="pinned_pin">Épingler comme notification</string>
+    <string name="pinned_unpin">Désépingler la notification</string>
+    <string name="pinned_allow">Autoriser les notifications</string>
+    <string name="pinned_empty">Aucune tâche en attente</string>
     <string name="widget_today">Aujourd’hui</string>
     <string name="widget_today_description">Vos tâches du jour</string>
     <string name="widget_quick_add">Ajout rapide</string>

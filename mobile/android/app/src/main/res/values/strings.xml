@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Unlock with fingerprint or face</string>
     <string name="biometric_unlock_title">Unlock OpenTodo</string>
     <string name="biometric_use_passphrase">Use passphrase</string>
+    <string name="pinned_list">Pinned list</string>
+    <string name="pinned_pin">Pin as notification</string>
+    <string name="pinned_unpin">Unpin notification</string>
+    <string name="pinned_allow">Allow notifications</string>
+    <string name="pinned_empty">No open tasks</string>
     <string name="widget_today">Today</string>
     <string name="widget_today_description">Your tasks for today</string>
     <string name="widget_quick_add">Quick add</string>

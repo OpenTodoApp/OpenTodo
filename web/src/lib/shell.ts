@@ -6,7 +6,7 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
-import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellQuickAddRequest, ShellQuickAddState, ShellSystemBars } from '../generated/bridge'
+import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPinnedList, ShellPlace, ShellQuickAddRequest, ShellQuickAddState, ShellSystemBars } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
 export type { ShellApplePushError, ShellApplePushRegistration, ShellApplePushState, ShellApplePushToken, ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
@@ -130,6 +130,8 @@ export interface OpenTodoShell {
    * after it, `on`, `off` or `denied` (turned on, but Android shows no notification).
    */
   quickAddNotification?(json: string): Promise<string> | string
+  /** Android opens its own confirmation or the chooser when no list was suggested. */
+  pinList?(json: string): void
   /**
    * fastest-capture D3: asks the system to add a `ShellPlace`, the quick settings tile
    * (`add-tile`) or the home screen widget (`add-widget`); answers a `ShellPlaced`.
@@ -177,6 +179,15 @@ export async function appLock(state?: 'on' | 'off'): Promise<'on' | 'off' | null
   if (!s || !has('app-lock') || !s.appLock) return null
   const out = await (state ? s.appLock(state) : s.appLock())
   return out === 'on' ? 'on' : 'off'
+}
+
+export function canPinList(): boolean {
+  const s = shell()
+  return s?.platform === 'android' && (s.schema ?? 0) >= 6 && has('pinned-list') && typeof s.pinList === 'function'
+}
+
+export function pinList(request: ShellPinnedList): void {
+  if (canPinList()) shell()?.pinList?.(JSON.stringify(request))
 }
 
 /** Calls `quickAddNotification` in a shell that lists it; null elsewhere. */

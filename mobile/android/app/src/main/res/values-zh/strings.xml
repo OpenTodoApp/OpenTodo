@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">用指纹或面容解锁</string>
     <string name="biometric_unlock_title">解锁 OpenTodo</string>
     <string name="biometric_use_passphrase">使用密码短语</string>
+    <string name="pinned_list">已固定的列表</string>
+    <string name="pinned_pin">固定为通知</string>
+    <string name="pinned_unpin">取消固定通知</string>
+    <string name="pinned_allow">允许通知</string>
+    <string name="pinned_empty">没有未完成的任务</string>
     <string name="widget_today">今天</string>
     <string name="widget_today_description">你今天的任务</string>
     <string name="widget_quick_add">快速添加</string>

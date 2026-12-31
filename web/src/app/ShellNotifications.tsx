@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Notice, SettingRow, SettingsSection, Switch } from '../ui'
 import { t } from '../lib/i18n'
-import { batteryRestricted, has, openAlarmSettings, openBatterySettings, shell, testNotification, type ShellPermission } from '../lib/shell'
+import { batteryRestricted, canPinList, pinList, has, openAlarmSettings, openBatterySettings, shell, testNotification, type ShellPermission } from '../lib/shell'
 import { publishReminders, setShellNotifications, setShellOnTime, setShellTitles, shellNotificationsEnabled, shellOnTimeEnabled, shellTitlesEnabled } from '../lib/shellPublish'
 import { applePushView, disableApplePush, enableApplePush, setApplePushNotify, type ApplePushReason, type ApplePushView } from '../lib/applePush'
 import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
@@ -202,6 +202,10 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
             control={<Button size="sm" onClick={() => shell()?.openNotificationActions?.()}>{t('Edit')}</Button>} />}
           <SettingRow {...rowCopy('notifications', 'shellTitles')}
             control={<Switch checked={s.includeContent} disabled={busy} onChange={onIncludeContent} label={t('Include task titles')} hideLabel />} />
+          {canPinList() && (
+            <SettingRow {...rowCopy('notifications', 'pinnedList')}
+              control={<Button size="sm" onClick={() => pinList({})}>{t('Choose')}</Button>} />
+          )}
           {onOnTime && (
             <SettingRow {...rowCopy('notifications', 'shellOnTime')}
               control={<Switch checked={!!s.onTime} disabled={busy || !s.enabled} onChange={onOnTime} label={rowCopy('notifications', 'shellOnTime').label} hideLabel />} />

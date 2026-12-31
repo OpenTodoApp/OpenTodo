@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Desbloquear com impressão digital ou rosto</string>
     <string name="biometric_unlock_title">Desbloquear o OpenTodo</string>
     <string name="biometric_use_passphrase">Usar frase-passe</string>
+    <string name="pinned_list">Lista fixada</string>
+    <string name="pinned_pin">Fixar como notificação</string>
+    <string name="pinned_unpin">Desafixar notificação</string>
+    <string name="pinned_allow">Permitir notificações</string>
+    <string name="pinned_empty">Nenhuma tarefa pendente</string>
     <string name="widget_today">Hoje</string>
     <string name="widget_today_description">As suas tarefas de hoje</string>
     <string name="widget_quick_add">Adição rápida</string>

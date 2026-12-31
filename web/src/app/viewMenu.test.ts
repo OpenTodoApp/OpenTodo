@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
 import type { View } from '../lib/types'
 import { viewMenuGroups } from './ViewsView'
@@ -37,4 +38,17 @@ describe('view menu groups (labels-and-menus 2.1)', () => {
     expect(del?.kind).toBe('confirm')
     if (del?.kind === 'confirm') expect(String(del.confirm.body)).toContain('Your tasks are not affected')
   })
+})
+
+it('only suggests saved list views for an Android notification', () => {
+  const calls: string[] = []
+  window.opentodoShell = { bridge: 1, schema: 6, platform: 'android', app: '1.34.0', capabilities: ['pinned-list'], pinList: (json) => calls.push(json) }
+  try {
+    const v = view('reading')
+    const item = (v: View) => flat(viewMenuGroups(v, [v], false, noop)).find((i) => i.id === 'pin-list')
+    expect(item({ ...v, kind: 'dashboard' })).toBeUndefined()
+    const action = item(v)
+    if (action?.kind === 'action') action.onSelect()
+    expect(calls).toEqual(['{"list":"view:reading"}'])
+  } finally { delete window.opentodoShell }
 })

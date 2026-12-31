@@ -6,6 +6,8 @@ import { Icon, Menu, MenuItem, MenuSeparator } from '../ui'
 import { useHasSampleTasks } from '../lib/sampleTasks'
 import { t } from '../lib/i18n'
 import { removeSamplesWithUndo } from './sampleActions'
+import { canPinList } from '../lib/shell'
+import { PinnedListItem } from './menus/pinnedListItem'
 import { canPrint, PrintMenuItem } from './menus/printItem'
 
 export function SampleNotice() {
@@ -24,10 +26,11 @@ export function SampleNotice() {
 export function InboxMenu({ extra }: { extra?: ReactNode }) {
   const samples = useHasSampleTasks()
   const print = canPrint()
-  if (!samples && !extra && !print) return null
+  if (!samples && !extra && !print && !canPinList()) return null
   return (
     <Menu kind="menu" label={t('Inbox menu')} title={t('Inbox')} trigger={<Icon name="ellipsis" size="md" />}
       triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" triggerProps={{ 'data-inbox-menu': true }}>
+      <PinnedListItem list="inbox" />
       {extra}
       {extra && samples && <MenuSeparator />}
       {samples && <MenuItem icon="trash-2" label={t('Remove sample tasks')} data-remove-samples onSelect={removeSamplesWithUndo} />}

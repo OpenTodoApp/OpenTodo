@@ -944,7 +944,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "day-picker" | "search" | "board-native" | "frame-drawer"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "day-picker" | "search" | "board-native" | "frame-drawer" | "pinned-list"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -958,6 +958,11 @@ export interface ShellSystemBars {
   color: string
   /** Whether the icons on the colour must be light. */
   dark: boolean
+}
+
+/** Open the Android list chooser. A list menu suggests its published key for confirmation. No list opens all choices. */
+export interface ShellPinnedList {
+  list?: string
 }
 
 /** The argument of `quickAddNotification` (android-quick-add-notification D2): `on` absent only reads the state; `reply` offers the inline field (D3). */
@@ -1302,6 +1307,7 @@ export interface BridgeMethods {
   withdrawReminders: ShellReminderWithdrawals
   setSystemBars: ShellSystemBars
   quickAddNotification: ShellQuickAddRequest
+  pinList: ShellPinnedList
   addToPhone: ShellPlace
   ackCaptures: ShellCaptureIds
   publishWidget: ShellWidgetData
@@ -1469,6 +1475,7 @@ export const SINCE = {
   ShellPermission: 0,
   ShellHaptic: 0,
   ShellSystemBars: 0,
+  ShellPinnedList: 6,
   ShellQuickAddRequest: 0,
   ShellQuickAddState: 0,
   ShellPlace: 5,

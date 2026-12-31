@@ -4,7 +4,7 @@
     "ShellCapability": {
       "description": "A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called.",
       "type": "string",
-      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back", "app-lock", "withdraw-reminders", "list-reorder", "list-move", "list-select", "row-details", "capture", "battery-settings", "workspace-lists", "add-tile", "add-widget", "apple-push", "projects-native", "day-picker", "search", "board-native", "frame-drawer"],
+      "enum": ["reminders", "share", "widgets", "biometric", "links", "obsidian-links", "system-bars", "microphone", "geofences", "files", "haptics", "completion-sound", "alarm-settings", "urgent-alarms", "background", "pull-refresh", "first-paint", "push", "app-links", "scroll-top", "focus", "quick-add-notification", "badge", "surfaces", "frame", "root-back", "app-lock", "withdraw-reminders", "list-reorder", "list-move", "list-select", "row-details", "capture", "battery-settings", "workspace-lists", "add-tile", "add-widget", "apple-push", "projects-native", "day-picker", "search", "board-native", "frame-drawer", "pinned-list"],
       "x-since": 0
     },
     "ShellPermission": {
@@ -29,6 +29,15 @@
       "required": ["color", "dark"],
       "additionalProperties": false,
       "x-since": 0
+    },
+    "ShellPinnedList": {
+      "description": "Open the Android list chooser. A list menu suggests its published key for confirmation. No list opens all choices.",
+      "type": "object",
+      "properties": {
+        "list": { "type": "string", "minLength": 1, "maxLength": 210 }
+      },
+      "additionalProperties": false,
+      "x-since": 6
     },
     "ShellQuickAddRequest": {
       "description": "The argument of `quickAddNotification` (android-quick-add-notification D2): `on` absent only reads the state; `reply` offers the inline field (D3).",
@@ -96,6 +105,7 @@
   "x-methods": {
     "setSystemBars": "ShellSystemBars",
     "quickAddNotification": "ShellQuickAddRequest",
+    "pinList": "ShellPinnedList",
     "addToPhone": "ShellPlace",
     "ackCaptures": "ShellCaptureIds"
   }

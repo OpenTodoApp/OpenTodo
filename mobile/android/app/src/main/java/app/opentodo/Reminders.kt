@@ -485,6 +485,7 @@ class BootReceiver : BroadcastReceiver() {
                 Focus.rearm(context)
                 Geofences.rearm(context)
                 QuickAddNotification.restore(context)
+                PinnedNotification.restore(context)
                 HiddenRun.schedulePeriodic(context)
             }
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
@@ -502,6 +503,7 @@ class BootReceiver : BroadcastReceiver() {
                 }
                 Geofences.rearm(context)
                 QuickAddNotification.restore(context)
+                PinnedNotification.restore(context)
             }
             // A new time zone: the web app moves floating reminders to the new wall time and
             // hands the schedule over again (reminders-follow-zone).

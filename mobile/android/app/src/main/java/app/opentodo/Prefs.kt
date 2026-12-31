@@ -249,6 +249,11 @@ class Prefs(context: Context) {
             p.edit().apply { if (v == null) { remove("keyIv"); remove("keyCt") } else { putString("keyIv", v.first); putString("keyCt", v.second) } }.apply()
         }
 
+    /** One device-local selection and its generation. No list names or task content. */
+    var pinnedList: String?
+        get() = p.getString("pinnedList", null)
+        set(value) = p.edit().putString("pinnedList", value).apply()
+
     private companion object { val LOCK = Any() }
 
     /** Everything that belongs to the server: kept only the address when [keepServer]. */
