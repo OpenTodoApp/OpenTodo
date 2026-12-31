@@ -20,7 +20,7 @@ The quick add row moves after the list and becomes `position: sticky; bottom: 0`
 
 ### D4 · Suggestions on the device
 
-A small module scores the open tasks against the line's words (no stop words, at least 3 letters). Day, "with" and "waiting for" words live in the language files, so translators own them. The pills share the typed lists' place and keys.
+A small module scores the open tasks against the line's words (no stop words, at least 3 letters). "With" and "waiting for" words are a table in `barSuggest.ts`, one entry per language the parser reads; they stay out of the parser's vocabulary, which the Go port shares. The day is the weekday most similar dated tasks share. A project, label or day is appended to the line as its token, so the parser shows its chip; "with" and "waiting for" are pills held until the task is added (`person_id`, and `waiting_on` written in the creating batch with today as its start). Tab takes the first pill.
 
 ## Interface budget
 

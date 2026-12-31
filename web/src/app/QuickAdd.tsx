@@ -16,6 +16,7 @@ import {
 } from '../lib/nlp'
 import { useDictation } from './useDictation'
 import { useTokenSuggest } from './TokenSuggest'
+import { useBarSuggestions } from './quickadd/BarSuggestions'
 import { usePersonRefs } from './people/TaskPeople'
 import { ParseChips, type ParseChipsProps } from './ParseChips'
 import { QuickAddTint } from './QuickAddTint'
@@ -208,6 +209,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   label?: string
   /** Shift+V outside text fields dictates into this quick add (the view's main one only). */
   voiceShortcut?: boolean
+  /** The add bar at the bottom of a list (bottom-bar D4): suggestions over it, from the open tasks. */
+  bar?: boolean
   layout?: 'line' | 'palette' | 'sheet'
   /** Shift+Enter in the palette: add, then open the new task. */
   onAddAndOpen?: (input: QuickAddInput) => Promise<void> | void
@@ -232,7 +235,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   day?: string
   /** The sheet: the list's day for a task (Today's today, Upcoming's tomorrow), shown as a set date chip until the line names a date or a start; its × calls `drop`. */
   impliedDue?: { due: Due; drop: () => void } | null
-}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
+}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, bar = false, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
   // The `q` badge is printed only while "Show shortcut hints" is on (keyboard-shortcuts).
   const hints = useShortcutHints()
   const initialDraft = useInitialQuickAddDraft(draftKey, initialValue)
@@ -284,7 +287,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     choices: choices && { items: choices.items, onPick: (choice) => { change(''); setDismissed([]); choices.onPick(choice) } } })
   // Unmatched #tokens are explained once the caret has left them (natural-language-capture "Unmatched tokens are explained").
   const misses = (parsed?.unmatched ?? []).filter((m) => !suggest.open || caretOutside(inputRef.current, m.span))
-
+  const barPills = useBarSuggestions({ on: bar && settings.enabled, value, chipKinds: chips.map((c) => c.kind).join(' '), projects, labels, persons, input: inputRef, line: valueRef, setLine: change })
   const lineDate = useLineDate({ input: inputRef, value, chips, context, change }) // the date picker (phone-quickadd-date-picker, quick-add-calendar)
   const webCalendar = layout !== 'sheet' && settings.enabled // on the web: the When row and the line's calendar button
   const lineReminder = useLineReminder({ input: inputRef, value, chips, context, change }) // the bell's presets (quick-add-reminder)
@@ -337,7 +340,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     // Unknown @names become labels first (one op each), then the task references their ids.
     const typed: QuickAddInput = snapshot ? await toTaskInput(snapshot, { labels, createLabel: createLabelByName }) : { title: line }
     const parsedInput = title ? { ...typed, title } : typed
-    const input = description ? { ...parsedInput, description } : parsedInput
+    const input = barPills.apply(description ? { ...parsedInput, description } : parsedInput)
     await send(input, (i) => (open && onAddAndOpen ? onAddAndOpen(i) : onAdd(i)), () => { if (!valueRef.current) change(text) })
   }
 
@@ -412,7 +415,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             if (composingEnter(e)) { e.preventDefault(); return }
             if (composing(e)) return
             if (lineDate.escape(e) || lineReminder.escape(e) || token.escape(e)) return
-            if (suggest.onKeyDown(e)) return
+            if (suggest.onKeyDown(e) || barPills.onKeyDown(e)) return
             if (onAddAndOpen && addOpenKey(e)) { e.preventDefault(); void add(true); return } // in a list's line and the command bar alike (#3138)
             if (palette && fieldKeys(e)) return
             if (e.key === 'Enter') {
@@ -451,7 +454,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} reminder={lineReminder} onEdit={edit} /></span>}
         {voice.enabled && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
         {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
-        {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
+        {layout !== 'sheet' && suggest.list}{!suggest.list && barPills.pills}{suggest.live}{paste.offer}
       </div>
       {layout === 'line' && webCalendar && <><LineDatePopover date={lineDate} field={inputRef} /><LineReminderPicker reminder={lineReminder} floating /></>}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
