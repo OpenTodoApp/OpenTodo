@@ -1387,5 +1387,33 @@
   "story": "Settings/App",
   "layoutCheck": "voice-consent",
   "on": "settings-capture-voice"
+ },
+ {
+  "id": "device-sign-in",
+  "route": "inbox",
+  "kind": "overlay",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": null,
+  "layoutCheckReason": "needs a device that waits for its code; the tour asks for one as a device would",
+  "on": "inbox",
+  "open": {
+   "overlay": "device-sign-in"
+  }
+ },
+ {
+  "id": "device-code",
+  "route": "inbox",
+  "kind": "overlay",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": null,
+  "layoutCheckReason": "opened from an address of its own (/device), not from a control on a screen",
+  "on": "inbox",
+  "open": {
+   "overlay": "device-code"
+  }
  }
 ]

@@ -150,7 +150,7 @@ func TestCORSCookieRequestsStaySameOrigin(t *testing.T) {
 // OAuth and health stay as they are.
 func TestCORSOtherRoutesUntouched(t *testing.T) {
 	e := corsEnv(t, corsDash)
-	for _, p := range []string{"/api/v1/auth/login", "/api/v1/auth/status", "/api/v1/app/token", "/api/v1/demo/sandbox", "/api/v1/auth/../auth/login", "/dav/", "/mcp", "/oauth/token", "/healthz", "/.well-known/oauth-protected-resource"} {
+	for _, p := range []string{"/api/v1/auth/login", "/api/v1/auth/status", "/api/v1/app/token", "/api/v1/device/sign-in", "/api/v1/device/token", "/api/v1/device/sign-out", "/api/v1/demo/sandbox", "/api/v1/auth/../auth/login", "/dav/", "/mcp", "/oauth/token", "/healthz", "/.well-known/oauth-protected-resource"} {
 		resp := preflight(e, p, corsDash)
 		if resp.StatusCode == http.StatusNoContent {
 			t.Fatalf("%s: preflight answered 204", p)
