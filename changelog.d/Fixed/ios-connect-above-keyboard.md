@@ -1,0 +1,1 @@
+- **Connect stays in reach on the iPhone's first screen at the largest text sizes.** The keyboard's key says Go and connects, and the screen scrolls so Connect stays above the keyboard as you type the address.

@@ -354,6 +354,8 @@ describe('People', () => {
   it('asks whether two are one, merges into the name tapped, and asks no more once they are different', async () => {
     await setPeopleOn(true)
     const [first, second] = [await add('Dario Neri'), await add('dario neri')]
+    // Saved in the same millisecond, the pair's order falls to the ids, which are random: one is saved later.
+    await db.people.update(second.id, { created_at: (first.created_at ?? 0) + 1 })
     await add('Rosa Greco')
     await add('Rosa Greco')
     const r = await render(<PeopleScreen />)

@@ -27,7 +27,7 @@ import { openOrigin } from './originOpen'
 import vectors from '../../../internal/origin/testdata/origin_vectors.json'
 import appLinkVectors from '../../../internal/origin/testdata/app_links.vectors.json'
 import { openAppLink, setAppLinkSchemes, trustScheme } from './appLinks'
-import type { Place, Reminder, Task } from './types'
+import type { Place, Reminder, Section, Task } from './types'
 import { SCROLL_TOP_EVENT } from '../ui/scrollTop'
 import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
@@ -37,13 +37,14 @@ import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, S
 import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
-import { listView, notNative, type ListInput } from '../app/surfaces/listView'
+import { boardGroups, listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
 import { taskSheetView } from '../app/surfaces/taskSheetView'
 import { taskPageView } from '../app/surfaces/taskPageView'
 import { projectsView } from '../app/surfaces/projectsView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
 import { findTasks } from '../app/surfaces/findQuery'
+import { searchView } from '../app/surfaces/searchView'
 import { buildProjectTree } from './projects'
 import type { Label, Project, View } from './types'
 import { resolveDateTime } from './dates'
@@ -765,7 +766,7 @@ function listFixtures(): Record<string, unknown> {
     view: 'list',
     data: JSON.stringify(v),
     expect: {
-      native: v.native ?? true, hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
+      native: v.native ?? true, ...(v.board ? { board: true } : {}), hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
       sections: v.sections.map((s) => ({ id: s.id, title: s.title ?? null, rows: s.rows.length, folded: s.folded ?? false, events: s.events?.length ?? 0, add: s.add ?? null })),
       // native-lists-polish: the header's button, the project's dot, the menu and the rows' folds.
       primary: v.primary?.label ?? null, mark: v.mark ?? null, menu: v.menu.map((a) => a.id),
@@ -807,6 +808,12 @@ function listFixtures(): Record<string, unknown> {
       } as Partial<Task>)), row(byId('plain'))] },
     ], { fullTitles: true, details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
+    // native-board D1: a board in a shell that draws one, its columns as the sections, List among the layouts.
+    'list-board-native.json': view('a project shown as a board, for a shell that draws one: its columns as the sections, each taking an add.', listView(base('project', '/project/home', 'Zuhause', boardGroups([
+      { key: '', section: null, cards: [byId('call'), byId('late')] },
+      { key: 's-doing', section: section('s-doing', 'Doing') as Section, cards: [byId('plain')] },
+      { key: 's-done', section: section('s-done', 'Done') as Section, cards: [] },
+    ]), { color: 'blue', mark: 'blue', sectionAdd: true, layouts: true, addSection: 'home', board: true }))),
   }
 }
 
@@ -879,20 +886,43 @@ function findFixtures(): Record<string, unknown> {
   }
 }
 
+/** The `search` view (native-search D1): two tasks as native rows (an open one first), a project, and a locked account. */
+function searchFixtures(): Record<string, unknown> {
+  const home = { id: 'home', name: 'Home renovation', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
+  const labels = [{ id: 'l-quick', name: 'quick', color: 'green', position: 0, created_at: 1, deleted_at: null }] as unknown as Label[]
+  const tasks = [
+    { id: 't-quotes', title: 'Get three quotes for the kitchen', project_id: 'home', parent_id: null, priority: 2, due: { date: TODAY }, labels: [], completed_at: null, deleted_at: null },
+    { id: 't-old', title: 'Quotes from last year', project_id: null, parent_id: null, priority: 4, due: null, labels: [], completed_at: 1, deleted_at: null },
+  ] as unknown as Task[]
+  const input = { today: TODAY, projectMap: new Map([[home.id, home]]), labelMap: new Map(labels.map((l) => [l.id, l])), progress: new Map() }
+  const entry = (description: string, text: string, locked: boolean) => ({
+    description: `The search view (native-search D1): ${description}`,
+    view: 'search',
+    args: JSON.stringify({ text }),
+    data: JSON.stringify(searchView(text, tasks, [home], labels, input, locked)),
+  })
+  return {
+    'search.json': entry('"quot" finds an open task in Home renovation, then a done one.', 'quot', false),
+    'search-places.json': entry('"ho" finds the project Home renovation.', 'ho', false),
+    'search-locked.json': entry('a locked encrypted account: nothing read.', 'quot', true),
+  }
+}
+
 /** The `task-sheet` view (native-task-sheet D1): one task's quick sheet, editable and read-only. */
 function taskSheetFixtures(): Record<string, unknown> {
   const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
   const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
   const one = { id: 't-dentist', title: 'Call the dentist', project_id: 'home', parent_id: null, priority: 2, due: { date: '2026-10-23' }, labels: [], completed_at: null, deleted_at: null } as unknown as Task
-  const entry = (description: string, readOnly: boolean) => ({
+  const entry = (description: string, readOnly: boolean, dayPicker = false) => ({
     description: `The task-sheet view (native-task-sheet D1): ${description}`,
     view: 'task-sheet',
     args: JSON.stringify({ id: one.id }),
-    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly })),
+    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly, dayPicker })),
   })
   return {
     'task-sheet.json': entry('a task due tomorrow in Home with priority 2: Tomorrow and P2 selected, Choose… and Move to project as web sheets.', false),
     'task-sheet-read-only.json': entry('the same task in a project shared read-only: values, no picks, no actions.', true),
+    'task-sheet-day-picker.json': entry('the same task for a shell that lists day-picker (native-day-picker D1): Choose… as a month calendar from Monday, its day marked, More options for the web date sheet.', false, true),
   }
 }
 
@@ -1116,7 +1146,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'apple-push-bridge.json': text(applePushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...taskPageFixtures(), ...projectsFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...taskPageFixtures(), ...projectsFixtures(), ...sidebarFixtures(), ...findFixtures(), ...searchFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -1175,6 +1205,10 @@ describe('Android bridge fixtures', () => {
     for (const [name, f] of Object.entries(findFixtures()) as [string, { data: string; args: string }][]) {
       expect(validate('ShellFound', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellFindQuery', JSON.parse(f.args)), name).toBeNull()
+    }
+    for (const [name, f] of Object.entries(searchFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellSearchResults', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellSearchQuery', JSON.parse(f.args)), name).toBeNull()
     }
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()

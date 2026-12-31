@@ -248,7 +248,8 @@
       "type": "object",
       "properties": {
         "tab": { "$ref": "#/$defs/ShellTab" },
-        "hold": { "type": "boolean" }
+        "hold": { "type": "boolean" },
+        "text": { "description": "Search: the text typed in native search, which the web command bar opens with (native-search D3).", "type": "string", "maxLength": 500, "x-since": 6 }
       },
       "required": ["tab"],
       "additionalProperties": false,
@@ -339,7 +340,7 @@
       "description": "The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.",
       "type": "object",
       "properties": {
-        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, and `page` opens the task's web page at `route`. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "action": { "description": "What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, `page` opens the task's web page at `route`, `repeat` writes the repeat `rule` of one task (native-repeat D2), `remind` adds a reminder `offset` minutes from the due time or the deadline and `unremind` deletes the `reminder` (native-reminders D2). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.", "type": "string", "minLength": 1, "maxLength": 40 },
         "ids": { "description": "The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection.", "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "maxItems": 1000 },
         "date": { "description": "`reschedule`: the day, YYYY-MM-DD.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
         "priority": { "description": "`priority`: 1 (highest) to 4 (none).", "type": "integer" },
@@ -358,7 +359,11 @@
           "maxLength": 2000,
           "x-since": 3
         },
-        "notes": { "description": "`notes`: the task's notes as plain text, written as the task page's plain field writes them (native-task-page D2).", "type": "string", "maxLength": 100000, "x-since": 6 }
+        "notes": { "description": "`notes`: the task's notes as plain text, written as the task page's plain field writes them (native-task-page D2).", "type": "string", "maxLength": 100000, "x-since": 6 },
+        "rule": { "description": "`repeat`: the repeat rule to write, as the task panel's presets write it (native-repeat D2); absent stops the task repeating.", "type": "string", "maxLength": 500, "x-since": 6 },
+        "offset": { "description": "`remind`: the new reminder's minutes from the due time, or from the deadline with `from` `deadline`; negative is before (native-reminders D2).", "type": "integer", "x-since": 6 },
+        "from": { "description": "`remind`: `deadline` counts `offset` from the deadline; absent, from the due time.", "type": "string", "maxLength": 20, "x-since": 6 },
+        "reminder": { "description": "`unremind`: the reminder to delete (native-reminders D2).", "type": "string", "maxLength": 200, "x-since": 6 }
       },
       "required": ["action", "ids"],
       "additionalProperties": false,
@@ -442,6 +447,7 @@
         "priority": { "type": "integer" },
         "depth": { "type": "integer" },
         "contextual": { "type": "boolean" },
+        "waiting": { "description": "A step waiting in sequence (project-flow-modes D6): the title drawn muted, its first fact saying after which step. Absent: not waiting.", "type": "boolean", "x-since": 6 },
         "fold": { "$ref": "#/$defs/ShellRowFold" },
         "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 12 },
         "detailed": { "type": "boolean" },
@@ -593,6 +599,7 @@
         "locked": { "type": "boolean" },
         "hue": { "description": "The list's own colour (a project's or a label's), for the light behind its title; absent: the accent.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "strip": { "description": "Upcoming's week (`phone-ui` \"Upcoming's week\"): the next seven days from tomorrow.", "type": "array", "items": { "$ref": "#/$defs/ShellListStripDay" }, "maxItems": 7 },
+        "board": { "description": "true: a project in its Board layout (native-board D1); each section is a column, drawn side by side with its cards.", "type": "boolean", "x-since": 6 },
         "native": { "description": "false: the route is not a list the native surface draws (a board, a list it does not know); the view carries the title alone and the page shows.", "type": "boolean" },
         "primary": { "$ref": "#/$defs/ShellListButton" },
         "mark": { "description": "A project's colour, for the dot before its title (native-lists-polish D3).", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
@@ -741,6 +748,62 @@
       "required": ["tasks"],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellSearchQuery": {
+      "description": "The `search` view's question (native-search D1): the text the person typed in the native search field.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["text"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellSearchPlaceKind": {
+      "description": "What a place native search found is (native-search D1).",
+      "type": "string",
+      "enum": ["project", "label"],
+      "x-since": 6
+    },
+    "ShellSearchPlace": {
+      "description": "A project or a label native search found (native-search D1): its name, its list's route and its colour.",
+      "type": "object",
+      "properties": {
+        "kind": { "$ref": "#/$defs/ShellSearchPlaceKind" },
+        "name": { "type": "string", "maxLength": 200 },
+        "route": { "type": "string", "maxLength": 2000 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "required": ["kind", "name", "route"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellSearchWords": {
+      "description": "Native search's words (native-search D1): the field's placeholder, Cancel, the line when nothing matches, the row that opens the web command bar and the toast's Undo.",
+      "type": "object",
+      "properties": {
+        "field": { "type": "string", "maxLength": 200 },
+        "cancel": { "type": "string", "maxLength": 200 },
+        "none": { "type": "string", "maxLength": 200 },
+        "more": { "type": "string", "maxLength": 200 },
+        "undo": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["field", "cancel", "none", "more", "undo"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellSearchResults": {
+      "description": "The `search` view's answer (native-search D1, D2): the matching tasks as native rows, open ones first, then the matching projects and labels. An empty text matches nothing. `locked`: the account is locked, so nothing was read.",
+      "type": "object",
+      "properties": {
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/ShellRowView" }, "maxItems": 30 },
+        "places": { "type": "array", "items": { "$ref": "#/$defs/ShellSearchPlace" }, "maxItems": 8 },
+        "words": { "$ref": "#/$defs/ShellSearchWords" },
+        "locked": { "type": "boolean", "const": true }
+      },
+      "required": ["tasks", "places", "words"],
+      "additionalProperties": false,
+      "x-since": 6
     },
     "ShellListRef": {
       "description": "Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`).",
@@ -987,6 +1050,20 @@
       "additionalProperties": false,
       "x-since": 3
     },
+    "ShellDayPicker": {
+      "description": "The quick sheet's month calendar (native-day-picker D1): the task's `day` marked, the week from `weekStart`; a tapped day sends `task` with its `date` set, More options sends `more` (the web date sheet).",
+      "type": "object",
+      "properties": {
+        "day": { "description": "The task's day, YYYY-MM-DD; absent without one.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "weekStart": { "description": "The first day of the week, 0 Sunday to 6 Saturday, from the person's date settings.", "type": "integer" },
+        "task": { "description": "The `reschedule` intent for the task, without `date`: the shell sets it to the tapped day.", "$ref": "#/$defs/ShellTaskIntent" },
+        "more": { "$ref": "#/$defs/ShellRowAction" },
+        "label": { "description": "The calendar's name, read out.", "type": "string", "maxLength": 200 }
+      },
+      "required": ["weekStart", "task", "more", "label"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
     "ShellTaskSheet": {
       "description": "The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming.",
       "type": "object",
@@ -1000,7 +1077,8 @@
         "picks": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
         "choose": { "$ref": "#/$defs/ShellRowAction" },
         "rows": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskSheetRow" }, "maxItems": 6 },
-        "words": { "$ref": "#/$defs/ShellTaskSheetWords" }
+        "words": { "$ref": "#/$defs/ShellTaskSheetWords" },
+        "dayPicker": { "description": "Choose… as a month calendar in the sheet (native-day-picker D1), only for a shell that lists `day-picker` and a task that can change.", "$ref": "#/$defs/ShellDayPicker", "x-since": 6 }
       },
       "required": ["id", "title", "done", "route", "when", "picks", "rows", "words"],
       "additionalProperties": false,
@@ -1166,7 +1244,8 @@
       "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" },
       "task-sheet": { "since": 3, "args": "ShellTaskRef", "data": "ShellTaskSheet" },
       "task-page": { "since": 6, "args": "ShellTaskRef", "data": "ShellTaskPage" },
-      "find": { "since": 1, "args": "ShellFindQuery", "data": "ShellFound" }
+      "find": { "since": 1, "args": "ShellFindQuery", "data": "ShellFound" },
+      "search": { "since": 6, "args": "ShellSearchQuery", "data": "ShellSearchResults" }
     },
     "intents": {
       "navigate": { "since": 1, "args": "ShellNavigate", "data": "ShellIntentResult" },

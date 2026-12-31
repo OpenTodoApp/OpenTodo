@@ -251,6 +251,11 @@ export const DEFS: Record<string, Node> = {
       },
       "hold": {
         "type": "boolean"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 500,
+        "x-since": 6
       }
     },
     "required": [
@@ -477,6 +482,25 @@ export const DEFS: Record<string, Node> = {
         "type": "string",
         "maxLength": 100000,
         "x-since": 6
+      },
+      "rule": {
+        "type": "string",
+        "maxLength": 500,
+        "x-since": 6
+      },
+      "offset": {
+        "type": "integer",
+        "x-since": 6
+      },
+      "from": {
+        "type": "string",
+        "maxLength": 20,
+        "x-since": 6
+      },
+      "reminder": {
+        "type": "string",
+        "maxLength": 200,
+        "x-since": 6
       }
     },
     "required": [
@@ -641,6 +665,10 @@ export const DEFS: Record<string, Node> = {
       },
       "contextual": {
         "type": "boolean"
+      },
+      "waiting": {
+        "type": "boolean",
+        "x-since": 6
       },
       "fold": {
         "$ref": "#/$defs/ShellRowFold"
@@ -1050,6 +1078,10 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 7
       },
+      "board": {
+        "type": "boolean",
+        "x-since": 6
+      },
       "native": {
         "type": "boolean"
       },
@@ -1406,6 +1438,122 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 1
+  },
+  "ShellSearchQuery": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellSearchPlaceKind": {
+    "type": "string",
+    "enum": [
+      "project",
+      "label"
+    ],
+    "x-since": 6
+  },
+  "ShellSearchPlace": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "$ref": "#/$defs/ShellSearchPlaceKind"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "route": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [
+      "kind",
+      "name",
+      "route"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellSearchWords": {
+    "type": "object",
+    "properties": {
+      "field": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "cancel": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "none": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "more": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "undo": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "field",
+      "cancel",
+      "none",
+      "more",
+      "undo"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellSearchResults": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowView"
+        },
+        "maxItems": 30
+      },
+      "places": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSearchPlace"
+        },
+        "maxItems": 8
+      },
+      "words": {
+        "$ref": "#/$defs/ShellSearchWords"
+      },
+      "locked": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "tasks",
+      "places",
+      "words"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
   },
   "ShellListRef": {
     "type": "object",
@@ -1944,6 +2092,36 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 3
   },
+  "ShellDayPicker": {
+    "type": "object",
+    "properties": {
+      "day": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "weekStart": {
+        "type": "integer"
+      },
+      "task": {
+        "$ref": "#/$defs/ShellTaskIntent"
+      },
+      "more": {
+        "$ref": "#/$defs/ShellRowAction"
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "weekStart",
+      "task",
+      "more",
+      "label"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
   "ShellTaskSheet": {
     "type": "object",
     "properties": {
@@ -1989,6 +2167,10 @@ export const DEFS: Record<string, Node> = {
       },
       "words": {
         "$ref": "#/$defs/ShellTaskSheetWords"
+      },
+      "dayPicker": {
+        "$ref": "#/$defs/ShellDayPicker",
+        "x-since": 6
       }
     },
     "required": [
@@ -2890,7 +3072,10 @@ export const DEFS: Record<string, Node> = {
       "add-tile",
       "add-widget",
       "apple-push",
-      "projects-native"
+      "projects-native",
+      "day-picker",
+      "search",
+      "board-native"
     ],
     "x-since": 0
   },
@@ -3765,6 +3950,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellFindQuery",
       "data": "ShellFound"
+    },
+    "search": {
+      "since": 6,
+      "args": "ShellSearchQuery",
+      "data": "ShellSearchResults"
     }
   },
   "intents": {

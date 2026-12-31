@@ -1,0 +1,1 @@
+- **On iPhone Duo's outer display the quick sheet's day picks stay inside the sheet.** They ran under the system's strip.

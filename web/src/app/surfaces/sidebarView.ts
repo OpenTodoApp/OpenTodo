@@ -51,18 +51,20 @@ function syncStatus(sync: SidebarInput['sync']): { status?: ShellSidebarStatus }
 
 /**
  * The web sidebar header's switcher as a group (#3537): titled with the current workspace, it lists
- * All workspaces and the other workspaces, each opening `workspaceSwitchPath`. Only with two or more.
+ * All workspaces (with two or more) and the other workspaces, each opening `workspaceSwitchPath`, then
+ * Manage workspaces, where a new one is made: shown with one workspace too, as the header's menu (#4125).
  */
 function workspaceGroup(w: NonNullable<SidebarInput['workspaces']>): ShellSidebarGroup | null {
-  if (w.list.length < 2) return null
+  if (!w.list.length) return null
   const current = w.all ? undefined : w.list.find((x) => x.id === w.current)
   const name = w.all ? t('All workspaces') : current ? workspaceLabel(current.name, current.default) : t('Personal')
   const entries: ShellSidebarEntry[] = []
-  if (!w.all) entries.push(entry(`ws:${ALL_WORKSPACES}`, workspaceSwitchPath(ALL_WORKSPACES), t('All workspaces'), { icon: 'layers' }))
+  if (!w.all && w.list.length > 1) entries.push(entry(`ws:${ALL_WORKSPACES}`, workspaceSwitchPath(ALL_WORKSPACES), t('All workspaces'), { icon: 'layers' }))
   for (const x of w.list) {
     if (!w.all && x.id === w.current) continue
     entries.push(entry(`ws:${x.id}`, workspaceSwitchPath(x.id), workspaceLabel(x.name, x.default), x.color ? { hue: hueHex(x.color) } : { icon: 'circle' }))
   }
+  entries.push(entry('ws:manage', routePath({ view: 'settings', section: 'workspaces' } as Route), t('Manage workspaces'), { icon: 'settings' }))
   return { id: 'workspaces', title: t('Workspace: {name}', { name }), entries }
 }
 

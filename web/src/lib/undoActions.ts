@@ -184,13 +184,17 @@ async function seriesEditUndoable(id: string, patch: Partial<Task>, label: strin
  * the first one); the records the old rule made are left as they are. This and following, and a new
  * rule that Also past ones writes to past records, go through setRecurrence as before.
  */
-export async function recurrenceUndoable(id: string, input: string | null, opts: { today?: string } = {}): ReturnType<typeof setRecurrence> {
+export async function recurrenceUndoable(id: string, input: string | null, opts: { today?: string } = {}): Promise<Awaited<ReturnType<typeof setRecurrence>> | { ok: true; rule: string | null; entry: UndoableResult['entry']; label: string }> {
   const task = await db.tasks.get(id)
   if (!task || editRedirected(id)) return setRecurrence(id, input, opts)
   const plan = planRecurrence(task, input, opts)
   if (!plan.ok) return plan
   if (plan.patch && plan.rule !== null && await reachesPast(task, plan.patch)) return setRecurrence(id, input, opts)
-  if (plan.patch) await apply([{ entity: 'task', entityId: id, patch: plan.patch }], t('Task updated'))
+  // The step's entry and label: the native task page's toast offers its Undo (native-repeat D2).
+  if (plan.patch) {
+    const r = await apply([{ entity: 'task', entityId: id, patch: plan.patch }], t('Task updated'))
+    return { ok: true, rule: plan.rule, entry: r.entry, label: r.label }
+  }
   return { ok: true, rule: plan.rule }
 }
 

@@ -289,11 +289,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private let kit: KitModel
     private var host: UIHostingController<AnyView>?
     private var listHost: UIHostingController<AnyView>?
+    /// A native list covers the page, so VoiceOver skips the page.
+    private var listCoversPage = false
     private var sheetHost: UIHostingController<AnyView>?
     /// The native quick-add sheet (native-quick-add-ios).
     let quickAdd: QuickAddSurface
     /// The quick sheet of a task over a native list on a phone (native-task-sheet).
     let taskSheet = TaskSheetSurface()
+    let search = SearchSurface()
     /// The native task page behind the quick sheet's Open details (native-task-page).
     let taskPage = TaskPageSurface()
     /// The tablet's sidebar (native-tablet-ios D2).
@@ -419,8 +422,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         list.view.isHidden = true
         listHost = list
         view.list = list.view
-        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet, taskPage] in
+        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet, taskPage, search] in
             ZStack {
+                SearchScreen(surface: search)
                 TaskPageView(surface: taskPage)
                 QuickAddSheet(surface: quickAdd)
                 TaskSheetView(surface: taskSheet)
@@ -460,6 +464,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         quickAdd.changed = { [weak self] in self?.sheetChanged() }
         taskSheet.attach(channel)
         taskSheet.changed = { [weak self] in self?.sheetChanged() }
+        search.attach(channel)
+        search.changed = { [weak self] in self?.sheetChanged() }
+        // A task found: its quick sheet over the search, sending through the search (native-search D3).
+        search.sheetWanted = { [weak self] r in
+            guard let self, self.channel.connected else { return false }
+            return self.taskSheet.open(id: r.id, route: r.route, send: { [weak self] in self?.search.send($0) }, open: { [weak self] in self?.search.open($0) })
+        }
+        search.commandsWanted = { [weak self] text in self?.tab(.search, hold: false, text: text) }
         taskPage.attach(channel)
         taskPage.changed = { [weak self] in self?.sheetChanged() }
         // Open details: the native page on a phone, opening its web parts through the web app.
@@ -517,6 +529,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.coldList = nil
                 self.quickAdd.forget()
                 self.taskSheet.close()
+                self.search.close()
                 self.taskPage.close()
                 self.showToday()
             }
@@ -525,7 +538,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A sheet opened or closed: its layer shows while one is open, and the bar hides under it.
     private func sheetChanged() {
-        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown || taskPage.shown)
+        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown || taskPage.shown || search.shown)
+        // Native search covers the screen: VoiceOver reads it alone (native-search D3).
+        sheetHost?.view.accessibilityViewIsModal = search.shown
+        webView.accessibilityElementsHidden = listCoversPage || search.shown
+        view.list?.accessibilityElementsHidden = search.shown
         showChrome()
     }
 
@@ -642,7 +659,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             _ = later(Double(Tokens.Duration.emphasis) / 1000) { [weak self] in self?.captureSoon() }
         }
         follow(now)
-        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close(); taskPage.close() }
+        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close(); taskPage.close(); search.close() }
         showChrome()
         showToday()
         sendFrame(force: changed || force)
@@ -794,7 +811,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown && !search.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -923,7 +940,12 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         wanted?.start()
         if let wanted, layer.current !== wanted { layer.current = wanted }
         let waiting = wanted?.waiting == true
-        let shown = wanted.map { ($0.drawable || waiting) && !covered } ?? false
+        // The pane: a task beside its list; on the list itself, the pane is empty (D3).
+        let paneTask = detail && (stack.top?.depth ?? 0) > 0
+        // A sheet or a dialog of the task in the pane opens inside the pane: the list stays, and the
+        // page keeps its width, which would otherwise grow to the whole window and draw the page
+        // anew without the sheet (#3881).
+        let shown = wanted.map { ($0.drawable || waiting) && (!covered || paneTask) } ?? false
         // Still waiting for its first view: the page shows if none comes in time.
         listWaitDue?.cancel()
         listWaitDue = nil
@@ -931,11 +953,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
         }
         view.list?.isHidden = !shown
+        // Beside a pane task's sheet or dialog the list stays in view, under the panel's scrim for a
+        // tap (which closes the pane), and VoiceOver leaves it out until the sheet closes (#3881).
+        view.list?.accessibilityElementsHidden = paneTask && covered
         applyTablet(listShown: shown)
-        // The pane: a task beside its list; on the list itself, the pane is empty (D3).
-        let paneTask = detail && (stack.top?.depth ?? 0) > 0
         webView.alpha = detail && shown && !paneTask ? 0 : 1
-        webView.accessibilityElementsHidden = shown && !paneTask
+        listCoversPage = shown && !paneTask
+        webView.accessibilityElementsHidden = listCoversPage || search.shown
         let open = paneTask ? stack.top?.route : nil
         for s in [today] + lists.map(\.surface) where s.openRoute != (s === wanted ? open : nil) { s.openRoute = s === wanted ? open : nil }
     }
@@ -952,11 +976,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     // MARK: - The bar's taps
 
     /// A tap or a hold on a tab: the web app's own tab does what it does (`tab`).
-    func tab(_ t: ShellTab, hold: Bool) {
+    func tab(_ t: ShellTab, hold: Bool, text: String? = nil) {
+        // Search on a phone: the native search where the page answers it (native-search D3).
+        if t == .search, !hold, text == nil, !tablet, channel.connected, search.open() { return }
         // Search focuses the page's field: the page takes the keyboard first, so a hardware keyboard
         // types there even though the tap was on the rail, not in the page (#3623).
         if t == .search && tablet { webView.becomeFirstResponder() }
-        guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
+        guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil, text: text)) else { return }
         intent("tab", args: args)
     }
 
@@ -1099,7 +1125,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown
+        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown && !search.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {

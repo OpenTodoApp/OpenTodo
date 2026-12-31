@@ -82,6 +82,12 @@
             "state": "translated",
             "value": "Додати завдання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مهمة"
+          }
         }
       }
     },
@@ -166,6 +172,12 @@
             "state": "translated",
             "value": "Змінити сервер"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير الخادم"
+          }
         }
       }
     },
@@ -242,6 +254,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo сповіщає про термінові нагадування як будильники."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرنّ OpenTodo تذكيراتك العاجلة كمنبّهات."
           }
         }
       }
@@ -320,6 +338,12 @@
             "state": "translated",
             "value": "OpenTodo використовує Face ID для розблокування зашифрованих завдань на цьому iPhone."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم OpenTodo بصمة الوجه لفتح قفل مهامك المشفّرة على هذا iPhone."
+          }
         }
       }
     },
@@ -397,6 +421,12 @@
             "state": "translated",
             "value": "OpenTodo використовує ваше місцезнаходження лише тоді, коли ви вибираєте «Використовувати моє місцезнаходження для завдання»."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم OpenTodo موقعك فقط حين تختار «استخدام موقعي» لمهمة."
+          }
         }
       }
     },
@@ -473,6 +503,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo зберігає обрані вами зображення у вашій фотобібліотеці."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ OpenTodo الصور التي تختارها في مكتبة صورك."
           }
         }
       }
@@ -558,6 +594,12 @@
             "state": "translated",
             "value": "Сьогодні"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
         }
       }
     },
@@ -641,6 +683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Голосова нотатка"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة صوتية"
           }
         }
       }

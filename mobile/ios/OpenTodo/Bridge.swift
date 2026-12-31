@@ -183,7 +183,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         if biometric { caps.append("biometric") }
         if applePush { caps.append(ApplePush.capability) }
         if share && surfaces { caps.append("surfaces") }
-        if share && surfaces && frame { caps += ["frame", "list-reorder", "list-move", "list-select", "row-details", "projects-native"] }
+        if share && surfaces && frame { caps += ["frame", "list-reorder", "list-move", "list-select", "row-details", "projects-native", "day-picker", "search", "board-native"] }
         return caps
     }
 

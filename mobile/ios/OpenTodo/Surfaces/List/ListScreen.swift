@@ -54,6 +54,12 @@ struct ListScreen: View {
         let blocks = ListModel.blocks(surface.items, across: across)
         // While the list selects (native-list-select): the sections where ticked rows lift together.
         let together = Set(view?.sections.filter { $0.together == true && $0.reorderable }.map(\.id) ?? [])
+        Group {
+        if let view, view.board == true {
+            // A board (native-board D2): its columns side by side under the same header.
+            BoardColumns(view: view, surface: surface, bottom: bottom)
+                .safeAreaInset(edge: .top, spacing: 0) { header(view) }
+        } else {
         ScrollViewReader { proxy in
             List {
                 PageTitle(title: view?.title ?? "", lead: view?.subtitle, mark: ListLook.hue(view?.mark))
@@ -132,6 +138,8 @@ struct ListScreen: View {
                 Button(view?.create?.cancel ?? "", role: .cancel) { newName = "" }
             }
         }
+        }
+        }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 kit.color("canvas")
@@ -190,7 +198,7 @@ struct ListScreen: View {
     }
 
     private func plainHeader(_ view: ShellListView?) -> some View {
-        PageHeader(title: view?.title ?? "", shown: barShown, leading: {
+        PageHeader(title: view?.title ?? "", shown: barShown && view?.board != true, leading: {
             if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
             }
@@ -483,6 +491,7 @@ struct ProjectCardView: View {
     let onOpen: () -> Void
     let onPick: (ShellProjectAction) -> Void
     @Environment(\.kit) private var kit
+    @Environment(\.dynamicTypeSize) private var size
 
     /// More tasks than this draw the bar as this many segments, filled by share (as the web card).
     static let segments = 10
@@ -490,15 +499,18 @@ struct ProjectCardView: View {
     var body: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Circle().fill(ListLook.hue(card.mark) ?? kit.color("faint")).frame(width: 10, height: 10)
-                    Text(card.name).kitFont(Tokens.TypeScale.prose, weight: 600).foregroundColor(kit.color("textStrong")).lineLimit(1)
-                    if card.favourite == true {
-                        Image(systemName: "pin.fill").font(.system(size: 11)).foregroundColor(kit.color("muted"))
+                // At the accessibility text sizes the name takes the line and the count goes under it,
+                // where side by side both were cut ("Groceri… 5 open tas…").
+                if size.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 10) { name.lineLimit(3) }
+                        count
                     }
-                    Spacer(minLength: 0)
-                    if let count = card.count {
-                        Text(count).kitFont(Tokens.TypeScale.meta, tabular: true).foregroundColor(kit.color("faint")).lineLimit(1)
+                } else {
+                    HStack(spacing: 10) {
+                        name.lineLimit(1)
+                        Spacer(minLength: 0)
+                        count
                     }
                 }
                 if let done = card.done, let total = card.total, total > 0 {
@@ -506,7 +518,7 @@ struct ProjectCardView: View {
                 }
                 if let next = card.next {
                     HStack(spacing: 6) {
-                        Image(systemName: "arrow.right").font(.system(size: 10, weight: .semibold)).foregroundColor(kit.color("faint"))
+                        Image(systemName: "arrow.forward").font(.system(size: 10, weight: .semibold)).foregroundColor(kit.color("faint"))
                         Text(next).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
                     }
                 }
@@ -531,6 +543,20 @@ struct ProjectCardView: View {
         }
     }
 
+    @ViewBuilder private var name: some View {
+        Circle().fill(ListLook.hue(card.mark) ?? kit.color("faint")).frame(width: 10, height: 10)
+        Text(card.name).kitFont(Tokens.TypeScale.prose, weight: 600).foregroundColor(kit.color("textStrong"))
+        if card.favourite == true {
+            Image(systemName: "pin.fill").font(.system(size: 11)).foregroundColor(kit.color("muted"))
+        }
+    }
+
+    @ViewBuilder private var count: some View {
+        if let count = card.count {
+            Text(count).kitFont(Tokens.TypeScale.meta, tabular: true).foregroundColor(kit.color("faint")).lineLimit(1)
+        }
+    }
+
     private func bar(done: Int, total: Int) -> some View {
         let n = min(total, Self.segments)
         let filled = total > Self.segments ? Int((Double(done) / Double(total) * Double(Self.segments)).rounded()) : done
@@ -550,27 +576,35 @@ struct PlaceTiles: View {
     let places: [ShellListPlace]
     let onOpen: (ShellListPlace) -> Void
     @Environment(\.kit) private var kit
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack(spacing: 12) {
-            ForEach(places, id: \.id) { p in
-                Button { onOpen(p) } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Image(systemName: PlaceRow.symbols[p.icon ?? ""] ?? "square.grid.2x2").font(.system(size: 16)).foregroundColor(kit.color("muted"))
-                        Text(p.label).kitFont(Tokens.TypeScale.prose, weight: 500).foregroundColor(kit.color("textStrong")).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).fill(kit.color(kit.dark ? "raised" : "surface")))
-                    .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).stroke(kit.color("border"), lineWidth: 1))
-                    .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(p.label)
+        // At the accessibility text sizes a third of the width cuts the names ("Calen…"): one a line.
+        if size.isAccessibilitySize {
+            VStack(spacing: 12) { ForEach(places, id: \.id) { tile($0) } }
+        } else {
+            HStack(spacing: 12) {
+                ForEach(places, id: \.id) { tile($0) }
+                // Fewer than three keep a third of the width each, as the web's grid.
+                ForEach(places.count..<max(places.count, 3), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
             }
-            // Fewer than three keep a third of the width each, as the web's grid.
-            ForEach(places.count..<max(places.count, 3), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
         }
+    }
+
+    private func tile(_ p: ShellListPlace) -> some View {
+        Button { onOpen(p) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: PlaceRow.symbols[p.icon ?? ""] ?? "square.grid.2x2").font(.system(size: 16)).foregroundColor(kit.color("muted"))
+                Text(p.label).kitFont(Tokens.TypeScale.prose, weight: 500).foregroundColor(kit.color("textStrong")).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).fill(kit.color(kit.dark ? "raised" : "surface")))
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).stroke(kit.color("border"), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(p.label)
     }
 }
 
