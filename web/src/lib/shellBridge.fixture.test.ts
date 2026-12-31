@@ -33,7 +33,7 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme, ShellWidgetHabit } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme, ShellWidgetEvent, ShellWidgetHabit } from '../generated/bridge'
 import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
@@ -233,6 +233,12 @@ function fixtures(): Record<string, Fixture> {
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
   const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox), projects: projectsExpect(widget.projects) }
   const datesWidget = { ...widget, deadlineDates: true as const }
+  // Today's events (iphone-widget-events D1): as shellEvents writes them.
+  const eventsWidget = { ...widget, events: [
+    { title: 'Standup', start: '09:00', end: '09:15', color: '#3B82F6' },
+    { title: 'Zahnarzt «Kontrolle»', start: '10:00', end: '11:00', color: '#EC4899' },
+    { title: 'Late call', start: '23:00', end: '23:59' },
+  ] satisfies ShellWidgetEvent[] }
   // The Habits widget (iphone-habits-widget D1): as shellHabits writes it on Thursday 22 October, the week from Monday.
   const habitsWidget = { ...widget, habits: {
     kept: 1, due: 3, weekStart: '2026-10-19',
@@ -333,6 +339,11 @@ function fixtures(): Record<string, Fixture> {
       description: "The Habits widget (iphone-habits-widget D1): today's habits in the Habits screen's order with today's state, an amount habit's amount of its goal and the step a tap adds, and the seven days of this week from weekStart; kept of due counts today's due habits. A tap opens /?complete=<id>, which checks the habit in (one step of an amount). No streak and no failure colour: a missed day is none.",
       method: 'publishWidget', payload: JSON.stringify(habitsWidget), now: NOW,
       expect: { kept: 1, due: 3, weekStart: '2026-10-19', rows: habitsWidget.habits.rows.map((h) => ({ id: h.id, title: h.title, color: h.color ?? null, today: h.today, amount: h.amount ?? null, goal: h.goal ?? null, week: h.week ?? [] })) },
+    },
+    'widget-events.json': {
+      description: "Today's timed events for the day widget (iphone-widget-events D1), while Today shows calendar events: each event's title, its start and end on today as wall times (one running past midnight ends at 23:59) and its calendar's colour, by start. The shell places them among the timed tasks; they have no circle and open Day.",
+      method: 'publishWidget', payload: JSON.stringify(eventsWidget), now: NOW,
+      expect: eventsWidget.events.map((e) => ({ title: e.title, start: e.start, end: e.end, color: e.color ?? null })),
     },
     'widget-upcoming-options.json': {
       description: "Upcoming as the person set it up in the app (upcoming-widget-options): Start with Today, so Today's tasks lead under today (Earlier first) and are counted; Show repeating occurrences, so each day's projected dates of a repeating task follow its tasks, marked projected, outside the count and drawn without a completion circle (a tap opens the series' task). A projection's due is its own date, so a shell that ignores projected and ticks it completes nothing.",

@@ -3882,6 +3882,34 @@ export const DEFS: Record<string, Node> = {
     ],
     "x-since": 6
   },
+  "ShellWidgetEvent": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "start": {
+        "type": "string",
+        "maxLength": 5
+      },
+      "end": {
+        "type": "string",
+        "maxLength": 5
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7
+      }
+    },
+    "required": [
+      "title",
+      "start",
+      "end"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
   "ShellWidgetAction": {
     "type": "string",
     "enum": [
@@ -3982,6 +4010,14 @@ export const DEFS: Record<string, Node> = {
       },
       "badge": {
         "$ref": "#/$defs/ShellWidgetBadge"
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetEvent"
+        },
+        "maxItems": 30,
+        "x-since": 6
       },
       "habits": {
         "$ref": "#/$defs/ShellWidgetHabits",

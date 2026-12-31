@@ -1210,6 +1210,14 @@ export interface ShellWidgetHabit {
 /** A habit's day: `done` (the tiny version counts), `partial` (some of an amount), `open` (due, not yet), `rest` (skipped or nothing asked), `none` (not scheduled, or still to come). */
 export type ShellWidgetHabitDay = "done" | "partial" | "open" | "rest" | "none"
 
+/** A timed event of today from a calendar connected to OpenTodo (iphone-widget-events D1): its title, its start and end on today as `HH:MM` in the device's zone (clipped to the day), and its calendar's colour `#RRGGBB`. */
+export interface ShellWidgetEvent {
+  title: string
+  start: string
+  end: string
+  color?: string
+}
+
 /** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3). */
 export type ShellWidgetAction = "complete" | "complete-on" | "tomorrow"
 
@@ -1238,6 +1246,8 @@ export interface ShellWidgetData {
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
+  /** Today's timed events of the calendars Today shows (iphone-widget-events D1), by start; absent while Today hides calendar events, locked, or from an older web app. */
+  events?: ShellWidgetEvent[]
   /** Today's habits for the Habits widget (iphone-habits-widget D1); absent with Habits off or from an older web app. */
   habits?: ShellWidgetHabits
 }
@@ -1452,6 +1462,7 @@ export const SINCE = {
   ShellWidgetHabits: 6,
   ShellWidgetHabit: 6,
   ShellWidgetHabitDay: 6,
+  ShellWidgetEvent: 6,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,
 } as const

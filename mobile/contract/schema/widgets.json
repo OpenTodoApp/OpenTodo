@@ -500,6 +500,19 @@
       "enum": ["done", "partial", "open", "rest", "none"],
       "x-since": 6
     },
+    "ShellWidgetEvent": {
+      "description": "A timed event of today from a calendar connected to OpenTodo (iphone-widget-events D1): its title, its start and end on today as `HH:MM` in the device's zone (clipped to the day), and its calendar's colour `#RRGGBB`.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "start": { "type": "string", "maxLength": 5 },
+        "end": { "type": "string", "maxLength": 5 },
+        "color": { "type": "string", "maxLength": 7 }
+      },
+      "required": ["title", "start", "end"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
     "ShellWidgetAction": {
       "description": "What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3).",
       "type": "string",
@@ -601,6 +614,13 @@
         },
         "badge": {
           "$ref": "#/$defs/ShellWidgetBadge"
+        },
+        "events": {
+          "description": "Today's timed events of the calendars Today shows (iphone-widget-events D1), by start; absent while Today hides calendar events, locked, or from an older web app.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShellWidgetEvent" },
+          "maxItems": 30,
+          "x-since": 6
         },
         "habits": {
           "description": "Today's habits for the Habits widget (iphone-habits-widget D1); absent with Habits off or from an older web app.",

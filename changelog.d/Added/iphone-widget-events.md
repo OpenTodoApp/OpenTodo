@@ -1,0 +1,1 @@
+- **Calendar events in the iPhone day widget.** While Today shows your calendar events, the large Today list widget places the day's events among your tasks by their start, in their calendar's colour.

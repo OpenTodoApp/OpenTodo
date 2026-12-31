@@ -337,6 +337,31 @@ enum WidgetPublication {
         return components.url
     }
 
+    /// A timed event of today from a calendar connected to OpenTodo (iphone-widget-events D1), for the day widget.
+    struct Event: Decodable, Equatable {
+        let title: String
+        let start: String
+        let end: String
+        var color: UInt32? = nil
+
+        private enum CodingKeys: String, CodingKey { case title, start, end, color }
+
+        init(title: String, start: String, end: String, color: UInt32? = nil) {
+            self.title = title
+            self.start = start
+            self.end = end
+            self.color = color
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            title = String(try c.decode(String.self, forKey: .title).prefix(200))
+            start = try c.decode(String.self, forKey: .start)
+            end = try c.decode(String.self, forKey: .end)
+            color = WidgetPublication.colour((try? c.decodeIfPresent(String.self, forKey: .color)) ?? nil)
+        }
+    }
+
     /// The Habits widget (iphone-habits-widget D1): today's habits in the Habits screen's order, how
     /// many of today's due ones are kept, and this week from `weekStart`. Locked: the counts, no rows.
     /// Read leniently: a habit that cannot be read is left out, never the others.
@@ -561,6 +586,8 @@ enum WidgetPublication {
         var upcoming: Upcoming? = nil
         /// Today's habits, for the Habits widget (iphone-habits-widget D1); absent with Habits off or from an older web app.
         var habits: Habits? = nil
+        /// Today's timed events, for the day widget (iphone-widget-events D1); absent while Today hides them.
+        var events: [Event]? = nil
 
         /// The list a Project widget chose: a project's id, or a saved view's prefixed with `view:`;
         /// nil when none is chosen or the publication no longer lists it.
@@ -952,7 +979,7 @@ enum WidgetPublication {
 /// rows (widget-rows-like-app D2) are read leniently, so a wrong type leaves that one out, never the
 /// whole publication.
 extension WidgetPublication.Publication {
-    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views, calendar, upcoming, habits }
+    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views, calendar, upcoming, habits, events }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -976,7 +1003,9 @@ extension WidgetPublication.Publication {
                   // Upcoming never costs the publication (widget-list-choice D2).
                   upcoming: try? c.decodeIfPresent(WidgetPublication.Upcoming.self, forKey: .upcoming),
                   // Habits never cost the publication (iphone-habits-widget D1).
-                  habits: try? c.decodeIfPresent(WidgetPublication.Habits.self, forKey: .habits))
+                  habits: try? c.decodeIfPresent(WidgetPublication.Habits.self, forKey: .habits),
+                  // Events never cost the publication, and one that cannot be read is left out (iphone-widget-events D1).
+                  events: (try? c.decodeIfPresent([WidgetPublication.Tolerant<WidgetPublication.Event>].self, forKey: .events))?.compactMap(\.value))
     }
 }
 

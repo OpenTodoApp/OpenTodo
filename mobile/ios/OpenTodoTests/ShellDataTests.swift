@@ -835,6 +835,18 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(read.shown(tapped: true).day, .done)
     }
 
+    /// The shared fixture widget-events.json: today's events for the day widget (iphone-widget-events D1).
+    func testTheEventsAreReadAsTheFixtureSays() throws {
+        let f = try bridgeFixture("widget-events")
+        let expect = try XCTUnwrap(f["expect"] as? [[String: Any]])
+        let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(try XCTUnwrap(f["payload"] as? String).utf8))
+        let events = try XCTUnwrap(publication.events)
+        XCTAssertEqual(events.map(\.title), expect.map { $0["title"] as? String ?? "" })
+        XCTAssertEqual(events.map(\.start), expect.map { $0["start"] as? String ?? "" })
+        XCTAssertEqual(events.map(\.end), expect.map { $0["end"] as? String ?? "" })
+        XCTAssertEqual(events.map(\.color), expect.map { WidgetPublication.colour($0["color"] as? String) })
+    }
+
     /// A ring's tap queues the habit's id beside the ticks, once, and only for a habit still to do.
     func testAHabitTapQueuesItsCheckIn() throws {
         try publishFixture("widget-habits")

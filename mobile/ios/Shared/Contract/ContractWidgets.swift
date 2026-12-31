@@ -580,6 +580,31 @@ public enum ShellWidgetHabitDay: String, Codable, CaseIterable, Sendable {
     case none
 }
 
+/// A timed event of today from a calendar connected to OpenTodo (iphone-widget-events D1): its title, its start and end on today as `HH:MM` in the device's zone (clipped to the day), and its calendar's colour `#RRGGBB`.
+public struct ShellWidgetEvent: Codable, Equatable, Sendable, ContractValidating {
+    public var title: String
+    public var start: String
+    public var end: String
+    public var color: String?
+
+    public init(title: String, start: String, end: String, color: String? = nil) {
+        self.title = title
+        self.start = start
+        self.end = end
+        self.color = color
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard title.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetEvent.title") }
+        guard start.utf16.count <= 5 else { throw ContractError.invalid("ShellWidgetEvent.start") }
+        guard end.utf16.count <= 5 else { throw ContractError.invalid("ShellWidgetEvent.end") }
+        if let v = color {
+            guard v.utf16.count <= 7 else { throw ContractError.invalid("ShellWidgetEvent.color") }
+        }
+    }
+}
+
 /// What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3).
 public enum ShellWidgetAction: String, Codable, CaseIterable, Sendable {
     case complete
@@ -612,10 +637,12 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
     /// The account shows deadlines as dates (deadline-dates D1); absent when off.
     public var deadlineDates: Bool?
     public var badge: ShellWidgetBadge?
+    /// Today's timed events of the calendars Today shows (iphone-widget-events D1), by start; absent while Today hides calendar events, locked, or from an older web app.
+    public var events: [ShellWidgetEvent]?
     /// Today's habits for the Habits widget (iphone-habits-widget D1); absent with Habits off or from an older web app.
     public var habits: ShellWidgetHabits?
 
-    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, views: [ShellWidgetProject]? = nil, workspaceLists: [ShellWorkspaceLists]? = nil, workspaces: [ShellWidgetWorkspace]? = nil, labels: [ShellWidgetLabel]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil, habits: ShellWidgetHabits? = nil) {
+    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, views: [ShellWidgetProject]? = nil, workspaceLists: [ShellWorkspaceLists]? = nil, workspaces: [ShellWidgetWorkspace]? = nil, labels: [ShellWidgetLabel]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil, events: [ShellWidgetEvent]? = nil, habits: ShellWidgetHabits? = nil) {
         self.updatedAt = updatedAt
         self.locked = locked
         self.count = count
@@ -635,6 +662,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         self.labels = labels
         self.deadlineDates = deadlineDates
         self.badge = badge
+        self.events = events
         self.habits = habits
     }
 
@@ -658,6 +686,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         case labels
         case deadlineDates
         case badge
+        case events
         case habits
     }
 
@@ -682,6 +711,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         labels = try values.decodeIfPresent([ShellWidgetLabel].self, forKey: .labels)
         deadlineDates = (try? values.decodeIfPresent(Bool.self, forKey: .deadlineDates)) == true ? true : nil
         badge = try values.decodeIfPresent(ShellWidgetBadge.self, forKey: .badge)
+        events = try values.decodeIfPresent([ShellWidgetEvent].self, forKey: .events)
         habits = try values.decodeIfPresent(ShellWidgetHabits.self, forKey: .habits)
     }
 
@@ -744,6 +774,12 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         }
         if let v = badge {
             try v.validate()
+        }
+        if let v = events {
+            guard v.count <= 30 else { throw ContractError.invalid("ShellWidgetData.events") }
+            for item in v {
+                try item.validate()
+            }
         }
         if let v = habits {
             try v.validate()

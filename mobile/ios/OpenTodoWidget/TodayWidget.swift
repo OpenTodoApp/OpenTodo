@@ -856,6 +856,20 @@ struct DayRows: View {
         let task: WidgetPublication.Task?
         let heading: Text?
         let now: Bool
+        var event: WidgetPublication.Event? = nil
+    }
+
+    /// A timed task or an event of a connected calendar (iphone-widget-events D1), by its start.
+    private enum Timed {
+        case task(WidgetPublication.Task)
+        case event(WidgetPublication.Event, Int)
+
+        var minutes: Int {
+            switch self {
+            case .task(let t): return DayDial.minutes(t.time) ?? 0
+            case .event(_, let i): return i
+            }
+        }
     }
 
     private var day: TodayDay { TodayDay(entry: entry) }
@@ -877,12 +891,20 @@ struct DayRows: View {
             .sorted { (DayDial.minutes($0.time) ?? 0) < (DayDial.minutes($1.time) ?? 0) }
         let timedIDs = Set(timed.map(\.id))
         let rest = all.filter { !timedIDs.contains($0.id) }
+        let events: [Timed] = day.locked ? [] : (entry.publication?.events ?? []).compactMap { e in
+            DayDial.minutes(e.start).map { Timed.event(e, $0) }
+        }
+        // A task before an event at the same minute; the sort keeps the published order otherwise.
+        let merged = (timed.map(Timed.task) + events).enumerated().sorted { a, b in
+            a.element.minutes != b.element.minutes ? a.element.minutes < b.element.minutes : a.offset < b.offset
+        }.map(\.element)
         var lines: [Line] = []
         var shown = 0
+        var tasksShown = 0
         var part: Part?
         var nowDrawn = false
-        for task in timed where shown < rows {
-            let minutes = DayDial.minutes(task.time) ?? 0
+        for item in merged where shown < rows {
+            let minutes = item.minutes
             let p = Self.part(minutes)
             if p != part {
                 lines.append(Line(id: "h\(p.rawValue)", task: nil, heading: Self.name(p), now: false))
@@ -893,17 +915,24 @@ struct DayRows: View {
                 nowDrawn = true
             }
             if minutes >= day.now { nowDrawn = true }
-            lines.append(Line(id: task.id, task: task, heading: nil, now: false))
+            switch item {
+            case .task(let task):
+                lines.append(Line(id: task.id, task: task, heading: nil, now: false))
+                tasksShown += 1
+            case .event(let event, let at):
+                lines.append(Line(id: "e\(lines.count)-\(at)", task: nil, heading: nil, now: false, event: event))
+            }
             shown += 1
         }
         if !rest.isEmpty && shown < rows {
-            if !timed.isEmpty { lines.append(Line(id: "any", task: nil, heading: Text("Any time"), now: false)) }
+            if !merged.isEmpty { lines.append(Line(id: "any", task: nil, heading: Text("Any time"), now: false)) }
             for task in rest where shown < rows {
                 lines.append(Line(id: task.id, task: task, heading: nil, now: false))
                 shown += 1
+                tasksShown += 1
             }
         }
-        return (lines, max(0, day.open - shown))
+        return (lines, max(0, day.open - tasksShown))
     }
 
     var body: some View {
@@ -920,6 +949,18 @@ struct DayRows: View {
                         }
                     }
                     .transition(.push(from: .bottom))
+                } else if let event = line.event {
+                    // An event: its start, a bar in its calendar's colour, its title and end; no circle.
+                    HStack(alignment: .center, spacing: 6) {
+                        Text(event.start).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
+                            .frame(width: 40, alignment: .leading)
+                        RoundedRectangle(cornerRadius: 1.5).fill(event.color.map(WidgetLook.colour) ?? WidgetLook.accent)
+                            .frame(width: 3, height: 18).widgetAccentableIfAvailable().accessibilityHidden(true)
+                        Text(event.title).font(.subheadline).lineLimit(1).privacySensitive()
+                        Spacer(minLength: 4)
+                        Text(event.end).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                            .accessibilityLabel(Text("until \(event.end)"))
+                    }
                 } else if line.now {
                     HStack(spacing: 0) {
                         Circle().fill(WidgetLook.accent).frame(width: 6, height: 6)
