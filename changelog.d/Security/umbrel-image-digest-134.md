@@ -1,0 +1,1 @@
+- **The Umbrel template installs 1.34.0.** The files in `deploy/umbrel/` named 1.34.0 but still pinned the image of 1.33.0. Installed from these files? Take the new `docker-compose.yml`.
