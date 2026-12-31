@@ -10,6 +10,7 @@ import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { relativeFireAt } from './reminderTime'
 import { followerFirings, hasOwnDate, type Root, type TaskReader } from './reminderSource'
 import { defaultReminderChanges } from './defaultReminder'
+import { withCommentCopies } from './commentCopies'
 import { linkChange, withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
@@ -574,7 +575,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
   const device = await deviceFor(opts)
   // Dating a task that holds a time sector clears it in the same batch (time-sectors D2).
   if (!opts.restore) changes = await withSectorClears(changes)
-  changes = await withPersonLinks(changes)
+  changes = await withPersonLinks(await withCommentCopies(changes) as Change[])
   // A task that gets a due date gets the person's default reminder (default-reminders D3).
   if (!opts.restore) changes = [...changes, ...(await defaultReminderChanges(changes))]
   changes = [...changes, ...(await reminderFollowUps(changes))]

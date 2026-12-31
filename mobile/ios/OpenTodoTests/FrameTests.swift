@@ -172,6 +172,9 @@ final class FrameBarTests: XCTestCase {
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("day-picker"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("day-picker"))
+        // native-projects-task-page: the Projects tab drawn natively comes with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("projects-native"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("projects-native"))
     }
 }
 

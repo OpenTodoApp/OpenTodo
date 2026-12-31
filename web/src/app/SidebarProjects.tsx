@@ -8,7 +8,7 @@ import { allProjectRows } from '../lib/localData'
 import { moveProjectBy, moveProjectTo } from '../lib/move'
 import { createProject } from '../lib/ops'
 import { collapseAllProjects, expandAllProjects, expandAncestorsOf, projectPath, siblingEdges, toggleCollapsedProject, type ProjectNode, type ProjectTree } from '../lib/projects'
-import { canEditProject, canEditTasks, roleOf } from '../lib/sharing'
+import { canEditProject, canEditTasks, roleOf, sharedWithOthers } from '../lib/sharing'
 import { flattenTree } from '../lib/tree'
 import type { Membership, Project } from '../lib/types'
 import { act } from './actionError'
@@ -232,9 +232,9 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
                 leading={<ProjectMark project={p} />}
                 // The row's end over the name with a mouse (sidebar-room D4): the shared mark and the count in the trail, the unread dot inline.
                 trail="room"
-                reveal={memberMap.has(n.id) ? <span className="text-faint" data-shared-mark><Icon name="users" size={14} /></span> : null}
+                reveal={sharedWithOthers(memberMap.get(n.id)) ? <span className="text-faint" data-shared-mark><Icon name="users" size={14} /></span> : null}
                 badge={<>
-                  {memberMap.has(n.id) && <span className="sr-only">{t('Shared project')}</span>}
+                  {sharedWithOthers(memberMap.get(n.id)) && <span className="sr-only">{t('Shared project')}</span>}
                   {unread.get(n.id) ? <StatusDot label={t('Unread changes')} data-unread /> : null}
                 </>}
                 count={count} countMode={countsAll ? 'swap' : countMode} countLabel={openTasksLabel(count)}
