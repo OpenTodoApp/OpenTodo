@@ -18,6 +18,9 @@ import { type BelowHeader, useBelowStickyHeader } from '../bulk/useBelowStickyHe
  */
 export const STICKY_QUICK_ADD = 'pins:sticky pins:z-9 pins:bg-surface pins:before:pointer-events-none pins:before:absolute pins:before:bottom-0 pins:before:-top-(--below-head-gap) pins:before:-inset-x-page-gutter pins:before:-z-10 pins:before:bg-surface'
 
+/** Where the list's add field is the bar at the bottom (bottom-bar D1): the `pins` variant's width, as a media query. */
+export const BOTTOM_BAR_QUERY = '(min-width: 48rem) and (not ((pointer: coarse) and (max-height: 499.98px)))'
+
 /** Where the sticky quick add sticks: just below the sticky page header, where it rests. */
 export function useStickyQuickAdd(el: RefObject<HTMLElement | null>, active: boolean, headerKey?: string): BelowHeader {
   return useBelowStickyHeader(el, active, headerKey)

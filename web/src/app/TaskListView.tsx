@@ -32,7 +32,8 @@ import { INBOX_HOME } from '../lib/sections'
 import { SubProjectsGroup } from './SubProjects'
 import { CompleteParentPrompt, EmptyState, FilteredEmpty, HiddenNote, ListPageActions, MissingTarget, phoneGroups, placeholderFor, ReadOnlyQuickAdd, RowPickerDialogs } from './task-list/ListChrome'
 import { GroupedList, LogbookMore, useRowRenderer } from './task-list/ListGroups'
-import { STICKY_QUICK_ADD, useStickyQuickAdd } from './task-list/stickyQuickAdd'
+import { useMediaQuery } from '../ui/useMediaQuery'
+import { BOTTOM_BAR_QUERY, STICKY_QUICK_ADD, useStickyQuickAdd } from './task-list/stickyQuickAdd'
 import { useAddLines } from './task-list/belowLine'
 import type { ListRoute } from './task-list/useListModel'
 import { useListScreen } from './task-list/useListScreen'
@@ -101,7 +102,9 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   const headerProject = route.view === 'project' ? currentProject : undefined
   const projectCalendar = headerProject && viewMode === 'calendar'
   // Sidebar navigation can replace the header while keeping the quick add row mounted (#2212).
-  const quickAddTop = useStickyQuickAdd(quickAddRow, ready && route.view !== 'completed' && !projectCalendar,
+  // From 768 px, except a phone held in landscape (the `pins` variant), the add field is the bar at the bottom (bottom-bar D1).
+  const bottomBar = useMediaQuery(BOTTOM_BAR_QUERY)
+  const quickAddTop = useStickyQuickAdd(quickAddRow, ready && route.view !== 'completed' && !projectCalendar && !bottomBar,
     headerProject ? `project:${headerProject.id}` : route.view)
   if (route.view === 'project' && m.projects.length > 0 && !currentProject) return <MissingTarget kind="project" />
   if (route.view === 'label' && m.labels.length > 0 && (!currentLabel || currentLabel.deleted_at)) return <MissingTarget kind="label" />
@@ -109,8 +112,11 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   if (!ready) return <div className="min-w-0 px-page-gutter pt-page-top" data-list-loading />
   if (headerProject && projectCalendar) return <ProjectCalendarLayout project={headerProject} userId={userId} onCycle={toggleViewMode} onChoose={chooseViewMode} />
 
+  const addField = m.projectReadOnly ? <ReadOnlyQuickAdd /> : (
+    <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany} reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={route.view === 'project' ? route.id : null} projects={m.projects} labels={m.labels} placeholder={placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut />
+  )
   return (
-    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6" data-list-room>
+    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className={`min-w-0 px-page-gutter ${bottomBar ? 'grid min-h-full grid-rows-[1fr_auto]' : 'pb-6'}`} data-list-room>
         <div className={PAGE_FRAME} data-page-body={frame.width} data-page-frame={frame.kind} data-page-gutter="outside" data-list-page
           data-page-read={frame.read ? '' : undefined}
           data-page-project={route.view === 'project' ? '' : undefined}>
@@ -122,12 +128,10 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
             <ListHeader route={route} title={title} label={currentLabel} meta={meta} subtitle={methodSubtitle} briefing={briefing} actions={pageActions} phone={phone ? phoneActions : null} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle} />
           )}
 
-          {route.view !== 'completed' && (
+          {route.view !== 'completed' && !bottomBar && (
             // Sticks under the page header from 768 px, so adding never needs a scroll back up (add-position D4).
             <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 pb-2 ${STICKY_QUICK_ADD}`} data-quick-add-row>
-              {m.projectReadOnly ? <ReadOnlyQuickAdd /> : (
-                <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany} reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={route.view === 'project' ? route.id : null} projects={m.projects} labels={m.labels} placeholder={placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut />
-              )}
+              {addField}
             </div>
           )}
           {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <><GoalTrackerStrip today={today} scope="today" /><TodayPeopleSlot today={today} /></>}
@@ -178,6 +182,10 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
           {route.view === 'project' && currentProject && !board && !timeline && <Suspense fallback={null}><ProjectNotesGroup project={currentProject} /></Suspense>}
           {route.view === 'inbox' && <div className="mb-4"><AddSection projectId={INBOX_HOME} layout="list" /></div>}
         </div>
+        {/* From 768 px the add field is a bar at the bottom of the column, in sight while the list scrolls (bottom-bar D1). */}
+        {route.view !== 'completed' && bottomBar && (
+          <div ref={quickAddRow} className="bottom-bar" data-quick-add-row data-bottom-bar><div className="bottom-bar-inner">{addField}</div></div>
+        )}
       {ui.prompt && <CompleteParentPrompt parent={ui.prompt} onAccept={acceptPrompt} onDismiss={() => setPrompt(null)} />}
       <RowPickerDialogs assignFor={ui.assignFor} pickerFor={ui.pickerFor} userId={userId} onCloseAssign={() => ui.setAssignFor(null)} onClosePicker={() => ui.setPickerFor(null)} />
     </div></UrgencyContext.Provider></ListReorderContext.Provider>
