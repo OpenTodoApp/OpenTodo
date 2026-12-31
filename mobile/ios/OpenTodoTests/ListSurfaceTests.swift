@@ -52,6 +52,19 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(ListModel.blocks(items)[4].rowIds, ["call", "plain"])
     }
 
+    /// A project of thousands of tasks: its section is one block, made in one pass (a run was
+    /// copied at every row before, so 3,000 rows took seconds).
+    func testALongSectionIsOneBlockMadeInOnePass() throws {
+        let items = ListModel.items(try view("today-seeded.json"))
+        guard case .row(let r, _, _, _, _, _)? = items.first(where: { if case .row = $0 { return true } else { return false } }) else { return XCTFail("no row") }
+        let long = (0..<20_000).map { _ in ListItem.row(r, section: "s", reorderable: true, first: false, last: false, open: nil) }
+        let start = Date()
+        let blocks = ListModel.blocks(long + [.row(r, section: "t", reorderable: false, first: false, last: false, open: nil)])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1)
+        XCTAssertEqual(blocks.map(\.id), ["rows:s", "rows:t"])
+        XCTAssertEqual(blocks[0].rowIds.count, 20_000)
+    }
+
     func testEmptyLockedAndPaged() throws {
         XCTAssertEqual(keys(ListModel.items(try view("today-empty.json"))), ["empty", "card:close-day:Close the day"])
         XCTAssertEqual(keys(ListModel.items(try view("today-locked.json"))), [])
