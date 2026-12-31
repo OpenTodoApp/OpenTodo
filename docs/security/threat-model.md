@@ -403,6 +403,7 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 - Limits are in `limits.go`, kept across restarts by `internal/ratelimit` (`limits_store.go`). Text written by people is wrapped as `untrusted_text` with a notice.
 - An `agent.write` audit event is recorded for every call and refusal.
 - MCP accepts only bearer tokens, checks `Origin` when present and caps bodies at 1 MB.
+- A person's own instructions for AI apps are read and changed only with a session or a `full` token, so an agent cannot leave instructions for the others. They follow the server's own text and change no gate; the audit log records a change without the text.
 - The assistant loop (`internal/assistant`) is capped at 12 model rounds and 50 entities per proposal. It runs only for signed-in sessions and is refused for encrypted accounts.
 
 **Verified by.**
@@ -411,12 +412,15 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 - `TestWriteLimitsOverHTTP`, `TestAgentWriteAudited` (`mcp_write_test.go`).
 - `TestInjectionCannotEscapeRegistry`, `TestLoopCapsChangeSetAt50`, `TestLoopRoundLimit` (`internal/assistant/loop_test.go`).
 - `TestPromptInjectionNeedsConfirmation`.
+- `TestInstructionsRouteRefusals`, `TestInstructionsPermitNothingAndStayOutOfTheAudit` (`internal/httpapi/mcp_instructions_test.go`).
 
 **Not defended.**
 - Within those limits, an injected instruction can make an agent with write access change, complete, move or comment on the person's tasks. The changes are undoable and labelled in history.
 - A crash can forget the last second of agent calls. The limits are written to the database within a second and when the server stops.
 - The routine tools let an agent create, enable and run routines. A routine's runs are bounded by the routine engine's own limits and step availability ([Routines](../routines.md)), not by the agent limits above.
 - The in-app assistant sends what its read tools return to the model provider the person accepted (see the next profile).
+- Whoever holds a person's session or `full` token can change the instructions their AI apps get. The settings page shows the text and the audit log the change.
+- The instructions are stored in plain form, also for an encrypted account, and reach every AI app the person connects.
 
 ### Compromised AI provider
 
