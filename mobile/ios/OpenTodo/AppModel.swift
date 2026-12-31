@@ -107,6 +107,9 @@ final class AppModel: ObservableObject {
             pendingPath = Self.path("/day/" + id, task: query)
         case "upcoming":
             pendingPath = Self.path("/upcoming", task: query)
+        case "habits":
+            // The Habits widget opens Habits (iphone-habits-widget D1).
+            pendingPath = "/habits"
         case "inbox":
             // The Inbox widget opens the Inbox (inbox-widget D1).
             pendingPath = Self.path("/inbox", task: query)

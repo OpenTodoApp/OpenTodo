@@ -3372,6 +3372,11 @@ export const DEFS: Record<string, Node> = {
       "project": {
         "type": "string"
       },
+      "projectColor": {
+        "type": "string",
+        "maxLength": 7,
+        "x-since": 6
+      },
       "priority": {
         "type": "integer"
       },
@@ -3414,6 +3419,11 @@ export const DEFS: Record<string, Node> = {
       },
       "project": {
         "type": "string"
+      },
+      "projectColor": {
+        "type": "string",
+        "maxLength": 7,
+        "x-since": 6
       },
       "priority": {
         "type": "integer"
@@ -3790,11 +3800,122 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellWidgetHabits": {
+    "type": "object",
+    "properties": {
+      "kept": {
+        "type": "integer"
+      },
+      "due": {
+        "type": "integer"
+      },
+      "weekStart": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabit"
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "kept",
+      "due"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabit": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7
+      },
+      "today": {
+        "$ref": "#/$defs/ShellWidgetHabitDay"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "goal": {
+        "type": "number"
+      },
+      "step": {
+        "type": "number"
+      },
+      "week": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabitDay"
+        },
+        "maxItems": 7
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "today"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabitDay": {
+    "type": "string",
+    "enum": [
+      "done",
+      "partial",
+      "open",
+      "rest",
+      "none"
+    ],
+    "x-since": 6
+  },
+  "ShellWidgetEvent": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "start": {
+        "type": "string",
+        "maxLength": 5
+      },
+      "end": {
+        "type": "string",
+        "maxLength": 5
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7
+      }
+    },
+    "required": [
+      "title",
+      "start",
+      "end"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
   "ShellWidgetAction": {
     "type": "string",
     "enum": [
       "complete",
-      "complete-on"
+      "complete-on",
+      "tomorrow"
     ],
     "x-since": 0
   },
@@ -3889,6 +4010,18 @@ export const DEFS: Record<string, Node> = {
       },
       "badge": {
         "$ref": "#/$defs/ShellWidgetBadge"
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetEvent"
+        },
+        "maxItems": 30,
+        "x-since": 6
+      },
+      "habits": {
+        "$ref": "#/$defs/ShellWidgetHabits",
+        "x-since": 6
       }
     },
     "required": [
