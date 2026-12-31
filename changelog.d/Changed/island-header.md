@@ -1,0 +1,1 @@
+- **The page header is an island on a computer.** From 768 px the title row sits in a rounded capsule that draws in while the list scrolls under it, and its actions show when you point at it (the menu always shows; on a touch tablet everything stays).

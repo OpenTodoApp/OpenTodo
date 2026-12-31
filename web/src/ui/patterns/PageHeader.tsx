@@ -13,7 +13,7 @@
 // Every page shares one rhythm (page-rhythm-tokens): the `page-gutter` at the sides,
 // `page-top` above the header row and `page-gap` between the header and the content,
 // spacing tokens in index.css that PageBody and this header apply, so no view sets its own.
-import { createContext, use, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createContext, use, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react'
 import { openHelp } from '../../lib/helpRequest'
 import { takePageMenuRequest, usePageMenuRequest } from '../../lib/surfaceRequests'
 import { Menu } from '../overlay/Menu'
@@ -153,7 +153,12 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // that holds only the menu button and the actions (precision-phone D1).
   const phoneDay = day && !ownRow
   // The header's own width decides how much its row holds (tablet-header-room D1).
-  const [room, measuredNarrow] = useNarrow<HTMLElement>()
+  const self = useRef<HTMLElement | null>(null)
+  const [room, measuredNarrow] = useNarrow<HTMLElement>(self)
+  // From 768 px a page's own sticky header is an island over the content, and it draws in
+  // once the content scrolls under it (island-header D1). A page that shows its title itself keeps its band.
+  const island = ownRow && level === 1 && sticky && !titleInBody
+  const scrolled = useScrolledUnder(island ? self : null)
   const narrow = ownRow && measuredNarrow
   // From 768 px a day page has the tool page's row (calm-precise-desktop D2); only the phone keeps the day head.
   const toolTitle = phoneDay ? '' : ` ${TOOL_TITLE}`
@@ -185,9 +190,23 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // At most the row's width: actions longer than a line (the calendar's range, view switch and
   // menus in German or French at 768 px) wrap inside it instead of pushing the page sideways.
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
+  const ownRowContent = ownRow && <>
+      <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
+        {backLink}
+        {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}
+        {leading}
+        {heading}
+        {lead}
+        {toolsEnd}
+      </div>
+      {/* A day page's briefing: one quiet line under the row (calm-precise-desktop D2). */}
+      {day && briefing && <div className="mt-1 truncate pb-2 text-meta text-muted [&_*]:[color:inherit] [&_*]:[font-weight:inherit]" data-page-briefing>{briefing}</div>}
+      {island && children && <div className="flex flex-wrap items-center gap-2 py-2" data-page-secondary>{children}</div>}
+  </>
   return (
     <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
-      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (phoneDay ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
+      data-page-island={island ? (scrolled ? 'scrolled' : '') : undefined}
+      className={island ? 'page-island-band sticky top-0 z-raised -mx-page-gutter mb-page-gap bg-surface px-page-gutter pt-page-top' : `${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (phoneDay ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
@@ -198,19 +217,27 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         {briefing && <div className="mt-2 text-prose text-muted" data-page-briefing>{briefing}</div>}
       </>}
       {!ownRow && actions && !barActions && <div className="flex flex-wrap items-center gap-1 pt-2" data-page-actions>{actions}</div>}
-      {ownRow && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
-        {backLink}
-        {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}
-        {leading}
-        {heading}
-        {lead}
-        {toolsEnd}
-      </div>}
-      {/* A day page's briefing: one quiet line under the row (calm-precise-desktop D2). */}
-      {ownRow && day && briefing && <div className="mt-1 truncate pb-2 text-meta text-muted [&_*]:[color:inherit] [&_*]:[font-weight:inherit]" data-page-briefing>{briefing}</div>}
-      {children && <div className={`flex flex-wrap items-center gap-2 ${phoneDay ? 'mt-2' : 'py-2'}`} data-page-secondary>{children}</div>}
+      {island ? <div className="page-island">{ownRowContent}</div> : ownRowContent}
+      {!island && children && <div className={`flex flex-wrap items-center gap-2 ${phoneDay ? 'mt-2' : 'py-2'}`} data-page-secondary>{children}</div>}
     </header>
   )
+}
+
+/** Past this many pixels of scrolled content the island draws in (island-header D1). */
+const ISLAND_SCROLL_PX = 12
+
+/** True once the scroller that holds the header has moved its content under it. */
+function useScrolledUnder(header: RefObject<HTMLElement | null> | null) {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const scroller = header?.current?.closest<HTMLElement>('[data-main-scroller]')
+    if (!scroller) { setScrolled(false); return }
+    const update = () => setScrolled(scroller.scrollTop > ISLAND_SCROLL_PX)
+    update()
+    scroller.addEventListener('scroll', update, { passive: true })
+    return () => scroller.removeEventListener('scroll', update)
+  }, [header])
+  return scrolled
 }
 
 /**

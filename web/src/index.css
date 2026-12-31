@@ -2912,3 +2912,34 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   [data-panel-columns] > [data-panel-main] { grid-column: 1; grid-row: 2; }
   [data-panel-columns] > [data-panel-facts] { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-inline-start: 1rem; border-inline-start: 1px solid var(--ot-border-soft); }
 }
+
+/* The island header (island-header D1-D3): from 768 px a page's own sticky header holds a
+   glass capsule, the twin of the floating surfaces, on the page's band. At rest it sits in
+   the page's rhythm with the day's briefing under its row; once the content scrolls under
+   it the briefing folds away and the capsule draws in. Its actions show while it is pointed
+   at or holds the focus where a pointer can hover; the menus always stay. */
+.page-island {
+  @apply rounded-[1rem] ps-4 pe-2;
+  background: color-mix(in oklab, var(--ot-pop) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 0 0 1px var(--ot-border), 0 10px 30px -18px var(--ot-shadow-far);
+  transition: margin var(--duration-moment) var(--ease-calm), box-shadow var(--duration-moment) var(--ease-calm);
+}
+[data-page-island="scrolled"]:not([data-page-narrow]) > .page-island { margin-inline: 12%; }
+[data-page-island="scrolled"] > .page-island {
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 0 0 1px var(--ot-border), 0 18px 40px -16px var(--ot-shadow-far);
+}
+.page-island > [data-page-briefing] {
+  @apply overflow-hidden;
+  max-height: 2rem;
+  transition: max-height var(--duration-moment) var(--ease-calm), opacity var(--duration-moment) var(--ease-calm), padding var(--duration-moment) var(--ease-calm), margin var(--duration-moment) var(--ease-calm);
+}
+[data-page-island="scrolled"] > .page-island > [data-page-briefing] { max-height: 0; opacity: 0; padding-bottom: 0; margin-top: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .page-island [data-page-actions] > :not([data-page-menus]) { transition: opacity var(--duration-ui) var(--ease-calm); }
+  .page-island:not(:hover, :focus-within) [data-page-actions] > :not([data-page-menus]):not(:has([aria-expanded="true"])) { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-island, .page-island > [data-page-briefing] { transition: none; }
+}
