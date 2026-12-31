@@ -2613,6 +2613,9 @@
   "Ask for your fingerprint or screen lock when the app opens.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Ask how it went after each check-in": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Ask how much at each check-in": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -13913,6 +13916,7 @@
     "web/src/app/ProjectInviteScreen.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
     "web/src/app/focus/BreakReminder.tsx",
+    "web/src/app/habits/CheckInNote.tsx",
     "web/src/app/menus/ListModeStep.tsx"
   ],
   "Not run": [

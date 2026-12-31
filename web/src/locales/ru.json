@@ -8351,6 +8351,11 @@
   "AI app": "ИИ-приложение",
   "AI app, can make changes": "ИИ-приложение, может вносить изменения",
   "AI apps": "ИИ-приложения",
+  "Instructions for AI apps": "Инструкции для ИИ-приложений",
+  "Sent to every AI app and agent when it connects.": "Отправляются каждому ИИ-приложению и агенту при подключении.",
+  "Not end-to-end encrypted: the server stores this text as you write it.": "Без сквозного шифрования: сервер хранит этот текст так, как вы его написали.",
+  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {на # символ больше допустимого} few {на # символа больше допустимого} many {на # символов больше допустимого} other {на # символа больше допустимого}}",
+  "For example: start task titles with a verb, and use only labels that already exist.": "Например: начинайте названия задач с глагола и используйте только уже существующие метки.",
   "AI apps and agents can only read, whatever people choose.": "ИИ-приложения и агенты могут только читать, что бы ни выбрали люди.",
   "AI apps may connect": "ИИ-приложениям можно подключаться",
   "Add it to your app": "Добавьте его в приложение",
@@ -8409,6 +8414,7 @@
   "App lock": "Блокировка приложения",
   "Ask for your fingerprint or screen lock when the app opens.": "Запрашивать отпечаток пальца или блокировку экрана при открытии приложения.",
   "Ask how much at each check-in": "Спрашивать количество при каждой отметке",
+  "Ask how it went after each check-in": "Спрашивать, как прошло, после каждой отметки",
   "Copy subtasks to project": "Копировать подзадачи в проект",
   "Copied {subtasks} to {target}": "Скопировано в {target}: {subtasks}",
   "Share with": "Доступ для",
@@ -8967,10 +8973,5 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Все: отметить выбранного человека (Shift+↑ / ↓ расширяет, Ctrl+A отмечает всех, . выбирает круг, e отправляет в архив, Esc завершает)",
   "In Everyone: end the selection": "Все: завершить выбор",
   "focused person": "выбранный человек",
-  "Remind at {time}": "Напомнить в {time}",
-  "Instructions for AI apps": "Инструкции для ИИ-приложений",
-  "Sent to every AI app and agent when it connects.": "Отправляются каждому ИИ-приложению и агенту при подключении.",
-  "Not end-to-end encrypted: the server stores this text as you write it.": "Без сквозного шифрования: сервер хранит этот текст так, как вы его написали.",
-  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {на # символ больше допустимого} few {на # символа больше допустимого} many {на # символов больше допустимого} other {на # символа больше допустимого}}",
-  "For example: start task titles with a verb, and use only labels that already exist.": "Например: начинайте названия задач с глагола и используйте только уже существующие метки."
+  "Remind at {time}": "Напомнить в {time}"
 }

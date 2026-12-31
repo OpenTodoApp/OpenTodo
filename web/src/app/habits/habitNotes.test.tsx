@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Notes on habits (OpenSpec change habit-notes, tasks 2.1, 2.2, 3.1): the "How did it
-// go?" line after a check-in, Note on a past day, the Check-ins list, the note marks
+// go?" line after a check-in of a habit that asks (habit-note-ask), Note on a past day, the Check-ins list, the note marks
 // and their names, and the records that copy no note.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,7 +17,8 @@ import { resetPanel } from '../panel'
 import { makeTaskEntry } from '../palette/index'
 import { HabitPage } from './HabitPage'
 import HabitsScreen from './HabitsScreen'
-import { closeNote } from './checkInNoteStore'
+import { closeNote, pendingFor } from './checkInNoteStore'
+import { checkInWithUndo } from './habitUndo'
 import { dayNote } from './dayNoteStore'
 
 const originalMedia = window.matchMedia
@@ -56,7 +57,7 @@ const line = () => document.querySelector<HTMLInputElement>('[data-note-line]')
 
 describe('the "How did it go?" line', () => {
   it('A line after the run: Enter saves the note, the day shows a mark, one Undo removes the note and keeps the check-in', async () => {
-    const run = await habit('Run', 'every day', '2026-11-11', { description: 'Training for the 10k in March' })
+    const run = await habit('Run', 'every day', '2026-11-11', { description: 'Training for the 10k in March', habit_ask_note: true })
     const r = await render(<HabitsScreen />)
     await waitFor(() => !!row(run), 'the row')
     const check = row(run)!.querySelector<HTMLElement>(`[data-check-in="${run}"]`)!
@@ -88,7 +89,7 @@ describe('the "How did it go?" line', () => {
   })
 
   it('Nothing to say: Escape closes the line and only the check-in is written', async () => {
-    const read = await habit('Read', 'every day', '2026-11-11')
+    const read = await habit('Read', 'every day', '2026-11-11', { habit_ask_note: true })
     const r = await render(<HabitsScreen />)
     await waitFor(() => !!row(read), 'the row')
     await click(row(read)!.querySelector<HTMLElement>(`[data-check-in="${read}"]`)!)
@@ -105,7 +106,7 @@ describe('the "How did it go?" line', () => {
 
   it('On a touch screen it is "Add a note" first, so a check-in stays one tap', async () => {
     window.matchMedia = ((media: string) => ({ matches: media.includes('coarse'), media, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => true })) as typeof window.matchMedia
-    const read = await habit('Read', 'every day', '2026-11-11')
+    const read = await habit('Read', 'every day', '2026-11-11', { habit_ask_note: true })
     const r = await render(<HabitsScreen />)
     await waitFor(() => !!row(read), 'the row')
     await click(row(read)!.querySelector<HTMLElement>(`[data-check-in="${read}"]`)!)
@@ -114,6 +115,36 @@ describe('the "How did it go?" line', () => {
     await click(document.querySelector<HTMLElement>('[data-add-note]')!)
     await waitFor(() => !!line(), 'the line')
     await r.unmount()
+  })
+
+  it('A habit that does not ask: the check-in is written and no line opens (habit-note-ask)', async () => {
+    const stretch = await habit('Stretch', 'every day', '2026-11-11')
+    const r = await render(<HabitsScreen />)
+    await waitFor(() => !!row(stretch), 'the row')
+    // The button's own path, awaited to its end: nothing is waiting for a note.
+    await checkInWithUndo(stretch, false)
+    expect((await db.tasks.get(occurrenceId(stretch, '2026-11-11')))?.completed_at).toBeTruthy()
+    expect(pendingFor(stretch)).toBeNull()
+    expect(document.querySelector('[data-check-in-note]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('Not now: one tap on × puts the line away and only the check-in is written (habit-note-ask)', async () => {
+    for (const coarse of [false, true]) {
+      window.matchMedia = ((media: string) => ({ matches: coarse && media.includes('coarse'), media, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => true })) as typeof window.matchMedia
+      const id = await habit(coarse ? 'Walk' : 'Read', 'every day', '2026-11-11', { habit_ask_note: true })
+      const r = await render(<HabitsScreen />)
+      await waitFor(() => !!row(id), 'the row')
+      await click(row(id)!.querySelector<HTMLElement>(`[data-check-in="${id}"]`)!)
+      await waitFor(() => !!document.querySelector('[data-note-skip]'), 'Not now')
+      expect(document.querySelector('[data-note-skip]')!.getAttribute('aria-label')).toBe('Not now')
+      await click(document.querySelector<HTMLElement>('[data-note-skip]')!)
+      await waitFor(() => !document.querySelector('[data-check-in-note]'), 'the line put away')
+      const rec = (await db.tasks.get(occurrenceId(id, '2026-11-11')))!
+      expect(rec.completed_at).toBeTruthy()
+      expect(rec.description).toBe('')
+      await r.unmount()
+    }
   })
 })
 

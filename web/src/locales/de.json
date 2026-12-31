@@ -8351,6 +8351,11 @@
   "AI app": "KI-App",
   "AI app, can make changes": "KI-App, darf Änderungen vornehmen",
   "AI apps": "KI-Apps",
+  "Instructions for AI apps": "Anweisungen für KI-Apps",
+  "Sent to every AI app and agent when it connects.": "Geht an jede KI-App und jeden Agenten, sobald sie sich verbinden.",
+  "Not end-to-end encrypted: the server stores this text as you write it.": "Nicht Ende-zu-Ende-verschlüsselt: Der Server speichert den Text so, wie du ihn schreibst.",
+  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {# Zeichen zu lang} other {# Zeichen zu lang}}",
+  "For example: start task titles with a verb, and use only labels that already exist.": "Zum Beispiel: Beginne Aufgabentitel mit einem Verb und nutze nur Labels, die es schon gibt.",
   "AI apps and agents can only read, whatever people choose.": "KI-Apps und Agenten können nur lesen, egal was die Leute wählen.",
   "AI apps may connect": "KI-Apps dürfen sich verbinden",
   "Add it to your app": "In deiner App eintragen",
@@ -8409,6 +8414,7 @@
   "App lock": "App-Sperre",
   "Ask for your fingerprint or screen lock when the app opens.": "Beim Öffnen der App nach deinem Fingerabdruck oder der Displaysperre fragen.",
   "Ask how much at each check-in": "Bei jedem Abhaken nach der Menge fragen",
+  "Ask how it went after each check-in": "Nach jedem Abhaken fragen, wie es lief",
   "Copy subtasks to project": "Unteraufgaben in Projekt kopieren",
   "Copied {subtasks} to {target}": "{subtasks} nach {target} kopiert",
   "Share with": "Teilen mit",
@@ -8967,10 +8973,5 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Alle: die fokussierte Person ankreuzen (Shift+↑ / ↓ erweitert, Ctrl+A kreuzt alle an, . wählt einen Kreis, e archiviert, Esc beendet)",
   "In Everyone: end the selection": "Alle: die Auswahl beenden",
   "focused person": "fokussierte Person",
-  "Remind at {time}": "Erinnern um {time}",
-  "Instructions for AI apps": "Anweisungen für KI-Apps",
-  "Sent to every AI app and agent when it connects.": "Geht an jede KI-App und jeden Agenten, sobald sie sich verbinden.",
-  "Not end-to-end encrypted: the server stores this text as you write it.": "Nicht Ende-zu-Ende-verschlüsselt: Der Server speichert den Text so, wie du ihn schreibst.",
-  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {# Zeichen zu lang} other {# Zeichen zu lang}}",
-  "For example: start task titles with a verb, and use only labels that already exist.": "Zum Beispiel: Beginne Aufgabentitel mit einem Verb und nutze nur Labels, die es schon gibt."
+  "Remind at {time}": "Erinnern um {time}"
 }
