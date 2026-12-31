@@ -1387,13 +1387,14 @@ jobs:
           docker rm -f websign-check
 
   # The one required check of the main branch ruleset and its merge queue: it fails when
-  # any job of the tier failed or was cancelled; a job skipped by the path filter passes.
+  # any job of the tier did not succeed; a job skipped by the path filter passes. A job that
+  # GitHub never gave a runner is `abandoned`, neither a failure nor cancelled.
   # A run by hand for the heavy jobs reports under another name: it never ran the tests,
   # so it must not stand in for the required check (ci-less-waste D1).
   result:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.base != '' && !inputs.whole && 'Heavy jobs result' || 'CI result' }}
     if: ${{ always() }}
-    needs: [changes, web-build, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, ios, skill, checks, image]
+    needs: [changes, web-build, web-sign, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1401,7 +1402,7 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1 ;; esac
+          for r in $RESULTS; do case "$r" in success|skipped) ;; *) echo "::error::A job ended as $r"; exit 1 ;; esac; done
 
   # Publishes the multi-arch image (main and v* tags), only after every gate above
   # passed (OpenSpec ci-release-gates): `stable`, `latest` and the version tags never
