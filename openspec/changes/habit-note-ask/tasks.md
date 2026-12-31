@@ -6,7 +6,7 @@
 - [x] 1.2 The habit form's **Ask how it went after each check-in**, off by default; verify with `src/app/habits/habitTargets.test.tsx` (the form saves it)
 - [x] 1.3 A check-in (and Slipped) opens the line only on a habit that asks; the line and **Add a note** carry **×** Not now; verify with `src/app/habits/habitNotes.test.tsx`
 - [x] 1.4 Text in every shipped language, docs/habits.md, changelog fragment; verify with `make i18n-check` and `make docs-check`
-- [ ] 1.5 Shots at 1280 and 390 px, light and dark, in the pull request; `make check` green in CI
+- [x] 1.5 Shots at 1280 and 390 px, light and dark, in the pull request; `make check` green in CI
 
 ## 2. Try
 
