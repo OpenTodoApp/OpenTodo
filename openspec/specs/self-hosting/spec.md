@@ -840,7 +840,7 @@ The release gates SHALL run for `x.y.z`. For a candidate, a value of the release
 - **THEN** the GitHub release is a pre-release with the candidate's section as its notes, and the Helm chart, Google Play, Claude plugin and Obsidian plugin jobs do not run
 
 ### Requirement: A pull request waits for few runners
-On a pull request, the web app SHALL be built inside the server job, the only job of a pull request that needs it, instead of in a job of its own, so a pull request's longest chain is changed paths → server. Everywhere else the web app SHALL be built once in its own job and shared with the jobs that read its output (the image builds its own in its Dockerfile). Both SHALL run the same build, bundle budget and tests of the built app.
+On a pull request, the web app SHALL be built inside the server job, the only job of a pull request that needs it, instead of in a job of its own, so a pull request's longest chain is changed paths → server. Everywhere else the web app SHALL be built once in its own job and shared with the jobs that read its output (the image builds its own in its Dockerfile), and that job SHALL run whenever one of them does. Both SHALL run the same build, bundle budget and tests of the built app.
 
 #### Scenario: A code pull request
 - **WHEN** a pull request changes `web/src`
@@ -849,6 +849,10 @@ On a pull request, the web app SHALL be built inside the server job, the only jo
 #### Scenario: The queue shares one build
 - **WHEN** that pull request enters the merge queue
 - **THEN** the web build job runs once, and the server, layout, accessibility and binary jobs use its output
+
+#### Scenario: Only a check's script changes
+- **WHEN** CI runs the heavy jobs for a branch that changes only `scripts/ux-audit/measure.mjs`
+- **THEN** the web build job runs, and the layout and accessibility jobs run on its output instead of being skipped with it
 
 ### Requirement: Release trust gates
 CI SHALL analyse the workflows statically on every pull request and fail on a high finding. The jobs that read signing keys SHALL first check that the tag's commit is on `main` and stop otherwise. On release tags, builds SHALL use no dependency or image cache, and the shipped web app SHALL be installed without package install scripts. The repository checks SHALL list, per workflow, the secrets, environments and write permissions it may hold and fail on any difference, SHALL refuse `pull_request_target`, and SHALL fail when the signed web app's `refuse` switch goes from `true` back to `false`. CI SHALL fail on a known high or critical vulnerability in a shipped npm package, on a shipped npm package whose licence is not on the AGPL-3.0-compatible list, and on a new package with an install script.
