@@ -1,10 +1,11 @@
 import { tapTask } from './doubleTap'
-import { use, useState } from 'react'
+import { Fragment, use, useState } from 'react'
 import type { DayData } from '../../lib/calendarDays'
 import { formatDateParts } from '../../lib/dates'
 import { formatMinutes } from '../../lib/duration'
 import { t } from '../../lib/i18n'
 import type { PlacedFrame } from '../../lib/frames'
+import { timeBlocks } from '../../lib/timeBlocks'
 import { slotCount, slotName, type SlotView } from '../../lib/slots'
 import type { CalendarSubscription, Task } from '../../lib/types'
 import { Button, hueFor, Icon, type HueName } from '../../ui'
@@ -91,12 +92,18 @@ export function WeekAgenda({ days, today, frames, taskMap, hueOf, projectionHue,
         : <li key={x.id}><ProjectedItem p={x.projection} hue={projectionHue?.(x.projection)} variant="large" /></li>
     })
     const projected = dayProjections(d).sort((a, b) => (a.time ?? '99') < (b.time ?? '99') ? -1 : (a.time ?? '99') > (b.time ?? '99') ? 1 : 0)
-    const blocks = d.layout.blocks.map((b) => ({ b, t: taskMap.get(b.id) })).filter((x): x is { b: typeof x.b; t: Task } => !!x.t)
+    // A task's other time blocks (task-time-blocks D4) are rows of their day too, each with its own length and place.
+    const blocks = d.layout.blocks.flatMap((b) => {
+      const tb = d.timeBlocks.get(b.id)
+      const item = tb ? { ...tb.task, estimate_minutes: timeBlocks(tb.task)[tb.index]?.minutes ?? null } : taskMap.get(b.id)
+      const place = tb ?? d.blockPlace.get(b.id)
+      return item ? [{ b, t: item, start: tb?.block.start ?? b.start, place: place && t('{n} of {count}', { n: place.nth, count: place.of }) }] : []
+    })
     const dayFrames = [...(frames?.get(d.date) ?? [])].sort((a, b) => a.start - b.start)
     const dayDeadlines = deadlines?.get(d.date) ?? []
     // Each frame heading goes before the first timed task that starts at or after its start.
     const timed = [...dayFrames.map((f) => ({ at: f.start, order: 0, node: <FrameHeading key={`frame:${f.frame.id}`} occ={f} /> })),
-      ...blocks.map(({ b, t: item }) => ({ at: b.start, order: 1, node: row(item, formatTime(b.start), d.date < today, d.date) })),
+      ...blocks.map(({ b, t: item, start, place }) => ({ at: b.start, order: 1, node: <Fragment key={b.id}>{row(item, formatTime(start), d.date < today, d.date, place)}</Fragment> })),
       ...[...d.slots.values()].map((v) => ({ at: v.start, order: 1, node: <AgendaSlot key={v.key} view={v} past={d.date < today} onOpen={onOpen} /> })),
       ...[...d.events.values()].map((b) => ({ at: b.start, order: 2, node: <li key={b.id}><EventRow ev={b.event} start={b.start} end={b.end} sub={subMap?.get(b.event.subscriptionId)} zone={zone} variant="agenda" /></li> }))]
       .sort((a, b) => a.at - b.at || a.order - b.order)

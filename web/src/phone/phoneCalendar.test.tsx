@@ -10,7 +10,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { addDaysISO, logicalToday } from '../lib/dates'
-import { createProject, createTask } from '../lib/ops'
+import { createProject, createTask, updateTask } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, minWidthPx, render, waitFor } from '../ui/test-utils'
 import { hideBulkToast } from '../app/bulk/toastStore'
@@ -72,6 +72,17 @@ async function swipe(el: HTMLElement, xs: number[]) {
 }
 
 describe('Week\'s list of days in the phone UI', () => {
+  it('lists a block of a day when the task’s last block is on another day, with its own time, length and place', async () => {
+    const id = await createTask({ title: 'Prepare the report', due: { date: addDaysISO(today, 9), time: '11:00' }, estimate_minutes: 60 })
+    await updateTask(id, { time_blocks: [{ date: today, time: '14:00', minutes: 90 }] })
+    const r = await open({ view: 'week' })
+    await waitFor(() => !!row(id), 'today’s block')
+    expect(rows()).toHaveLength(1)
+    expect(row(id)!.dataset.calendarRow).toBe(today)
+    expect(facts(id)).toMatchObject({ time: expect.stringContaining('14:00'), span: '1 of 2', estimate: expect.stringContaining('1h 30') })
+    await r.unmount()
+  })
+
   it('lists a timed task with its time and an untimed one as all day, and a tap opens the task page and Back returns to Week', async () => {
     const timed = await createTask({ title: 'Call the plumber', due: { date: today, time: '09:30' } })
     const plain = await createTask({ title: 'Buy primer', due: { date: today } })

@@ -91,6 +91,20 @@ describe('a task with several time blocks', () => {
     await r.unmount()
   })
 
+  it('names a block in the list of overlapping items', async () => {
+    for (let i = 0; i < 6; i++) {
+      const id = await createTask({ title: `Task ${i}`, due: { date: FRI, time: '13:00' }, estimate_minutes: 60 })
+      await updateTask(id, { time_blocks: [{ date: MON, time: '09:00', minutes: 60 }] })
+    }
+    const r = await render(<CalendarView mode="day" date={MON} />)
+    await waitFor(() => r.container.querySelector('[data-overflow]') !== null, 'the overlap button')
+    await act(async () => r.container.querySelector<HTMLButtonElement>('[data-overflow]')!.click())
+    const items = [...r.container.querySelectorAll('[data-drag-id="calendar-overflow-task"]')].map((el) => el.textContent)
+    expect(items.length).toBeGreaterThan(0)
+    for (const text of items) expect(text).toMatch(/^09:00Task \d$/)
+    await r.unmount()
+  })
+
   it('a plain drag moves only that block; Alt adds one', async () => {
     const id = await manuscript()
     const r = await render(<CalendarView mode="week" />)
