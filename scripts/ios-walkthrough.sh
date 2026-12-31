@@ -2,7 +2,8 @@
 # The iPhone walkthrough (docs/ios-app.md "Walkthrough"): WalkthroughTests in the iOS
 # Simulator against a fresh, seeded bin/opentodo, once per device, and the screenshots out
 # of each result bundle as <device>-<step>.png with a summary of what the accessibility
-# audit found. It reports and never fails on what it finds. macOS with Xcode only; run by
+# audit found. It reports and never fails on what it finds; after it, NativeScreensTests
+# checks the native screens once and fails the script when one breaks. macOS with Xcode only; run by
 # .github/workflows/ios-walkthrough.yml.
 #
 #   scripts/ios-walkthrough.sh [out-dir]      default dist/ios-walkthrough; needs bin/opentodo
@@ -126,5 +127,27 @@ EOF
     echo; } >> "$summary"
   xcrun simctl shutdown "$udid" || true
 done 3< "$work/runs"
+
+# The native screens' checks (NativeScreensTests), once on the first run's simulator and a fresh
+# account: unlike the walkthrough they fail, and so does this script when one does.
+native=0
+first=$(head -n 1 "$work/runs")
+udid=$(udid_of "$(printf '%s' "$first" | cut -d'|' -f2)")
+if [ -n "$udid" ]; then
+  xcrun simctl boot "$udid" 2> /dev/null || true
+  xcrun simctl bootstatus "$udid" -b > /dev/null
+  xcrun simctl ui "$udid" content_size large
+  start_server
+  seed
+  (cd mobile/ios && TEST_RUNNER_OPENTODO_WALKTHROUGH_URL=$base TEST_RUNNER_OPENTODO_WALKTHROUGH_EMAIL=$email \
+    TEST_RUNNER_OPENTODO_WALKTHROUGH_PASSWORD=$password \
+    xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
+    -destination "id=$udid" -only-testing:OpenTodoUITests/NativeScreensTests test-without-building) > "$out/logs/native-screens.log" 2>&1 || native=1
+  { echo "== native screens: $([ $native = 0 ] && echo passed || echo FAILED)"
+    grep -h -E 'error: |audit .*: |Test Case .* (passed|failed|skipped)' "$out/logs/native-screens.log" | head -30 || true
+    echo; } >> "$summary"
+  xcrun simctl shutdown "$udid" || true
+fi
 stop_server
 echo "  $(ls "$out/screenshots" | wc -l | tr -d ' ') screenshots in $out/screenshots, summary in $summary"
+[ $native = 0 ] || { echo "  the native screens' checks failed (logs/native-screens.log)"; exit 1; }
