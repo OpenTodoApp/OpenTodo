@@ -1,1 +1,2 @@
 - **The add bar at the bottom on a computer.** From 768 px the field to add a task floats at the bottom of the list, always in reach; its lists and cards open just above it, and a new task glows where it lands.
+- **Suggestions over the add bar.** As you type, the bar offers the project, label or day that similar open tasks share, and "with" or "waiting for" someone you name; Tab or a click takes one, and nothing is added on its own. They are worked out on your device.

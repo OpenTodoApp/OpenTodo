@@ -953,6 +953,8 @@ export type NewTaskInput = {
   links?: string[]
   /** Someone of People named with `&name` (people-in-quick-add D2): an "about" link written in the same batch as the task. */
   person_id?: string
+  /** Someone the task waits on, taken from the add bar's suggestions (bottom-bar D4): written with today as the day it started. */
+  waiting_on?: string
   /** Files pasted into quick add (quick-add-files D1): attachments written in the same batch as the task. */
   files?: File[]
   /**
@@ -1006,6 +1008,8 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   // Only captured, mailed or imported tasks carry the field (task-origin).
   if (input.origin) extra.origin = input.origin
   if (input.location) extra.location = input.location
+  // Waiting on someone from the add bar (bottom-bar D4), as waitingOnUndoable writes it; the bar cuts the name to WAITING_NAME_MAX.
+  if (input.waiting_on?.trim()) Object.assign(extra, { waiting_on: input.waiting_on.trim(), waiting_since: logicalToday() })
   if (input.event_link && input.event_at) Object.assign(extra, { event_link: input.event_link, event_at: input.event_at })
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())

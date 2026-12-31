@@ -2973,3 +2973,18 @@ html[data-frame-drawer], html[data-frame-drawer] body, html[data-frame-drawer] #
 html[data-frame-drawer] [data-app-shell] { background: transparent; }
 html[data-frame-drawer] [data-app-shell] > main[data-app-frame],
 html[data-frame-drawer] [data-status-bar-backdrop] { visibility: hidden; }
+/* The pills over the add bar (bottom-bar D4): suggestions (dashed) and the people taken (filled), where every bar choice shows. */
+.bar-pills { position: absolute; inset-inline-start: 0; bottom: calc(100% + 0.5rem); display: flex; flex-wrap: wrap; gap: 0.375rem; max-width: 100%; }
+.bar-pill {
+  display: inline-flex; align-items: center; gap: 0.375rem; height: 1.75rem; padding-inline: 0.5625rem 0.6875rem; border-radius: 999px;
+  font-size: var(--text-meta); color: var(--ot-text); background: var(--ot-pop); white-space: nowrap;
+  box-shadow: 0 0 0 1px var(--ot-border), 0 10px 24px -14px var(--ot-shadow-far);
+  animation: toast-enter var(--duration-ui) var(--ease-calm) both;
+}
+button.bar-pill { cursor: pointer; color: var(--ot-muted); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ot-faint) 55%, transparent); border: 0; background: color-mix(in oklab, var(--ot-pop) 92%, transparent); outline-offset: 2px; }
+@media (hover: hover) { button.bar-pill:hover { color: var(--ot-text); background: var(--ot-hover); } }
+button.bar-pill:focus-visible { outline: 2px solid var(--ot-focus); }
+.bar-pill[data-taken] { background: color-mix(in oklab, var(--ot-accent) 12%, var(--ot-pop)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ot-accent) 35%, transparent); }
+.bar-pill-key { font: 600 0.65rem/1 var(--font-mono, ui-monospace, monospace); color: var(--ot-faint); padding: 0.1875rem 0.3125rem; border-radius: 0.375rem; box-shadow: inset 0 0 0 1px var(--ot-border); }
+.bar-pill-remove { display: inline-grid; place-items: center; margin-inline-end: -0.25rem; width: 1.25rem; height: 1.25rem; border-radius: 999px; color: var(--ot-muted); }
+@media (hover: hover) { .bar-pill-remove:hover { background: var(--ot-hover); color: var(--ot-text); } }
