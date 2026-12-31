@@ -9,6 +9,7 @@ import { db, getMeta, setMeta } from './db'
 import { encryptionSnapshot } from './e2ee'
 import { resettable } from './moduleState'
 import { getDeviceId } from './ops'
+import type { PushNotify } from './types'
 import { has, shell, shellVisible, type ShellApplePushError, type ShellApplePushRegistration, type ShellApplePushState, type ShellApplePushToken } from './shell'
 import { shellNotificationsEnabled, shellTitlesEnabled } from './shellPublish'
 
@@ -23,6 +24,8 @@ export interface HandedSchedule { cursor: number; until: number }
 interface Remembered {
   id: string
   includeContent: boolean
+  /** The kinds the server holds for this iPhone (iphone-notices); absent from a server before them. */
+  notify?: PushNotify
   /** Apple gave a new address that the server does not have yet. */
   stale?: true
 }
@@ -104,7 +107,7 @@ function reasonOf(err: unknown): ApplePushReason {
 async function post(token: ShellApplePushToken & { dueToken?: string }): Promise<void> {
   const includeContent = await shellTitlesEnabled()
   const { registration } = await api.applePushRegister({ deviceId: await getDeviceId(), ...token, includeContent })
-  await setMeta(META_APPLE_PUSH, { id: registration.id, includeContent } satisfies Remembered)
+  await setMeta(META_APPLE_PUSH, { id: registration.id, includeContent, ...(registration.notify ? { notify: registration.notify } : {}) } satisfies Remembered)
 }
 
 /** A new due token and registration. Only the app a person sees asks the phone for one. */
@@ -260,13 +263,22 @@ export function disableApplePush(): Promise<void> {
   return queued(off)
 }
 
-/** What Settings → Notifications shows. */
-export interface ApplePushView { offered: boolean; enabled: boolean }
+/** What Settings → Notifications shows; `notify` while delivery is on and the server keeps kinds. */
+export interface ApplePushView { offered: boolean; enabled: boolean; notify?: PushNotify }
 
 /** The row's state: offered while the owner's switch is on. Never throws; an unreachable server keeps a row that is on. */
 export async function applePushView(): Promise<ApplePushView> {
   if (!has('apple-push')) return { offered: false, enabled: false }
   const enabled = await isOn()
   const offered = await api.appleRelaySwitch.get().then((s) => s.enabled, (err: unknown) => enabled && status(err) === 0)
-  return { offered, enabled }
+  const notify = enabled ? (await remembered())?.notify : undefined
+  return notify ? { offered, enabled, notify } : { offered, enabled }
+}
+
+/** Sets the kinds of notice this iPhone gets with the app closed (iphone-notices); reminders stay on. */
+export async function setApplePushNotify(notify: PushNotify): Promise<void> {
+  const old = await remembered()
+  if (!old) return
+  const { registration } = await api.applePushNotify(old.id, notify)
+  await setMeta(META_APPLE_PUSH, { ...old, notify: registration.notify } satisfies Remembered)
 }

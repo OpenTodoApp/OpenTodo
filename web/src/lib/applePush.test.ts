@@ -4,7 +4,7 @@
 // is removed when the switch, the sign-out or a lock says so.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applePushView, disableApplePush, enableApplePush, META_APPLE_PUSH, META_APPLE_PUSH_ON, REPORT_AGAIN_MS, RETRY_MS, syncApplePush } from './applePush'
+import { applePushView, disableApplePush, enableApplePush, META_APPLE_PUSH, META_APPLE_PUSH_ON, REPORT_AGAIN_MS, RETRY_MS, setApplePushNotify, syncApplePush } from './applePush'
 import { db, getMeta, setMeta } from './db'
 import { publishEncryption } from './e2ee'
 import { resetModuleState } from './moduleState'
@@ -12,6 +12,7 @@ import { unsubscribeOnSignOut } from './push'
 import { forgetShellData, type OpenTodoShell } from './shell'
 import { publishReminders, scheduledUntil, setShellNotifications } from './shellPublish'
 
+const KINDS = { reminder: true, assigned: false, mentioned: false, unblocked: false, status: false, page: false, routine: false }
 const TOKEN = 'ab'.repeat(32), NEXT = 'cd'.repeat(32), DUE = 'A'.repeat(43)
 
 function phone(over: { background?: boolean } = {}) {
@@ -33,7 +34,7 @@ function phone(over: { background?: boolean } = {}) {
 }
 
 function server() {
-  const s = { relay: true, offline: false, renew: false, status: 0, rows: new Set<string>(), n: 0, posted: [] as Record<string, unknown>[], reports: [] as { id: string; cursor: number; until: number }[], deleted: [] as string[] }
+  const s = { relay: true, offline: false, renew: false, status: 0, kinds: false, rows: new Set<string>(), n: 0, posted: [] as Record<string, unknown>[], reports: [] as { id: string; cursor: number; until: number }[], deleted: [] as string[] }
   const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
   const fail = (status: number, code: string) => json(status, { error: { code, message: code } })
   vi.stubGlobal('fetch', (async (input: string, init?: RequestInit) => {
@@ -50,7 +51,11 @@ function server() {
       s.posted.push(body)
       s.rows.clear()
       s.rows.add(`r${++s.n}`)
-      return json(201, { registration: { id: `r${s.n}` } })
+      return json(201, { registration: { id: `r${s.n}`, ...(s.kinds ? { notify: { ...KINDS } } : {}) } })
+    }
+    if (method === 'PUT' && pathname.endsWith('/notify')) {
+      if (!s.rows.has(id)) return fail(404, 'not_found')
+      return json(200, { registration: { id, notify: body } })
     }
     if (method === 'PUT') {
       if (!s.rows.has(id)) return fail(404, 'not_found')
@@ -241,5 +246,18 @@ describe('delivery on time through the relay', () => {
     await setMeta(META_APPLE_PUSH_ON, true)
     s.offline = true
     expect(await applePushView()).toEqual({ offered: true, enabled: true })
+  })
+
+  it('shows and sets the kinds of notice this iPhone gets, from a server that keeps them', async () => {
+    phone()
+    const s = server()
+    expect(await enableApplePush()).toEqual({ ok: true })
+    expect(await applePushView()).toEqual({ offered: true, enabled: true })
+    await disableApplePush()
+    s.kinds = true
+    expect(await enableApplePush()).toEqual({ ok: true })
+    expect(await applePushView()).toEqual({ offered: true, enabled: true, notify: KINDS })
+    await setApplePushNotify({ ...KINDS, assigned: true })
+    expect((await applePushView()).notify).toEqual({ ...KINDS, assigned: true })
   })
 })
