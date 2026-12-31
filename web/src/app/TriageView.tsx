@@ -13,6 +13,7 @@ import { useAllLabels, useMemberships, useProjects, useReminderRows, useSubtasks
 import { itemKeywords, projectSource, type PickerItem } from '../lib/pickerSources'
 import { moveTaskAcrossScopes } from '../lib/ops'
 import { useMe } from '../lib/sharing'
+import { useSharing } from '../lib/sharingFeature'
 import { advance, advanceQueue, back, claim, current, positionText, progress, startTriage, type TriageState } from '../lib/triage'
 import { useLiveTasks } from '../lib/liveTasks'
 import type { Label, Membership, Project, Task } from '../lib/types'
@@ -222,6 +223,8 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
   const curId = state ? current(state) : null
   const task = curId ? byId.get(curId) : undefined
   const p = state ? progress(state) : { n: 0, total: 0, done: true }
+  // With Sharing off and nobody to delegate to, Delegate is not offered (sharing-switch D3).
+  const sharing = useSharing().anywhere
   const delegates = useMemo(() => delegateEntries(memberships, projects, me), [memberships, projects, me])
   const meta = useWithMethod('clarify', p.total > 0 && !p.done ? <span data-triage-progress className="tabular-nums text-muted">{t('{n} of {total}', { n: p.n, total: p.total })}</span> : undefined)
   const methodSubtitle = useWithMethod('clarify')
@@ -373,7 +376,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
     { key: 'someday', group: 'when', hint: 'y', label: t('Someday'), run: () => void decide('someday') },
     { key: 'move', group: 'where', hint: 'm', label: t('Move'), run: () => setPicker('move') },
     { key: 'labels', group: 'where', hint: 'l', label: t('Labels'), run: () => setPicker('labels') },
-    { key: 'delegate', group: 'where', hint: 'a', label: t('Delegate'), run: () => setPicker('delegate'), disabled: delegates.length === 0 },
+    ...(delegates.length > 0 || sharing ? [{ key: 'delegate', group: 'where' as const, hint: 'a', label: t('Delegate'), run: () => setPicker('delegate'), disabled: delegates.length === 0 }] : []),
     { key: 'complete', group: 'done', hint: 'c', label: t('Complete'), run: () => void decide('complete') },
     { key: 'trash', group: 'done', hint: 'Del', label: t('Trash'), run: () => void decide('trash') },
     { key: 'back', group: 'walk', hint: 'k', label: t('Back'), run: () => setState((s) => (s ? back(s) : s)), disabled: !state || state.index === 0 },
@@ -398,7 +401,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
         <>
           <Card task={task} n={p.n} total={p.total} projects={projects} labels={labels} swipe={swipe} cardRef={card}
             onComplete={() => void decide('complete')} onSchedule={() => setPicker('schedule')} />
-          <TriageBar decisions={bar} onOpen={() => setPanelTaskId(task.id)} noDelegates={delegates.length === 0} phone={phone} pinned={phone && !embedded} />
+          <TriageBar decisions={bar} onOpen={() => setPanelTaskId(task.id)} noDelegates={delegates.length === 0 && sharing} phone={phone} pinned={phone && !embedded} />
         </>
       )}
 
