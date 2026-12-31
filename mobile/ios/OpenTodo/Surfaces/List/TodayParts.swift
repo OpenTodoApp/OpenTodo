@@ -212,6 +212,8 @@ private struct SmallCard: View {
                                 Text("/\(total)").kitFont(Tokens.TypeScale.h2, tabular: true).foregroundColor(kit.color("faint")).lineLimit(1)
                             }
                         }
+                        // A fraction reads left to right in every language ("1/3", never "/31").
+                        .environment(\.layoutDirection, .leftToRight)
                     }
                     Spacer(minLength: 0)
                     if late {
@@ -259,10 +261,12 @@ struct Chevron: View {
     var size: CGFloat = 13
     var down = false
     @Environment(\.kit) private var kit
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        Image(systemName: "chevron.right").font(.system(size: size, weight: .semibold)).foregroundColor(kit.color(role))
-            .rotationEffect(.degrees(down ? 90 : 0))
+        // Forward: it points left in a right-to-left language, and turns down the same way.
+        Image(systemName: "chevron.forward").font(.system(size: size, weight: .semibold)).foregroundColor(kit.color(role))
+            .rotationEffect(.degrees(down ? (direction == .rightToLeft ? -90 : 90) : 0))
             .accessibilityHidden(true)
     }
 }

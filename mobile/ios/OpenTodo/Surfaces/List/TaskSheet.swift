@@ -145,7 +145,7 @@ struct TaskSheetView: View {
                         HStack {
                             Text(s.words.details).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("accentText"))
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(kit.color("faint"))
+                            Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundColor(kit.color("faint"))
                         }
                         .frame(minHeight: Tokens.Size.hitTarget)
                         .contentShape(Rectangle())
@@ -249,7 +249,7 @@ struct TaskSheetView: View {
             if let hue = ListLook.hue(r.color) { Circle().fill(hue).frame(width: 10, height: 10) }
             Text(r.value).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("textStrong")).lineLimit(1)
             if r.action != nil || r.choices != nil {
-                Image(systemName: r.choices != nil ? "chevron.up.chevron.down" : "chevron.right")
+                Image(systemName: r.choices != nil ? "chevron.up.chevron.down" : "chevron.forward")
                     .font(.system(size: 12, weight: .semibold)).foregroundColor(kit.color("faint"))
             }
         }
