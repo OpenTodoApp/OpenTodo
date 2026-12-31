@@ -2945,6 +2945,8 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     0 0 0 4px color-mix(in oklab, var(--bar-tint) 10%, transparent), 0 1px 2px var(--ot-shadow-near), 0 26px 56px -24px var(--ot-shadow-far);
 }
 html:root[data-contrast="high"] .bottom-bar .quick-add-surface { box-shadow: none; border-color: var(--ot-border-input); }
+/* The chips the line understood sit inside the bar, over the field, on a row of their own (bottom-bar-chips-inside). */
+.bottom-bar .quick-add-bar-chips { flex-basis: 100%; padding: 0.125rem 0.25rem 0.125rem 2rem; }
 /* While tasks are selected the selection bar takes the add bar's place (bottom-bar D1). */
 :root[data-selection-docked] .bottom-bar-inner { visibility: hidden; }
 /* The new row the add bar created glows for a moment (bottom-bar D3). */

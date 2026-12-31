@@ -1,0 +1,1 @@
+- The add bar shows what it understood (date, project, labels) inside the bar, over the text, and no longer repeats the title underneath.
