@@ -166,5 +166,5 @@
     <string name="widget_next_done">Done</string>
     <string name="widget_next_tomorrow_label">Move to tomorrow: %1$s</string>
     <string name="widget_next_empty">Nothing left today</string>
-    <string name="widget_next_day" translatable="false">%1$s · %2$d</string>
+    <string name="widget_next_day">%1$s · %2$d</string>
 </resources>

@@ -166,4 +166,5 @@
     <string name="widget_next_done">Bitti</string>
     <string name="widget_next_tomorrow_label">Yarına taşı: %1$s</string>
     <string name="widget_next_empty">Bugün başka bir şey yok</string>
+    <string name="widget_next_day">%1$s · %2$d</string>
 </resources>

@@ -156,4 +156,5 @@
     <string name="widget_next_done">Готово</string>
     <string name="widget_next_tomorrow_label">Перенести на завтра: %1$s</string>
     <string name="widget_next_empty">На сегодня всё</string>
+    <string name="widget_next_day">%1$s · %2$d</string>
 </resources>
