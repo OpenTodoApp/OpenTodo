@@ -681,7 +681,8 @@ final class WidgetPublicationTests: XCTestCase {
                 tasks: try rows.map { r in
                     WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: r["time"] as? String,
                                            priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: try XCTUnwrap(r["overdue"] as? Bool, name),
-                                           due: r["due"] as? String, deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]))
+                                           due: r["due"] as? String, deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]),
+                                           project: r["project"] as? String, projectColor: WidgetPublication.colour(r["projectColor"] as? String))
                 },
                 actions: decoded.actions,
                 // inbox-widget D1: the Inbox in the app's order, title and priority only.
