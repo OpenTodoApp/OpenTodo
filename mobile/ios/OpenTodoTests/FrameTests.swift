@@ -170,6 +170,9 @@ final class FrameBarTests: XCTestCase {
         // native-row-details: rows with every fact and the notes come with the frame.
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("row-details"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))
+        // native-projects-task-page: the Projects tab drawn natively comes with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("projects-native"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("projects-native"))
     }
 }
 
