@@ -16,7 +16,7 @@ import { canEditTasks, roleOf } from '../lib/sharing'
 import { LOGBOOK_PAGE } from '../lib/logbook'
 import { setCompletedDisplay } from '../lib/completedDisplay'
 import type { AccountRole, Task } from '../lib/types'
-import { frameKind, hueFor, PAGE_FRAME, Skeleton, useFinePointer, useMediaQuery } from '../ui'
+import { frameKind, hueFor, PAGE_FRAME, Skeleton, useFinePointer } from '../ui'
 import { UrgencyContext } from './useUrgency'
 import { BulkActionsMenu, ListReorderContext, SelectionBar } from './bulk/BulkActions'
 import { EarlierActions } from './task-list/EarlierActions'
@@ -32,7 +32,7 @@ import { INBOX_HOME } from '../lib/sections'
 import { SubProjectsGroup } from './SubProjects'
 import { CompleteParentPrompt, EmptyState, FilteredEmpty, HiddenNote, ListPageActions, MissingTarget, phoneGroups, placeholderFor, ReadOnlyQuickAdd, RowPickerDialogs } from './task-list/ListChrome'
 import { GroupedList, LogbookMore, useRowRenderer } from './task-list/ListGroups'
-import { ADD_BAR_QUERY, STICKY_QUICK_ADD, useStickyQuickAdd } from './task-list/stickyQuickAdd'
+import { STICKY_QUICK_ADD, useStickyQuickAdd } from './task-list/stickyQuickAdd'
 import { useAddLines } from './task-list/belowLine'
 import type { ListRoute } from './task-list/useListModel'
 import { useListScreen } from './task-list/useListScreen'
@@ -101,8 +101,6 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   const headerProject = route.view === 'project' ? currentProject : undefined
   const projectCalendar = headerProject && viewMode === 'calendar'
   // Sidebar navigation can replace the header while keeping the quick add row mounted (#2212).
-  // From 768 px, except a phone held in landscape (the `pins` variant), the add field is the add bar (add-bar-on-top).
-  const addBar = useMediaQuery(ADD_BAR_QUERY)
   const quickAddTop = useStickyQuickAdd(quickAddRow, ready && route.view !== 'completed' && !projectCalendar,
     headerProject ? `project:${headerProject.id}` : route.view)
   if (route.view === 'project' && m.projects.length > 0 && !currentProject) return <MissingTarget kind="project" />
@@ -111,9 +109,6 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   if (!ready) return <div className="min-w-0 px-page-gutter pt-page-top" data-list-loading />
   if (headerProject && projectCalendar) return <ProjectCalendarLayout project={headerProject} userId={userId} onCycle={toggleViewMode} onChoose={chooseViewMode} />
 
-  const addField = m.projectReadOnly ? <ReadOnlyQuickAdd /> : (
-    <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany} reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={route.view === 'project' ? route.id : null} projects={m.projects} labels={m.labels} placeholder={placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut bar={addBar} />
-  )
   return (
     <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6" data-list-room>
         <div className={PAGE_FRAME} data-page-body={frame.width} data-page-frame={frame.kind} data-page-gutter="outside" data-list-page
@@ -128,9 +123,11 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
           )}
 
           {route.view !== 'completed' && (
-            // Sticks under the page header from 768 px, so adding never needs a scroll back up (add-position D4); there it is the add bar.
-            <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 pb-2 ${STICKY_QUICK_ADD}`} data-quick-add-row>
-              {addBar ? <div className="add-bar" data-add-bar>{addField}</div> : addField}
+            // Sticks under the page header from 768 px, so adding never needs a scroll back up (add-position D4).
+            <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 ${STICKY_QUICK_ADD}`} data-quick-add-row>
+              {m.projectReadOnly ? <ReadOnlyQuickAdd /> : (
+                <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany} reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={route.view === 'project' ? route.id : null} projects={m.projects} labels={m.labels} placeholder={placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut suggestions={!phone} />
+              )}
             </div>
           )}
           {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <><GoalTrackerStrip today={today} scope="today" /><TodayPeopleSlot today={today} /></>}

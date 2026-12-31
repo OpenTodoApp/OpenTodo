@@ -166,6 +166,7 @@ const SETTINGS = translatedMap<string>({
   'mcp.enabled': msg('AI assistants (MCP)'),
   'mcp.writes': msg('AI assistants may make changes'),
   'agent.writes': msg('Allow AI assistants to make changes'),
+  'agent.instructions': msg('Instructions for AI apps'),
   'project_invites.members_create_accounts': msg('Members can invite new people with project links'),
   'smtp.host': msg('Outgoing email server'),
   'smtp.port': msg('Outgoing email port'),

@@ -23,7 +23,9 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	// browser and be redeemed in their web view (app-sso-system-browser D4).
 	// The version is empty without a session or token (hide-version-before-sign-in);
 	// the field stays, because the Android and iPhone apps require it.
-	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": s.versionFor(r), "app_sign_in": true, "app_sso": true})
+	// device_sign_in tells a device without a keyboard it can offer device
+	// sign-in (device-sign-in), false on a demo instance, which refuses it.
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": s.versionFor(r), "app_sign_in": true, "app_sso": true, "device_sign_in": !s.cfg.Demo})
 }
 
 // versionFor is the server's version for a request with a valid session or API
@@ -565,7 +567,7 @@ func (s *Server) handleDeleteToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.endGrantOfToken(r.Context(), userID, grant, lookup)
-	s.dropAppOfToken(r.Context(), userID, id)
+	s.dropAppOf(r.Context(), userID, id)
 	w.WriteHeader(http.StatusNoContent)
 }
 

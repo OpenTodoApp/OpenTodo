@@ -1,2 +1,0 @@
-- **Android: tapping a day in Upcoming's week strip no longer leaves the title half under the bar's buttons** or two strips drawn at once; the first day brings the strip to the top (#4088).
-- **Android: opening a list for the first time on a slow phone no longer flashes the web list before the native one**: the native list waits up to a second for its first view (#4141).

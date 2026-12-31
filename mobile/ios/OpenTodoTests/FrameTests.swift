@@ -580,6 +580,33 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertTrue(frame.listShown)
     }
 
+    /// #3881: a sheet open when the page went (the app in the background, the page reloaded) never
+    /// says it closed; the new page starts uncovered, and Today is drawn again each time it comes back.
+    func testTodayComesBackAfterThePageReloadsUnderASheet() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let data = try fixture("today-seeded.json")
+        let first = try XCTUnwrap(todaySub)
+        channel.receive(#"{"v":2,"id":"\#(first)","kind":"answer","seq":0,"data":\#(data)}"#)
+        XCTAssertTrue(frame.listShown)
+        page("covered", #"{"covered":true}"#)
+        XCTAssertFalse(frame.listShown)
+        // The page goes while the sheet is open, and a new one loads.
+        channel.disconnect()
+        frame.pageChanged()
+        connect()
+        page("ready")
+        for _ in 0..<3 {
+            page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+            let sub = try XCTUnwrap(todaySub)
+            channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+            XCTAssertTrue(frame.listShown, "Today drawn natively again")
+            page("navigated", #"{"route":"/upcoming","canGoBack":false,"depth":0,"step":"replace"}"#)
+            XCTAssertFalse(frame.listShown)
+        }
+    }
+
     func testALockedTodayLeavesThePage() throws {
         settings.nativeScreens = true
         page("ready")
@@ -822,6 +849,24 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual(frame.quickAdd.text, "")
     }
 
+    /// #4198: the list's menu button waits for the page's chrome as a tab does, so a tap while
+    /// the page opens again is not answered "no hosted chrome" and lost.
+    func testTheMenuButtonWaitsForThePagesChromeAsTheTabsDo() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        let list = try XCTUnwrap(frame.currentList)
+        XCTAssertNotNil(list.drawerWanted)
+        channel.disconnect()
+        frame.pageChanged()
+        list.drawer()
+        connect()
+        page("ready")
+        XCTAssertTrue(intents("open-drawer").isEmpty, "the page's chrome is not up yet")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(intents("open-drawer").count, 1, "once the chrome is up")
+    }
+
     /// D4: a section's "+" in a native list opens the sheet for that section.
     func testASectionsPlusOpensTheSheetForItsSection() throws {
         settings.nativeScreens = true
@@ -889,6 +934,15 @@ final class FrameControllerTests: XCTestCase {
     /// An iPhone Duo's outer display (status bar on the side): the bar stands in the system's own
     /// column under the status bar's items, so the page and the list lose that column once, not a
     /// strip of the bar's own beside it as well.
+    func testListsKeepRoomOnlyForABarAtTheBottom() {
+        // #4200: the room after a native list's last row follows the bar, as the page's `insetBottom` does.
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: false, side: .bottom), FrameBar.room)
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: false, side: .right), 0)
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: false, side: .left), 0)
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: true, side: .bottom), 0, "a tablet has no tab bar")
+        XCTAssertEqual(FrameController.listBottom(hosted: false, tablet: false, side: .bottom), 0)
+    }
+
     func testASideBarStandsInTheSystemsStrip() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
         let root = UIViewController()

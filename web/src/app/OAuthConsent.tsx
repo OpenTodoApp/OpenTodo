@@ -10,7 +10,9 @@ import type { McpConsentInfo } from '../lib/assistants'
 import { t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
 import { APP_CLIENT_ID } from '../lib/appSessions'
+import { DEVICE_CLIENT_ID } from '../lib/deviceSignIn'
 import { AppSignIn } from './AppSignIn'
+import { DeviceSignIn } from './DeviceSignIn'
 import { useWorkspaceChoices, WorkspaceChoice } from './WorkspaceChoice'
 
 export interface OAuthConsentViewProps {
@@ -57,11 +59,13 @@ export function OAuthConsentView({ info, busy, onAllow, onDeny, workspaces = [],
 
 /**
  * The consent for the request `query` describes: the OpenTodo app's built-in
- * client gets its sign-in confirmation (app-sign-in), every other
- * client the MCP consent.
+ * client gets its sign-in confirmation (app-sign-in), device sign-in its own
+ * (device-sign-in), every other client the MCP consent.
  */
 export function OAuthConsent({ query, onDone }: { query: string; onDone: () => void }) {
-  if (new URLSearchParams(query).get('client_id') === APP_CLIENT_ID) return <AppSignIn query={query} onDone={onDone} />
+  const client = new URLSearchParams(query).get('client_id')
+  if (client === APP_CLIENT_ID) return <AppSignIn query={query} onDone={onDone} />
+  if (client === DEVICE_CLIENT_ID) return <DeviceSignIn query={query} onDone={onDone} />
   return <McpConsent query={query} onDone={onDone} />
 }
 

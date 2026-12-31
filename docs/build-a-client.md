@@ -48,6 +48,38 @@ If the account has a second factor, step 1 answers `{"mfaRequired":true,"challen
 
 Do not reuse the official app's sign-in: `POST /api/v1/app/token` and the `app` scope exist for the OpenTodo app itself ([app sign-in](api.md#app-sign-in)).
 
+#### A device without a keyboard
+
+A smart display, an e-ink panel or a server that works for people who have an account elsewhere does not ask for a password at all: it shows a code, and a person approves it in their browser ([device sign-in](api.md#device-sign-in)). Offer it only while `GET /api/v1/health` says `"device_sign_in": true`.
+
+```sh
+# 1. Ask for a code. Name the workspaces you need, if you know them; leave them out for every one.
+curl -sS -X POST "$OT/api/v1/device/sign-in" -H 'Content-Type: application/json' \
+  -d '{"device":"Kitchen","scope":"full"}'
+# {"device_code":"Xb4…","user_code":"WDJB-MJHT","verification_uri":"https://todo.example.com/device","verification_uri_complete":"https://todo.example.com/device?code=WDJB-MJHT","expires_in":600,"interval":5}
+
+# 2. Show verification_uri_complete as a QR code and user_code beside it, large enough to compare.
+#    Ask every `interval` seconds whether somebody has answered.
+curl -sS -X POST "$OT/api/v1/device/token" -H 'Content-Type: application/json' \
+  -d '{"grant_type":"urn:ietf:params:oauth:grant-type:device_code","device_code":"Xb4…"}'
+# 400 {"error":{"code":"authorization_pending", … }}   ask again; after slow_down wait 5 seconds longer each time
+# 200 {"access_token":"ot_…","token_type":"Bearer","expires_in":3600,"refresh_token":"N2c…","scope":"full","workspaces":null}
+
+# 3. Shortly before the hour is over: a new pair.
+curl -sS -X POST "$OT/api/v1/device/token" -H 'Content-Type: application/json' \
+  -d '{"grant_type":"refresh_token","refresh_token":"N2c…"}'
+
+# 4. Signed out on the device: end the access, not only your copy of it.
+curl -sS -X POST "$OT/api/v1/device/sign-out" -H 'Content-Type: application/json' -d '{"refresh_token":"…"}'   # 204
+```
+
+- **Keep showing the code** until the device is signed in. The person compares it with the one on their phone, and that comparison is what protects them from a link somebody else sent.
+- **Read `scope` and `workspaces` in the answer.** The person can give less than you asked for: `read` instead of `full`, or fewer workspaces.
+- **Save the new refresh token to disk before you use the new access token.** Each refresh retires the token you sent, and a retired token that comes back ends the whole sign-in, because it could be a stolen copy.
+- **A lost answer costs a new sign-in.** When the network or the power fails between your refresh and its answer, you hold only the retired token: sending it again ends the sign-in, and a person has to approve a code again. So refresh only when the access token is about to expire, not on every start.
+- **The limits count per address.** 120 polls and refreshes a minute are shared by everything behind one address. A server that works for many people should refresh each of them only near expiry and spread the refreshes out.
+- After `access_denied`, `expired_token` or `invalid_grant`, start again with step 1 when somebody asks for it. The access token is refused with 401 as soon as the person signs the device out in **Settings → Account → Security**.
+
 ### 3. Choose the scope
 
 | Scope | Use it for | Important limit |

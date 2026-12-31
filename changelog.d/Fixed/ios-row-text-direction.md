@@ -1,1 +1,0 @@
-- **In Arabic or Hebrew on iPhone, task rows read in their own direction too.** An English task title (and its notes line) in lists, on the board, in search and among subtasks starts on the left, as on the web; the check circle and the facts stay where the page puts them.

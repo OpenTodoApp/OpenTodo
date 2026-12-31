@@ -1,1 +1,0 @@
-- **A sign-in through your identity provider reaches the confirmation in Safari and Firefox too.** The web app could reload itself on the way there and end in the inbox, so the OpenTodo app or an AI app stayed signed out.

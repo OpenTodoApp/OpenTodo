@@ -66,6 +66,8 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
       const now = new Date()
       const res = resolveReminder(r, line?.due ?? null, todayISO(now), hhmmOf(now))
       if (res.kind === 'absolute') return t('Remind {date}, {time}', { date: formatDate(res.date, 'long'), time: res.time })
+      // A typed time on a date-only due reads as that time, not as hours after 09:00 (reminder-at-time D1).
+      if (r.kind === 'moment' && line?.due && !line.due.time) return (r.date ?? line.due.date) === line.due.date ? t('Remind at {time}', { time: r.time }) : t('Remind {date}, {time}', { date: formatDate(r.date!, 'long'), time: r.time })
       return line?.due ? describeOffset(res.offsetMinutes) : `${describeOffset(res.offsetMinutes)} · ${t('needs a due date')}`
     }
     case 'due':
@@ -128,9 +130,11 @@ export interface ParseChipsProps {
   onDismiss: (chip: Chip) => void
   /** An unmatched chip was activated (reopen the list for its token). */
   onMiss?: (miss: Unmatched) => void
+  /** The chip's words open its field to change it (add-row-c). */
+  onEdit?: (chip: Chip, index: number, from: HTMLElement) => void
 }
 
-export function ParseChips({ chips, misses = [], projects, labels, highlight = null, line, onDismiss, onMiss }: ParseChipsProps) {
+export function ParseChips({ chips, misses = [], projects, labels, highlight = null, line, onDismiss, onMiss, onEdit }: ParseChipsProps) {
   return (
     <>
       {chips.map((c, i) => {
@@ -138,7 +142,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
         const source = c.spans.map((s) => s.text).join(' … ')
         const label = c.kind === 'label' ? findLabel(String(c.value), labels) : undefined
         return (
-          <Tooltip key={c.key} label={t('{kind} from “{source}”', { kind: KIND_NAME[c.kind], source })}>
+          <Tooltip key={c.key} side="bottom" /* under the chip, never over the line being typed (reminder-at-time D3) */ label={t('{kind} from “{source}”', { kind: KIND_NAME[c.kind], source })}>
           <span
             data-chip={c.kind}
             data-hue={CHIP_HUE[c.kind]}
@@ -151,11 +155,16 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
             {c.kind === 'someday' && <Icon name="archive" size="xs" />}
             {c.kind === 'evening' && <Icon name="moon" size="xs" />}
             {(c.kind === 'assignee' || c.kind === 'person') && <Icon name="user-round" size="xs" />}
-            {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
+            {onEdit
+              ? <button type="button" data-chip-edit className="-my-1 inline-flex h-6 min-w-6 items-center justify-center rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-focus" onMouseDown={(e) => e.preventDefault()} onClick={(e) => onEdit(c, i, e.currentTarget)}>
+                  {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
+                </button>
+              : c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
             {/* The touch rule's 44 px minimum would blow the chip up to a box (subtask-line-tokens):
                 the button stays 24 px and a transparent 44 px area around it (::after) takes the tap, as LabelChip's. */}
             <button
               type="button"
+              data-chip-dismiss
               data-touch-exempt="hit-area"
               style={{ minWidth: 0, minHeight: 0 }}
               className="relative -my-1 inline-flex h-6 w-6 items-center justify-center rounded-full leading-none text-muted after:absolute after:-inset-2.5 hover:bg-sunken hover:text-default"

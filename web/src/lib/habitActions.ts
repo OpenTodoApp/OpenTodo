@@ -113,6 +113,8 @@ export interface HabitInput {
   target?: { count: number; period: 'week' | 'month' } | null
   /** A daily amount with its unit and step (habit-targets D2); null for none; left out keeps the stored one. */
   amount?: { goal: number; unit: string; step: number; /** The check button asks how much (habit-ask-amount D1). */ ask?: boolean } | null
+  /** A check-in opens "How did it go?" (habit-note-ask D1); left out keeps the stored one. */
+  askNote?: boolean
   /** Remind me at (habits-complete D6): "HH:MM" sets the due time and the reminder, null clears them, left out keeps both. */
   remindAt?: string | null
   /** More times the same day, after Remind me's (GitHub issue #2459): "HH:MM" each, at most MAX_REMIND_ALSO; left out keeps them. */
@@ -220,6 +222,7 @@ function habitPatch(input: HabitInput): Record<string, unknown> {
     evening: input.part === 'evening', day_part: input.part === 'morning' || input.part === 'afternoon' ? input.part : null,
     ...(input.mode !== undefined ? { habit_mode: input.mode } : {}),
     ...(input.color !== undefined ? { habit_color: input.color } : {}),
+    ...(input.askNote !== undefined ? { habit_ask_note: input.askNote } : {}),
     ...(input.target !== undefined ? { habit_target: !avoid && input.target ? Math.min(31, Math.max(1, Math.floor(input.target.count))) : 0, habit_period: !avoid ? (input.target?.period ?? '') : '' } : {}),
     ...(input.amount !== undefined ? {
       habit_amount: !avoid && input.amount && input.amount.goal > 0 ? input.amount.goal : 0,
@@ -276,6 +279,12 @@ async function apply(changes: Change[], label: string) {
 export async function asksAmount(seriesId: string): Promise<boolean> {
   const series = await db.tasks.get(seriesId)
   return !!series?.habit_ask && habitGoal(series) > 0
+}
+
+/** Whether a check-in of the habit opens "How did it go?" (habit-note-ask D1): only one that asks. */
+export async function asksNote(seriesId: string): Promise<boolean> {
+  const series = await db.tasks.get(seriesId)
+  return !!series?.habit_ask_note
 }
 
 /**

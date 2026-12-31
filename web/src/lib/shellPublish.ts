@@ -9,9 +9,6 @@ import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { groupBy } from './collections'
 import { calendarTasks } from './calendar'
 import { habitsEnabled, isOpenHabit, restingHabitIds } from './habits'
-import { shellHabits } from './shellHabits'
-import { shellEvents } from './shellEvents'
-import { readHidden } from './hiddenEvents'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, onViewerZoneChange, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
@@ -115,9 +112,12 @@ const WITHDRAW_MAX = 500
 /**
  * The reminders whose notifications a completion made out of date (ios-withdraw-reminders
  * D2, D3): each time reminder on a task completed in the last 7 days, or on the series of an
- * occurrence completed then, with the time of that completion; newest first, at most 500.
- * The shell removes a notification only when it showed at or before `before`, so the next
- * occurrence's notification stays. A skipped occurrence is no completion.
+ * occurrence completed then; newest completion first, at most 500. The shell removes a
+ * notification only when it fired at or before `before`. A phone that had not synced may show
+ * a reminder after its task was completed, so `before` is not the completion alone
+ * (android-withdraw-without-push D5): now for a completed task, whose every reminder is over;
+ * for a series, up to the firing its reminder stands on now, so the next occurrence's
+ * notification stays. A skipped occurrence is no completion.
  */
 export function shellWithdrawals(reminders: readonly Reminder[], tasks: readonly Task[], now: number): ShellReminderWithdrawal[] {
   const done = new Map<string, number>()
@@ -129,13 +129,17 @@ export function shellWithdrawals(reminders: readonly Reminder[], tasks: readonly
     }
   }
   if (!done.size) return []
-  const out: ShellReminderWithdrawal[] = []
+  const over = new Set(tasks.filter((task) => task.completed_at != null).map((task) => task.id))
+  const out: { id: string; before: number; at: number }[] = []
   for (const r of reminders) {
-    const before = done.get(r.task_id)
-    if (before === undefined || r.deleted_at || r.kind === 'arrive' || r.kind === 'leave') continue
-    out.push({ id: r.id, before })
+    const at = done.get(r.task_id)
+    if (at === undefined || r.deleted_at || r.kind === 'arrive' || r.kind === 'leave') continue
+    // A minute less: the phone and a push may name the same firing a little differently.
+    const before = over.has(r.task_id) ? now : Math.max(at, Math.min(now, (r.fire_at ?? 0) - 60_000))
+    out.push({ id: r.id, before, at })
   }
-  return out.sort((a, b) => b.before - a.before || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, WITHDRAW_MAX)
+  out.sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return out.slice(0, WITHDRAW_MAX).map(({ id, before }) => ({ id, before }))
 }
 
 const NO_PROGRESS: ReadonlyMap<string, Progress> = new Map()
@@ -754,7 +758,7 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 export async function publishToday(now = Date.now()): Promise<void> {
   const account = db
-  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels, tallies, events, subs, hiddenEvents] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray(), db.habitTallies.toArray(), db.calendarEvents.toArray(), db.calendarSubscriptions.toArray(), readHidden()])
+  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels, tallies, events, subs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray(), db.habitTallies.toArray(), db.calendarEvents.toArray(), db.calendarSubscriptions.toArray()])
   if (account !== db) return
   const enc = encryptionSnapshot()
   const today = logicalToday(undefined, now)
@@ -762,6 +766,14 @@ export async function publishToday(now = Date.now()): Promise<void> {
   const open = widgetTasks(tasks, projects)
   // A target habit whose week or month is met rests until the next one, as on Today (habit-rest-everywhere D3).
   const habitsOn = habitsEnabled(prefs, tasks.some(isOpenHabit))
+  const eventsOn = !locked && todayEventsShown(prefs)
+  // The Habits and day widgets' extras load only when they have something to publish (first-load budget).
+  const [habitsMod, eventsMod, hiddenEvents] = await Promise.all([
+    habitsOn ? import('./shellHabits') : null,
+    eventsOn ? import('./shellEvents') : null,
+    eventsOn ? import('./hiddenEvents').then((m) => m.readHidden()) : null,
+  ])
+  if (account !== db) return
   const resting = habitsOn ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
   const due = resting.size ? open.filter((task) => !resting.has(task.id)) : open
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
@@ -820,9 +832,9 @@ export async function publishToday(now = Date.now()): Promise<void> {
     // locked account publishes no rows, so not this either.
     ...(!locked && deadlineDatesOn(prefs) ? { deadlineDates: true as const } : {}),
     // Today's timed events for the day widget (iphone-widget-events D1), while Today shows them.
-    ...(!locked && todayEventsShown(prefs) ? { events: shellEvents(events, subs, prefs, workspaces.all ? ALL_WORKSPACES : workspaces.current, hiddenEvents, today, viewerZone()) } : {}),
+    ...(eventsMod && hiddenEvents ? { events: eventsMod.shellEvents(events, subs, prefs, workspaces.all ? ALL_WORKSPACES : workspaces.current, hiddenEvents, today, viewerZone()) } : {}),
     // The Habits widget (iphone-habits-widget D1), while Habits is on.
-    ...(habitsOn ? { habits: shellHabits(tasks, projects, today, locked, prefs?.habits_manual_order, { tallies: tallies.filter((x) => !x.deleted_at), weekStart: currentDateTime().weekStart }) } : {}),
+    ...(habitsMod ? { habits: habitsMod.shellHabits(tasks, projects, today, locked, prefs?.habits_manual_order, { tallies: tallies.filter((x) => !x.deleted_at), weekStart: currentDateTime().weekStart }) } : {}),
   })
 }
 

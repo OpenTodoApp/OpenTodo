@@ -56,6 +56,8 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const online = useOnline()
   const demo = useDemo()
   const [publicLinks, setPublicLinks] = useState(0)
+  // Invite links still waiting, asked for only with Sharing off: they keep Share on the page (sharing-switch D3).
+  const [invites, setInvites] = useState(0)
 
   const openTasks = useOpenTaskCount(project.id)
   // The project's own progress beside its title (task-progress D4): the All projects rule, patched per write; an area never finishes and a reusable list is restocked, so neither has one (showsProgress).
@@ -66,14 +68,18 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const menu = useProjectMenu(project, { userId, rename: () => setNameEdit({ projectId: project.id, value: project.name }), page: {
     after: print ? printItems() : [], extra: extraGroups, openTasks, onPublicLinks: setPublicLinks,
   } })
-  const { membership, role, editable } = menu
+  const { membership, role, editable, shares } = menu
   const managesLinks = canManageMembers(role) && !demo
+  const isPublic = online && managesLinks && publicLinks > 0
+  const showShare = shares || isPublic || invites > 0
   useEffect(() => {
+    setInvites(0)
     if (!online || !managesLinks) { setPublicLinks(0); return }
     let cancelled = false
     api.listPublicLinks(project.id).then((r) => { if (!cancelled) setPublicLinks(r.links.length) }, () => { if (!cancelled) setPublicLinks(0) })
+    if (!shares) api.listProjectInvites(project.id).then((r) => { if (!cancelled) setInvites(r.invites.length) }, () => {})
     return () => { cancelled = true }
-  }, [online, managesLinks, project.id])
+  }, [shares, online, managesLinks, project.id])
   const showActivity = menu.activity
 
   const activityRef = useRef(showActivity)
@@ -83,7 +89,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   // Shift+S opens the share dialog (members, roles, leave, transfer); Shift+H the activity.
   // The project's `view` scope (keyboard-shortcuts "Resolved conflicts"): Shift+S shares, Shift+H toggles the activity, `m` moves.
   useShortcutScope('view', {
-    'project.share': () => menu.share(),
+    'project.share': () => { if (!showShare) return false; menu.share() },
     'project.activity': () => activityRef.current(),
     // `m` opens the menu straight into the "Move to" picker step.
     'project.move': () => { if (!editable) return false; setStartPicker('move'); setMenuOpen(true) },
@@ -141,7 +147,6 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
       {lead}
     </span>
   )
-  const isPublic = online && managesLinks && publicLinks > 0
 
   // On a phone the bar's line under the title is plain text (ux-fixes-phone, audit M12): the
   // members and the public links open from Share in the project menu, and 44 px controls
@@ -154,16 +159,16 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
       <PageHeader title={heading} subtitle={phone ? (subtitle ?? phoneMeta) : subtitle} leading={above.length === 0 && mark} meta={phone ? phoneMeta : meta} help="project"
         barActions={!!phone}
         actions={phone ? phone.slots : <>
-          <Tooltip label={isPublic ? t('{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}', { n: publicLinks }) : canManageMembers(role) ? t('Share project') : t('Members')} shortcut={keysOf('project.share')}>
+          {showShare && <Tooltip label={isPublic ? t('{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}', { n: publicLinks }) : canManageMembers(role) ? t('Share project') : t('Members')} shortcut={keysOf('project.share')}>
             <Button variant="ghost" size="sm" icon={isPublic ? 'globe' : 'users'} onClick={() => menu.share(isPublic ? 'public' : undefined)} aria-haspopup="dialog" data-project-share
               data-public-badge={isPublic ? '' : undefined}>
               {/* A public project says so on its Share button (public-links, header-diet). */}
               {isPublic ? t('Public') : canManageMembers(role) ? t('Share') : t('Members')}
             </Button>
-          </Tooltip>
+          </Tooltip>}
           {actions}{display}
         </>}
-        menu={<ActionMenu label={t('Project menu')} title={project.name} groups={phone ? [...phone.groups, { items: [shareItem] }, ...groups] : [...(menuGroups ?? []), ...groups]}
+        menu={<ActionMenu label={t('Project menu')} title={project.name} groups={phone ? [...phone.groups, ...(showShare ? [{ items: [shareItem] }] : []), ...groups] : [...(menuGroups ?? []), ...groups]}
           trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-72"
           open={menuOpen} onOpenChange={(v) => { setMenuOpen(v); if (!v) setStartPicker(null) }} startPicker={startPicker} />}>
         {secondary}

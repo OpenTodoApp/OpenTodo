@@ -1,1 +1,0 @@
-- **The iPhone's native screens read right to left in Arabic and Hebrew.** Chevrons and arrows point the way the language reads, and Done today shows 1/3 rather than /31.

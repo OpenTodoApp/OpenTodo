@@ -1,1 +1,0 @@
-- **A lighter page header on a computer.** From 768 px the header has no line under it, its actions are drawn in a quieter tone until you point at them, and while the list scrolls it stays in view and grows shorter.

@@ -9,7 +9,10 @@
 - **D3. In both runs.** The visible app and the hidden run list the capability, so a completion made elsewhere closes the notification at the next refresh.
 - **D4. The push stays.** With UnifiedPush it closes the notification at once, and location reminders too. Both ways close the same notification; the second finds nothing.
 
+- **D5. `before` is not the completion alone.** A phone that had not synced fires the reminder of a task completed elsewhere, so the firing is later than the completion and the notification stayed for good. A completed task has no reminder left to keep: `before` is now. A series goes on, so there it is the completion, or up to a minute before the firing its reminder stands on now, whichever is later: completing an occurrence moves `fire_at` to the next one, and repeats of a reminder fire after it. The web app decides, the shells compare as before.
+- **D6. A sync every 15 minutes while a reminder shows.** The hourly refresh is an ordinary job, which Android holds back for hours while the phone sleeps, and that is when a reminder lingers. The refresh after a reminder is now expedited, which Android also runs in Doze, and an alarm repeats it every 15 minutes until none shows, or 12 hours after the last one fired. Not with UnifiedPush, whose withdrawal closes it at once. Rejected: a shorter hourly refresh for everyone, which costs battery with nothing to close. On Android 11 and earlier an expedited run shows the silent "Syncing" notification a widget's tick already shows.
+
 ## Risks
 
-- With the app closed and no UnifiedPush, the notification stays until the next background refresh, about hourly.
-- A task completed elsewhere before its reminder fires, on a phone that has not synced yet, still shows the reminder, and that notification stays: it fired after the completion.
+- With the app closed and no UnifiedPush, the notification stays for up to about 15 minutes, longer where Android restricts the app or has used up its expedited runs.
+- A reminder left unanswered costs up to 48 short background runs.

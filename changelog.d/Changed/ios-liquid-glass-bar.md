@@ -1,1 +1,0 @@
-- **The iPhone's tab bar is Apple's Liquid Glass on iOS 26.** The bar, the add button and the iPad's rail take the page's colours and react to a touch; your places, the holds and the iPhone Duo strip stay as they were (#3579).

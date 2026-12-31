@@ -152,7 +152,7 @@ describe('inline tints (moments-and-onboarding 6.1)', () => {
     await type(input, 'Water plants every Monday')
     await waitFor(() => tints(r.container).some((x) => x[0] === 'recurrence'), 'the recurrence tint')
     expect(tints(r.container).map((x) => x[0])).toContain('recurrence')
-    await act(async () => { r.container.querySelector<HTMLButtonElement>('[data-chip="recurrence"] button')!.click() })
+    await act(async () => { r.container.querySelector<HTMLButtonElement>('[data-chip="recurrence"] button[data-chip-dismiss]')!.click() })
     await waitFor(() => !r.container.querySelector('[data-chip="recurrence"]'), 'the chip dismissed')
     expect(tints(r.container).map((x) => x[0])).not.toContain('recurrence')
     await r.unmount()
@@ -507,7 +507,7 @@ describe('a wrapping line and its notes (quick-add-notes)', () => {
 // keeps the words as text and sets nothing, and the press leaves the caret in the line so
 // Enter adds the task as typed, in every form of the preview.
 describe('dismissing a chip with the pointer', () => {
-  const X = { line: '[data-chip="due"] button', sheet: '[data-sheet-chip="due"] button', palette: '[data-field-row="when"] [data-keep-text]' } as const
+  const X = { line: '[data-chip="due"] button[data-chip-dismiss]', sheet: '[data-sheet-chip="due"] button', palette: '[data-field-row="when"] [data-keep-text]' } as const
   /** A press as a browser makes it: focus moves to the button unless mousedown is prevented. */
   const press = async (el: HTMLElement) => {
     await act(async () => {

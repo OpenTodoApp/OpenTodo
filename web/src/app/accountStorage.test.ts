@@ -34,12 +34,14 @@ const ACCOUNT_DATA: Record<string, string> = {
 function store() {
   for (const [k, v] of Object.entries(ACCOUNT_DATA)) localStorage.setItem(k, v)
   sessionStorage.setItem('ot.draft.t1', 'a comment not sent yet')
+  sessionStorage.setItem('opentodo:device-choice', '{"workspaces":["w1"]}')
   localStorage.setItem('ot.theme', 'dark')
 }
 
 function expectCleared() {
   for (const k of Object.keys(ACCOUNT_DATA)) expect(localStorage.getItem(k), k).toBeNull()
   expect(sessionStorage.getItem('ot.draft.t1')).toBeNull()
+  expect(sessionStorage.getItem('opentodo:device-choice')).toBeNull()
   // A device preference is no account data.
   expect(localStorage.getItem('ot.theme')).toBe('dark')
 }

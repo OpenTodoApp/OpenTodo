@@ -403,6 +403,7 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 - Limits are in `limits.go`, kept across restarts by `internal/ratelimit` (`limits_store.go`). Text written by people is wrapped as `untrusted_text` with a notice.
 - An `agent.write` audit event is recorded for every call and refusal.
 - MCP accepts only bearer tokens, checks `Origin` when present and caps bodies at 1 MB.
+- A person's own instructions for AI apps are read and changed only with a session or a `full` token, so an agent cannot leave instructions for the others. They follow the server's own text and change no gate; the audit log records a change without the text.
 - The assistant loop (`internal/assistant`) is capped at 12 model rounds and 50 entities per proposal. It runs only for signed-in sessions and is refused for encrypted accounts.
 
 **Verified by.**
@@ -411,12 +412,15 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 - `TestWriteLimitsOverHTTP`, `TestAgentWriteAudited` (`mcp_write_test.go`).
 - `TestInjectionCannotEscapeRegistry`, `TestLoopCapsChangeSetAt50`, `TestLoopRoundLimit` (`internal/assistant/loop_test.go`).
 - `TestPromptInjectionNeedsConfirmation`.
+- `TestInstructionsRouteRefusals`, `TestInstructionsPermitNothingAndStayOutOfTheAudit` (`internal/httpapi/mcp_instructions_test.go`).
 
 **Not defended.**
 - Within those limits, an injected instruction can make an agent with write access change, complete, move or comment on the person's tasks. The changes are undoable and labelled in history.
 - A crash can forget the last second of agent calls. The limits are written to the database within a second and when the server stops.
 - The routine tools let an agent create, enable and run routines. A routine's runs are bounded by the routine engine's own limits and step availability ([Routines](../routines.md)), not by the agent limits above.
 - The in-app assistant sends what its read tools return to the model provider the person accepted (see the next profile).
+- Whoever holds a person's session or `full` token can change the instructions their AI apps get. The settings page shows the text and the audit log the change.
+- The instructions are stored in plain form, also for an encrypted account, and reach every AI app the person connects.
 
 ### Compromised AI provider
 
@@ -609,6 +613,34 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - A malicious app on the person's device can start a sign-in of its own, with its own verifier, and receive the code if the person confirms it. A custom scheme cannot prove which app it belongs to, and a self-hosted server cannot give the app a claimed `https` address ([RFC 8252 §8.6](https://www.rfc-editor.org/rfc/rfc8252#section-8.6)). The confirmation names the device and asks to confirm only a sign-in the person just started; the grant then shows in the sessions list, where it can be revoked.
   - The device name in the confirmation is what the app sent. It is shown as plain text, at most 100 bytes.
   - A device that is unlocked and in someone else's hands keeps the app's tokens until the app is revoked in the sessions list; see [Stolen or unlocked device](#stolen-or-unlocked-device).
+
+### Device sign-in
+
+- **Code:** `internal/mcpoauth/device.go`, `internal/httpapi/device_sign_in.go`, `internal/httpapi/device_pending.go`, `internal/auth/appsessions.go`, and in the web app `web/src/app/DeviceSignIn.tsx` and `web/src/app/oauthReturn.ts` (OpenSpec `device-sign-in`).
+- **How it works:** a device without a keyboard starts a sign-in at `POST /api/v1/device/sign-in` and shows a link and a user code; a person opens the link on their phone, signs in if needed, compares the code and answers a confirmation. The device polls `POST /api/v1/device/token` and collects an access token (one hour) and a rotating refresh token ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)).
+- **Public routes:** the three a device calls need no session and no API token, because a device has neither before it is signed in, and afterwards its device code or refresh token is the credential. They send no CORS headers, and per address (an IPv6 address by its /64) each has its limit:
+  - `POST /api/v1/device/sign-in`: 10 a minute and 20 pending sign-ins, 500 pending on the server.
+  - `POST /api/v1/device/token`: 120 polls and refreshes a minute; a device that polls early gets `slow_down`, up to 60 seconds.
+  - `POST /api/v1/device/sign-out`: 10 a minute in a window of its own, and the same 204 for an unknown token as for a valid one.
+- **Controls:**
+  - **The link grants nothing.** Looking up, approving and cancelling a user code need a browser session, never a token, and the answer is a same-origin POST. Approving also needs a session confirmed within the last ten minutes, as creating an API token does; cancelling does not. The person compares the user code with the one on the device. The name is the device's claim: plain text, at most 100 bytes, without control and format characters.
+  - **Codes.** The device code has 256 random bits and is kept only as a SHA-256 hash; the user code has 8 consonants (about 34 bits). Pending sign-ins live ten minutes in memory (an approval can be collected for two minutes more), and a new one never removes a pending one. The tokens are handed out once, to exactly one of several concurrent polls.
+  - **Guessing.** Wrong user codes are limited to 10 in 15 minutes per account and 20 a minute per address, over looking up, approving and cancelling together, and a correct code is refused too while the limit holds.
+  - **Access.** A device gets `read` or `full`, never `admin` or `agent`, so a `full` device is refused on the credential routes like a `full` token. The person can give less than it asked for, in access and in workspaces, never more. The workspaces it names are checked for form only, and the lookup names only those the person is in, so neither tells a device which ones exist. The grants have tables of their own, so a downgraded server does not read a limited grant as unlimited.
+  - **Rotation and reuse, ending it.** As for [App sign-in](#app-sign-in): a retired refresh token revokes the grant, and Sign out everywhere, a password change or reset and deactivation delete the grants and their access tokens. A grant and its access token always go in one transaction, and a sign-out that failed is answered with an error. A device ends its own grant with its refresh token, also with one it already exchanged.
+  - **Approved, not yet collected.** The approval lives in memory, so the same four endings add one to an ending counter per account (`device_sign_in_ended`); the grant is created only while the counter has the value the approval kept, and the poll gets `access_denied` otherwise.
+  - **Demo.** All seven routes are in the demo deny list, the public ones included.
+  - **Audit.** `mcp_oauth.granted`, `mcp_oauth.revoked` and `mcp_oauth.refresh_reused` with `oauth_client_id` `opentodo-device`, the device's name and, on approval, the number of workspaces, never a code or token.
+- **Tests:** `TestDeviceSignInByScanning`, `TestDevicePageWithoutSession`, `TestDeviceTokenErrors`, `TestDeviceStartScopes`, `TestDeviceStartWorkspaces`, `TestDeviceTypedCode`, `TestDeviceGuessingCodes`, `TestDeviceGuessingCodesPerAddress`, `TestDeviceWrongCodesCountTogether`, `TestDeviceApprovalNeedsASession`, `TestDeviceApproveNeedsARecentSession`, `TestDeviceApprovalAndTheSecondFactor`, `TestDeviceCancelAndFirstAnswerDecides`, `TestDeviceAuditEvents`, `TestDeviceNameIsCleaned`, `TestDeviceNameLengthAndMissing`, `TestDeviceAsksForAWorkspace`, `TestDeviceNarrowingAndWideningWorkspaces`, `TestDeviceRequestPartlyThePersons`, `TestDeviceRequestNoneOfThePersons`, `TestDeviceNarrowingAndWideningTheScope`, `TestDeviceScopeIsAnOrdinaryTokenScope`, `TestDeviceOnAnEncryptedAccount`, `TestDeviceRefreshRotationAndReuse`, `TestDeviceRefreshRaces`, `TestDeviceConcurrentPolls`, `TestDeviceRateLimits`, `TestDeviceTooManyPendingKeepsThem`, `TestDeviceSignInDemoDenied`, `TestDeviceSessionsListAndRevoke`, `TestDeviceSignOut`, `TestDeviceSignOutAfterALostAnswer`, `TestDeviceSignOutLimit`, `TestDeviceSignOutFailing`, `TestDeviceSignOutOutlivesTheClient`, `TestDeviceRefreshThatCannotDropTheOldToken`, `TestDeviceSignOutEverywhere`, `TestDevicePasswordChange`, `TestDeviceDeactivation`, `TestDeviceApprovalNotCollectedEndings`, `TestDeviceEndingWhileCollecting`, `TestDeviceEndingWhileRefreshing`, `TestDeviceGrantRefusedAfterAnEnding`, `TestCORSOtherRoutesUntouched`.
+- **Not defended:**
+  - A person who approves a device a stranger started, for example from a link the stranger sent ([RFC 8628 §5.4](https://www.rfc-editor.org/rfc/rfc8628#section-5.4)), hands that stranger the access. Comparing the code and the recent-session check reduce the risk, and the device shows in the sessions list, where it can be signed out.
+  - Without TLS the device code, the access token and the refresh token cross the network in clear text, so whoever can read that traffic can take over the device's access. Session cookies and API tokens have the same exposure there.
+  - Whoever holds the 500 pending sign-ins, about 25 addresses (one line with an IPv6 prefix shorter than /64 has enough), keeps everyone else from starting one. Signed-in devices and every other way to sign in keep working. A client that connects from an address the server trusts as a proxy, by default any private one, can write its own `X-Forwarded-For` (see the open change `client-ip-trust`).
+  - Refreshes share the 120 a minute of their address with polls that need no credential. Someone behind the same address (a shared connection, or a proxy that does not pass the client's address on) can use them up, and the devices there lose access once their access token expires, until it stops.
+  - Without `OPENTODO_BASE_URL` the link is built from the address the device called; a forged `Host` only affects the caller.
+  - On an end-to-end encrypted account a device without a workspace limit can read the encrypted key record, as an API token can, so whoever holds its token can try passphrases offline.
+  - A stolen display keeps its access until it is signed out in Settings. A `read` scope or a workspace limit keeps that small.
+  - A device that misses the answer to a refresh and retries with the old token ends its own grant and signs in again.
 
 ### Assistant tool loop
 

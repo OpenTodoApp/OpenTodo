@@ -186,7 +186,7 @@ describe('with refusal on', () => {
   })
 
   it('adds the sandbox to a document from the server, keeping its own policy and body', async () => {
-    for (const p of ['/api/v1/attachments/1', '/api/v1/auth/oidc/app-continue', '/app/sign-in', '/healthz', '/dav/x', '/.well-known/x']) {
+    for (const p of ['/api/v1/attachments/1', '/api/v1/auth/oidc/app-continue', '/app/sign-in', '/device', '/healthz', '/dav/x', '/.well-known/x']) {
       const r = await navigate(p)!
       expect(await r.text(), p).toBe('from the server')
       expect(r.headers.get('Content-Security-Policy'), p).toBe(`${SERVER_CSP}, ${SERVER_DOCUMENT_POLICY}`)

@@ -11,9 +11,13 @@ import { descriptionOf } from './capture.js'
  */
 export function prefill(capture, mail = null) {
   const from = mail?.from ? `From: ${mail.from}` : ''
+  // A selection that is the subject itself (selected to right-click the message)
+  // would repeat the line in the description.
+  const sel = String(capture.text ?? '').trim()
+  const text = mail && sel === mail.subject ? '' : sel
   return {
     line: mail ? mail.subject : capture.title,
-    text: [from, String(capture.text ?? '').trim()].filter(Boolean).join('\n\n'),
+    text: [from, text].filter(Boolean).join('\n\n'),
     url: capture.url ?? '',
     imageUrl: capture.imageUrl ?? '',
     mailOrigin: mail?.origin ?? null,
