@@ -1242,11 +1242,15 @@
     "web/src/app/FirstDay.tsx",
     "web/src/app/MonthView.tsx",
     "web/src/app/QuickAdd.tsx",
+    "web/src/app/QuickAddPanel.tsx",
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/calendar/PlanAgenda.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/BarParts.tsx"
+  ],
+  "Add a task about this person…": [
+    "web/src/app/QuickAddPanel.tsx"
   ],
   "Add a task assigned to you…": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -1274,6 +1278,9 @@
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Add a task for {day}…": [
+    "web/src/app/QuickAddPanel.tsx"
+  ],
   "Add a task labelled {label}…": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -1287,6 +1294,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to your Inbox…": [
+    "web/src/app/QuickAddPanel.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to {project}…": [
@@ -1513,6 +1521,7 @@
   ],
   "Add task": [
     "web/src/app/FastestCapturePicture.tsx",
+    "web/src/app/QuickAdd.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/calendar/EventTasks.tsx",
@@ -8393,6 +8402,9 @@
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
     "web/src/app/routines/DescribeIt.tsx"
   ],
+  "For example: start task titles with a verb, and use only labels that already exist.": [
+    "web/src/app/AiInstructions.tsx"
+  ],
   "For phones that hold reminders back. Android lists them as alarms.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -10209,6 +10221,11 @@
   ],
   "Instruction": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Instructions for AI apps": [
+    "web/src/app/AiInstructions.tsx",
+    "web/src/app/auditFormat.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Integrations": [
     "web/src/app/settingsSections.ts"
@@ -12167,6 +12184,9 @@
   "More actions…": [
     "web/src/app/surfaces/listParts.ts"
   ],
+  "More details": [
+    "web/src/app/quickadd/LineTools.tsx"
+  ],
   "More features": [
     "web/src/app/MoreFeaturesSheet.tsx"
   ],
@@ -13871,6 +13891,9 @@
   "Not encrypted": [
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/ServerArchivePanel.tsx"
+  ],
+  "Not end-to-end encrypted: the server stores this text as you write it.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Not enough free disk space on the server: {detail}": [
     "web/src/lib/restore.ts"
@@ -18958,6 +18981,9 @@
   "Sending ping…": [
     "web/src/app/WebhooksPanel.tsx"
   ],
+  "Sent to every AI app and agent when it connects.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Sent to the requester": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
@@ -20961,6 +20987,9 @@
   "Task actions": [
     "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
+  "Task added": [
+    "web/src/app/task-list/announceAdded.ts"
   ],
   "Task completed": [
     "web/src/app/focus/FocusView.tsx",
@@ -23695,7 +23724,6 @@
     "web/src/app/filter/conditionText.ts"
   ],
   "Title:": [
-    "web/src/app/QuickAdd.tsx",
     "web/src/app/quickadd/FieldRows.tsx"
   ],
   "Titles": [
@@ -24437,6 +24465,7 @@
     "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/surfaces/searchView.ts",
     "web/src/app/surfaces/taskPageView.ts",
+    "web/src/app/task-list/announceAdded.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -28730,6 +28759,7 @@
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
   "today": [
+    "web/src/app/QuickAddPanel.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx",
@@ -28755,6 +28785,9 @@
   "tomorrow": [
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx"
+  ],
+  "tomorrow 10:00 · #project · @label · !1": [
+    "web/src/app/quickadd/exampleUses.tsx"
   ],
   "tomorrow 3pm, next fri": [
     "web/src/app/task-detail/WhenControl.tsx"
@@ -29561,6 +29594,9 @@
   ],
   "{n, plural, one {# character left} other {# characters left}}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
+  ],
+  "{n, plural, one {# character too long} other {# characters too long}}": [
+    "web/src/app/AiInstructions.tsx"
   ],
   "{n, plural, one {# check-in with a note} other {# check-ins with a note}}": [
     "web/src/app/habits/CheckIns.tsx"

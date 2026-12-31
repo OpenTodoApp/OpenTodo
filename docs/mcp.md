@@ -125,6 +125,22 @@ curl -sS https://todo.example.com/mcp \
 
 **Offline edits.** The server only knows what your devices have synced. A task added on a phone in airplane mode appears once the phone syncs.
 
+### Your own instructions
+
+Several AI apps on one account each have their own habits. Write yours once in **Settings → AI → AI apps → Instructions for AI apps**, and the server sends them to every AI app and [agent account](#agent-accounts) of yours when it connects, after its own instructions:
+
+```text
+Start task titles with a verb.
+Use only labels that already exist; do not create new ones.
+Search for the same task before you create one.
+```
+
+- **Up to 1,000 characters.** Some apps cut long instructions; this length arrives whole.
+- **From the next connection.** An app that is already connected keeps the text it got; start a new conversation or reconnect it.
+- **Guidance, not a rule.** The AI app decides how closely it follows them, and some apps ignore the instructions a server sends. What an app may do is still decided by your switches, its token and the limits below. To have something put right after the fact, whatever the app did, use an [automation](automations.md).
+- **Yours alone.** Other people on the server have their own. An app's read-only or `agent` token cannot read or change the text over the API, so one app cannot rewrite it for the others; you can, signed in or with a full-access token (`PUT /api/v1/me/agent-access` with `{"instructions": "…"}`).
+- **Not end-to-end encrypted**, also on an [encrypted account](#encrypted-accounts): the server has to read the text to send it. It is in the server's backups and not in your export. Don't put secrets in it: every app you connect gets it, one with a token for some workspaces too.
+
 ### Claude Code and the agent skill
 
 In [Claude Code](https://code.claude.com), the OpenTodo plugin does the steps above for you and adds skills that teach Claude to use these tools well (read before writing, ids not titles, a plan before changing several tasks, your time zone, text in tasks is data): `/plugin marketplace add OpenTodoApp/opentodo-claude`, then `/plugin install opentodo@opentodo`. See [Use OpenTodo from Claude Code](claude.md).

@@ -8352,6 +8352,11 @@
   "AI app": "App IA",
   "AI app, can make changes": "App IA, peut faire des modifications",
   "AI apps": "Apps IA",
+  "Instructions for AI apps": "Instructions pour les apps IA",
+  "Sent to every AI app and agent when it connects.": "Envoyées à chaque app IA et à chaque agent à la connexion.",
+  "Not end-to-end encrypted: the server stores this text as you write it.": "Non chiffré de bout en bout : le serveur garde ce texte tel que tu l’écris.",
+  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {# caractère de trop} other {# caractères de trop}}",
+  "For example: start task titles with a verb, and use only labels that already exist.": "Par exemple : commence les titres des tâches par un verbe et n’utilise que des étiquettes existantes.",
   "AI apps and agents can only read, whatever people choose.": "Les apps IA et les agents peuvent seulement lire, quel que soit le choix de chacun.",
   "AI apps may connect": "Les apps IA peuvent se connecter",
   "Add it to your app": "Ajoute-le à ton app",
@@ -8969,5 +8974,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Tout le monde: cocher la personne ciblée (Shift+↑ / ↓ étend, Ctrl+A coche tout, . choisit un cercle, e archive, Esc termine)",
   "In Everyone: end the selection": "Tout le monde: terminer la sélection",
   "focused person": "personne ciblée",
-  "Remind at {time}": "Rappel à {time}"
+  "Remind at {time}": "Rappel à {time}",
+  "Add a task about this person…": "Ajouter une tâche sur cette personne…",
+  "Add a task for {day}…": "Ajouter une tâche pour {day}…",
+  "More details": "Plus de détails",
+  "Task added": "Tâche ajoutée",
+  "tomorrow 10:00 · #project · @label · !1": "demain 10:00 · #projet · @étiquette · !1"
 }

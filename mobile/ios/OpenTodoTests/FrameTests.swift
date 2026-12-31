@@ -580,6 +580,33 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertTrue(frame.listShown)
     }
 
+    /// #3881: a sheet open when the page went (the app in the background, the page reloaded) never
+    /// says it closed; the new page starts uncovered, and Today is drawn again each time it comes back.
+    func testTodayComesBackAfterThePageReloadsUnderASheet() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let data = try fixture("today-seeded.json")
+        let first = try XCTUnwrap(todaySub)
+        channel.receive(#"{"v":2,"id":"\#(first)","kind":"answer","seq":0,"data":\#(data)}"#)
+        XCTAssertTrue(frame.listShown)
+        page("covered", #"{"covered":true}"#)
+        XCTAssertFalse(frame.listShown)
+        // The page goes while the sheet is open, and a new one loads.
+        channel.disconnect()
+        frame.pageChanged()
+        connect()
+        page("ready")
+        for _ in 0..<3 {
+            page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+            let sub = try XCTUnwrap(todaySub)
+            channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+            XCTAssertTrue(frame.listShown, "Today drawn natively again")
+            page("navigated", #"{"route":"/upcoming","canGoBack":false,"depth":0,"step":"replace"}"#)
+            XCTAssertFalse(frame.listShown)
+        }
+    }
+
     func testALockedTodayLeavesThePage() throws {
         settings.nativeScreens = true
         page("ready")

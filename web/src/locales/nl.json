@@ -8352,6 +8352,11 @@
   "AI app": "AI-app",
   "AI app, can make changes": "AI-app, mag wijzigen",
   "AI apps": "AI-apps",
+  "Instructions for AI apps": "Instructies voor AI-apps",
+  "Sent to every AI app and agent when it connects.": "Gaat naar elke AI-app en elke agent zodra die verbinding maakt.",
+  "Not end-to-end encrypted: the server stores this text as you write it.": "Niet end-to-end versleuteld: de server bewaart deze tekst zoals je hem schrijft.",
+  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {# teken te lang} other {# tekens te lang}}",
+  "For example: start task titles with a verb, and use only labels that already exist.": "Bijvoorbeeld: begin taaktitels met een werkwoord en gebruik alleen labels die al bestaan.",
   "AI apps and agents can only read, whatever people choose.": "AI-apps en agents kunnen alleen lezen, wat mensen ook kiezen.",
   "AI apps may connect": "AI-apps mogen verbinden",
   "Add it to your app": "Voeg het toe aan je app",
@@ -8969,5 +8974,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Iedereen: de gefocuste persoon aanvinken (Shift+↑ / ↓ breidt uit, Ctrl+A vinkt alles aan, . kiest een kring, e archiveert, Esc stopt)",
   "In Everyone: end the selection": "Iedereen: de selectie beëindigen",
   "focused person": "gefocuste persoon",
-  "Remind at {time}": "Herinneren om {time}"
+  "Remind at {time}": "Herinneren om {time}",
+  "Add a task about this person…": "Taak over deze persoon toevoegen…",
+  "Add a task for {day}…": "Taak voor {day} toevoegen…",
+  "More details": "Meer details",
+  "Task added": "Taak toegevoegd",
+  "tomorrow 10:00 · #project · @label · !1": "morgen 10:00 · #project · @label · !1"
 }
