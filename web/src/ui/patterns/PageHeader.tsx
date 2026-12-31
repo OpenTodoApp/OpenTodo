@@ -155,6 +155,8 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // The header's own width decides how much its row holds (tablet-header-room D1).
   const [room, measuredNarrow] = useNarrow<HTMLElement>()
   const narrow = ownRow && measuredNarrow
+  // From 768 px a page's own header is plain: no rule under it, quieter actions (plain-header D1).
+  const plain = ownRow && level === 1 && !titleInBody
   // From 768 px a day page has the tool page's row (calm-precise-desktop D2); only the phone keeps the day head.
   const toolTitle = phoneDay ? '' : ` ${TOOL_TITLE}`
   // The bar takes the title, Back, the overflow menu, the page menu and Help; the
@@ -186,8 +188,8 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // menus in German or French at 768 px) wrap inside it instead of pushing the page sideways.
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
-    <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
-      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (phoneDay ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
+    <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-page-plain={plain || undefined} data-testid={testId}
+      className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (phoneDay ? 'mb-page-gap pb-1' : plain ? 'mb-page-gap' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
