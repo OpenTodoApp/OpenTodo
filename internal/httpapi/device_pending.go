@@ -222,13 +222,15 @@ func (p *devicePending) find(now time.Time, typed string) *pendingDevice {
 
 // approve records userID's approval for the user code: the scope it gives, the
 // workspaces it is limited to (nil for every one) and the account's ending
-// counter at that moment. It reports false when no unanswered sign-in has that
-// code, so two answers to one code cannot both win.
-func (p *devicePending) approve(now time.Time, typed, userID, scope string, workspaces []string, ended int64) bool {
+// counter at that moment. hash is the device code of the request the person
+// was shown (find), so a code handed to another request in between is not
+// approved in its place. It reports false when no unanswered sign-in has that
+// code and hash, so two answers to one code cannot both win.
+func (p *devicePending) approve(now time.Time, typed, hash, userID, scope string, workspaces []string, ended int64) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	d := p.byCode[normalizeUserCode(typed)]
-	if d == nil || d.phase != devicePhasePending || !now.Before(d.expires) {
+	if d == nil || d.hash != hash || d.phase != devicePhasePending || !now.Before(d.expires) {
 		return false
 	}
 	d.phase, d.userID, d.ended = devicePhaseApproved, userID, ended

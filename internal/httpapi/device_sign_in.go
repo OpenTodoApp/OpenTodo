@@ -562,7 +562,7 @@ func (s *Server) handleDeviceApprove(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	if !s.devices.approve(s.now(), in.Code, u.ID, scope, limit, ended) {
+	if !s.devices.approve(s.now(), in.Code, d.hash, u.ID, scope, limit, ended) {
 		s.deviceCodeWrong(w, r)
 		return
 	}

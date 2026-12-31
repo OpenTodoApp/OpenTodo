@@ -60,13 +60,16 @@ func TestDevicePollStates(t *testing.T) {
 		t.Fatalf("poll at the old interval = %v", res)
 	}
 	at := devClock.Add(30 * time.Second)
-	if ok := p.approve(at, code, "u1", "read", []string{"w1"}, 7); !ok {
+	if ok := p.approve(at, code, "h2", "u1", "read", []string{"w1"}, 7); ok {
+		t.Fatal("an answer for another request won")
+	}
+	if ok := p.approve(at, code, "h1", "u1", "read", []string{"w1"}, 7); !ok {
 		t.Fatal("answer refused")
 	}
 	if p.find(at, code) != nil {
 		t.Fatal("an answered code is still offered")
 	}
-	if ok := p.approve(at, code, "u2", "read", nil, 0); ok {
+	if ok := p.approve(at, code, "h1", "u2", "read", nil, 0); ok {
 		t.Fatal("a second answer won")
 	}
 	if p.cancel(at, code) {
@@ -111,7 +114,7 @@ func TestDeviceExpiry(t *testing.T) {
 	if p.find(late, code) != nil {
 		t.Fatal("an expired code is offered")
 	}
-	if ok := p.approve(late, code, "u1", "read", nil, 0); ok {
+	if ok := p.approve(late, code, "h1", "u1", "read", nil, 0); ok {
 		t.Fatal("an expired code was answered")
 	}
 	if res, _, _ := p.poll(late, "h1"); res != pollExpired {
@@ -160,7 +163,7 @@ func TestDeviceBounds(t *testing.T) {
 func TestDeviceCollectedOnce(t *testing.T) {
 	var p devicePending
 	code := startDevice(t, &p, devClock, "a", "h1")
-	if ok := p.approve(devClock, code, "u1", "read", nil, 0); !ok {
+	if ok := p.approve(devClock, code, "h1", "u1", "read", nil, 0); !ok {
 		t.Fatal("answer refused")
 	}
 	var wg sync.WaitGroup
@@ -207,7 +210,7 @@ func TestDeviceSlowDownIsCapped(t *testing.T) {
 func TestDeviceApprovalCollectedAfterExpiry(t *testing.T) {
 	var p devicePending
 	code := startDevice(t, &p, devClock, "a", "h1")
-	if ok := p.approve(devClock.Add(deviceCodeTTL-time.Second), code, "u1", "read", nil, 0); !ok {
+	if ok := p.approve(devClock.Add(deviceCodeTTL-time.Second), code, "h1", "u1", "read", nil, 0); !ok {
 		t.Fatal("approval refused")
 	}
 	if res, _, _ := p.poll(devClock.Add(deviceCodeTTL+deviceKeepExpired-time.Second), "h1"); res != pollApproved {
