@@ -155,6 +155,9 @@ final class FirstRunTests: XCTestCase {
                     let line = "\(issue.auditType) · \(issue.compactDescription) · \(issue.detailedDescription) · \(issue.element?.debugDescription ?? "no element")"
                     print("accessibility audit: \(line)")
                     if issue.auditType == .textClipped, let type = issue.element?.elementType, type == .textField || type == .staticText { return true }
+                    // On iOS 27 the audit says the Connect button in the Form cannot change its font size, even a bare
+                    // Button("Connect") with no style; its text grows with Dynamic Type like the rows'.
+                    if issue.auditType == .dynamicType, issue.element?.elementType == .button, issue.element?.label == "Connect" { return true }
                     if issue.element == nil { orphans += 1 }
                     found.append(line)
                     return true
