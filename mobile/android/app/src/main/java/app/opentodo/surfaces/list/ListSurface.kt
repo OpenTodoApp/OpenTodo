@@ -135,6 +135,13 @@ class ListSurface(
         closeMenu()
     }
 
+    /** A lock or a sign-out: the last view goes, and the web page shows until a new one comes. */
+    fun forget() {
+        view = null
+        toast = null
+        closeMenu()
+    }
+
     /** The view kept at the last stop, drawn at launch before the web app answers (2.4). */
     fun restore(d: JSONObject) {
         val v = try { ShellListView.fromJson(d) } catch (e: ContractException) { return }

@@ -476,12 +476,13 @@ export function App() {
           // The banner takes its own row so the shell still fills the rest of the screen.
           <div className="flex h-full flex-col">
             <DemoBanner notice={sync.state === 'limited' ? t(DEMO_LIMIT_NOTICE) : undefined} />
-            <div className="min-h-0 flex-1"><Shell user={phase.user} onLogout={logout} /></div>
+            <div className="min-h-0 flex-1"><Shell key={phase.user.id} user={phase.user} onLogout={logout} /></div>
           </div>
         ) : (
-          <Shell user={phase.user} onLogout={logout} />
+          // Another account confirmed over the cached one starts anew: no open drawer, nothing of the old one in the app's own screens.
+          <Shell key={phase.user.id} user={phase.user} onLogout={logout} />
         )}
-        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
+        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate key={`channel-${phase.user.id}`} />
       </>
     )
   }

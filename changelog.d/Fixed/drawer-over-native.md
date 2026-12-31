@@ -1,0 +1,1 @@
+- **The menu keeps your screen behind it in the Android app.** With Native screens on, screens such as Calendar and Settings no longer go blank behind the menu, and the tab bar and the add button stay in place (#3840). Needs both the new app and the new server.

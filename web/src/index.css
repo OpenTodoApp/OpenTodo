@@ -2975,6 +2975,10 @@ html[data-frame-drawer], html[data-frame-drawer] body, html[data-frame-drawer] #
 html[data-frame-drawer] [data-app-shell] { background: transparent; }
 html[data-frame-drawer] [data-app-shell] > main[data-app-frame],
 html[data-frame-drawer] [data-status-bar-backdrop] { visibility: hidden; }
+/* The drawer stays out for the frame or two the Android app needs to lay the page over its screen (drawer-over-native). */
+html[data-drawer-waits] :is([data-sidebar], [data-drawer-scrim]) { opacity: 0 !important; transition: none !important; }
+html[data-drawer-waits] [data-sidebar] { translate: -100% !important; }
+html[dir='rtl'][data-drawer-waits] [data-sidebar] { translate: 100% !important; }
 /* The pills under the add bar (bottom-bar D4): suggestions (dashed) and the people taken (filled), where every bar choice shows. */
 .bar-pills { position: absolute; inset-inline-start: 0; top: calc(100% + 0.5rem); z-index: var(--z-index-panel); display: flex; flex-wrap: wrap; gap: 0.375rem; max-width: 100%; }
 .bar-pill {
