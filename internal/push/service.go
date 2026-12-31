@@ -98,6 +98,9 @@ type Service struct {
 	// (shared-list-alerts D5); tests shorten listDelay.
 	lists     listWindows
 	listDelay time.Duration
+	// notices keeps the same events for the iPhones that chose them
+	// (iphone-notices); nil without the relay.
+	notices noticeSink
 }
 
 // DueReminder is a firing as the scheduler hands it to other consumers. Title
@@ -118,6 +121,10 @@ func (s *Service) AddReminderHook(f func(ctx context.Context, r DueReminder)) {
 
 // SetUserZone installs the user's time zone, read for the logical day of an
 // away period (away-periods D4).
+// SetNotices hands the events this service pushes to browsers to the iPhone
+// app's notices as well (OpenSpec change iphone-notices).
+func (s *Service) SetNotices(a *Apple) { s.notices = a }
+
 func (s *Service) SetUserZone(f func(ctx context.Context, uid string) *time.Location) { s.zone = f }
 
 // awayQuiet reports whether the user's away period pauses reminders on their

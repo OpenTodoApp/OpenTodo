@@ -8267,6 +8267,30 @@
         "200"
       ]
     },
+    "GET /api/v1/push/apple/notices": {
+      "policy": "public",
+      "response": {
+        "more": "number",
+        "notices": "array",
+        "notices[].actorName": "string",
+        "notices[].at": "number",
+        "notices[].completed": "boolean|null",
+        "notices[].count": "number",
+        "notices[].others": "number",
+        "notices[].projectId": "string",
+        "notices[].ruleId": "string",
+        "notices[].runId": "string",
+        "notices[].taskId": "string",
+        "notices[].taskIds": "array",
+        "notices[].text": "string",
+        "notices[].title": "string",
+        "notices[].titles": "array",
+        "notices[].type": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/push/apple/status": {
       "policy": "signed-in.session-only",
       "response": {
@@ -13664,7 +13688,15 @@
         "registration.deviceId": "string",
         "registration.expiresAt": "number",
         "registration.id": "string",
-        "registration.includeContent": "boolean"
+        "registration.includeContent": "boolean",
+        "registration.notify": "object",
+        "registration.notify.assigned": "boolean",
+        "registration.notify.mentioned": "boolean",
+        "registration.notify.page": "boolean",
+        "registration.notify.reminder": "boolean",
+        "registration.notify.routine": "boolean",
+        "registration.notify.status": "boolean",
+        "registration.notify.unblocked": "boolean"
       },
       "statuses": [
         "201"
@@ -15472,6 +15504,37 @@
       "policy": "signed-in.full-tokens",
       "response": {
         "leftOut": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/push/apple/{id}/notify": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "assigned": "boolean",
+        "mentioned": "boolean|null?",
+        "page": "boolean|null?",
+        "reminder": "boolean|null?",
+        "routine": "boolean|null?",
+        "status": "boolean",
+        "unblocked": "boolean|null?"
+      },
+      "response": {
+        "registration": "object",
+        "registration.createdAt": "number",
+        "registration.deviceId": "string",
+        "registration.expiresAt": "number",
+        "registration.id": "string",
+        "registration.includeContent": "boolean",
+        "registration.notify": "object",
+        "registration.notify.assigned": "boolean",
+        "registration.notify.mentioned": "boolean",
+        "registration.notify.page": "boolean",
+        "registration.notify.reminder": "boolean",
+        "registration.notify.routine": "boolean",
+        "registration.notify.status": "boolean",
+        "registration.notify.unblocked": "boolean"
       },
       "statuses": [
         "200"

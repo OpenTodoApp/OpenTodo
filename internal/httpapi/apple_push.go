@@ -28,6 +28,9 @@ const (
 	appleDueWindow     = time.Hour
 	appleDueMissLimit  = 20
 	appleRegisterLimit = 5
+	// appleNoticeLimit caps the notices route per device (iphone-notices):
+	// above the relay's notice wakes an hour, so every wake can fetch.
+	appleNoticeLimit = 60
 )
 
 func (s *Server) registerApplePushRoutes(mux *routes) {
@@ -48,6 +51,12 @@ func (s *Server) registerApplePushRoutes(mux *routes) {
 	s.appleDueLimiter = s.limit("push.apple.due", appleDueLimit, appleDueWindow)
 	s.appleDueMissLimiter = s.limit("push.apple.due-miss", appleDueMissLimit, appleDueWindow)
 	mux.handle("GET /api/v1/push/apple/due", public("notification extension: its own device due token").DemoDenied(), s.appleGate(s.handleAppleDue))
+	// Notices other than reminders (OpenSpec change iphone-notices): the
+	// extension fetches what a notice wake stood for, and the app chooses the
+	// kinds this iPhone gets. Neither contacts the relay.
+	s.appleNoticeLimiter = s.limit("push.apple.notices", appleNoticeLimit, appleDueWindow)
+	mux.handle("GET /api/v1/push/apple/notices", public("notification extension: its own device due token").DemoDenied(), s.appleGate(s.handleAppleNotices))
+	mux.handle("PUT /api/v1/push/apple/{id}/notify", signedIn.SessionOnly().DemoDenied(), s.appleGate(s.handleAppleNotify))
 	// The app itself says goodbye when it drops the token (another server, a
 	// wiped session): the web app that knew the registration is gone by then.
 	// Like the DELETE above it contacts no relay and works with the switch off.
@@ -282,7 +291,7 @@ func (s *Server) relayHealth(r *http.Request) (int, error) {
 // handleAppleDue answers the notification extension: the reminders of the
 // device's user due now, authenticated by the device's due token alone.
 func (s *Server) handleAppleDue(w http.ResponseWriter, r *http.Request) {
-	d := s.appleDueDevice(w, r)
+	d := s.appleDueDevice(w, r, s.appleDueLimiter)
 	if d == nil {
 		return
 	}
@@ -294,9 +303,42 @@ func (s *Server) handleAppleDue(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"reminders": items})
 }
 
+// handleAppleNotices answers the device's waiting notices; they are gone
+// afterwards (iphone-notices).
+func (s *Server) handleAppleNotices(w http.ResponseWriter, r *http.Request) {
+	d := s.appleDueDevice(w, r, s.appleNoticeLimiter)
+	if d == nil {
+		return
+	}
+	items, more, err := s.set.Apple.Notices(r.Context(), d)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"notices": items, "more": more})
+}
+
+// handleAppleNotify sets the kinds a registration of the caller gets.
+func (s *Server) handleAppleNotify(w http.ResponseWriter, r *http.Request) {
+	var in push.NotifyPatch
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return
+	}
+	d, err := s.set.Apple.SetNotify(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), in)
+	switch {
+	case errors.Is(err, push.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "registration not found")
+	case err != nil:
+		s.internal(w, err)
+	default:
+		writeJSON(w, http.StatusOK, map[string]any{"registration": d.Public()})
+	}
+}
+
 // handleAppleDueDelete removes the registration the due token belongs to.
 func (s *Server) handleAppleDueDelete(w http.ResponseWriter, r *http.Request) {
-	if s.appleDueDevice(w, r) == nil {
+	if s.appleDueDevice(w, r, s.appleDueLimiter) == nil {
 		return
 	}
 	if err := s.set.Apple.DeleteByDueToken(r.Context(), dueToken(r)); err != nil {
@@ -317,7 +359,7 @@ func dueToken(r *http.Request) string {
 
 // appleDueDevice resolves the due token of a request; nil when it was refused
 // and answered.
-func (s *Server) appleDueDevice(w http.ResponseWriter, r *http.Request) *push.AppleDevice {
+func (s *Server) appleDueDevice(w http.ResponseWriter, r *http.Request, lim *rateLimiter) *push.AppleDevice {
 	w.Header().Set("Cache-Control", "no-store")
 	// Misses count per address, but a token that resolves is never refused
 	// for its address's misses (phones share addresses behind NAT).
@@ -342,7 +384,7 @@ func (s *Server) appleDueDevice(w http.ResponseWriter, r *http.Request) *push.Ap
 		s.internal(w, err)
 		return nil
 	}
-	if !s.appleDueLimiter.allow(d.ID) {
+	if !lim.allow(d.ID) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests from this device, try again later")
 		return nil
 	}

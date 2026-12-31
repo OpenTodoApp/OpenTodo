@@ -345,7 +345,7 @@ func (a *Apple) mayMiss(ctx context.Context, d *AppleDevice, r DueReminder) (boo
 
 // pendingWakes selects registrations with a wake to send: a live session, and
 // a handle their relay has not refused.
-const pendingWakes = ` WHERE COALESCE(w.renew, 0) = 0 AND (pending_refresh_at IS NOT NULL OR w.pending_due_at IS NOT NULL)` + liveSession
+const pendingWakes = ` WHERE COALESCE(w.renew, 0) = 0 AND (pending_refresh_at IS NOT NULL OR w.pending_due_at IS NOT NULL OR n.pending_notice_at IS NOT NULL)` + liveSession
 
 // NextWake is when the next queued wake goes out; ok is false for none, and
 // always while the owner's switch is off.
@@ -382,11 +382,22 @@ func (d *AppleDevice) dueAt() (at int64, ok bool) {
 	return max(*d.PendingDueAt, d.DueAfter, d.DueHeld), true
 }
 
+// noticeAt is when d's queued notice wake goes out; ok is false for none.
+func (d *AppleDevice) noticeAt() (at int64, ok bool) {
+	if d.PendingNoticeAt == nil {
+		return 0, false
+	}
+	return max(*d.PendingNoticeAt, d.NoticeAfter, d.NoticeHeld), true
+}
+
 // nextWake is the earliest of d's queued wakes, 0 for none.
 func (d *AppleDevice) nextWake() int64 {
 	at, ok := d.dueAt()
 	if d.PendingRefreshAt != nil && (!ok || *d.PendingRefreshAt < at) {
-		at = *d.PendingRefreshAt
+		at, ok = *d.PendingRefreshAt, true
+	}
+	if n, has := d.noticeAt(); has && (!ok || n < at) {
+		at = n
 	}
 	return at
 }
@@ -456,7 +467,7 @@ func (a *Apple) maySend(ctx context.Context) bool {
 	return ctx.Err() == nil && (!ok || time.Until(end) >= wakeStartMargin) && a.pausedUntil.Load() <= a.now().UnixMilli()
 }
 
-// sendQueued sends a registration's due wake, then its refresh. The row is read
+// sendQueued sends a registration's due wake, then its notice, then its refresh. The row is read
 // again first: since the run began the user may have signed out, or a later
 // firing or a schedule report may have changed the queue.
 func (a *Apple) sendQueued(ctx context.Context, id string) error {
@@ -470,6 +481,11 @@ func (a *Apple) sendQueued(ctx context.Context, id string) error {
 	}
 	if at, ok := d.dueAt(); ok && at <= now {
 		if gone, err := a.sendDue(ctx, d); err != nil || gone {
+			return err
+		}
+	}
+	if at, ok := d.noticeAt(); ok && at <= now && a.maySend(ctx) {
+		if gone, err := a.sendNotice(ctx, d); err != nil || gone {
 			return err
 		}
 	}
@@ -552,11 +568,16 @@ func (a *Apple) countDue(ctx context.Context, d *AppleDevice) error {
 // dueFree is when one more due wake stays under the relay's caps for a device:
 // now, or once the oldest one that counts is an hour or a day old.
 func dueFree(sent []int64, now time.Time) time.Time {
+	return capFree(sent, now, pushrelay.DuePerDeviceHour, pushrelay.DuePerDeviceDay)
+}
+
+// capFree is when one more wake stays under an hourly and a daily cap.
+func capFree(sent []int64, now time.Time, perHour, perDay int) time.Time {
 	free := now
 	for _, limit := range []struct {
 		n    int
 		span time.Duration
-	}{{pushrelay.DuePerDeviceHour, time.Hour}, {pushrelay.DuePerDeviceDay, 24 * time.Hour}} {
+	}{{perHour, time.Hour}, {perDay, 24 * time.Hour}} {
 		if len(sent) < limit.n {
 			continue
 		}
@@ -614,5 +635,5 @@ func (a *Apple) TestDue(ctx context.Context, d *AppleDevice) (WakeResult, error)
 
 // Outcome is the result's name in the push test route's answer.
 func (r WakeResult) Outcome() string {
-	return [...]string{WakeSent: "sent", WakeGone: "gone", WakeLimited: "limited", WakeFailed: "failed", WakeRenew: "renew"}[r]
+	return [...]string{WakeSent: "sent", WakeGone: "gone", WakeLimited: "limited", WakeFailed: "failed", WakeRenew: "renew", WakeUnknownKind: "unknown-kind"}[r]
 }

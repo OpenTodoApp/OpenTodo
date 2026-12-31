@@ -143,6 +143,8 @@ type Server struct {
 	pushTestLimiter *rateLimiter
 	// appleDueLimiter caps the due route per iPhone registration (ios-push-relay D8).
 	appleDueLimiter *rateLimiter
+	// appleNoticeLimiter caps the notices route per registration (iphone-notices).
+	appleNoticeLimiter *rateLimiter
 	// appleDueMissLimiter caps failed due-token lookups per address, and
 	// appleRegisterLimiter registrations per user (ios-push-relay).
 	appleDueMissLimiter, appleRegisterLimiter *rateLimiter

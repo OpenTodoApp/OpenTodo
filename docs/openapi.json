@@ -40290,7 +40290,7 @@
     },
     "/api/v1/push/apple": {
       "post": {
-        "description": "`{deviceId, token, environment, dueToken?, includeContent}` → 201 `{registration:{id, deviceId, includeContent, expiresAt, createdAt}}`: registers this iPhone with the push relay; without `dueToken` it renews the registration this session made and keeps its due token, 404 when there is none; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy\n\nNeeds a session; tokens are refused.",
+        "description": "`{deviceId, token, environment, dueToken?, includeContent}` → 201 `{registration:{id, deviceId, includeContent, notify, expiresAt, createdAt}}` (`notify`: the kinds this iPhone gets, as a push subscription's; a renewal keeps them): registers this iPhone with the push relay; without `dueToken` it renews the registration this session made and keeps its due token, 404 when there is none; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy\n\nNeeds a session; tokens are refused.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -40346,7 +40346,16 @@
                     "deviceId": "00000000-0000-4000-8000-000000000001",
                     "expiresAt": 1794906000000,
                     "id": "00000000-0000-4000-8000-000000000001",
-                    "includeContent": false
+                    "includeContent": false,
+                    "notify": {
+                      "assigned": false,
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
+                    }
                   }
                 },
                 "schema": {
@@ -40367,6 +40376,41 @@
                         },
                         "includeContent": {
                           "type": "boolean"
+                        },
+                        "notify": {
+                          "properties": {
+                            "assigned": {
+                              "type": "boolean"
+                            },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
+                            "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "assigned",
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
+                          ],
+                          "type": "object"
                         }
                       },
                       "required": [
@@ -40374,7 +40418,8 @@
                         "deviceId",
                         "expiresAt",
                         "id",
-                        "includeContent"
+                        "includeContent",
+                        "notify"
                       ],
                       "type": "object"
                     }
@@ -40492,6 +40537,134 @@
         },
         "security": [],
         "summary": "Get push apple due",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/push/apple/notices": {
+      "get": {
+        "description": "`{notices:[{type, taskId?, projectId?, actorName, completed?, ruleId?, runId?, others?, count?, taskIds?, title?, text?, titles?, at}], more}`: what the last notice wakes stood for, newest first, at most 5 and how many `more`, each gone once answered; the payloads of a push subscription, with titles and texts only when the device includes titles and the account is not encrypted, and none about a task or list the user can no longer see. Kept a day, 20 at most per device; 401 for an unknown token, 429 after 60 an hour per device\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getPushAppleNotices",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "more": 1,
+                  "notices": [
+                    {
+                      "actorName": "Ada",
+                      "at": 1,
+                      "completed": false,
+                      "count": 1,
+                      "others": 1,
+                      "projectId": "00000000-0000-4000-8000-000000000001",
+                      "ruleId": "00000000-0000-4000-8000-000000000001",
+                      "runId": "00000000-0000-4000-8000-000000000001",
+                      "taskId": "00000000-0000-4000-8000-000000000001",
+                      "taskIds": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
+                      "text": "example",
+                      "title": "Buy paint for the fence",
+                      "titles": [
+                        "Buy paint for the fence"
+                      ],
+                      "type": "example"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "more": {
+                      "type": "number"
+                    },
+                    "notices": {
+                      "items": {
+                        "properties": {
+                          "actorName": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          },
+                          "completed": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "count": {
+                            "type": "number"
+                          },
+                          "others": {
+                            "type": "number"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "ruleId": {
+                            "type": "string"
+                          },
+                          "runId": {
+                            "type": "string"
+                          },
+                          "taskId": {
+                            "type": "string"
+                          },
+                          "taskIds": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "titles": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "actorName",
+                          "at",
+                          "type"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "more",
+                    "notices"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "List push apple notices",
         "tags": [
           "Your account and credentials"
         ],
@@ -40635,6 +40808,200 @@
           }
         ],
         "summary": "Delete a push apple",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
+    "/api/v1/push/apple/{id}/notify": {
+      "put": {
+        "description": "`{assigned, status, reminder?, mentioned?, unblocked?, page?, routine?}` → `{registration}`: the kinds of notice this iPhone gets besides reminders (a kind left out keeps its value), with the app closed; contacts no relay; 404 `not_found`\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "putPushAppleByIdNotify",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "assigned": false,
+                "mentioned": false,
+                "page": false,
+                "reminder": false,
+                "routine": false,
+                "status": false,
+                "unblocked": false
+              },
+              "schema": {
+                "properties": {
+                  "assigned": {
+                    "type": "boolean"
+                  },
+                  "mentioned": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "page": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "reminder": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "routine": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": "boolean"
+                  },
+                  "unblocked": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "assigned",
+                  "status"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "registration": {
+                    "createdAt": 1794906000000,
+                    "deviceId": "00000000-0000-4000-8000-000000000001",
+                    "expiresAt": 1794906000000,
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "includeContent": false,
+                    "notify": {
+                      "assigned": false,
+                      "mentioned": false,
+                      "page": false,
+                      "reminder": false,
+                      "routine": false,
+                      "status": false,
+                      "unblocked": false
+                    }
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "registration": {
+                      "properties": {
+                        "createdAt": {
+                          "type": "number"
+                        },
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "type": "number"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "includeContent": {
+                          "type": "boolean"
+                        },
+                        "notify": {
+                          "properties": {
+                            "assigned": {
+                              "type": "boolean"
+                            },
+                            "mentioned": {
+                              "type": "boolean"
+                            },
+                            "page": {
+                              "type": "boolean"
+                            },
+                            "reminder": {
+                              "type": "boolean"
+                            },
+                            "routine": {
+                              "type": "boolean"
+                            },
+                            "status": {
+                              "type": "boolean"
+                            },
+                            "unblocked": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "assigned",
+                            "mentioned",
+                            "page",
+                            "reminder",
+                            "routine",
+                            "status",
+                            "unblocked"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "createdAt",
+                        "deviceId",
+                        "expiresAt",
+                        "id",
+                        "includeContent",
+                        "notify"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "registration"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update push apple notify",
         "tags": [
           "Your account and credentials"
         ],

@@ -583,3 +583,58 @@ func TestAppleRunLimitOnHosts(t *testing.T) {
 		db.Close()
 	}
 }
+
+// TestAppleNoticeRoutes (iphone-notices): the app chooses the kinds of its own
+// registration only, and the extension fetches a notice once with its due
+// token, with the title it may carry.
+func TestAppleNoticeRoutes(t *testing.T) {
+	a := appleEnv(t, false)
+	resp, out := a.do("PUT", "/api/v1/settings/push/apple-relay", map[string]any{"enabled": true})
+	a.mustStatus(resp, 200, out)
+	body, dueTok := appleBody("phone")
+	resp, out = a.do("POST", "/api/v1/push/apple", body)
+	a.mustStatus(resp, 201, out)
+	reg := out["registration"].(map[string]any)
+	id := reg["id"].(string)
+	if n := reg["notify"].(map[string]any); n["reminder"] != true || n["assigned"] != false {
+		t.Fatalf("a new registration's kinds %v", n)
+	}
+	resp, out = a.do("PUT", "/api/v1/push/apple/"+id+"/notify", map[string]any{"assigned": true, "status": false})
+	a.mustStatus(resp, 200, out)
+	if n := out["registration"].(map[string]any)["notify"].(map[string]any); n["assigned"] != true || n["reminder"] != true {
+		t.Fatalf("kinds after the change %v", n)
+	}
+	m, _ := a.member("member@example.com", "203.0.113.141")
+	if resp, out := m.do("PUT", "/api/v1/push/apple/"+id+"/notify", map[string]any{"assigned": false, "status": false}); resp.StatusCode != 404 {
+		t.Fatalf("another user's registration = %d %v", resp.StatusCode, out)
+	}
+	resp, out = a.do("POST", "/api/v1/tasks", map[string]any{"title": "Call the bank"})
+	a.mustStatus(resp, 201, out)
+	task := out["id"].(string)
+	uid := a.userID()
+	if err := a.set.Apple.Notice(context.Background(), uid, func(n push.Notify) bool { return n.Assigned },
+		push.TaskPayload{Type: "assigned", TaskID: task, ActorName: "Kim", Title: "Call the bank"}); err != nil {
+		t.Fatal(err)
+	}
+	notices := func(token string) (int, map[string]any) {
+		c := newClientAt(a.env, "203.0.113.121")
+		resp, out := c.do("GET", "/api/v1/push/apple/notices", nil, "Authorization", "Bearer "+token)
+		return resp.StatusCode, out
+	}
+	if s, out := notices(base64.RawURLEncoding.EncodeToString(make([]byte, 32))); s != 401 {
+		t.Fatalf("unknown token = %d %v", s, out)
+	}
+	s, out := notices(dueTok)
+	list, _ := out["notices"].([]any)
+	if s != 200 || len(list) != 1 || list[0].(map[string]any)["title"] != "Call the bank" || list[0].(map[string]any)["taskId"] != task {
+		t.Fatalf("notices = %d %v", s, out)
+	}
+	if s, out := notices(dueTok); s != 200 || len(out["notices"].([]any)) != 0 {
+		t.Fatalf("fetched again = %d %v", s, out)
+	}
+	resp, out = a.do("PUT", "/api/v1/settings/push/apple-relay", map[string]any{"enabled": false})
+	a.mustStatus(resp, 200, out)
+	if s, out := notices(dueTok); s != 403 || errCode(out) != "relay-off" {
+		t.Fatalf("notices while off = %d %v", s, out)
+	}
+}

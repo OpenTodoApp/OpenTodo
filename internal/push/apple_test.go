@@ -29,6 +29,20 @@ type relayTap struct {
 	agents []string
 	next   http.Handler
 	now    func() time.Time // the relay's Date header
+	// answers are the relay's statuses; refuseKind answers a wake of that kind
+	// as a relay that does not know it would (400 invalid).
+	answers    []int
+	refuseKind string
+}
+
+type statusTap struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusTap) WriteHeader(code int) {
+	s.status = code
+	s.ResponseWriter.WriteHeader(code)
 }
 
 func (r *relayTap) ServeHTTP(w http.ResponseWriter, req *http.Request) {
@@ -37,10 +51,20 @@ func (r *relayTap) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	r.bodies = append(r.bodies, string(b))
 	r.paths = append(r.paths, req.URL.Path)
 	r.agents = append(r.agents, req.Header.Get("User-Agent"))
+	refuse := r.refuseKind != "" && bytes.Contains(b, []byte(`"kind":"`+r.refuseKind+`"`))
 	r.mu.Unlock()
 	req.Body = io.NopCloser(bytes.NewReader(b))
 	w.Header().Set("Date", r.now().UTC().Format(http.TimeFormat))
-	r.next.ServeHTTP(w, req)
+	tap := &statusTap{ResponseWriter: w, status: http.StatusOK}
+	if refuse {
+		tap.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"error":"invalid"}`))
+	} else {
+		r.next.ServeHTTP(tap, req)
+	}
+	r.mu.Lock()
+	r.answers = append(r.answers, tap.status)
+	r.mu.Unlock()
 }
 
 func (r *relayTap) count() int {
