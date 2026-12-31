@@ -201,6 +201,9 @@ struct FrameTabBar: View {
         }
         .padding(.horizontal, vertical ? 0 : 12)
         .padding(.bottom, 8)
+        .background(alignment: .bottom) {
+            if FrameGlass.on && !vertical { FrameEdgeFade() }
+        }
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
 
@@ -505,5 +508,26 @@ private struct FrameGlassGroup<Content: View>: View {
         #else
         content()
         #endif
+    }
+}
+
+/// What scrolls under the glass bar fades into the page's background (ios-liquid-glass-bar D4), as
+/// the system's bars soften the scroll edge: without it a row's text reads through the clear glass.
+/// It starts a little above the bar and is the page's colour from the bar's middle down; it takes no
+/// touches and is not read by VoiceOver.
+private struct FrameEdgeFade: View {
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        let canvas = kit.color("canvas")
+        LinearGradient(stops: [
+            .init(color: canvas.opacity(0), location: 0),
+            .init(color: canvas.opacity(0.88), location: 0.4),
+            .init(color: canvas, location: 0.7),
+        ], startPoint: .top, endPoint: .bottom)
+            .padding(.top, -20)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
