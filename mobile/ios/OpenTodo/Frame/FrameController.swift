@@ -925,6 +925,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
         }
         view.list?.isHidden = !shown
+        // Beside a pane task's sheet or dialog the list stays in view, under the panel's scrim for a
+        // tap (which closes the pane), and VoiceOver leaves it out until the sheet closes (#3881).
+        view.list?.accessibilityElementsHidden = paneTask && covered
         applyTablet(listShown: shown)
         webView.alpha = detail && shown && !paneTask ? 0 : 1
         webView.accessibilityElementsHidden = shown && !paneTask
