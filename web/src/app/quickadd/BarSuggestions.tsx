@@ -2,14 +2,14 @@
 // barSuggestions offers for the line, after a pause in typing, and the people taken from
 // them. A project, label or day is added to the line as its token, so the parser shows its
 // chip; "with" and "waiting for" stay as pills and are written only when the task is added.
-import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject, useEffect, useState } from 'react'
 import { logicalToday } from '../../lib/dates'
 import { useOpenTasks } from '../../lib/liveTasks'
 import { currentLanguage, t } from '../../lib/i18n'
 import type { PersonRef, ProjectRef } from '../../lib/nlp/attributes'
 import type { LabelRef, QuickAddInput } from '../../lib/nlp/quickadd'
 import { VOCABULARIES } from '../../lib/nlp/vocab'
-import { Icon, Kbd } from '../../ui'
+import { hueFor, Icon, Kbd } from '../../ui'
 import type { BarSuggestion } from './barSuggest'
 
 /** The pause in typing before the pills change, in ms: they do not dance at each key. */
@@ -22,6 +22,8 @@ export function useBarSuggestions(opts: {
   value: string
   /** The kinds of chip the line already has, joined with spaces. */
   chipKinds: string
+  /** The project the line's chip names, or empty: the bar takes its colour (bottom-bar D5). */
+  projectId: string
   projects: readonly (ProjectRef & { name: string })[]
   labels: readonly LabelRef[]
   persons: readonly PersonRef[]
@@ -30,7 +32,7 @@ export function useBarSuggestions(opts: {
   line: RefObject<string>
   setLine: (next: string) => void
 }) {
-  const { on, value, chipKinds, projects, labels, persons, input, line, setLine } = opts
+  const { on, value, chipKinds, projectId, projects, labels, persons, input, line, setLine } = opts
   const tasks = useOpenTasks()
   function append(token: string) {
     const next = `${line.current.replace(/\s+$/, '')} ${token} `
@@ -104,5 +106,10 @@ export function useBarSuggestions(opts: {
     </div>
   ) : null
 
-  return { pills, onKeyDown, apply }
+  // The bar takes the tint of the project the line names, unless that colour reads as grey (bottom-bar D5).
+  const color = on && projectId ? (projects.find((p) => p.id === projectId) as { color?: string | null } | undefined)?.color : null
+  const hue = color ? hueFor(color) : 'slate'
+  const tint: CSSProperties | undefined = hue === 'slate' ? undefined : ({ '--bar-tint': `var(--ot-hue-${hue}-solid)` } as CSSProperties)
+
+  return { pills, onKeyDown, apply, tint }
 }

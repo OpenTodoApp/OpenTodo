@@ -287,7 +287,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     choices: choices && { items: choices.items, onPick: (choice) => { change(''); setDismissed([]); choices.onPick(choice) } } })
   // Unmatched #tokens are explained once the caret has left them (natural-language-capture "Unmatched tokens are explained").
   const misses = (parsed?.unmatched ?? []).filter((m) => !suggest.open || caretOutside(inputRef.current, m.span))
-  const barPills = useBarSuggestions({ on: bar && settings.enabled, value, chipKinds: chips.map((c) => c.kind).join(' '), projects, labels, persons, input: inputRef, line: valueRef, setLine: change })
+  const barPills = useBarSuggestions({ on: bar && settings.enabled, value, chipKinds: chips.map((c) => c.kind).join(' '), projectId: bar ? String(chips.find((c) => c.kind === 'project')?.value ?? '') : '', projects, labels, persons, input: inputRef, line: valueRef, setLine: change })
   const lineDate = useLineDate({ input: inputRef, value, chips, context, change }) // the date picker (phone-quickadd-date-picker, quick-add-calendar)
   const webCalendar = layout !== 'sheet' && settings.enabled // on the web: the When row and the line's calendar button
   const lineReminder = useLineReminder({ input: inputRef, value, chips, context, change }) // the bell's presets (quick-add-reminder)
@@ -395,7 +395,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   const lead = `quick-add-lead ${size || 'text-body'}`
   return (
     <form id={formId} onSubmit={submit} data-quick-add-layout={layout}>
-      <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface flex-wrap gap-2'}`}>
+      <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface flex-wrap gap-2'}`} style={barPills.tint}>
         {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
         {/* The recognised spans tinted behind the text (moments-and-onboarding D8, QuickAddTint). The tints are the field's sizer (quick-add-notes D1): in one grid cell with the field, they wrap the same text and set the height, up to five lines. */}
         {/* In a narrow line the field keeps 8 rem and the buttons wrap below it (target size). */}
