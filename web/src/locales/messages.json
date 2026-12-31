@@ -6541,7 +6541,7 @@
   "Drag a task onto a time, or focus one and press {key}.": [
     "web/src/app/calendar/PlanPanel.tsx"
   ],
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": [
+  "Drag or use a row's menu to reorder.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": [
@@ -19592,6 +19592,9 @@
   ],
   "Show to AI apps": [
     "web/src/app/people/PersonPage.tsx"
+  ],
+  "Show today's schedule at the bottom of the sidebar.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Show welcome note": [
     "web/src/app/AboutSection.tsx"

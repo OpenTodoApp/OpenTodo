@@ -279,7 +279,8 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/appearance',
     rows: {
       counts: { label: msg('Sidebar counts'), description: msg('Every list adds open-task numbers to each project, label and view.') },
-      destinations: { label: msg('Sidebar destinations'), description: msg("Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.") },
+      schedule: { label: msg('Schedule'), description: msg("Show today's schedule at the bottom of the sidebar.") },
+      destinations: { label: msg('Sidebar destinations'), description: msg("Drag or use a row's menu to reorder.") },
     },
   },
   // The phone tab bar's four places (tab-bar-places D1): the synced user_prefs.tab_bar.
