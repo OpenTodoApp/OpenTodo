@@ -10,6 +10,7 @@
     "overdue": 1,
     "canComplete": false,
     "canCompleteOn": false,
+    "canTomorrow": false,
     "today": "2026-10-22",
     "dayStart": 240,
     "rows": [],

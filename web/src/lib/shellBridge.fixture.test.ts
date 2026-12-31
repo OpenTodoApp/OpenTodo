@@ -231,7 +231,7 @@ function fixtures(): Record<string, Fixture> {
   const upcomingExpect = (u: typeof widget.upcoming) => ({ count: u.count, rows: u.tasks.map((t) => ({ id: t.id, title: t.title ?? null, date: t.date, time: t.time ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, ...details(t), projected: t.projected ?? false })), more: Math.max(0, u.count - u.tasks.filter((t) => !t.projected).length) })
   const projectsExpect = (ps: typeof widget.projects) => ps.map((p) => ({ id: p.id, name: p.name ?? null, count: p.count, rows: p.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, due: t.due ?? null, priority: t.priority, ...details(t) })), more: Math.max(0, p.count - p.tasks.length) }))
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
-  const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox), projects: projectsExpect(widget.projects) }
+  const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, canTomorrow: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox), projects: projectsExpect(widget.projects) }
   const datesWidget = { ...widget, deadlineDates: true as const }
   // Today's events (iphone-widget-events D1): as shellEvents writes them.
   const eventsWidget = { ...widget, events: [
@@ -358,7 +358,7 @@ function fixtures(): Record<string, Fixture> {
     'widget-locked.json': {
       description: 'A locked encrypted account: counts only, no rows, so no completion circle; Upcoming, the Inbox and each project their counts only (no project names), the calendar no days.',
       method: 'publishWidget', payload: JSON.stringify(locked), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox), projects: projectsExpect(locked.projects) },
+      expect: { updatedAt: NOW, locked: true, count: locked.count, overdue: locked.overdue, canComplete: false, canCompleteOn: false, canTomorrow: false, today: TODAY, dayStart: 240, rows: [], more: locked.count, deadlineDates: false, upcoming: upcomingExpect(locked.upcoming), calendar: calendarExpect(locked.calendar), inbox: inboxExpect(locked.inbox), projects: projectsExpect(locked.projects) },
     },
     'widget-badge.json': {
       description: 'The app icon badge (ios-app-icon-badge), sent only to a shell that lists badge (the iPhone app; the Android app does not, and ignores it): the Today count of each of the next 7 days for this device\'s Count setting, numbers and dates only, also while locked. The shell sets the icon to the count of the app\'s logical today (dayStart included) on every publication, when the app becomes active and after notifications are allowed; a day with no count leaves the badge as it is.',
@@ -373,7 +373,7 @@ function fixtures(): Record<string, Fixture> {
     'widget-signed-out.json': {
       description: 'Sign-out: an empty, locked widget.',
       method: 'publishWidget', payload: JSON.stringify(signedOutWidget), now: NOW,
-      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, today: null, dayStart: null, rows: [], more: 0, deadlineDates: false },
+      expect: { updatedAt: NOW, locked: true, count: 0, overdue: 0, canComplete: false, canCompleteOn: false, canTomorrow: false, today: null, dayStart: null, rows: [], more: 0, deadlineDates: false },
     },
   }
 }
