@@ -209,6 +209,9 @@ export function runHelm(appVersion, ctx, root = ROOT, helm = process.env.HELM ||
     if ((r.stdout.match(/^kind: Deployment$/gm) ?? []).length !== 1) errors.push('helm template must render exactly one Deployment')
     if ((r.stdout.match(/^kind: HTTPRoute$/gm) ?? []).length !== routes) errors.push(`helm template ${extra.join(' ')} must render ${routes} HTTPRoute`)
   }
+  const labelled = spawnSync(helm, ['template', 'opentodo', dir, '--show-only', 'templates/httproute.yaml', ...route, '--set-string', 'httpRoute.labels.example\\.com/dns=true'], { encoding: 'utf8' })
+  const labels = /^  labels:\n((?: {4}.*\n)+)/m.exec(labelled.stdout ?? '')?.[1] ?? ''
+  for (const label of ['example.com/dns: "true"', 'app.kubernetes.io/name: opentodo']) if (!labels.includes(`    ${label}\n`)) errors.push(`helm template: an HTTPRoute with httpRoute.labels must carry the label ${label}`)
   const noParent = spawnSync(helm, ['template', 'opentodo', dir, '--set', 'httpRoute.enabled=true'], { encoding: 'utf8' })
   if (noParent.status === 0 || !noParent.stderr.includes('httpRoute.parentRefs')) errors.push('helm template: an HTTPRoute without parentRefs must fail and name httpRoute.parentRefs')
   return errors

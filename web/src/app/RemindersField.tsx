@@ -107,7 +107,9 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
           const fired = r.fire_at !== null && r.fire_at <= now
           const state = r.fire_at === null ? (r.kind === 'deadline' ? t('no deadline') : t('no due date')) : isDismissed(r) ? t('dismissed') : fired ? (isDelivered(r) ? t('sent') : t('fired')) : ''
           const when = r.fire_at !== null ? formatInstant(r.fire_at, 'long') : t('Not scheduled')
-          const name = r.kind === 'relative' ? offsetLabel(r.offset_minutes) : r.kind === 'deadline' ? deadlineOffsetLabel(r.offset_minutes) : when
+          // On a date-only due a relative reminder reads as its moment, not as hours after 09:00 (reminder-at-time D2).
+          const asMoment = r.kind === 'relative' && !!task.due && !task.due.time && r.fire_at !== null
+          const name = asMoment ? when : r.kind === 'relative' ? offsetLabel(r.offset_minutes) : r.kind === 'deadline' ? deadlineOffsetLabel(r.offset_minutes) : when
           if (editing === r.id) {
             return (
               <li key={r.id} className="w-full" data-reminder-id={r.id}>
@@ -120,7 +122,7 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
               className={`inline-flex max-w-full items-center gap-1 rounded-full border border-default py-0.5 ps-2.5 pe-0.5 text-body ${isDismissed(r) ? 'text-faint' : 'text-default'}`}>
               <Icon name={r.urgent ? 'alarm-clock' : 'bell'} className={fired && !isDismissed(r) ? 'text-accent' : 'text-faint'} />
               <span className="min-w-0 truncate">
-                {r.kind !== 'absolute' ? <>{name} <span className="text-meta text-muted" data-testid="reminder-time">{when}</span></> : <span data-testid="reminder-time">{when}</span>}
+                {r.kind !== 'absolute' && !asMoment ? <>{name} <span className="text-meta text-muted" data-testid="reminder-time">{when}</span></> : <span data-testid="reminder-time">{when}</span>}
                 {state && <span className="text-meta text-muted"> · {state}</span>}
               </span>
               {r.repeat_minutes != null && <Icon name="repeat" label={repeatLabel(r.repeat_minutes)} className="text-faint" />}

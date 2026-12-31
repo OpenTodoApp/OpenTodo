@@ -8967,6 +8967,7 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Alle: markér den fokuserede person (Shift+↑ / ↓ udvider, Ctrl+A markerer alle, . vælger en kreds, e arkiverer, Esc afslutter)",
   "In Everyone: end the selection": "Alle: afslut valget",
   "focused person": "fokuseret person",
+  "Remind at {time}": "Påmind kl. {time}",
   "Instructions for AI apps": "Instruktioner til AI-applikationer",
   "Sent to every AI app and agent when it connects.": "Sendes til hver AI-applikation og agent, når den opretter forbindelse.",
   "Not end-to-end encrypted: the server stores this text as you write it.": "Ikke ende-til-ende-krypteret: serveren gemmer teksten, som du skriver den.",

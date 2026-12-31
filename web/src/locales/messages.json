@@ -17196,6 +17196,9 @@
   "Remembered browsers": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
+  "Remind at {time}": [
+    "web/src/app/ParseChips.tsx"
+  ],
   "Remind me": [
     "web/src/app/LocationReminderEditor.tsx",
     "web/src/app/habits/HabitForm.tsx"

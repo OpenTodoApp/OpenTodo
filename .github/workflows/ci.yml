@@ -159,8 +159,9 @@ jobs:
     timeout-minutes: 15
     needs: changes
     # Not on pull requests (ci-pr-server-builds-web): there the server job, its one consumer,
-    # builds the web app itself instead of waiting for this job's runner.
-    if: needs.changes.outputs.code == 'true' && github.event_name != 'pull_request'
+    # builds the web app itself instead of waiting for this job's runner. The layout and
+    # accessibility jobs also run for a change to their scripts alone, which is no `code`.
+    if: github.event_name != 'pull_request' && (needs.changes.outputs.code == 'true' || needs.changes.outputs.layout == 'true' || needs.changes.outputs.a11y == 'true')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

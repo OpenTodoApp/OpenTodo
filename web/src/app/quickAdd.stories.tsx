@@ -187,11 +187,11 @@ export const PasteOffer: StoryObj = {
   },
 }
 
-/** From 768 px the list's add field is the bar at the bottom of the column (bottom-bar D1): its raised surface over the page's fade. */
+/** From 768 px the list's add field is the add bar at the top of the list (add-bar-on-top): its raised surface. */
 function BarFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-72 max-w-3xl flex-col rounded-card border border-default bg-surface px-6">
-      <div className="mt-auto bottom-bar" data-quick-add-row data-bottom-bar><div className="bottom-bar-inner">{children}</div></div>
+    <div className="flex h-72 max-w-3xl flex-col rounded-card border border-default bg-surface px-6 pt-6">
+      <div className="add-bar" data-quick-add-row data-add-bar>{children}</div>
     </div>
   )
 }

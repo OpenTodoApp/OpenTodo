@@ -69,8 +69,8 @@ export async function announceIfOutOfSight(id: string, opts: {
     opts.elsewhere()
     return true
   }
-  // With the add bar at the bottom the new row is brought into sight and glows briefly, instead of a toast (bottom-bar D3).
-  if (row.closest('[data-list-room]')?.querySelector('[data-bottom-bar]')) {
+  // With the add bar the new row is brought into sight and glows briefly, instead of a toast (bottom-bar D3).
+  if (row.closest('[data-list-room]')?.querySelector('[data-add-bar]')) {
     if (!(opts.inSight ?? rowInSight)(row)) revealRow(row)
     glow(row)
     return false

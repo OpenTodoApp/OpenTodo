@@ -8967,6 +8967,7 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "所有人: 勾选焦点人员 (Shift+↑ / ↓ 扩展, Ctrl+A 全部勾选, . 选择圈子, e 归档, Esc 结束)",
   "In Everyone: end the selection": "所有人: 结束选择",
   "focused person": "焦点人员",
+  "Remind at {time}": "在 {time} 提醒",
   "Instructions for AI apps": "给 AI 应用的说明",
   "Sent to every AI app and agent when it connects.": "每个 AI 应用和智能体连接时都会收到。",
   "Not end-to-end encrypted: the server stores this text as you write it.": "未经端到端加密：服务器会按你所写的内容存储这段文字。",

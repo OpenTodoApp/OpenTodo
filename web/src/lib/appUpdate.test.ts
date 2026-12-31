@@ -50,6 +50,23 @@ describe('a chunk of the previous release is gone', () => {
     expect(ev.defaultPrevented).toBe(false)
     expect(updateReason()).toBeNull()
   })
+
+  it('while the page is leaving, neither reloads nor asks: the browser dropped the chunk', () => {
+    const win = fakeWindow()
+    let now = 1_000_000
+    watchAppUpdates(win, undefined, () => now)
+    win.dispatchEvent(new Event('beforeunload'))
+    now += 500
+    const dropped = new Event('vite:preloadError', { cancelable: true })
+    win.dispatchEvent(dropped)
+    expect(win.location.reload).not.toHaveBeenCalled()
+    expect(dropped.defaultPrevented).toBe(false)
+    expect(updateReason()).toBeNull()
+    // The page stayed after all, such as after a download: a missing chunk counts again.
+    now += 10_000
+    win.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
+    expect(win.location.reload).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('a new service worker takes over', () => {

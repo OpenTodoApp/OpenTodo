@@ -8967,6 +8967,7 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Усі: позначити вибрану людину (Shift+↑ / ↓ розширює, Ctrl+A позначає всіх, . вибирає коло, e архівує, Esc завершує)",
   "In Everyone: end the selection": "Усі: завершити вибір",
   "focused person": "вибрана людина",
+  "Remind at {time}": "Нагадати о {time}",
   "Instructions for AI apps": "Інструкції для застосунків ШІ",
   "Sent to every AI app and agent when it connects.": "Надсилаються кожному застосунку ШІ й агенту під час підключення.",
   "Not end-to-end encrypted: the server stores this text as you write it.": "Без наскрізного шифрування: сервер зберігає цей текст так, як ви його написали.",

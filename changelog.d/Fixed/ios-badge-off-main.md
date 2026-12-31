@@ -1,0 +1,1 @@
+- **The iPhone app no longer freezes for half a minute right after it connects.** Setting the app icon's badge waited on the main thread for the system's notification service while it was still clearing a notification.
