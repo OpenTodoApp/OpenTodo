@@ -1,0 +1,1 @@
+- **A completed occurrence of a repeating task or habit shows "completed" in its activity**, with the time, instead of "created the task" (#4203).

@@ -2064,6 +2064,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A list with tracked time: the estimate slot holds `1h 20m / 2h` (tracked-over-estimate). */
   [data-row-props][data-slots-off~="tracked"] { --slot-estimate: 6.5rem; }
   [data-row-props][data-slots-off~="date"] { --slot-date: 0rem; }
+  /* A list where a task has more than one person: the slot holds the avatar and "+N" */
+  [data-row-props][data-slots-off~="others"] { --slot-assignee: 3.5rem; }
   [data-row-props][data-slots-off~="assignee"] { --slot-assignee: 0rem; }
   [data-row-cell] { grid-row: 1; overflow: clip; }
   /* A slot's lead gap is the column's own: a detailed row's details line starts under its title (list-alignment D3). */
@@ -2950,9 +2952,10 @@ html:root[data-contrast="high"] .add-bar .quick-add-surface { box-shadow: none; 
   content: ''; position: absolute; inset-inline: 0; top: 100%; height: 0.75rem; pointer-events: none;
   background: linear-gradient(var(--ot-surface), transparent);
 }
-[data-page-plain] [data-page-actions] :is(.ui-btn, button) { color: var(--ot-faint); }
-[data-page-plain] [data-page-actions] :is(.ui-btn, button):is(:focus-visible, [aria-expanded="true"]) { color: var(--ot-text); }
-@media (hover: hover) { [data-page-plain] [data-page-actions] :is(.ui-btn, button):hover { color: var(--ot-text); } }
+/* A filled or danger button keeps its own colours: only the plain actions are quieter. */
+[data-page-plain] [data-page-actions] :is(.ui-btn, button):not(.ui-btn--primary, .ui-btn--danger) { color: var(--ot-faint); }
+[data-page-plain] [data-page-actions] :is(.ui-btn, button):not(.ui-btn--primary, .ui-btn--danger):is(:focus-visible, [aria-expanded="true"]) { color: var(--ot-text); }
+@media (hover: hover) { [data-page-plain] [data-page-actions] :is(.ui-btn, button):not(.ui-btn--primary, .ui-btn--danger):hover { color: var(--ot-text); } }
 
 /* The plain header grows shorter while the content scrolls under it (plain-header D3): it keeps
    the page's width and its place, the day's briefing folds away and the title steps down to the

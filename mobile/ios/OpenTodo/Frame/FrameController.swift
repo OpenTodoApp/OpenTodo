@@ -431,7 +431,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         host = hosting
         view.bar = hosting.view
         let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer] in
-            ListLayerView(layer: layer, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
+            ListLayerView(layer: layer).ignoresSafeArea(.keyboard)
         }))
         list.view.backgroundColor = .clear
         list.view.isHidden = true
@@ -587,6 +587,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             guard let self, let s, self.channel.connected else { return }
             self.quickAdd.open(route: s.route ?? "/today", section: section)
         }
+        // The menu button, through the same wait for the page's chrome as the tabs and the edge swipe (#4198).
+        s.drawerWanted = { [weak self] in self?.intent(ListSurface.drawerIntent) }
         // A task row's quick sheet, on a phone only: a tablet opens the task in its panel.
         s.sheetWanted = { [weak self, weak s] r in
             guard let self, let s, !self.tablet, self.channel.connected, !self.quickAdd.shown else { return false }
@@ -688,6 +690,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let insets = view.listInsets
         let edges = EdgeInsets(top: 0, leading: insets.left, bottom: insets.bottom, trailing: insets.right)
         if layer.insets != edges { layer.insets = edges }
+        syncListBottom()
         // The bar or the rail turned (duo-side-bar): lay out again once SwiftUI has drawn it so.
         if ui.side != view.side {
             ui.side = view.side
@@ -789,12 +792,30 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         view.drawerOpen = false
     }
 
+    /// Whether the tab bar stands at the bottom: hosted, on a phone, not on the side (duo-side-bar).
+    static func barAtBottom(hosted: Bool, tablet: Bool, side: FrameSide) -> Bool {
+        hosted && !tablet && side == .bottom
+    }
+
+    /// The room native lists keep for the bar at their end (#4200): none when the bar is on the side
+    /// or there is none (the tablet), as the page is told by the `frame` event.
+    static func listBottom(hosted: Bool, tablet: Bool, side: FrameSide) -> CGFloat {
+        barAtBottom(hosted: hosted, tablet: tablet, side: side) ? FrameBar.room : 0
+    }
+
+    /// The list's bottom room, kept in step with the page's.
+    private func syncListBottom() {
+        let room = Self.listBottom(hosted: hosted, tablet: tablet, side: view.side)
+        if layer.bottom != room { layer.bottom = room }
+    }
+
     /// The `frame` event, when it says something new (or `force`): the room is the bar and the home indicator's area.
     private func sendFrame(force: Bool) {
+        syncListBottom()
         guard channel.connected else { return }
         // On a tablet there is no tab bar: no room at the bottom, and the page leaves out its own sidebar (D3).
         // A bar on the side (duo-side-bar) narrows the page instead.
-        let bottomBar = hosted && !tablet && view.side == .bottom
+        let bottomBar = Self.barAtBottom(hosted: hosted, tablet: tablet, side: view.side)
         // The rail's room over the page, by the page's own sides (its start is the right in a right-to-left language).
         let rtl = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
         let page = view.pageInsets
@@ -1406,6 +1427,8 @@ final class ListLayer: ObservableObject {
     @Published var current: ListSurface?
     /// The room the rail keeps over the list (`FrameHostView.listInsets`).
     @Published var insets = EdgeInsets()
+    /// The room the tab bar keeps at the list's end: none when it is on the side or absent (#4200).
+    @Published var bottom: CGFloat = FrameBar.room
     /// The tablet layout: the rail has the menu, so the list's header leaves its own out.
     @Published var tablet = false
     /// The web app's bar ends with Projects (calm-mobile D2); an older one's ends with Search.
@@ -1417,12 +1440,11 @@ final class ListLayer: ObservableObject {
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
 struct ListLayerView: View {
     @ObservedObject var layer: ListLayer
-    let bottom: CGFloat
 
     var body: some View {
         if let s = layer.current {
             // Search beside the menu on a phone (#3793): a tablet's rail has it, and an older web app's bar.
-            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet,
+            ListScreen(surface: s, bottom: layer.bottom, drawer: !layer.tablet,
                        search: layer.tablet || !layer.projects ? nil : layer.onSearch).id(ObjectIdentifier(s))
                 .modifier(RoomForRail(insets: layer.insets))
         }
