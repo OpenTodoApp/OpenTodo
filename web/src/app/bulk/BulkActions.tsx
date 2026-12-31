@@ -14,7 +14,7 @@ import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign,
 import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
 import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable } from '../../lib/undoActions'
-import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
+import { energyLevelsOn, energyName, energyOf, offeredEnergies, type Energy } from '../../lib/energy'
 import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
 import type { WorkspaceState } from '../../lib/workspaces'
@@ -216,7 +216,7 @@ export function energyItem(ids: readonly string[], d: Pick<Data, 'tasks' | 'memb
     const r = await energyUndoable(ids, e)
     if (r.entry) showUndoToast(r.label, r.entry.id)
   }
-  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...ENERGY_LEVELS, null] as (Energy | null)[]).map((e) => ({
+  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...offeredEnergies(common), null] as (Energy | null)[]).map((e) => ({
     kind: 'check' as const, id: `energy-${e ?? 'none'}`, label: e ? energyName(e) : t('No energy'), checked: common === e, onSelect: set(e),
   })) }]
 }
@@ -630,7 +630,8 @@ function useFrameBox(active: boolean): { left: number; width: number } | null {
  */
 export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPicker, onDone, menu }: {
   ids: readonly string[]
-  onClear: () => void
+  /** Without it the bar has no Clear: its Close clears too (people-in-bulk D1). */
+  onClear?: () => void
   menuOpen: boolean
   onMenuOpenChange: (open: boolean) => void
   startPicker?: string | null
@@ -669,7 +670,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
           ? menu(<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
           : <BulkActionsMenu ids={ids} open={menuOpen} onOpenChange={onMenuOpenChange} startPicker={startPicker}
             trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
-        {ids.length > 0 && (
+        {ids.length > 0 && onClear && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
             <Button variant="ghost" size="sm" icon="x" className="px-2 py-1 text-body" onClick={onClear}>{t('Clear', { context: 'selection' })}</Button>
           </Tooltip>

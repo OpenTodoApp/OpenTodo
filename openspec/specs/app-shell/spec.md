@@ -405,6 +405,36 @@ Below 768 px the shell SHALL show a bottom tab bar with four places: the ones th
 - **WHEN** the person put the saved view "Next few days" in the bar's fourth place and opens the app on a phone
 - **THEN** the bar shows Inbox, Today, Upcoming and the saved view's icon named "Next few days", and a tap opens that view
 
+### Requirement: Workspace selection on the phone and tablet
+
+In an individual workspace the usual phone navigation rules SHALL apply. In All workspaces the bar, tablet rail and native frame SHALL show only the combined destinations in sidebar order, including Calendar when available. Leaving the combined list SHALL restore the ordinary places without overwriting the saved choice. The native sidebar SHALL offer the same destinations and keep the workspace switcher.
+
+The Today dot and its long press SHALL use the same live list on a workspace switch, even before writes settle. A remembered Projects target SHALL belong to the selected workspace. The same rules SHALL apply offline and after sync without writing new data.
+
+#### Scenario: An empty Today after a workspace switch
+- **WHEN** a person on Upcoming leaves a workspace with a task due today for one with nothing left today
+- **THEN** as soon as the second workspace's tasks appear, the Today icon has no dot or spoken count from the first workspace
+
+#### Scenario: All workspaces on the phone
+- **WHEN** the person has chosen their own four tabs and switches to All workspaces while offline
+- **THEN** the phone offers the combined destinations in sidebar order, a tap on one stays in All workspaces and the Today count includes only the workspaces shown
+
+#### Scenario: Calendar unavailable and then leaving All workspaces
+- **WHEN** none of the workspaces shown has Calendar on
+- **THEN** only Today and Upcoming appear in the combined bar and switching to a single workspace restores its usual places
+
+#### Scenario: The Projects tab after leaving All workspaces
+- **WHEN** someone last opened a Family project and now taps Projects in Personal
+- **THEN** the Projects list in Personal appears and the workspace stays Personal
+
+#### Scenario: An earlier timed task is not in the combined count
+- **WHEN** a person holds Today in All workspaces and an earlier task belongs to a hidden workspace, an archived project or someone else
+- **THEN** the phone and native frame pick the next timed task from the same open count, or open Today if none remains
+
+#### Scenario: An anchored calendar page
+- **WHEN** the person in All workspaces opens the week of a specific date
+- **THEN** Calendar is selected on the tablet sidebar as on the phone
+
 ### Requirement: Resizable sidebar
 From 1024 px the sidebar SHALL be resizable by dragging its edge between 15 rem and 22.5 rem, remembered per device, and SHALL be collapsible to icons with the sidebar toggle on the sidebar's edge and the shortcut `[`.
 
@@ -1523,11 +1553,23 @@ While People is on, the sidebar's space switch SHALL offer **People** after the 
 - **THEN** after syncing it shows the Tasks space
 
 ### Requirement: Space switch keys and names
-Every space of the sidebar's space switch SHALL have a key that opens its home: Tasks `g Shift+V` (the start view), Notes `g e`, Habits `g Shift+H`, Goals `g Shift+G` and People `g Shift+O`; a space's key SHALL do nothing while that space is off. The tooltip of each option of the switch, in the sidebar and in the icon rail, SHALL name the space and its key. The selected option SHALL show its name beside its icon only when the whole name fits; otherwise it SHALL show its icon alone with the selected background, and its name SHALL stay its accessible name and tooltip. The other options SHALL keep their 44 px width. This reads local state only and works offline.
+Every space of the sidebar's space switch SHALL have a key that opens its home: Tasks `g Shift+V` (the start view), Notes `g e`, Habits `g Shift+H`, Goals `g Shift+G` and People `g Shift+O`; a space's key SHALL do nothing while that space is off. Each option of the switch SHALL also be opened by `g` then its position among the spaces that are on, `g 1` for the first to `g 5` for the fifth; a position with no space SHALL do nothing, and turning a space off SHALL move the positions of the spaces after it. The tooltip of each option of the switch, in the sidebar and in the icon rail, SHALL name the space and its position key. While "Show shortcut hints" is on, each option SHALL show its position digit as a small keycap in its bottom end corner, without changing the switch's size; with hints off no digit SHALL be drawn. The selected option SHALL show its name beside its icon only when the whole name fits; otherwise it SHALL show its icon alone with the selected background, and its name SHALL stay its accessible name and tooltip. The other options SHALL keep their 44 px width. This reads local state only and works offline.
 
 #### Scenario: Key in the tooltip
-- **WHEN** the user hovers the People option of the space switch
-- **THEN** the tooltip reads "People" with G then Shift+O
+- **WHEN** Tasks, Notes, Habits, Goals and People are on and the user hovers the People option of the space switch
+- **THEN** the tooltip reads "People" with G then 5
+
+#### Scenario: Digits while hints are on
+- **WHEN** "Show shortcut hints" is on and Tasks, Notes and Habits are on
+- **THEN** the switch shows 1, 2 and 3 in the corners of Tasks, Notes and Habits, and is as tall as with hints off
+
+#### Scenario: A position key
+- **WHEN** Tasks, Notes and People are on and the user presses `g` then `3`
+- **THEN** People opens and the sidebar shows the People space
+
+#### Scenario: A position with no space
+- **WHEN** three spaces are on and the user presses `g` then `5`
+- **THEN** nothing opens
 
 #### Scenario: Five spaces in a narrow sidebar
 - **WHEN** Tasks, Notes, Habits, Goals and People are on, the sidebar is 15 rem wide and People is selected
@@ -1547,3 +1589,47 @@ While `user_prefs.goals` is `on`, the sidebar's space switch SHALL include a **G
 #### Scenario: Goals space hidden when off
 - **WHEN** Goals is off
 - **THEN** the sidebar space switch does not include Goals
+
+### Requirement: Plain page header
+
+From 768 px a page's own level-one header SHALL have no rule under it, unless the page shows its title itself; a sticky header SHALL keep a solid band, so the content never reads under the title, with a soft fade under it. Its actions SHALL be drawn in the faint tone and in the normal tone while pointed at, focused or open, and SHALL always be shown. A sticky header SHALL stay in view at the page's full width, with its title in line with the list; once the content scrolls under it, it SHALL grow shorter: the day's briefing folds away and the title steps down one size, and both come back when the content returns to the top. It SHALL never narrow, move sideways or gain a box. Below 768 px the header SHALL be unchanged.
+
+#### Scenario: The header at rest
+
+- **WHEN** a person opens Today on a computer
+- **THEN** the title one size larger than the row's, the lead line, the briefing and the actions show, with no line under them and the actions in a quieter tone
+
+#### Scenario: The list scrolls under it
+
+- **WHEN** the person scrolls the list down
+- **THEN** the header stays in view at the same width and grows shorter, the briefing folding away and the title a size smaller, and the rows fade out under it without showing behind the title
+
+#### Scenario: Back at the top
+
+- **WHEN** the person scrolls back to the top
+- **THEN** the header takes its height again, with the briefing and the larger title
+
+#### Scenario: Pointing at an action
+
+- **WHEN** the person points at or tabs to an action of the header
+- **THEN** it shows in the normal tone
+
+#### Scenario: The phone is unchanged
+
+- **WHEN** a page is open below 768 px
+- **THEN** the shell's bar and the day head look and behave as before
+
+### Requirement: Sidebar Schedule follows My day starts at
+When `user_prefs.day_start` is greater than `00:00`, the sidebar **Schedule** SHALL show the current logical day's remaining timed tasks and events, omitting items from today that ended at or before `day_start` and including items from the next calendar day starting before `day_start` (not yet ended by the current time) in chronological order after midnight with a `+1` mark beside their time. When `day_start` is `00:00`, behaviour SHALL be unchanged. The section stays read-only, non-scrolling (at most five items), and works offline from local tasks and cached events.
+
+#### Scenario: Late-night task appears in Schedule with +1
+- **WHEN** `day_start` is `05:00`, it is `22:17` on `2026-12-20`, a task is due `2026-12-20 22:15` (1h 45m), and another task is due `2026-12-21 01:30`
+- **THEN** the sidebar **Schedule** lists `22:15` first and `01:30 +1` after it
+
+#### Scenario: Finished early-morning item omitted after midnight
+- **WHEN** `day_start` is `05:00`, it is `01:30` on `2026-12-21`, and a task was scheduled `2026-12-21 00:30` for 30 minutes
+- **THEN** the sidebar **Schedule** omits the finished `00:30` task
+
+#### Scenario: Default midnight setting is unchanged
+- **WHEN** `day_start` is `00:00`
+- **THEN** the sidebar **Schedule** lists only today's remaining timed tasks and events with no `+1` mark

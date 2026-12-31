@@ -4,21 +4,21 @@ A small Manifest V3 extension for Chromium-based browsers and Firefox 128+ that 
 
 - The toolbar button and **Alt+Shift+O** open the popup (`popup.html`): one quick-add line prefilled from the tab, a project and a label picker, the page as the origin, and **Save**.
 - **Add to OpenTodo** in the context menu of pages, selections, links and images stores what was clicked in `storage.session` and opens the popup in the same tick (`action.openPopup()`); where that fails, the capture screen opens directly.
-- **Clip to note in OpenTodo** in the context menu of pages and selections opens the capture screen on Note (`kind=note`): the selection as a quote, the page as a source link (OpenSpec change clip-to-note).
+- **Clip to note in OpenTodo** in the context menu of pages and selections opens the capture screen on Note (`kind=note`): the selection as a quote, the page as a source link, and on an open message the subject as the title and "From: …" leading the quote (OpenSpec change clip-to-note).
 - **Add screenshot to OpenTodo** captures the visible tab and posts the PNG into the server's capture screen, as before (needs the optional access to the server's origin).
 - Firefox's sidebar shows the app on the server (`sidebar.html` until a server is set; the background script points the panel at the server's origin, a top-level page, so the server's framing refusal stands). The Chrome package declares no sidebar (OpenSpec change extension-sidebar).
-- A message open in Gmail or Outlook on the web (`mail.js`): the subject from the tab title, the permalink and id from the address, the sender from one `executeScript` on the click. Never the message body; no permission for any mail host.
+- A message open in Gmail or Outlook on the web (`mail.js`, including the new Outlook on the web at `outlook.cloud.microsoft`): the subject from the tab title, or from the reading pane (`CONV_<id>_SUBJECT`) when the tab keeps the list title, the permalink and id from the address, the sender from one `executeScript` on the click. Never the message body; no permission for any mail host.
 
 ## Two modes
 
-| | Capture screen (default) | Quick save |
+| | Review in OpenTodo (default) | Quick save |
 | --- | --- | --- |
 | Save | Opens `/share?title=…&text=…&url=…` on the server in a popup window | `POST /api/v1/tasks` with the token, then the parse's reminders and tracked time as `ot add --natural` does |
 | Preview | None (the capture screen parses) | Chips from `POST /api/v1/quick-add/parse`, 150 ms after typing stops |
 | Stored | Server address and mode (`storage.sync`) | Also the token, its scope and account name (`storage.local`, never synchronised) |
 | Requests by the extension | None | Only to the server's origin, bearer token, `credentials: 'omit'`, 10 s timeout, an `Idempotency-Key` per popup opening |
 
-Quick save needs a `full` or `admin` token over `https` (or `http://localhost` / `127.0.0.1`) and the optional host permission for the server's origin. A `read` token previews only; an `agent` token is refused. Any failure keeps the text and offers **Open capture screen**.
+Quick save needs a `full` or `admin` token over `https` (or `http://localhost` / `127.0.0.1`) and the optional host permission for the server's origin. A `read` token previews only; an `agent` token is refused. Any failure keeps the text and offers **Review in OpenTodo**.
 
 ## Files
 
@@ -30,7 +30,7 @@ Quick save needs a `full` or `admin` token over `https` (or `http://localhost` /
 | `popup.html`, `popup.css`, `popup.js` | The popup page (360 px, light and dark) |
 | `popup-state.js` | Pure: prefill, origin, the task body, reminders, tracked time, the save order, failures, debounce |
 | `api.js` | The only network code: the client for one server and token |
-| `mail.js` | Pure: Gmail and Outlook recognition, the header selector table |
+| `mail.js` | Pure: Gmail and Outlook recognition, the header selector table, and `mailOf(ext, tab)`: the one script run on the click, shared by the popup and the background |
 | `settings.js` | Pure: where settings live, which addresses may get a token, what each scope allows |
 | `share-url.js` | Pure: server URL validation, the `/share` URL, the screenshot message |
 | `sidebar.html`, `sidebar.css`, `sidebar.js` | Firefox's sidebar before a server is set |

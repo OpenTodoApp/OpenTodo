@@ -15,7 +15,7 @@ import { actOnOccurrenceUndoable, type OccurrenceResult } from './occurrenceActi
 import { getDeviceId, planTask, type Change } from './ops'
 import { canonicalOf, compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { recordFields, seriesBudget } from './recurring'
-import { copyReminders, planActOn } from './seriesPlan'
+import { copyReminders } from './seriesPlan'
 import { endedRule } from './seriesSplit'
 import type { Due, Reminder, Task } from './types'
 import { applyBatch } from './undo'
@@ -24,7 +24,7 @@ import { t } from './i18n'
 
 export type { DayChoice } from './habitLog'
 import type { DayChoice } from './habitLog'
-import { planPastDay, planSetDay, planUncheck } from './habitLog'
+import { isOverdueToday, planOverdueCheckIn, planPastDay, planSetDay, planUncheck } from './habitLog'
 import { nameId } from './ids'
 import { relativeFireAt } from './reminderTime'
 
@@ -113,6 +113,8 @@ export interface HabitInput {
   target?: { count: number; period: 'week' | 'month' } | null
   /** A daily amount with its unit and step (habit-targets D2); null for none; left out keeps the stored one. */
   amount?: { goal: number; unit: string; step: number; /** The check button asks how much (habit-ask-amount D1). */ ask?: boolean } | null
+  /** A check-in opens "How did it go?" (habit-note-ask D1); left out keeps the stored one. */
+  askNote?: boolean
   /** Remind me at (habits-complete D6): "HH:MM" sets the due time and the reminder, null clears them, left out keeps both. */
   remindAt?: string | null
   /** More times the same day, after Remind me's (GitHub issue #2459): "HH:MM" each, at most MAX_REMIND_ALSO; left out keeps them. */
@@ -220,6 +222,7 @@ function habitPatch(input: HabitInput): Record<string, unknown> {
     evening: input.part === 'evening', day_part: input.part === 'morning' || input.part === 'afternoon' ? input.part : null,
     ...(input.mode !== undefined ? { habit_mode: input.mode } : {}),
     ...(input.color !== undefined ? { habit_color: input.color } : {}),
+    ...(input.askNote !== undefined ? { habit_ask_note: input.askNote } : {}),
     ...(input.target !== undefined ? { habit_target: !avoid && input.target ? Math.min(31, Math.max(1, Math.floor(input.target.count))) : 0, habit_period: !avoid ? (input.target?.period ?? '') : '' } : {}),
     ...(input.amount !== undefined ? {
       habit_amount: !avoid && input.amount && input.amount.goal > 0 ? input.amount.goal : 0,
@@ -278,6 +281,12 @@ export async function asksAmount(seriesId: string): Promise<boolean> {
   return !!series?.habit_ask && habitGoal(series) > 0
 }
 
+/** Whether a check-in of the habit opens "How did it go?" (habit-note-ask D1): only one that asks. */
+export async function asksNote(seriesId: string): Promise<boolean> {
+  const series = await db.tasks.get(seriesId)
+  return !!series?.habit_ask_note
+}
+
 /**
  * Check in the current occurrence (D5): completes it exactly as completing the task does; `tiny` logs the tiny version.
  * An amount habit adds its step to today instead (habit-targets D2), checking in once the amount is reached.
@@ -311,29 +320,7 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
   return actOnOccurrenceUndoable(seriesId, null, { kind: 'complete', ...(tiny ? { tiny: true } : {}) }, opts)
 }
 
-/**
- * Whether completing `series` today is an overdue habit's check-in (checking-in an
- * overdue habit): an open habit without a target or an amount, due before `today`,
- * and scheduled on `today`. Cheap, from the row alone.
- */
-export function isOverdueToday(series: Task, today: string): boolean {
-  if (!series.habit || series.completed_at || series.deleted_at || habitTarget(series) || habitGoal(series) > 0) return false
-  const rule = habitRule(series)
-  return !!rule && !!series.due && series.due.date < today && scheduled(rule, series.due.date, today)
-}
-
-/**
- * An overdue habit's check-in (#2798): today gets the record, and the series moves
- * on as it would from its oldest open day, which stays unkept. The record's change
- * comes first. Null when it does not apply; the caller then completes as usual.
- */
-export function planOverdueCheckIn(series: Task, rows: readonly Task[], tiny: boolean, now: number, today: string): Change[] | null {
-  if (!isOverdueToday(series, today)) return null
-  const plan = planActOn(series, null, { kind: 'complete', tiny }, rows, now, today)
-  const record = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', now, today)
-  if (!plan || plan.end || !record) return null
-  return [...record, ...plan.changes.filter((c) => c.entityId !== plan.recordId)]
-}
+export { isOverdueToday, planOverdueCheckIn } from './habitLog'
 
 /** Add to, subtract from or set a day's amount (habit-targets D2) with an Undo offer. */
 export async function changeAmount(seriesId: string, how: AmountChange, opts: { now?: number; today?: string; date?: string } = {}) {

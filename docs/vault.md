@@ -70,7 +70,7 @@ Things for the flat. The task lines sync with OpenTodo; this paragraph stays her
 | `[estimate:: 45m]` `[evening:: true]` | estimate, This Evening |
 | `[span:: true]` | a multi-day task, drawn from its `🛫` date to its `📅` date; written after `[evening:: true]`, read anywhere on the line. `[span:: false]` or removing it clears it. Another value is reported and changes nothing |
 | `[daypart:: morning]` `[daypart:: afternoon]` | the part of the day; never beside `[evening:: true]`, which wins when both are there. Another value is reported and changes nothing |
-| `[energy:: deep]` `[energy:: medium]` `[energy:: low]` | the energy the task asks for, read in any letter case and written in lower case; removing it clears the energy. Another value is reported and changes nothing |
+| `[energy:: deep]` `[energy:: medium]` `[energy:: low]` `[energy:: minimal]` | the energy the task asks for, read in any letter case and written in lower case; removing it clears the energy. Another value is reported and changes nothing |
 | `[sector:: 2026-W44]` `[sector:: 2026-11]` `[sector:: 2026-Q4]` | the [time sector](time-sectors.md): the week, month or quarter the task is planned for without a date; written after `[evening:: true]`, read anywhere on the line, letters in any case. Removing it clears the sector. A value that is not a period is reported for the file and line and changes nothing |
 | `🔺` `⏫` `🔼` | priority 1–3 (`🔽` `⏬` read as 4) |
 | `🔁` | repeat rule (`when done`: after completion) |
@@ -116,7 +116,35 @@ Lines use SilverBullet attributes, so you can query them, and the id is the last
 - **Pages:** a project with sub-projects stays `Work.md`, its sub-projects in `Work/`, so links to it keep working. A new page in `Work/` is a sub-project of Work. `Library/` is never read.
 - **While you type:** `* [ ]` with nothing after it is not a task yet, and `watch` reads a page only once it has not been saved for 10 seconds.
 
-Other attributes, `[[links]]` and `[priority: high]` stay on the line as you wrote them. The format is chosen when the vault is made. A SilverBullet vault can't be a whole vault or link a TaskNotes folder, and the Obsidian plugin and older versions of `ot` refuse it.
+Other attributes, `[[links]]` and `[priority: high]` stay on the line as you wrote them. The format is chosen when the vault is made. A SilverBullet vault can't link a TaskNotes folder, and the Obsidian plugin and older versions of `ot` refuse it.
+
+### Tagged lines on any page
+
+To catch tasks you write anywhere in your space, in a journal page or the notes of a meeting, make the whole space a vault too. Only lines tagged `#ot` become tasks:
+
+```bash
+ot vault init ~/space --whole --format silverbullet    # --tag todo for another tag
+ot vault watch ~/space
+```
+
+```markdown
+# 2026-12-29
+
+Talked to Anna about the launch.
+
+- [ ] Buy milk
+- [ ] Call Anna back #ot [due: "2026-12-30"] [ot: "t-call1"]
+- [ ] Send the offer #ot [project: "Work"] [ot: "t-offer"]
+```
+
+- **Only tagged lines:** `Buy milk` stays yours: untagged checkboxes, prose, headings, code and quotes are never read or changed. A tagged line gets its `[ot: "…"]` and syncs both ways, dates and completion included.
+- **Project:** a new tagged line's task goes to the Inbox, or to the project its `[project: "Work"]` names; a line that names none leaves its task where it is. Folders are not projects. Moving the task in the app adds `[project: "…"]` to its line.
+- **Templates** (pages tagged `meta/template`) are never read, so pages made from them don't copy a task.
+- **Origin:** the task shows the page it came from, "Imported from SilverBullet".
+- **Tasks made in the app** don't go into your pages: they appear in your vault folder (`~/space/Tasks` above), which the space leaves to its own sync. A captured task appears there too.
+- **Taking a line out:** deleting a tagged line, or its tag, moves the task to the Trash; a task deleted in the app loses its line, and nothing else of the page. Each page is copied to `.opentodo/backup/` before its first change, and a sync that would trash more than 20 tasks stops until `ot vault sync --allow-trash`.
+
+Older versions of `ot` refuse the space.
 
 ## A whole Obsidian vault
 
@@ -129,7 +157,7 @@ ot vault sync ~/Notes --dry-run   # what the next sync would do
 
 The [Obsidian plugin](obsidian.md#sync-the-whole-vault) does the same with **The whole vault** in Folder sync.
 
-- **Folders are projects.** `Work/Acme/Meeting.md` holds tasks of the project Acme inside Work. A folder uses a project of the same name that already exists in the same place, or gets a new one; a folder without task lines makes none. Notes at the top of the vault hold Inbox tasks. A line with `[project:: Home]` (a name, or a path such as `Work/Acme`) belongs to that project wherever its note is.
+- **Folders are projects.** `Work/Acme/Meeting.md` holds tasks of the project Acme inside Work. A folder uses a project of the same name that already exists in the same place, or gets a new one; a folder without task lines makes none. Notes at the top of the vault hold Inbox tasks. A line with `[project:: Home]` (a name, or a path such as `Work/Acme`) belongs to that project wherever its note is. A note whose properties say `project: Clients/Acme` puts all its lines that name no project there, and its folder does not become a project for it.
 - **Only task lines change.** A new `- [ ]` line gets `🆔 <id>` at its end. A line whose task changed in the app is written again from the app, and keeps its indentation. Nothing else in a note changes: no front matter, no note created, moved, renamed or removed. Each note is copied to `.opentodo/backup/` before its first change.
 - **A line changes only when its task changed in the app.** A line the app cannot fully read (Tasks dependencies, a created date, a date that does not exist) keeps every word until then, and keeps those when it is printed again; a block id (`^id`) stays at its end.
 - **A line's own fields sync.** Title, done, dates, priority, repeat, tags and the other fields of a line go both ways. The text under a line, its heading and, once it is a task, its nesting stay the note's own.
@@ -137,6 +165,7 @@ The [Obsidian plugin](obsidian.md#sync-the-whole-vault) does the same with **The
 - **Not read:** hidden folders, your templates folder (Templates and Templater), files Obsidian excludes, code blocks and quotes. With the Tasks plugin's global filter (for example `#task`), only lines that have it are tasks; it stays on the line and is not a label.
 - **Removed lines** trash their tasks on the next sync; a removed line of a completed task only leaves the note. A deleted note counts as its lines removed, and a line that comes back (the note restored, a code block closed) brings its task back from the Trash.
 - **Tasks deleted in the app** lose their line, and nothing else of the note changes. A line you edited meanwhile is kept in `.opentodo/conflicts/<note>`. A task restored from the Trash goes to `OpenTodo.md`.
+- **Lines sent with Send line** (they end with `[opentodo:: <link>]`) keep the task they made: the first sync gives them its `🆔` and writes them as the app has the task, with `[project:: …]` when it lives elsewhere. A line you ticked in the note completes the task. A second line linking the same task becomes a new task.
 - **More than 20 at once:** a sync that would trash more than 20 tasks, or take out more than 20 lines, stops and changes nothing; run `ot vault sync --allow-trash` if that is what you meant.
 
 A copied note's lines become new tasks. When a line and its task both changed, the app's version is written and the line as it was is kept in `.opentodo/conflicts/<note>`. A whole vault syncs no `Notes/` folder and no TaskNotes folder. A note over 1 MB or with more than 5,000 task lines is skipped with a warning. A renamed folder makes a new project.

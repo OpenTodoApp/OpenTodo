@@ -1,0 +1,1 @@
+- **The microphone is in quick add from the start.** Where the browser can recognise speech, quick add and the add bar show the microphone before voice capture is on; the first press explains where your speech goes and starts listening only after **Turn on**.

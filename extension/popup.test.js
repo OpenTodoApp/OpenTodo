@@ -192,7 +192,7 @@ test('No double task: a second Enter while saving does nothing, and one key cove
   assert.equal(keys[0], keys[1])
 })
 
-test('Capture screen mode is the default: Save opens /share with the line, the text and the address', () => {
+test('Review in OpenTodo mode is the default: Save opens /share with the line, the text and the address', () => {
   const p = prefill(captureFromTab(article, 'Turn the valve'))
   const url = new URL(buildShareUrl('https://todo.example.com', sharePage(p, 'Bleed radiators')))
   assert.equal(url.origin + url.pathname, 'https://todo.example.com/share')
@@ -212,10 +212,21 @@ test('Gmail message: subject, From line, email origin', async () => {
   const api = fakeApi()
   await quickSave(api, { line: p.line, parsed: null, origin: originFor(p, null), description: descriptionFor(p) })
   assert.deepEqual(api.calls[0][1].origin, { kind: 'email', provider: 'gmail', id: 'FMfcgzQbfLnVwXkPqRtSzHjKmBdCxWvN', url: gmailTab.url, title: 'Boiler service quote' })
-  // Capture screen mode passes the subject and the permalink.
+  // Review in OpenTodo mode passes the subject and the permalink.
   const share = new URL(buildShareUrl('https://todo.example.com', sharePage(p, p.line)))
   assert.equal(share.searchParams.get('title'), 'Boiler service quote')
   assert.equal(share.searchParams.get('url'), gmailTab.url)
+})
+
+test('the new Outlook message: subject from the reading pane, a selected subject not repeated', () => {
+  const tab = { id: 3, url: 'https://outlook.cloud.microsoft/mail/inbox/id/AAQkExample%3D', title: 'Mail - Anne-Marie Dupont - Outlook' }
+  const mail = recognizeMail({ url: tab.url, title: tab.title, header: { name: 'Billing Team', email: 'billing@supplier.example', subject: 'Invoice 42' } })
+  const p = prefill(captureFromTab(tab, 'Invoice 42'), mail)
+  assert.equal(p.line, 'Invoice 42')
+  assert.equal(p.text, 'From: Billing Team <billing@supplier.example>')
+  assert.deepEqual(p.mailOrigin, { kind: 'email', provider: 'outlook', id: 'AAQkExample=', url: tab.url, title: 'Invoice 42' })
+  // a selection that is not the subject stays in the description
+  assert.equal(prefill(captureFromTab(tab, 'the quote'), mail).text, 'From: Billing Team <billing@supplier.example>\n\nthe quote')
 })
 
 test('Outlook list view: filled like any page', () => {

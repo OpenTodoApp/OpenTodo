@@ -2,11 +2,11 @@
 // D5): selection is web, so the native Today's Select asks the web Today to start it.
 import { createStore } from './store'
 
-const selectAsked = createStore<{ view: string; n: number } | null>('surfaceSelect', null)
+const selectAsked = createStore<{ view: string; ids: readonly string[]; n: number } | null>('surfaceSelect', null)
 
-/** Asks the web list `view` to start selection mode. */
-export function requestSelect(view: string): void {
-  selectAsked.set({ view, n: Date.now() })
+/** Asks the web list `view` to start selection mode, with `ids` ticked (a native list's More actions, native-list-select). */
+export function requestSelect(view: string, ids: readonly string[] = []): void {
+  selectAsked.set({ view, ids, n: Date.now() })
 }
 
 /** The pending selection request, read by the web list. */
@@ -17,14 +17,23 @@ export function takeSelectRequest(): void {
   selectAsked.set(null)
 }
 
-const selecting = createStore<string | null>('surfaceSelecting', null)
+const listCovered = createStore('surfaceListCovered', false)
 
-/** The web list `view` is in selection mode (null: none is), for a native surface to step aside. */
-export function reportSelecting(view: string | null): void {
-  if (selecting.get() !== view) selecting.set(view)
+/** The web list owns selection or inline editing. Neither requires keyboard focus. */
+export function reportListCovered(covered: boolean): void {
+  if (listCovered.get() !== covered) listCovered.set(covered)
 }
 
-export const useSelecting = selecting.use
+export const useListCovered = listCovered.use
+
+const frameDrawer = createStore('surfaceFrameDrawer', false)
+
+/** The phone drawer is open in the native frame (#3642): the native list may stay behind it. */
+export function reportFrameDrawer(open: boolean): void {
+  if (frameDrawer.get() !== open) frameDrawer.set(open)
+}
+
+export const useFrameDrawer = frameDrawer.use
 
 const pickerAsked = createStore<{ id: string; picker: string; n: number } | null>('surfacePicker', null)
 

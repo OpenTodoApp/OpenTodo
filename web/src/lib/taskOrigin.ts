@@ -235,6 +235,7 @@ const IMPORT_APPS: Readonly<Record<string, string>> = {
   'microsoft-todo': 'Microsoft To Do',
   'notion': 'Notion',
   'omnifocus': 'OmniFocus',
+  'silverbullet': 'SilverBullet',
   'super-productivity': 'Super Productivity',
   'things': 'Things',
   'ticktick': 'TickTick',

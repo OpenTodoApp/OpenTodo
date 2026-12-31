@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Generated settings index & ranking tests (OpenSpec change settings-rethink).
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { publishEncryption } from '../lib/e2ee'
 import type { OpenTodoShell } from '../lib/shell'
 import { SETTINGS_COPY, SETTINGS_SEARCH_SUGGESTIONS, type CardCopyEntry, type SettingsCopyId } from '../lib/settingsCopy'
@@ -25,6 +25,9 @@ export function indexProblems(entries = visibleEntries(owner)): string[] {
   }
   return problems
 }
+
+// Every device's ways at once: which of them a device has is fastestCapture.test.tsx's.
+vi.mock('../lib/captureWays', async (load) => { const m = await load<typeof import('../lib/captureWays')>(); return { ...m, captureWays: () => m.CAPTURE_WAYS } })
 
 /** The apps on an encrypted account, the one place with "Show decrypted task titles" (encrypted-reminder-titles). */
 function inApp(encrypted: boolean) {
@@ -86,6 +89,11 @@ describe('generated settings index', () => {
 })
 
 describe('settings search ranking', () => {
+  it('reads About OpenTodo without the unfilled {version} (#4106)', () => {
+    const about = visibleEntries(owner).find((e) => e.cardId === 'about' && !e.rowKey)!
+    expect(about.description).toBe('Free and open source · no tracking, no telemetry.')
+  })
+
   it('ranks "week" with "Week starts on" first', () => {
     const hits = searchSettingsRanked('week', member)
     expect(hits[0].entry.label).toBe('Week starts on')

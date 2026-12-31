@@ -136,7 +136,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Добавить",
+    "message": "Проверить в OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -186,12 +186,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Добавление",
-    "description": "The Capture screen mode."
+    "message": "Проверить в OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "«Сохранить» открывает страницу добавления на вашем сервере, где вы проверяете задачу и сохраняете её. Расширение не хранит токен и ничего не отправляет само.",
-    "description": "What the Capture screen mode does."
+    "message": "«Сохранить» открывает OpenTodo на вашем сервере, где вы проверяете задачу и сохраняете её. Расширение не хранит токен и ничего не отправляет само.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Быстрое сохранение",

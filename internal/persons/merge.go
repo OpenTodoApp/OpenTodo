@@ -225,7 +225,7 @@ func mergeDates(a, b []opsync.PersonDate) (dates []opsync.PersonDate, other stri
 }
 
 // Merged is what keep holds once other is part of it (D2): nothing of either is
-// lost. What has no second place, such as another name or town, is a line of
+// lost; a photo or cover keep lacks comes from other (person-pictures D4). What has no second place, such as another name or town, is a line of
 // what to remember.
 func Merged(keep, other opsync.Entity) (map[string]json.RawMessage, error) {
 	s := func(p opsync.Entity, f string) string { return p.String(f) }
@@ -260,7 +260,7 @@ func Merged(keep, other opsync.Entity) (map[string]json.RawMessage, error) {
 	return map[string]json.RawMessage{
 		"nickname": raw(nickname), "ways": raw(ways), "about": raw(about), "remember": raw(remember), "gifts": raw(gifts), "dates": raw(dates), "details": raw(details),
 		"lives_in": raw(town), "timezone": raw(zone), "circle_ids": raw(circles), "heard_on": raw(later(keep, other, "heard_on")), "quiet_until": raw(later(keep, other, "quiet_until")),
-		"pinned": raw(keep.Bool("pinned") || other.Bool("pinned")), "archived": raw(keep.Bool("archived") && other.Bool("archived")), "died_on": raw(cmp.Or(s(keep, "died_on"), s(other, "died_on"))), "card": raw(mergeCards(keep, other)), "private": raw(keep.Bool("private") || other.Bool("private")),
+		"pinned": raw(keep.Bool("pinned") || other.Bool("pinned")), "archived": raw(keep.Bool("archived") && other.Bool("archived")), "died_on": raw(cmp.Or(s(keep, "died_on"), s(other, "died_on"))), "card": raw(mergeCards(keep, other)), "photo": raw(cmp.Or(s(keep, "photo"), s(other, "photo"))), "cover": raw(cmp.Or(s(keep, "cover"), s(other, "cover"))), "private": raw(keep.Bool("private") || other.Bool("private")),
 		"every": either(keep, other, "every"), "merged_ids": raw(merged), "distinct_ids": raw(apart[max(0, len(apart)-opsync.MaxBlockedBy):]),
 	}, nil
 }
@@ -284,8 +284,8 @@ func either(a, b opsync.Entity, field string) json.RawMessage {
 }
 
 // PlanMerge makes other part of keep: what is kept about them, their tasks and
-// their ties. tasks and ties are the user's; now is the time of the write.
-func (b *Book) PlanMerge(tasks, ties []opsync.Entity, keep, other string, now int64) ([]Write, error) {
+// their ties and the days in touch. tasks, ties and touches are the user's; now is the time of the write.
+func (b *Book) PlanMerge(tasks, ties, touches []opsync.Entity, keep, other string, now int64) ([]Write, error) {
 	mine, theirs := b.byID[keep], b.byID[other]
 	next, err := Merged(mine, theirs)
 	if err != nil {
@@ -322,7 +322,7 @@ func (b *Book) PlanMerge(tasks, ties []opsync.Entity, keep, other string, now in
 			}
 		}
 	}
-	return append(out, b.moveTies(ties, keep, other, now)...), nil
+	return slices.Concat(out, b.moveTies(ties, keep, other, now), moveHistory(mine, theirs, touches, now)), nil
 }
 
 // moveTies gives keep what people are to other; a tie keep already has stays.

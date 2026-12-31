@@ -65,7 +65,7 @@ bundles() { # <app>
 }
 
 verify_ipa() { # <ipa> <team>
-  local ipa=$1 team=$2 tmp b name info ents p bad=0 problems
+  local ipa=$1 team=$2 tmp b name info ents push p bad=0 problems
   tmp=$(mktemp -d)
   ditto -x -k "$ipa" "$tmp"
   [ -d "$tmp/Payload/OpenTodo.app" ] || { echo "::error::the .ipa holds no Payload/OpenTodo.app"; rm -rf "$tmp"; return 1; }
@@ -82,6 +82,12 @@ verify_ipa() { # <ipa> <team>
     [ -f "$b/embedded.mobileprovision" ] || problems+=("no embedded.mobileprovision")
     ents=$(codesign -d --entitlements - --xml "$b" 2>/dev/null || true)
     grep -q '<string>group.app.open-todo</string>' <<<"$ents" || problems+=("no App Group group.app.open-todo in the entitlements")
+    # A target that asks for push (ios-push-relay D9) must have Apple's production push, which the
+    # export takes from the profile; with the development one no reminder would ever arrive.
+    if grep -q '<key>aps-environment</key>' "$ios/${name%.*}/${name%.*}.entitlements" 2>/dev/null; then
+      push=$(plutil -extract aps-environment raw -o - - <<<"$ents" 2>/dev/null || true)
+      [ "$push" = production ] || problems+=("aps-environment is ${push:-missing}, not production")
+    fi
     if grep -q '<key>get-task-allow</key><true/>' <<<"$ents"; then problems+=("get-task-allow is true (a development signature)"); fi
     echo "$name:"
     grep -E '^(Identifier|Authority|TeamIdentifier|Signature)=' <<<"$info" | sed 's/^/  /'

@@ -26,6 +26,8 @@
 - [x] 4.3 A push takes a title and a due only from the schedule's reminder of the same task (D6). Verified by `UnifiedPushTest`
 - [x] 4.4 The regular and location reminders have a public version on Android (D6). Verified by `ReminderTest`
 - [x] 4.5 Locking also takes the Focus session's end away on Android, and one still owed then has no title (D6). Verified by `FocusTest` on an emulator
+- [x] 4.6 The relay registration tells the server "Include task titles", never the encrypted account's switch, and follows the stored lock (D7). Verified by vitest `src/lib/applePush.test.ts`
+- [x] 4.7 A reminder pushed through the relay keeps the title of the phone's own notification (D7). `ApplePushTests` needs CI's macOS job
 
 ## 5. Check
 

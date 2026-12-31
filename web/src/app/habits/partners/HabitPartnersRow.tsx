@@ -5,6 +5,7 @@ import { endHabitPartner, inviteHabitPartner, type HabitPartnerMode } from '../.
 import { t } from '../../../lib/i18n'
 import { useMemberships } from '../../../lib/localData'
 import { useOnline } from '../../../lib/online'
+import { useSharing } from '../../../lib/sharingFeature'
 import type { Task } from '../../../lib/types'
 import { useAction } from '../../../lib/useAction'
 import { ActionMenu, Avatar, Button, Dialog, DialogFooter, ErrorText, Field, Input, RadioGroup } from '../../../ui'
@@ -18,7 +19,8 @@ const CHIP = 'ui-btn ui-btn--ghost ui-btn--sm max-w-full'
 
 export function HabitPartnersRow({ task }: { task: Task }) {
   const views = usePartners()
-  const can = useCanInvite()(task)
+  const sharing = useSharing().inProject(task.project_id)
+  const can = useCanInvite()(task) && sharing
   const [inviting, setInviting] = useState(false)
   const online = useOnline()
   const mine = (views ?? []).filter((v) => v.mine?.id === task.id).map((v) => v.p)

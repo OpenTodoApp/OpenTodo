@@ -5,6 +5,9 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	"github.com/OpenTodoApp/opentodo/internal/persons"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 func codeOf(err error) string {
@@ -328,5 +331,49 @@ func TestPeopleToolsMerge(t *testing.T) {
 	}
 	if from := out["linked_from"].([]linkedFromOut); len(from) != 1 || from[0].ID != "n1" {
 		t.Fatalf("notes = %+v", from)
+	}
+}
+
+// people-history D4: a day in touch is noted once, joins the history, and a
+// hidden person's is in no answer and cannot be written or undone.
+func TestPeopleToolsHistory(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "marta", map[string]any{"name": "Marta", "heard_on": "2020-01-01"})
+	f.put("u1", "person", "hidden", map[string]any{"name": "Paolo", "private": true})
+	note := map[string]any{"person_id": "marta", "on": "2020-02-01", "how": "call", "what": "The boiler"}
+	f.mustCall(c, "note_in_touch", note)
+	f.mustCall(c, "note_in_touch", note)
+	got := f.mustCall(c, "get_person", map[string]any{"id": "marta"})["person"].(personOut)
+	if h := got.Untrusted.History; *got.HeardOn != "2020-02-01" || len(h) != 2 || h[0].How != "call" || h[0].What != "The boiler" || h[1].On != "2020-01-01" {
+		t.Fatalf("history = %+v, heard on %s", h, *got.HeardOn)
+	}
+	if _, err := f.call(c, "note_in_touch", map[string]any{"person_id": "hidden"}); codeOf(err) != "not_found" {
+		t.Errorf("hidden = %v", err)
+	}
+	for _, a := range []map[string]any{{"on": "2999-01-01"}, {"on": "soon"}, {"how": "fax"}, {"what": "a\nb"}, {"about": "x"}} {
+		a["person_id"] = "marta"
+		if _, err := f.call(c, "note_in_touch", a); !isArgErr(err) {
+			t.Errorf("%v = %v", a, err)
+		}
+	}
+	b := persons.New([]opsync.Entity{{"id": raw("marta"), "name": raw("Marta")}, {"id": raw("hidden"), "name": raw("Paolo"), "private": raw(true)}}, nil)
+	for person, want := range map[string]bool{"marta": true, "hidden": false} {
+		if got := undoShown(c, b, "person_touch", opsync.Entity{"id": raw("x"), "person_id": raw(person)}); got != want {
+			t.Errorf("undo of a day with %s = %v", person, got)
+		}
+	}
+}
+
+// person-pictures D5: a person's photo and cover never reach an AI app.
+func TestPeopleToolsLeavePicturesOut(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "p", map[string]any{"name": "Marta", "photo": "data:image/jpeg;base64,/9j/4AAQ", "cover": "data:image/webp;base64,UklGRg=="})
+	for tool, a := range map[string]map[string]any{"list_people": nil, "get_person": {"id": "p"}} {
+		out, err := json.Marshal(f.mustCall(c, tool, a))
+		if err != nil || strings.Contains(string(out), "data:image") || strings.Contains(string(out), "photo") || strings.Contains(string(out), "cover") {
+			t.Errorf("%s = %s (%v)", tool, out, err)
+		}
 	}
 }

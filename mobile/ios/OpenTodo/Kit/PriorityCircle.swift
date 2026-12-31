@@ -10,6 +10,8 @@ struct PriorityCircle: View {
     let state: CheckState
     let label: String
     var enabled = true
+    /// Closed as Won't do (wont-do D4): the done circle carries a short dash, not the tick (#4069).
+    var wontDo = false
     let onAsk: (Check.Ask) -> Void
 
     @Environment(\.kit) private var kit
@@ -24,8 +26,13 @@ struct PriorityCircle: View {
             ZStack {
                 if Check.filled(current) {
                     Circle().fill(kit.color(Check.fill))
-                    CheckMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    if Check.dashed(current, wontDo: wontDo) {
+                        DashMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    } else {
+                        CheckMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    }
                 } else {
+                    if kit.priorityFilled, let a = Check.ringFill(priority) { Circle().fill(kit.color(Check.ring(priority)).opacity(a)) }
                     Circle().inset(by: Check.ringWidth / 2).stroke(kit.color(Check.ring(priority)), lineWidth: Check.ringWidth)
                 }
             }
@@ -59,6 +66,45 @@ struct PriorityCircle: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + total * Check.popPeakAt) {
             withAnimation(.timingCurve(curve.x1, curve.y1, curve.x2, curve.y2, duration: total * (1 - Check.popPeakAt))) { scale = 1 }
         }
+    }
+}
+
+/// A row's mark while its list selects (native-list-select), in the check's place: an empty ring,
+/// or the accent filled with the on-accent mark when the row is ticked. The row's tap ticks it, so
+/// the mark itself is not a control; VoiceOver hears the row as selected.
+struct SelectMark: View {
+    let ticked: Bool
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        ZStack {
+            if ticked {
+                Circle().fill(kit.color("accent"))
+                CheckMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            } else {
+                Circle().inset(by: Check.ringWidth / 2).stroke(kit.color("borderInput"), lineWidth: Check.ringWidth)
+            }
+        }
+        .frame(width: Check.circle, height: Check.circle)
+        .frame(maxHeight: .infinity)
+        .frame(width: Check.targetWidth)
+        .accessibilityHidden(true)
+    }
+}
+
+extension Check {
+    /// A done row closed as Won't do shows a dash, as the web row and Android (#4069); a pending tap keeps the tick.
+    static func dashed(_ state: CheckState, wontDo: Bool) -> Bool { wontDo && state == .done }
+}
+
+/// Won't do's mark: a short level dash across the middle, as on Android.
+private struct DashMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height)
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + s * 0.32, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.minX + s * 0.68, y: rect.midY))
+        return p
     }
 }
 

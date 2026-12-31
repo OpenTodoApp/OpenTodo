@@ -7,7 +7,7 @@ import { parseClock } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
-import { energyLevelsOn } from '../lib/energy'
+import { energyLevelsOn, ownEnergy } from '../lib/energy'
 import { useMembershipMap, useUserPrefsRow } from '../lib/localData'
 import { createLabel, LabelExistsError } from '../lib/labels'
 import {
@@ -16,12 +16,15 @@ import {
 } from '../lib/nlp'
 import { useDictation } from './useDictation'
 import { useTokenSuggest } from './TokenSuggest'
+import { useBarSuggestions } from './quickadd/BarSuggestions'
+import { usePersonRefs } from './people/TaskPeople'
 import { ParseChips, type ParseChipsProps } from './ParseChips'
 import { QuickAddTint } from './QuickAddTint'
 import { composing, composingEnter } from '../lib/composeKey'
 import { t, preferredLanguages } from '../lib/i18n'
-import { chipRange, type FieldKind, fieldRows, type FieldRow, type QuickAddProject } from './quickadd/fields'
+import { chipRange, fieldOf, type FieldKind, fieldRows, type FieldRow, type QuickAddProject } from './quickadd/fields'
 import { useStartedToken } from './quickadd/startedToken'
+import { countExampleUse, LineExample } from './quickadd/exampleUses'
 import { FieldRows, QuickAddFooter } from './quickadd/FieldRows'
 import { SheetBar } from './quickadd/SheetBar'
 import { LineDatePicker, LineDatePopover, useLineDate } from './quickadd/LineDatePicker'
@@ -29,6 +32,7 @@ import { LineTools } from './quickadd/LineTools'
 import { LineReminderPicker, useLineReminder } from './quickadd/LineReminder'
 import { usePasteOffer } from './quickadd/PasteOffer'
 import { addOpenKey, NotesLine, useNotesField } from './quickadd/NotesLine'
+import { touchOnly } from '../lib/keyboardLikely'
 import { VoiceButton, VoiceNotice } from './quickadd/VoiceParts'
 import type { NextChoice } from '../lib/method/rules'
 import type { Due } from '../lib/types'
@@ -89,17 +93,14 @@ function parseLine(value: string, ctx: Omit<ParseContext, 'dismissed'> | null, d
   return { parsed: parse(value, { ...ctx, dismissed: refuse.reduce(dismissChip, dismissed) }), refused: true }
 }
 
-/** Quick add in a list: the understood chips and the title as it will be saved. */
-function LinePreview({ title, emptyTitle, ...chips }: ParseChipsProps & { title?: string; emptyTitle: boolean }) {
+/** Quick add in a list: the understood chips; the field shows the title (list-line-no-title-echo). */
+function LinePreview({ emptyTitle, ...chips }: ParseChipsProps & { emptyTitle: boolean }) {
   return (
     <div id="quick-add-preview" role="status" aria-live="polite" className="empty:hidden">
       {(chips.chips.length > 0 || (chips.misses?.length ?? 0) > 0) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 ps-9 text-meta">
           <ParseChips {...chips} />
-          <span className="text-muted" data-testid="quick-add-title">
-            <span className="sr-only">{t('Title:')}{' '}</span>
-            {emptyTitle ? <em>{t('Type a title')}</em> : <span className="inline-flex items-center gap-1"><Icon name="arrow-right" size="xs" />{title}</span>}
-          </span>
+          {emptyTitle && <em className="text-muted">{t('Type a title')}</em>}
         </div>
       )}
     </div>
@@ -136,10 +137,13 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
   const dayParts = dayPartsOn(prefs)
   // The `~deep` tokens only while the account offers energy (task-energy D3).
   const energy = energyLevelsOn(prefs)
+  const energyOwn = ownEnergy()
   // Sector phrases only while the account uses time sectors (time-sectors D8).
   const sectors = timeSectorsOn(prefs)
   // Links need an author for their attachment: before the first sign-in they stay text (quick-add-links D2).
   const signedIn = !!useMe()
+  // An `&name` no member answers to may name someone in People (people-in-quick-add D1).
+  const persons = usePersonRefs()
   return useCallback(() => {
     if (!settings.enabled) return null
     const langs = preferredLanguages()
@@ -152,19 +156,20 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       // A spoken "label urgent" names one of these (quick-add-spoken-tokens).
       labels,
       dayParts,
-      energy,
+      energy, energyOwn,
       sectors,
       // A link typed or pasted becomes a link attachment (quick-add-links).
       links: signedIn,
       // `&name` assigns a member of the line's project, else of the field's (quick-add-assignee).
       projectId,
       members,
+      persons,
       // The calendar's Add a task on <day>: a time alone falls on that day (#3116).
       ...(day ? { day } : {}),
       // "Keep dates in the title" (#3432): the due date's words stay in the title.
       ...(settings.keepDates ? { keepDates: true } : {}),
     }
-  }, [settings, projects, labels, dtPrefs, resolved, dayParts, energy, sectors, signedIn, projectId, members, day])
+  }, [settings, projects, labels, dtPrefs, resolved, dayParts, energy, energyOwn, sectors, signedIn, projectId, members, persons, day])
 }
 
 /**
@@ -202,6 +207,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   label?: string
   /** Shift+V outside text fields dictates into this quick add (the view's main one only). */
   voiceShortcut?: boolean
+  /** A list's own add row from 768 px: suggestions under it, from the open tasks (add-row-as-before D2). */
+  suggestions?: boolean
   layout?: 'line' | 'palette' | 'sheet'
   /** Shift+Enter in the palette: add, then open the new task. */
   onAddAndOpen?: (input: QuickAddInput) => Promise<void> | void
@@ -226,7 +233,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   day?: string
   /** The sheet: the list's day for a task (Today's today, Upcoming's tomorrow), shown as a set date chip until the line names a date or a start; its × calls `drop`. */
   impliedDue?: { due: Due; drop: () => void } | null
-}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
+}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, suggestions = false, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
   // The `q` badge is printed only while "Show shortcut hints" is on (keyboard-shortcuts).
   const hints = useShortcutHints()
   const initialDraft = useInitialQuickAddDraft(draftKey, initialValue)
@@ -272,12 +279,13 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
 
   // `#` and `@` suggestions (smart-title-tokens D1): a listbox under the field for the token at the caret.
   const energyOn = energyLevelsOn(useUserPrefsRow())
+  const persons = usePersonRefs() // then the user's people (people-in-quick-add D3)
   const target = parsed?.projectId ?? projectId, people = useMemo(() => members.filter((m) => m.projectId === target), [members, target]) // `&` suggests the line's project's members, else the field's (quick-add-assignee D5)
-  const suggest = useTokenSuggest({ input: inputRef, value, setValue: change, projects, labels, people, enabled: settings.enabled, energy: energyOn, reuseProjectId, tickedQuery: parsed?.title ?? value, onTicked: (title) => { void add(false, title) },
+  const suggest = useTokenSuggest({ input: inputRef, value, setValue: change, projects, labels, people, persons, enabled: settings.enabled, energy: energyOn, reuseProjectId, tickedQuery: parsed?.title ?? value, onTicked: (title) => { void add(false, title) },
     choices: choices && { items: choices.items, onPick: (choice) => { change(''); setDismissed([]); choices.onPick(choice) } } })
   // Unmatched #tokens are explained once the caret has left them (natural-language-capture "Unmatched tokens are explained").
   const misses = (parsed?.unmatched ?? []).filter((m) => !suggest.open || caretOutside(inputRef.current, m.span))
-
+  const barPills = useBarSuggestions({ on: suggestions && settings.enabled, value, chipKinds: chips.map((c) => c.kind).join(' '), projects, labels, persons, input: inputRef, line: valueRef, setLine: change })
   const lineDate = useLineDate({ input: inputRef, value, chips, context, change }) // the date picker (phone-quickadd-date-picker, quick-add-calendar)
   const webCalendar = layout !== 'sheet' && settings.enabled // on the web: the When row and the line's calendar button
   const lineReminder = useLineReminder({ input: inputRef, value, chips, context, change }) // the bell's presets (quick-add-reminder)
@@ -320,7 +328,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     const snapshot = text === value ? parsed : parseLine(text, context(), dismissed, !!logDone).parsed
     if (!line || (snapshot && !snapshot.title && !title)) return // only attributes typed so far; wait for a title
     const description = notesField.notes?.trim()
-    const send = pasted.take() // the pasted files go with the task (quick-add-files D1)
+    const send = pasted.take(); if (layout === 'line' && chips.length) countExampleUse() // the pasted files go with the task (quick-add-files D1); a line with chips counts toward the example (add-row-c D5)
     // Clear first so the next entry can be typed while labels are being created.
     valueRef.current = ''
     setValue('')
@@ -330,7 +338,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     // Unknown @names become labels first (one op each), then the task references their ids.
     const typed: QuickAddInput = snapshot ? await toTaskInput(snapshot, { labels, createLabel: createLabelByName }) : { title: line }
     const parsedInput = title ? { ...typed, title } : typed
-    const input = description ? { ...parsedInput, description } : parsedInput
+    const input = barPills.apply(description ? { ...parsedInput, description } : parsedInput)
     await send(input, (i) => (open && onAddAndOpen ? onAddAndOpen(i) : onAdd(i)), () => { if (!valueRef.current) change(text) })
   }
 
@@ -366,7 +374,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
       edit(rows[row])
       return true
     }
-    if (e.key === 'Enter' && e.shiftKey && onAddAndOpen) {
+    if (e.key === 'Enter' && e.shiftKey && onAddAndOpen && !touchOnly()) {
       e.preventDefault()
       void add(true)
       return true
@@ -386,7 +394,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   return (
     <form id={formId} onSubmit={submit} data-quick-add-layout={layout}>
       <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface flex-wrap gap-2'}`}>
-        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
+        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span data-quick-add-plus aria-hidden="true">+</span><button type="submit" tabIndex={-1} data-quick-add-send aria-label={t('Add task')} hidden={!value.trim()} onMouseDown={(e) => e.preventDefault()}><Icon name="arrow-up" size={14} /></button></span>}
         {/* The recognised spans tinted behind the text (moments-and-onboarding D8, QuickAddTint). The tints are the field's sizer (quick-add-notes D1): in one grid cell with the field, they wrap the same text and set the height, up to five lines. */}
         {/* In a narrow line the field keeps 8 rem and the buttons wrap below it (target size). */}
         <span className={`quick-add-grid flex-1 ${layout === 'line' ? 'min-w-32' : 'min-w-0'}`}>
@@ -405,13 +413,13 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             if (composingEnter(e)) { e.preventDefault(); return }
             if (composing(e)) return
             if (lineDate.escape(e) || lineReminder.escape(e) || token.escape(e)) return
-            if (suggest.onKeyDown(e)) return
+            if (suggest.onKeyDown(e) || barPills.onKeyDown(e)) return
             if (onAddAndOpen && addOpenKey(e)) { e.preventDefault(); void add(true); return } // in a list's line and the command bar alike (#3138)
             if (palette && fieldKeys(e)) return
             if (e.key === 'Enter') {
               e.preventDefault()
-              // Enter adds, as the one-line field did; Shift+Enter starts the notes.
-              if (e.shiftKey && notesAllowed) notesField.open()
+              // Enter adds; Shift+Enter starts the notes, except on a touch screen, whose Shift is the keyboard's capital (#4149).
+              if (e.shiftKey && notesAllowed && !touchOnly()) notesField.open()
               else e.currentTarget.form?.requestSubmit()
               return
             }
@@ -442,7 +450,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         </span>
         {/* The line's field buttons (add-task-button D2): the calendar while recognition is on, then Priority, Project and Label. */}
         {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} reminder={lineReminder} onEdit={edit} /></span>}
-        {voice.enabled && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
+        {(voice.enabled || voice.offer) && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
         {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
@@ -470,8 +478,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} reminder={settings.enabled ? lineReminder : undefined} />
         </div>
       )}
-      {layout === 'line' && <LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo}
-        onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} title={parsed?.title} emptyTitle={emptyTitle} />}
+      {layout === 'line' && /* the chips, then the suggestions at the line's end (add-row-as-before D2, D3) */ <div className="quick-add-below" data-quick-add-below><LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo}
+        onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} emptyTitle={emptyTitle} onEdit={(c, i, el) => edit({ kind: fieldOf(c.kind), chip: c, chipIndex: i }, el)} /><LineExample empty={chips.length === 0 && misses.length === 0 && !value.trim()} />{!suggest.list && barPills.pills}</div>}
     </form>
   )
 })

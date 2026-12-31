@@ -5,6 +5,7 @@
 // one segment at a time. The Add menu offers what is not set, grouped by facet.
 // Every editor writes exactly the operation its chip wrote (usePropertiesModel).
 import { useFeature } from '../../lib/features'
+import { useSharing } from '../../lib/sharingFeature'
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import { facetsOf, type FacetId, type FacetPart, type WhenSegmentId } from '../../lib/facets'
@@ -23,6 +24,7 @@ import { ComboboxPanel, ErrorText, Icon, type IconName, Menu, MenuGroup, MenuIte
 import { AssigneeEditor } from './AssigneeEditor'
 import { RotationLine } from './RotationLine'
 import { EventLine } from './EventLine'
+import { WithLine } from './WithLine'
 import { addNextBlock, TimeBlocksLine } from './TimeBlocksLine'
 import { hasTimeBlocks } from '../../lib/timeBlocks'
 import { canAddBlock } from '../../lib/timeBlockEdits'
@@ -53,6 +55,11 @@ import { showTaskDialog } from './taskDialogs'
 import { CustomiseFieldsItem } from './CustomiseFields'
 import { alwaysParts, type FieldLayout, offeredPart, rankOfPart, sortParts, useTaskFields } from '../../lib/taskFields'
 import { taskPeople, waitingOn } from '../../lib/people'
+import type { Origin } from '../../lib/types'
+import { openNoteOrigin } from '../noteOrigin'
+
+/** The note a `note` origin names, which opens in the app (note-tasks D2). */
+const noteOriginId = (origin: Origin | null | undefined) => (origin?.kind === 'note' && origin.id ? origin.id : undefined)
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -115,7 +122,8 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     originText: origin ? originText(origin) : null,
     // An origin the device will not open (a shell without Obsidian links) copies its link instead (obsidian-origin).
     originTitle: origin ? (originLink(origin) ? originTip(origin) : origin.url ? t('Copy link') : origin.title) ?? null : null,
-    originLinked: !!origin?.url,
+    // A note of this app opens in the app (note-tasks D2), like the row's note icon.
+    originLinked: !!origin?.url || !!noteOriginId(origin),
     locationText: shownLocation ? locationLabel(shownLocation) || t('Location') : null,
     labels: m.labels,
     reminders: m.reminders,
@@ -152,6 +160,8 @@ export function usePartEditor(m: PropertiesModel, task: Task) {
     // open (obsidian-origin); removing it is in the header menu.
     if (id === 'origin') {
       const origin = originOf(task)
+      const noteId = noteOriginId(origin)
+      if (noteId) { void openNoteOrigin(noteId); return }
       if (origin?.url) { if (originLink(origin)) openOrigin(origin); else act(copyText(origin.url)) }
       return
     }
@@ -202,6 +212,7 @@ export function Facets(props: PropertiesProps) {
     <section ref={m.section} aria-label={t('Properties')} className="space-y-0.5" data-facets>
       {placed.map((l) => l.node)}
       <RotationLine task={task} userId={userId} />
+      <WithLine task={task} readOnly={readOnly} />
       <TimeBlocksLine task={task} readOnly={readOnly} />
       <LocationPreview shown={shownLocation} />
       {!readOnly && <AddMenu task={task} userId={userId} m={m} layout={layout} />}
@@ -326,6 +337,8 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
 /** The Add menu (task-panel-facets D5): what is not set, grouped by facet, then Attach. */
 function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: PropertiesModel; layout: FieldLayout }) {
   const { solo, offerSection, editing: ed } = m
+  // With Sharing off a personal task offers only who it waits on (sharing-switch D3).
+  const sharing = useSharing().inProject(task.project_id)
   // Energy is offered only while the account has Energy levels on (task-energy D3).
   const energyOn = energyLevelsOn(useUserPrefsRow())
   // A location is offered only while the current workspace has Locations on (workspace-feature-switches D4).
@@ -352,7 +365,7 @@ function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: 
       { id: 'labels', label: t('Labels'), icon: 'tag', shortcut: keysOf('list.labels') },
     ] },
     { title: t('Who'), offers: [
-      { id: 'assignee', label: solo ? t('Show in Assigned to me') : t('Assignee'), icon: 'user-check', shortcut: solo ? undefined : keysOf('list.assign'), when: !!userId, run: solo && userId ? () => act(assigneeWithUndo(task.id, userId)) : undefined },
+      { id: 'assignee', label: solo ? t('Show in Assigned to me') : t('Assignee'), icon: 'user-check', shortcut: solo ? undefined : keysOf('list.assign'), when: !!userId && (!solo || sharing), run: solo && userId ? () => act(assigneeWithUndo(task.id, userId)) : undefined },
       // A personal task's other person: someone outside the app it waits on (people-outside-the-app D2).
       { id: 'assignee', label: t('Waiting on someone'), icon: 'user-round', when: !!userId && solo },
       { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', shortcut: keysOf('list.blocked-by') },

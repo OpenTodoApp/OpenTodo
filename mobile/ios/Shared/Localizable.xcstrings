@@ -81,6 +81,12 @@
             "state": "translated",
             "value": "%@ о %@"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ عند %@"
+          }
         }
       }
     },
@@ -163,6 +169,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, виконано"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، منجزة"
           }
         }
       }
@@ -247,6 +259,12 @@
             "state": "translated",
             "value": "%lld з %lld виконано сьогодні"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُنجزت %lld من %lld اليوم"
+          }
         }
       }
     },
@@ -329,6 +347,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld з %lld виконано · %lld потрібно виконати"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُنجزت %lld من %lld · %lld للتنفيذ"
           }
         }
       }
@@ -413,6 +437,12 @@
             "state": "translated",
             "value": "%lld з %lld підзавдань виконано"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتملت %lld من %lld مهام فرعية"
+          }
         }
       }
     },
@@ -495,6 +525,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld завдань"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهام: %lld"
           }
         }
       }
@@ -579,6 +615,12 @@
             "state": "translated",
             "value": "%lld сьогодні"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld اليوم"
+          }
         }
       }
     },
@@ -661,6 +703,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld сьогодні · %lld прострочено"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld اليوم · %lld متأخرة"
           }
         }
       }
@@ -745,6 +793,12 @@
             "state": "translated",
             "value": "%lldd"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ي"
+          }
         }
       }
     },
@@ -828,6 +882,12 @@
             "state": "translated",
             "value": "%lldd понад"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاوز بـ %lld ي"
+          }
         }
       }
     },
@@ -904,6 +964,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%lld till"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld أخرى"
           }
         }
       }
@@ -988,6 +1054,12 @@
             "state": "translated",
             "value": "1 завдання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهمة واحدة"
+          }
         }
       }
     },
@@ -1070,6 +1142,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкриті завдання проєкту або збереженого подання"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهام المفتوحة لمشروع أو طريقة عرض محفوظة"
           }
         }
       }
@@ -1154,6 +1232,12 @@
             "state": "translated",
             "value": "Додати завдання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مهمة"
+          }
         }
       }
     },
@@ -1236,6 +1320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Розбити"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت الاستراحة"
           }
         }
       }
@@ -1320,6 +1410,12 @@
             "state": "translated",
             "value": "Скасувати"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء"
+          }
         }
       }
     },
@@ -1402,6 +1498,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Змінити сервер?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير الخادم؟"
           }
         }
       }
@@ -1486,6 +1588,12 @@
             "state": "translated",
             "value": "Зміни, які не надійшли на сервер, втрачаються. Ваші завдання залишаються на сервері."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضيع التغييرات التي لم تصل إلى الخادم. تبقى مهامك على الخادم."
+          }
         }
       }
     },
@@ -1568,6 +1676,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершено %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إكمال %@"
           }
         }
       }
@@ -1652,6 +1766,12 @@
             "state": "translated",
             "value": "Завершити завдання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إكمال مهمة"
+          }
         }
       }
     },
@@ -1734,6 +1854,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виконати завдання"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إكمال المهمة"
           }
         }
       }
@@ -1818,6 +1944,12 @@
             "state": "translated",
             "value": "Виконані"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكتملة"
+          }
         }
       }
     },
@@ -1900,6 +2032,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершено %@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتملت %@."
           }
         }
       }
@@ -1984,6 +2122,12 @@
             "state": "translated",
             "value": "Виконано за день: %@"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكتملة في اليوم: %@"
+          }
         }
       }
     },
@@ -2066,6 +2210,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Підключити"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال"
           }
         }
       }
@@ -2150,6 +2300,12 @@
             "state": "translated",
             "value": "Дата"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التاريخ"
+          }
         }
       }
     },
@@ -2232,6 +2388,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Кінцевий термін %@, %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموعد النهائي %@، %@"
           }
         }
       }
@@ -2316,6 +2478,12 @@
             "state": "translated",
             "value": "Відхилити"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء"
+          }
         }
       }
     },
@@ -2398,6 +2566,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منجزة"
           }
         }
       }
@@ -2482,6 +2656,12 @@
             "state": "translated",
             "value": "Термін виконання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستحقاق"
+          }
         }
       }
     },
@@ -2564,6 +2744,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Знайти завдання"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث عن المهام"
           }
         }
       }
@@ -2648,6 +2834,12 @@
             "state": "translated",
             "value": "Фокус-сесія"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة تركيز"
+          }
         }
       }
     },
@@ -2730,6 +2922,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Головна"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنزل"
           }
         }
       }
@@ -2814,6 +3012,12 @@
             "state": "translated",
             "value": "Скільки завдань ви виконали цього тижня"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم مهمة أكملت هذا الأسبوع"
+          }
         }
       }
     },
@@ -2896,6 +3100,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вхідні"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوارد"
           }
         }
       }
@@ -2986,6 +3196,12 @@
             "state": "translated",
             "value": "Вхідні"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوارد"
+          }
         }
       }
     },
@@ -3068,6 +3284,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заблоковано. Відкрийте OpenTodo на своєму iPhone, щоб переглянути свої завдання."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقفل. افتح OpenTodo على iPhone لرؤية مهامك."
           }
         }
       }
@@ -3152,6 +3374,12 @@
             "state": "translated",
             "value": "Заблоковано. Відкрийте OpenTodo, щоб переглянути свої завдання."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقفل. افتح OpenTodo لرؤية مهامك."
+          }
         }
       }
     },
@@ -3234,6 +3462,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заблоковано: лише сьогоднішній підрахунок"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقفل: عدد اليوم فقط"
           }
         }
       }
@@ -3318,6 +3552,12 @@
             "state": "translated",
             "value": "Довга перерва"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحة طويلة"
+          }
         }
       }
     },
@@ -3400,6 +3640,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Переміщено %@ до %@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نُقلت %@ إلى %@."
           }
         }
       }
@@ -3484,6 +3730,12 @@
             "state": "translated",
             "value": "Нова нотатка"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة جديدة"
+          }
         }
       }
     },
@@ -3566,6 +3818,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нова голосова нотатка"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة صوتية جديدة"
           }
         }
       }
@@ -3650,6 +3908,12 @@
             "state": "translated",
             "value": "Далі"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التالي"
+          }
         }
       }
     },
@@ -3732,6 +3996,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Немає відповіді з цієї адреси. Перевірте адресу та ваше з’єднання."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا رد من هذا العنوان. تحقّق من العنوان ومن اتصالك."
           }
         }
       }
@@ -3816,6 +4086,12 @@
             "state": "translated",
             "value": "Немає з’єднання з вашим сервером."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا اتصال بخادمك."
+          }
         }
       }
     },
@@ -3898,6 +4174,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відповідних відкритих завдань немає."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا مهمة مفتوحة تطابق."
           }
         }
       }
@@ -3982,6 +4264,12 @@
             "state": "translated",
             "value": "У теці \"Вхідні\" нічого немає."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء في الوارد."
+          }
         }
       }
     },
@@ -4064,6 +4352,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "На сьогодні нічого не залишилося."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتبقَّ شيء لليوم."
           }
         }
       }
@@ -4148,6 +4442,12 @@
             "state": "translated",
             "value": "Тут нічого не залишилося."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتبقَّ شيء هنا."
+          }
         }
       }
     },
@@ -4230,6 +4530,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрийте OpenTodo один раз, щоб побачити сьогоднішній день тут."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح OpenTodo مرة واحدة لترى اليوم هنا."
           }
         }
       }
@@ -4314,6 +4620,12 @@
             "state": "translated",
             "value": "Відкрийте OpenTodo, щоб заповнити цей віджет."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح OpenTodo لملء هذه الأداة."
+          }
         }
       }
     },
@@ -4396,6 +4708,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити сьогодні"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح اليوم"
           }
         }
       }
@@ -4480,6 +4798,12 @@
             "state": "translated",
             "value": "Відкрити меню"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح القائمة"
+          }
         }
       }
     },
@@ -4562,6 +4886,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити швидке додавання"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح الإضافة السريعة"
           }
         }
       }
@@ -4646,6 +4976,12 @@
             "state": "translated",
             "value": "OpenTodo не відповів. Відкрийте його та спробуйте ще раз."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يردّ OpenTodo. افتحه وحاول مجددًا."
+          }
         }
       }
     },
@@ -4728,6 +5064,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo нагадування"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكير OpenTodo"
           }
         }
       }
@@ -4812,6 +5154,12 @@
             "state": "translated",
             "value": "OpenTodo працює на вашому власному сервері. Введіть адресу, яку ви використовуєте, у браузері."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل OpenTodo على خادمك الخاص. أدخل العنوان الذي تستخدمه في المتصفح."
+          }
         }
       }
     },
@@ -4894,6 +5242,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прострочені"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متأخرة"
           }
         }
       }
@@ -4978,6 +5332,12 @@
             "state": "translated",
             "value": "Пауза"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف مؤقت"
+          }
         }
       }
     },
@@ -5060,6 +5420,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Призупинено"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقف مؤقتًا"
           }
         }
       }
@@ -5144,6 +5510,12 @@
             "state": "translated",
             "value": "Оберіть проєкт або збережене подання для відображення."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر المشروع أو طريقة العرض المحفوظة لعرضها."
+          }
         }
       }
     },
@@ -5226,6 +5598,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Основні пункти призначення"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوجهات الأساسية"
           }
         }
       }
@@ -5310,6 +5688,12 @@
             "state": "translated",
             "value": "Пріоритет %lld"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأولوية %lld"
+          }
         }
       }
     },
@@ -5392,6 +5776,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проєкт"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع"
           }
         }
       }
@@ -5476,6 +5866,12 @@
             "state": "translated",
             "value": "Проєкти"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشاريع"
+          }
         }
       }
     },
@@ -5558,6 +5954,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Видалити сервер та його дані"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة الخادم وبياناته"
           }
         }
       }
@@ -5642,6 +6044,12 @@
             "state": "translated",
             "value": "Перенести завдання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة جدولة مهمة"
+          }
         }
       }
     },
@@ -5724,6 +6132,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продовжити"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استئناف"
           }
         }
       }
@@ -5808,6 +6222,12 @@
             "state": "translated",
             "value": "Збережене подання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة عرض محفوظة"
+          }
         }
       }
     },
@@ -5890,6 +6310,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назвіть завдання, вказавши його дату та час."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل مهمة، مع يومها ووقتها."
           }
         }
       }
@@ -5974,6 +6400,12 @@
             "state": "translated",
             "value": "Пошук"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث"
+          }
         }
       }
     },
@@ -6056,6 +6488,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Адреса сервера"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان الخادم"
           }
         }
       }
@@ -6140,6 +6578,12 @@
             "state": "translated",
             "value": "Сеанс завершено"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت الجلسة"
+          }
         }
       }
     },
@@ -6222,6 +6666,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Коротка перерва"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استراحة قصيرة"
           }
         }
       }
@@ -6306,6 +6756,12 @@
             "state": "translated",
             "value": "Увійти тут"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول هنا"
+          }
         }
       }
     },
@@ -6388,6 +6844,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкласти на 10 хв"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأجيل 10 د"
           }
         }
       }
@@ -6472,6 +6934,12 @@
             "state": "translated",
             "value": "Зупинити"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف"
+          }
         }
       }
     },
@@ -6554,6 +7022,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завдання"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة"
           }
         }
       }
@@ -6638,6 +7112,12 @@
             "state": "translated",
             "value": "Ця адреса не відповідає, як сервер OpenTodo."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يردّ هذا العنوان كخادم OpenTodo."
+          }
         }
       }
     },
@@ -6720,6 +7200,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Це непридатна для використання адреса."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس عنوانًا صالحًا للاستخدام."
           }
         }
       }
@@ -6804,6 +7290,12 @@
             "state": "translated",
             "value": "Сертифікат цього сервера не є надійним."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهادة ذلك الخادم غير موثوقة."
+          }
         }
       }
     },
@@ -6886,6 +7378,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Це завдання зникло."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد تلك المهمة موجودة."
           }
         }
       }
@@ -6970,6 +7468,12 @@
             "state": "translated",
             "value": "Не вдалося завантажити програму."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل التطبيق."
+          }
         }
       }
     },
@@ -7052,6 +7556,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цей пристрій не довіряє сертифікату цього сервера."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يثق هذا الجهاز بشهادة ذلك الخادم."
           }
         }
       }
@@ -7136,6 +7646,12 @@
             "state": "translated",
             "value": "Ця адреса відповідає веб-сторінкою, а не сервером OpenTodo. Якщо ваш сервер знаходиться за сторінкою входу, увійдіть на нього тут; в іншому випадку перевірте адресу."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يردّ هذا العنوان بصفحة ويب، لا كخادم OpenTodo. إن كان خادمك خلف صفحة تسجيل دخول، فسجّل الدخول إليه هنا؛ وإلا فتحقّق من العنوان."
+          }
         }
       }
     },
@@ -7218,6 +7734,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Це з’єднання не зашифроване."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الاتصال غير مشفّر."
           }
         }
       }
@@ -7302,6 +7824,12 @@
             "state": "translated",
             "value": "Ось як виглядає нагадування."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هكذا يبدو التذكير."
+          }
         }
       }
     },
@@ -7384,6 +7912,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цей список від %@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه القائمة من %@."
           }
         }
       }
@@ -7468,6 +8002,12 @@
             "state": "translated",
             "value": "Цього проєкту більше немає. Натисніть і утримуйте, щоб обрати інший."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد هذا المشروع موجودًا. المس مطولًا لاختيار غيره."
+          }
         }
       }
     },
@@ -7550,6 +8090,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цей сервер знаходиться за сторінкою входу. Увійдіть до нього тут; програма підключиться, щойно ви завершите."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الخادم خلف صفحة تسجيل دخول. سجّل الدخول إليه هنا؛ يتصل التطبيق حالما تنتهي."
           }
         }
       }
@@ -7634,6 +8180,12 @@
             "state": "translated",
             "value": "Цей сервер має бути доступний через https."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب الوصول إلى هذا الخادم عبر https."
+          }
         }
       }
     },
@@ -7717,6 +8269,12 @@
             "state": "translated",
             "value": "Сьогодні"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
         }
       }
     },
@@ -7793,6 +8351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lista för idag"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قائمة اليوم"
           }
         }
       }
@@ -7877,6 +8441,12 @@
             "state": "translated",
             "value": "Сьогоднішні та прострочені завдання з вашого власного сервера."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهام اليوم والمتأخرة من خادمك الخاص."
+          }
         }
       }
     },
@@ -7953,6 +8523,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dagens och försenade uppgifter att bocka av"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهام اليوم والمتأخرة لتحديدها كمنجزة"
           }
         }
       }
@@ -8037,6 +8613,12 @@
             "state": "translated",
             "value": "Натисніть і утримуйте, щоб обрати проєкт."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المس مطولًا لاختيار مشروع."
+          }
         }
       }
     },
@@ -8119,6 +8701,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спробувати знову"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاول مجددًا"
           }
         }
       }
@@ -8203,6 +8791,12 @@
             "state": "translated",
             "value": "Спочатку розблокуйте OpenTodo."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح قفل OpenTodo أولًا."
+          }
         }
       }
     },
@@ -8286,6 +8880,12 @@
             "state": "translated",
             "value": "Розблокуйте, щоб побачити сьогоднішній день."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح القفل لرؤية اليوم."
+          }
         }
       }
     },
@@ -8368,6 +8968,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заплановані"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القادمة"
           }
         }
       }
@@ -8458,6 +9064,12 @@
             "state": "translated",
             "value": "Заплановані"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القادمة"
+          }
         }
       }
     },
@@ -8540,6 +9152,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оновлено %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُدّث %@"
           }
         }
       }
@@ -8624,6 +9242,12 @@
             "state": "translated",
             "value": "Використати %@"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام %@"
+          }
         }
       }
     },
@@ -8706,6 +9330,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Що відбувається сьогодні"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما لديك اليوم"
           }
         }
       }
@@ -8790,6 +9420,12 @@
             "state": "translated",
             "value": "Слова"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكلمات"
+          }
         }
       }
     },
@@ -8872,6 +9508,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Робота"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمل"
           }
         }
       }
@@ -8956,6 +9598,12 @@
             "state": "translated",
             "value": "Робота · %lld з %lld"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمل · %lld من %lld"
+          }
         }
       }
     },
@@ -9038,6 +9686,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваше наступне завдання та підрахунок на сьогодні."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهمتك التالية وعدد اليوم."
           }
         }
       }
@@ -9122,6 +9776,12 @@
             "state": "translated",
             "value": "Ваші завдання без проєкту чи дати"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهامك بلا مشروع أو تاريخ"
+          }
         }
       }
     },
@@ -9204,6 +9864,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "виконано сьогодні"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنجزة اليوم"
           }
         }
       }
@@ -9288,6 +9954,12 @@
             "state": "translated",
             "value": "за %lld год %lld хв"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلال %lld س %lld د"
+          }
         }
       }
     },
@@ -9370,6 +10042,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "за %lld хв"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلال %lld د"
           }
         }
       }
@@ -9454,6 +10132,12 @@
             "state": "translated",
             "value": "завдання"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للتنفيذ"
+          }
         }
       }
     },
@@ -9524,6 +10208,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Har lagts till i OpenTodo."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُضيفت إلى OpenTodo."
           }
         }
       }
@@ -9596,6 +10286,12 @@
             "state": "translated",
             "value": "Sparad på den här enheten. OpenTodo lägger till den nästa gång du öppnar appen."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُفظت على هذا الجهاز. يضيفها OpenTodo في المرة القادمة التي تفتحه فيها."
+          }
         }
       }
     },
@@ -9666,6 +10362,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sparad på den här enheten. OpenTodo lägger till den när du låser upp appen."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُفظت على هذا الجهاز. يضيفها OpenTodo حالما تفتح قفله."
           }
         }
       }
@@ -9738,6 +10440,12 @@
             "state": "translated",
             "value": "Vad vill du lägga till?"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا تريد أن تضيف؟"
+          }
         }
       }
     },
@@ -9808,6 +10516,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "För många uppgifter väntar. Öppna OpenTodo och försök igen."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هناك مهام كثيرة جدًا بالانتظار. افتح OpenTodo، ثم حاول مجددًا."
           }
         }
       }
@@ -9880,6 +10594,12 @@
             "state": "translated",
             "value": "Lås upp enheten en gång och försök igen."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح قفل جهازك مرة واحدة، ثم حاول مجددًا."
+          }
         }
       }
     },
@@ -9950,6 +10670,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öppnar snabbinmatning."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح الإضافة السريعة."
           }
         }
       }
@@ -10028,6 +10754,12 @@
             "state": "translated",
             "value": "Kalender"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقويم"
+          }
         }
       }
     },
@@ -10105,6 +10837,12 @@
             "state": "translated",
             "value": "Din månad, med uppgifterna för varje dag."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهرك، مع مهام كل يوم."
+          }
         }
       }
     },
@@ -10181,6 +10919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visa slutförda"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض المكتملة"
           }
         }
       }
@@ -10265,6 +11009,12 @@
             "state": "translated",
             "value": "列表"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القائمة"
+          }
         }
       }
     },
@@ -10347,6 +11097,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择要显示的列表。"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر القائمة لعرضها."
           }
         }
       }
@@ -10431,6 +11187,12 @@
             "state": "translated",
             "value": "今天、即将到来、收件箱、项目或已保存的视图"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم، القادمة، الوارد، مشروع أو طريقة عرض محفوظة"
+          }
         }
       }
     },
@@ -10513,6 +11275,291 @@
           "stringUnit": {
             "state": "translated",
             "value": "明天"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غدًا"
+          }
+        }
+      }
+    },
+    "PUSH_DUE_TITLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo reminder"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo-Erinnerung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio de OpenTodo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel OpenTodo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria OpenTodo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembrete do OpenTodo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo hatırlatıcısı"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo 提醒"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo-melding"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypomnienie OpenTodo"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatori d’OpenTodo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напоминание OpenTodo"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påminnelse från OpenTodo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo нагадування"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكير OpenTodo"
+          }
+        }
+      }
+    },
+    "PUSH_DUE_BODY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something is due now."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas ist jetzt fällig."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo vence ahora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une échéance est arrivée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualcosa scade adesso."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo vence agora."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şeyin zamanı geldi."
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有事项现在到期。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nu iets te doen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coś jest teraz do zrobienia."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguna cosa venç ara."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подошёл срок."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Något ska göras nu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настав час для нагадування."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شيء ما مستحق الآن."
+          }
+        }
+      }
+    },
+    "Reminders due: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fällige Erinnerungen: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorios pendientes: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappels à échéance : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria in scadenza: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembretes a vencer: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamanı gelen hatırlatıcılar: %lld"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期提醒：%lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldingen voor nu: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bieżące przypomnienia: %lld"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatoris que vencen: %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напоминаний сейчас: %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuella påminnelser: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадувань зараз: %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكيرات مستحقة: %lld"
           }
         }
       }

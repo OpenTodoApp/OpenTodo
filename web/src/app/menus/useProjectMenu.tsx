@@ -8,11 +8,13 @@ import { type ReactNode, Suspense, useMemo, useState } from 'react'
 import { preloadable } from '../../lib/lazy'
 import { Skeleton, type ActionGroup, type ActionItem } from '../../ui'
 import { useMembership, useProjects, useUserPrefsRow } from '../../lib/localData'
+import { anytimeDecidedBy } from '../../lib/anytimeProjects'
 import { billingOn } from '../../lib/billing'
 import { useProjectPrefsRow } from '../../lib/liveData'
 import { setFavourite } from '../../lib/favourites'
 import { t } from '../../lib/i18n'
 import { canEditProject, canManageMembers } from '../../lib/sharing'
+import { useSharing } from '../../lib/sharingFeature'
 import { useMethodMode } from '../../lib/method/mode'
 import { keysOf } from '../../lib/shortcuts'
 import { openAssistantWith, useAssistantStatus } from '../../lib/assistantStatus'
@@ -57,6 +59,8 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const membership = useMembership(project.id)
   const role = membership?.role ?? 'owner'
   const editable = canEditProject(role)
+  // Whether Share is offered (sharing-switch D3); a public link or a waiting invite link is the header's to add.
+  const shares = useSharing().inProject(project.id)
   const [sharing, setSharing] = useState<false | true | 'public'>(false)
   const [dialog, setDialog] = useState<'duplicate' | 'template' | 'fields' | 'desk' | null>(null)
   const projects = useProjects()
@@ -64,6 +68,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const subCount = useMemo(() => projects.filter((p) => p.parent_id === project.id && !p.deleted_at).length, [projects, project.id])
   // The sub-projects a sort orders: live and not archived (sort-projects-by-name).
   const shownSubs = useMemo(() => projects.filter((p) => p.parent_id === project.id && !p.deleted_at && !p.archived).length, [projects, project.id])
+  const decidedBy = useMemo(() => (active ? anytimeDecidedBy(project, projects) : undefined), [active, projects, project])
   const pinned = useIsFavourite('project', project.id)
   const otherWorkspaces = useOtherWorkspaces()
   const mode = useMethodMode()
@@ -96,7 +101,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
     ...(o.page?.after ?? []),
   ] }
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.
-  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, notifyChanges: !!projectPrefs?.notify_changes, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
+  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, notifyChanges: !!projectPrefs?.notify_changes, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, anytimeDecidedBy: decidedBy, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
     { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), desk: () => setDialog('desk'), pin: () => setFavourite('project', project.id, !pinned), left })
   const dialogs: ReactNode = <PanelBoundary><Suspense fallback={null}>
     {sharing && <ShareDialog project={project} userId={o.userId ?? ''} cached={membership ?? undefined} section={sharing === 'public' ? 'public' : undefined}
@@ -108,5 +113,5 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   </Suspense></PanelBoundary>
   // Share project, or Members for a role that only sees them: the header's button, as a menu item (#1905).
   const shareItem: ActionItem = { kind: 'action', id: 'share', label: canManageMembers(role) ? t('Share project…') : t('Members'), icon: 'users', onSelect: () => setSharing(true) }
-  return { groups, dialogs, membership, role, editable, shareItem, share: (section?: 'public') => setSharing(section ?? true), fields: () => setDialog('fields'), activity: showActivity }
+  return { groups, dialogs, membership, role, editable, shares, shareItem, share: (section?: 'public') => setSharing(section ?? true), fields: () => setDialog('fields'), activity: showActivity }
 }

@@ -32,7 +32,7 @@ term     := "@" name                       label
           | "search:" text
           | "notes:" text                               text in the task's note
           | "origin:" text                              where the task came from
-          | "energy:" ("deep" | "medium" | "low")        the energy a task asks for
+          | "energy:" ("deep" | "medium" | "low" | "minimal")        the energy a task asks for
           | "request:" ("new" | "open" | "waiting" | "resolved" | "closed")   a desk request's status
           | "assigned:" name                               the assignee is you (`me`) or that member
           | "sector:" (sectorword | period)              the task's time sector
@@ -121,9 +121,9 @@ text     := word | '"' chars '"'
 | `origin` | tasks that know where they came from: a captured page, an email, an issue, an import or an Obsidian note (see [Where a task came from](capture.md#where-a-task-came-from)) |
 | `no origin` | tasks without an origin |
 | `origin: value` | tasks whose origin's provider is the value, ignoring case (`origin: github`, `origin: linear`, `origin: todoist`), or, for an origin without a provider, whose kind is (`origin: url` for captured pages, `origin: email` for mail, `origin: obsidian` for tasks from an Obsidian note, `origin: note` for tasks made from one of your notes); quotes allowed |
-| `energy` | tasks with an [energy](method/set-up.md#energy-levels) set (Deep, Medium or Low) |
+| `energy` | tasks with an [energy](method/set-up.md#energy-levels) set (Deep, Medium, Low or [your own level](method/set-up.md#energy-levels)) |
 | `no energy` | tasks without one |
-| `energy: value` | tasks whose energy is `deep`, `medium` or `low`, ignoring case; quotes allowed. Any other value is an error. The terms work whether or not **Energy levels** is on |
+| `energy: value` | tasks whose energy is `deep`, `medium`, `low` or `minimal` (your own level, whatever its name), ignoring case; quotes allowed. Any other value is an error. The terms work whether or not **Energy levels** is on |
 | `request` | the requests of a [service desk](service-desk.md): tasks a request form created, with a requester |
 | `request: status` | requests whose status is `new`, `open`, `waiting`, `resolved` or `closed`, ignoring case. A status this version does not know reads as `open`; any other value is an error. `request: new \| request: open` is a desk's queue |
 | `area` | tasks in an [area](project-flows.md), the projects with no end (OmniFocus's single action lists). `!area` lists the tasks of every other project, and of the Inbox; `!area & available` is the next actions of real projects. A sub-project keeps its own flow |
@@ -216,7 +216,7 @@ A query that does not follow the grammar shows a message under the input, and th
 | `tracked > soon` | `Expected a duration such as 30m or 1h30 after ">" at position 11` |
 | `workspace: & p1` | `Expected a workspace name after "workspace:" at position 1` |
 | `section: & p1` | `Expected a section name after "section:" at position 1` |
-| `energy: high` | `Energy must be deep, medium or low at position 1` |
+| `energy: high` | `Energy must be deep, medium, low or minimal at position 1` |
 | `request: done` | `Request status must be new, open, waiting, resolved or closed at position 1` |
 | `sector: 2026-W60` | `Unknown time sector "2026-W60" at position 1; use this week, next week, this month, next month, this quarter, next quarter or a period such as 2026-W44` |
 | `notes: & p1` | `Expected text after "notes:" at position 1` |

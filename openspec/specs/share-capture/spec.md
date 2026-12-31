@@ -70,7 +70,7 @@ Settings SHALL offer a bookmarklet, generated for the server's own origin, that 
 - **THEN** the popup shows the sign-in screen and continues to the capture screen afterwards
 
 ### Requirement: Browser extension
-The repository SHALL include a browser extension for Chromium-based browsers and Firefox with a toolbar button, a keyboard shortcut and context-menu entries "Add to OpenTodo" (on a page, a selection, a link and an image) and "Add screenshot to OpenTodo". The toolbar button and the shortcut SHALL open the extension's own popup (the requirement "Extension popup"); the context-menu entries SHALL open the popup with the clicked thing already filled in. The extension SHALL work in one of two modes chosen on its options page: **Capture screen** (the default), in which saving opens `/share` on the configured server with the title line, the text and the URL as before and the extension holds no token and makes no network request; and **Quick save**, in which the user has pasted an API token and granted the extension access to the server's address, and saving creates the task through the server's API (the requirement "Quick save"). In both modes the extension SHALL store only the server URL, the mode and, in Quick save mode, the token, SHALL hold no password or session, and SHALL ask only for the permissions it needs: `activeTab`, `contextMenus`, `scripting`, `storage`, and optional access to the configured server's address only.
+The repository SHALL include a browser extension for Chromium-based browsers and Firefox with a toolbar button, a keyboard shortcut and context-menu entries "Add to OpenTodo" (on a page, a selection, a link and an image) and "Add screenshot to OpenTodo". The toolbar button and the shortcut SHALL open the extension's own popup (the requirement "Extension popup"); the context-menu entries SHALL open the popup with the clicked thing already filled in. The extension SHALL work in one of two modes chosen on its options page: **Review in OpenTodo** (the default), in which saving opens `/share` on the configured server with the title line, the text and the URL as before and the extension holds no token and makes no network request; and **Quick save**, in which the user has pasted an API token and granted the extension access to the server's address, and saving creates the task through the server's API (the requirement "Quick save"). In both modes the extension SHALL store only the server URL, the mode and, in Quick save mode, the token, SHALL hold no password or session, and SHALL ask only for the permissions it needs: `activeTab`, `contextMenus`, `scripting`, `storage`, and optional access to the configured server's address only.
 
 #### Scenario: First use asks for the server
 - **WHEN** the extension is installed and used before a server URL is set
@@ -191,7 +191,7 @@ The toolbar button, the shortcut (Alt+Shift+O by default, changeable in the brow
 - **THEN** the popup closes, nothing is saved, and nothing is stored
 
 ### Requirement: Quick save
-In Quick save mode, Save SHALL create the task through `POST /api/v1/tasks` on the configured server with the token, with the line's title and the fields the parse route returned (date, deadline, Someday, evening, project, labels, priority, estimate, recurrence), the origin the parse route recognised for the page address (or the page address as a `url` origin), and the selected text followed by the page address as the description; it SHALL then create the parse's reminders and tracked time exactly as the command-line client does for `ot add --natural`. A label the parse named that does not exist SHALL be created first through the API. The popup SHALL show "Saved" with a link that opens the task on the server, and SHALL close after two seconds or on Escape. Save SHALL be refused, with the text kept, while the server has not answered: a double press creates one task. When the server cannot be reached, answers 401 or 403, or the request times out, the popup SHALL keep everything the user typed, say what happened in plain words, and offer **Open capture screen**, which continues in Capture screen mode with the same line, text and address.
+In Quick save mode, Save SHALL create the task through `POST /api/v1/tasks` on the configured server with the token, with the line's title and the fields the parse route returned (date, deadline, Someday, evening, project, labels, priority, estimate, recurrence), the origin the parse route recognised for the page address (or the page address as a `url` origin), and the selected text followed by the page address as the description; it SHALL then create the parse's reminders and tracked time exactly as the command-line client does for `ot add --natural`. A label the parse named that does not exist SHALL be created first through the API. The popup SHALL show "Saved" with a link that opens the task on the server, and SHALL close after two seconds or on Escape. Save SHALL be refused, with the text kept, while the server has not answered: a double press creates one task. When the server cannot be reached, answers 401 or 403, or the request times out, the popup SHALL keep everything the user typed, say what happened in plain words, and offer **Review in OpenTodo**, which continues in Review in OpenTodo mode with the same line, text and address.
 
 #### Scenario: Save with parsed fields
 - **WHEN** Quick save is on, the user edits the line to `Call the plumber tomorrow 9am #Home @call p1 remind me at 8` and presses Enter
@@ -203,7 +203,7 @@ In Quick save mode, Save SHALL create the task through `POST /api/v1/tasks` on t
 
 #### Scenario: Server unreachable
 - **WHEN** the user presses Save and the server does not answer within ten seconds
-- **THEN** the popup keeps the line, the text and the address, says the server could not be reached, and offers "Open capture screen", which opens `/share` on the server with the same content
+- **THEN** the popup keeps the line, the text and the address, says the server could not be reached, and offers "Review in OpenTodo", which opens `/share` on the server with the same content
 
 #### Scenario: Token refused
 - **WHEN** the token was revoked on the server and the user presses Save
@@ -218,7 +218,7 @@ In Quick save mode, Save SHALL create the task through `POST /api/v1/tasks` on t
 - **THEN** one task is created
 
 ### Requirement: Parse preview in the popup
-In Quick save mode, the popup SHALL send the line to the server's parse route while the user types, no more than once every 150 milliseconds and never with an empty line, and SHALL show the result under the line as chips in the account's language: the date, the deadline, Someday or Evening, the project, each label, the priority, the estimate, the tracked time, the recurrence, each reminder, and an "unmatched" chip for a `#name` that names no project. Choosing a project or a label in the pickers SHALL override the parsed one. In Capture screen mode the popup SHALL show no chips, and the capture screen parses the line as today.
+In Quick save mode, the popup SHALL send the line to the server's parse route while the user types, no more than once every 150 milliseconds and never with an empty line, and SHALL show the result under the line as chips in the account's language: the date, the deadline, Someday or Evening, the project, each label, the priority, the estimate, the tracked time, the recurrence, each reminder, and an "unmatched" chip for a `#name` that names no project. Choosing a project or a label in the pickers SHALL override the parsed one. In Review in OpenTodo mode the popup SHALL show no chips, and the capture screen parses the line as today.
 
 #### Scenario: Chips follow the line
 - **WHEN** Quick save is on and the user types `Pay the bill friday p2 #Finance`
@@ -244,11 +244,19 @@ In Quick save mode, the popup SHALL send the line to the server's parse route wh
 - **THEN** the popup's line reads "boiler-manual.png", the description starts with the image's address, and the extension made no request for the image
 
 ### Requirement: Mail message recognition
-When the popup opens on an open message in Gmail (`mail.google.com`) or Outlook on the web (`outlook.office.com`, `outlook.live.com`), the line SHALL be the message's subject, the origin SHALL be the message's permalink (the tab's own address) as an `email` origin with `provider` `gmail` or `outlook`, the message or conversation id from the address as `id`, and the subject as `title`, and the description SHALL start with "From: " followed by the sender's name and address when the header could be read. The extension SHALL obtain the subject from the tab's title and the sender from the message header elements through one script run on the user's click under `activeTab`; it SHALL NOT read the message body, SHALL NOT run on any page without a click, and SHALL hold no permission for the mail hosts. A list view, a draft or a page whose message cannot be recognised SHALL be captured like any other page. In the app, such an origin SHALL show as a chip reading "Gmail" or "Outlook" that opens the message in a new tab, and `origin: gmail` and `origin: outlook` SHALL list the tasks in a filter.
+When the popup opens on an open message in Gmail (`mail.google.com`) or Outlook on the web (`outlook.office.com`, `outlook.office365.com`, `outlook.live.com`, `outlook.cloud.microsoft`), the line SHALL be the message's subject, the origin SHALL be the message's permalink (the tab's own address) as an `email` origin with `provider` `gmail` or `outlook`, the message or conversation id from the address as `id`, and the subject as `title`, and the description SHALL start with "From: " followed by the sender's name and address when the header could be read. The extension SHALL obtain the subject from the tab's title and, when the title carries no subject — a list title, or a message open in the new Outlook on the web whose tab keeps the list title — from the reading pane's subject element (`CONV_<id>_SUBJECT`, or `MSG_<id>_SUBJECT`), and the sender from the message header elements, all through one script run on the user's click under `activeTab`; it SHALL NOT read the message body, SHALL NOT run on any page without a click, and SHALL hold no permission for the mail hosts. A selection that is the subject itself SHALL NOT be repeated in the description. A list view, a draft or a page whose message cannot be recognised SHALL be captured like any other page. In the app, such an origin SHALL show as a chip reading "Gmail" or "Outlook" that opens the message in a new tab, and `origin: gmail` and `origin: outlook` SHALL list the tasks in a filter.
 
 #### Scenario: Gmail message
 - **WHEN** the user opens the popup on a Gmail conversation whose tab is titled "Boiler service quote - me@gmail.com - Gmail" from "Acme Heating <quotes@acme.example>"
 - **THEN** the line reads "Boiler service quote", the description starts with "From: Acme Heating <quotes@acme.example>", and the saved task's origin is `{kind: "email", provider: "gmail", id: <conversation id>, url: <the tab's address>, title: "Boiler service quote"}`
+
+#### Scenario: The new Outlook on the web
+- **WHEN** the user chooses Add to OpenTodo on a message open at `https://outlook.cloud.microsoft/mail/inbox/id/AAQk…` whose tab is titled "Mail - Anne-Marie Dupont - Outlook" and whose reading pane shows the subject "Invoice 42" from "Billing Team <billing@supplier.example>"
+- **THEN** the line reads "Invoice 42", the description starts with "From: Billing Team <billing@supplier.example>", and the saved task's origin is `{kind: "email", provider: "outlook", id: <the message id>, url: <the tab's address>, title: "Invoice 42"}`
+
+#### Scenario: Subject selected to right-click
+- **WHEN** the user selects the subject "Invoice 42" and chooses Add to OpenTodo on the open message
+- **THEN** the line reads "Invoice 42" and the description is the From line only, without the subject repeated
 
 #### Scenario: Outlook list view
 - **WHEN** the user opens the popup on the Outlook inbox list with no message open
@@ -271,7 +279,7 @@ The token entered on the options page SHALL be kept in the browser's local exten
 
 #### Scenario: Plain http refused
 - **WHEN** the server address is `http://todo.lan` and the user pastes a token
-- **THEN** the options page refuses to save the token, says tokens travel only over https, and Capture screen mode stays available
+- **THEN** the options page refuses to save the token, says tokens travel only over https, and Review in OpenTodo mode stays available
 
 #### Scenario: Token checked on save
 - **WHEN** the user pastes a token and presses Save
@@ -318,11 +326,15 @@ When a share captured as a note has a URL and a live, non-template note's text l
 - **THEN** the note "Oak shelves" ends with the quote "second part" and no other note was created
 
 ### Requirement: Clip to note from the extension
-The browser extension SHALL offer "Clip to note in OpenTodo" in the context menu of pages and selections. It SHALL open the capture screen with the page's title, URL and selection and `kind=note`, also after the first-run options page.
+The browser extension SHALL offer "Clip to note in OpenTodo" in the context menu of pages and selections. It SHALL open the capture screen with the page's title, URL and selection and `kind=note`, also after the first-run options page. On an open message in Gmail or Outlook on the web it SHALL be filled as "Mail message recognition": the message's subject as the title and "From: " followed by the sender leading the text.
 
 #### Scenario: Clip a selection
 - **WHEN** the user selects a paragraph and chooses Clip to note in OpenTodo
 - **THEN** the capture screen opens on Note with the paragraph as a quote and a link to the page
+
+#### Scenario: Clip from a message
+- **WHEN** the user selects a paragraph in a message open in Gmail or Outlook on the web and chooses Clip to note in OpenTodo
+- **THEN** the capture screen opens on Note with the subject as its title, the paragraph as a quote with "From: " and the sender before it, and the message link as the source
 
 ### Requirement: The capture screen on Android with Native screens
 On Android with Native screens on, the capture screen a share opens (`/share`) SHALL be shown as the page itself: the native frame, its tab bar and the native list a launch drew SHALL step aside while it shows, so it takes touches at once, and SHALL come back when the app shows its own screens again.

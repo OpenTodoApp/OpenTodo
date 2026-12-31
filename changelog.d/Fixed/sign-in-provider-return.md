@@ -1,0 +1,1 @@
+- **Signing in to the app through single sign-on reaches the confirmation again.** After the provider, the browser ended in the web app instead, so the OpenTodo app or an AI app stayed signed out.

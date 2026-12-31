@@ -1,0 +1,1 @@
+- **A task closed as Won't do shows a dash on the iPhone, not a tick (#4069).** As in the web app and on Android.

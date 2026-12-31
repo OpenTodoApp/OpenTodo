@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -33,6 +34,37 @@ type keyFile struct {
 	// unwrapped from: with KeyVersion, the newest record ot adopted, so an older
 	// one served later is refused (e2ee-rollback D6).
 	RecordCreatedAt int64 `json:"record_created_at,omitempty"`
+	// RecordSealCounter is the counter in the seal of the newest record ot
+	// adopted under this key: authenticated, unlike the server's numbers (D9).
+	RecordSealCounter int64 `json:"record_seal_counter,omitempty"`
+}
+
+// requireSeal is crypt.WriteV2: from the writer release every device seals the
+// records it uploads, so a record without a valid seal after a sealed one is an
+// older record. Tests turn it on before then.
+var requireSeal = crypt.WriteV2
+
+// sealSaysOlder checks, after unwrapping, the seal of a record that wraps the
+// key ot already stores (e2ee-rollback D9): a valid seal with a lower counter
+// than the stored key's record, or from the writer release a record without a
+// valid seal once ot saw a sealed one, is an older record relabelled by the
+// server. It returns the counter for the key file.
+func sealSaysOlder(kf *keyFile, rec e2ee.KeyRecord, key []byte, server string) (older bool, counter int64) {
+	at, ok := crypt.OpenRecordSeal(key, rec)
+	if !ok {
+		at = 0
+	}
+	if kf == nil || strings.TrimRight(kf.Server, "/") != strings.TrimRight(server, "/") {
+		return false, at
+	}
+	stored, err := base64.RawURLEncoding.DecodeString(kf.Key)
+	if err != nil || subtle.ConstantTimeCompare(stored, key) != 1 {
+		return false, at // another account key: a new enablement, counted afresh
+	}
+	if ok {
+		return at < kf.RecordSealCounter, at
+	}
+	return requireSeal && kf.RecordSealCounter != 0, kf.RecordSealCounter
 }
 
 // olderRecord reports a key record older than the one kf was unwrapped from:
@@ -42,6 +74,10 @@ func olderRecord(kf *keyFile, rec e2ee.KeyRecord, server string) bool {
 		return false
 	}
 	return rec.CreatedAt < kf.RecordCreatedAt || (rec.CreatedAt == kf.RecordCreatedAt && rec.Version < kf.KeyVersion)
+}
+
+func rollbackErr() error {
+	return &exitError{code: ExitServer, jsonCode: "key_record_rollback", msg: "the server sent an older encryption key record than the one this key came from; the stored key is kept; ask the server operator to check the server"}
 }
 
 // attempts records failed unlocks, to delay guessing (5 within a minute).
@@ -188,7 +224,7 @@ func cmdEncryptionUnlock(a *App, ctx context.Context, g *globalFlags, args []str
 		return usageErr("this account does not use end-to-end encryption; there is nothing to unlock")
 	}
 	if kf, _, err := a.loadKey(t.Profile); err == nil && olderRecord(kf, *rec, t.URL) {
-		return &exitError{code: ExitServer, jsonCode: "key_record_rollback", msg: "the server sent an older encryption key record than the one this key came from; the stored key is kept; ask the server operator to check the server"}
+		return rollbackErr()
 	}
 	if !*recovery {
 		if err := crypt.CheckRecord(*rec); err != nil {
@@ -216,11 +252,16 @@ func cmdEncryptionUnlock(a *App, ctx context.Context, g *globalFlags, args []str
 		}
 		return &exitError{code: ExitAuth, jsonCode: "wrong_secret", msg: msg}
 	}
+	prev, _, _ := a.loadKey(t.Profile)
+	older, sealCounter := sealSaysOlder(prev, *rec, key, t.URL)
+	if older {
+		return rollbackErr()
+	}
 	path, err := a.keyPath(t.Profile)
 	if err != nil {
 		return err
 	}
-	kf := keyFile{Server: t.URL, KeyVersion: rec.Version, Key: base64.RawURLEncoding.EncodeToString(key), CreatedAt: a.Now().UnixMilli(), RecordCreatedAt: rec.CreatedAt}
+	kf := keyFile{Server: t.URL, KeyVersion: rec.Version, Key: base64.RawURLEncoding.EncodeToString(key), CreatedAt: a.Now().UnixMilli(), RecordCreatedAt: rec.CreatedAt, RecordSealCounter: sealCounter}
 	if err := writeOwnerOnly(path, kf); err != nil {
 		return authErr("store the encryption key: %v", err)
 	}

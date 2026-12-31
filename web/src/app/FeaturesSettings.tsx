@@ -29,11 +29,12 @@ import { workspaceApi } from '../lib/workspaceApi'
 import { LearnMore, SettingRow, SettingsSection, Switch, type IconName } from '../ui'
 import { act } from './actionError'
 import { BillingSnippetsRow } from './method/BillingSnippetsRow'
+import { OwnEnergyRow } from './method/OwnEnergyRow'
 import { navigate } from './router'
 import { manages } from './workspaceRoles'
 
 type PersonalKey = 'habits' | 'goals' | 'people' | 'objectives' | 'sectors' | 'energy' | 'billing' | 'unlinked' | 'formatting'
-type WorkspaceKey = 'notes' | 'calendar' | 'routines' | 'reviews' | 'focus' | 'tracking' | 'locations'
+type WorkspaceKey = 'notes' | 'calendar' | 'routines' | 'reviews' | 'focus' | 'tracking' | 'locations' | 'sharing'
 type FeatureKey = PersonalKey | WorkspaceKey | 'desk'
 
 /** Each feature's row id (the personal ones kept from the earlier page for links and search), icon and guide screen. */
@@ -55,12 +56,13 @@ const FEATURE: Record<FeatureKey, { id: string; icon: IconName; helpScreen: stri
   focus: { id: 'feature-focus', icon: 'timer', helpScreen: 'features/focus' },
   tracking: { id: 'feature-time-tracking', icon: 'clock', helpScreen: 'features/time-tracking' },
   locations: { id: 'feature-locations', icon: 'map', helpScreen: 'features/locations' },
+  sharing: { id: 'feature-sharing', icon: 'users', helpScreen: 'features/sharing' },
   desk: { id: 'feature-desk', icon: 'inbox', helpScreen: 'features/desk' },
 }
 
 /** The workspace feature id behind each workspace row. */
 const WORKSPACE_ID: Record<WorkspaceKey, FeatureId> = {
-  notes: 'notes', calendar: 'calendar', routines: 'routines', reviews: 'reviews', focus: 'focus', tracking: 'time-tracking', locations: 'locations',
+  notes: 'notes', calendar: 'calendar', routines: 'routines', reviews: 'reviews', focus: 'focus', tracking: 'time-tracking', locations: 'locations', sharing: 'sharing',
 }
 
 /** One feature: its icon, name, line with Learn more, and switch. */
@@ -168,9 +170,11 @@ export function FeaturesSettings({ isOwner = false }: { isOwner?: boolean }) {
         {W('focus')}
         {W('tracking')}
         <FeatureRow feature="energy" checked={energyLevelsOn(prefs)} onChange={(v) => act(setEnergyLevels(v))} />
+        {energyLevelsOn(prefs) && <OwnEnergyRow prefs={prefs} />}
         <FeatureRow feature="billing" checked={billingOn(prefs)} onChange={(v) => act(setBilling(v))} />
         {billingOn(prefs) && <BillingSnippetsRow stored={prefs?.billing_snippets ?? ''} />}
         {W('locations')}
+        {W('sharing')}
         {isOwner && <DeskRow canChange={online && !demo} />}
       </SettingsSection>
       <SettingsSection {...cardCopy('features-notes')}>

@@ -62,6 +62,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellQuickAdd
+import app.opentodo.contract.ShellQuickAddLine
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -206,6 +209,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (forwardCapture(intent)) { finish(); return }
         // The browser may outlive this process: the sign-in it runs still comes back to it.
         savedInstanceState?.getStringArray(STATE_SSO)?.let { ssoPending = SystemSignIn.Pending(it[0], it[1], it[2]) }
         setContentView(R.layout.activity_main)
@@ -395,8 +399,20 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Launchers opening an existing app task to deliver a legacy shortcut should remain underneath the panel.
+        if (forwardCapture(intent)) { moveTaskToBack(true); return }
         // Before the web view (a link, a notification, a share at launch): it waits for it.
         if (started) handle(intent) else if (isShare(intent)) pendingShare = intent else setIntent(intent)
+    }
+
+    /** Third-party gesture launchers can only start the exported main activity. */
+    private fun forwardCapture(intent: Intent?): Boolean {
+        if (intent?.action != Intent.ACTION_VIEW || intent.data?.scheme != "opentodo-open" ||
+            intent.getBooleanExtra(QuickAddPanelActivity.EXTRA_NO_OVERLAY, false)) return false
+        val path = intent.data?.schemeSpecificPart.orEmpty()
+        if (!QuickAddPanelActivity.accepts(path) || Prefs(this).server == null) return false
+        startActivity(WidgetStore.openIntent(this, path).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return true
     }
 
     override fun onResume() {
@@ -478,6 +494,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         mainThread.removeCallbacksAndMessages(null)
         io.shutdown()
         saver.close()
+        if (running?.get() === this) running = null
         if (::web.isInitialized) web.destroy()
         super.onDestroy()
     }
@@ -582,6 +599,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             }
             bridge = Bridge(this, server, this).also { it.install(web) }
             details = bridge?.channel?.let(::DetailNavigation)
+            running = java.lang.ref.WeakReference(this)
             bridge?.let { b -> frame?.attach(b, server) { web } }
             HiddenRun.schedulePeriodic(this)
             QuickAddNotification.restore(this)
@@ -608,12 +626,29 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     frame?.closeDrawer()
                     return
                 }
-                // Add task: the native sheet where native screens are on, as the + opens it (#3596).
+                val route = if (path.startsWith("/") && !path.startsWith("//")) path else "/"
+                val editor = intent.getStringExtra(QuickAddPanelActivity.EDITOR_LINE)
+                intent.removeExtra(QuickAddPanelActivity.EDITOR_LINE)
+                val line = if (editor != null && QuickAddPanelActivity.accepts(route)) {
+                    try { ShellQuickAddLine.parse(editor) } catch (_: ContractException) { null }
+                } else null
+                // A panel draft must reach the editor. Plain Add task still uses the native sheet (#3596).
                 val cold = web.url == null
-                // A widget's + names its list (`&list=today`), so the sheet starts there (#3644).
-                val addRoute = WidgetStore.addRoute(path)
-                if ((path == ReminderSchedule.QUICK_ADD_PATH || addRoute != null) && frame?.addFromOutside(cold, addRoute) == true) { if (cold) load("$base/"); return }
-                load(base + if (path.startsWith("/") && !path.startsWith("//")) path else "/")
+                val addRoute = WidgetStore.addRoute(route)
+                if (line == null && (route == ReminderSchedule.QUICK_ADD_PATH || addRoute != null) && frame?.addFromOutside(cold, addRoute) == true) {
+                    if (cold) load("$base/")
+                    return
+                }
+                val ch = bridge?.channel
+                if (line != null && ch != null) {
+                    if (SignInFlow.originOf(web.url.orEmpty()) != base) {
+                        ch.disconnect()
+                        load("$base/")
+                    }
+                    ch.intent("quick-add", ShellQuickAdd(line = line, open = true).toJson()) { answer ->
+                        if (answer is SurfaceChannel.Answer.Failed && origin == base && !isDestroyed) load(base + route)
+                    }
+                } else load(base + route)
             }
             web.url == null -> load("$base/")
         }
@@ -1150,6 +1185,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     // Bridge.Host
 
+    override fun addToPhone(place: AddToPhone.Place, done: (Boolean) -> Unit) = AddToPhone.ask(this, place, done)
+
     override fun requestNotificationPermission(done: (Boolean) -> Unit) {
         if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             done(NotificationManagerCompat.from(this).areNotificationsEnabled())
@@ -1314,6 +1351,15 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     companion object {
         /** android-app-lock D2: when the app last left the screen unlocked, for this process; null until it did. */
         private var awayAt: Long? = null
+        private var running: java.lang.ref.WeakReference<MainActivity>? = null
+
+        /** Only borrow the connected engine of the current configured server document. */
+        internal fun captureBridge(server: String): Bridge? = running?.get()?.let { app ->
+            app.bridge?.takeIf {
+                app.origin == server && SignInFlow.originOf(app.web.url.orEmpty()) == server && it.channel?.connected == true
+            }
+        }
+
         const val ACTION_CHANGE_SERVER = "app.opentodo.CHANGE_SERVER"
         private const val STATE_SSO = "sso_pending"
     }

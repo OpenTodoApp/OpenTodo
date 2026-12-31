@@ -87,6 +87,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var current by mutableStateOf<ListSurface?>(null)
     /** The page says its route is a list the `list` view draws (D5). */
     private var topList = false
+    /** When a place of the bar was last pressed (not held): its screen starts the history over (android-back-tab-start-over). */
+    private var barPressedAt: Long? = null
     /** The route whose own page the person asked for over its native list (its note): the page shows until the route changes. */
     private var peek: String? = null
     /** The launch drew a native list from its kept view; it stays until the page says where it is. */
@@ -97,6 +99,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var topLaunch: Boolean? = null
     /** The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside. */
     private var covered = false
+    /** Only the page's phone drawer covers its list (#3642): the native list stays, the page with its drawer over it. */
+    private var drawerOnly = false
     /** The kept theme, for a launch that draws before the page's bridge exists. */
     private val coldTheme by lazy { app.opentodo.kit.KitTheme(object : app.opentodo.kit.ThemeStore {
         override fun load() = prefs.theme
@@ -296,7 +300,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (coldShown) afterWebDraw { endColdStart() }
         }
         covered = false
-        ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
+        drawerOnly = false
+        ch.on("covered") { d ->
+            covered = d?.optBoolean("covered") == true
+            drawerOnly = covered && d?.optBoolean("drawer") == true
+            showToday()
+        }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; chromeSeen = true; ui.projects = it.projects == true; showChrome(); addFromOutsideNow() } }
@@ -489,12 +498,21 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         wanted?.start()
         if (wanted != null) current = wanted
         val waiting = wanted != null && wanted.waiting
-        val shown = wanted != null && (wanted.drawable || waiting) && !covered
+        val behindDrawer = drawerOnly && !tablet
+        val shown = wanted != null && (wanted.drawable || waiting) && (!covered || behindDrawer)
+        // Behind the phone drawer the page, which then draws only the drawer, goes over the list (#3642).
+        val drawerOver = shown && behindDrawer
+        if (drawerOver) webPage()?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        val dp = activity.resources.displayMetrics.density
+        page.translationZ = if (drawerOver) dp else 0f
+        // The bar stays over the page, as it is over the list.
+        bar.translationZ = if (drawerOver) 2 * dp else 0f
         // A list still waiting for its first view: the page shows if none comes in time.
         if (waiting) page.postDelayed({ showToday() }, ListSurface.WAIT_MS)
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
         // Beside the detail pane the page is the task, read with the list (D3).
-        webPage()?.importantForAccessibility = if (shown && !detail) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        webPage()?.importantForAccessibility = if (shown && !detail && !drawerOver) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        todayLayer.importantForAccessibility = if (drawerOver) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (wanted?.menu != null) showChrome()
     }
 
@@ -518,12 +536,14 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     private fun tab(t: ShellTab, hold: Boolean) {
         capture(force = true)
+        barPressedAt = if (hold || t == ShellTab.SEARCH) null else SystemClock.uptimeMillis()
         channel()?.intent("tab", ShellTabPress(tab = t, hold = if (hold) true else null).toJson()) {}
     }
 
     /** A place of the person's bar that is not a built-in tab (tab-bar-places D6): the web app opens it. */
     private fun item(id: String) {
         capture(force = true)
+        barPressedAt = SystemClock.uptimeMillis()
         channel()?.intent("item", ShellBarPress(id = id).toJson()) {}
     }
 
@@ -584,6 +604,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun navigated(n: ShellNavigated) {
         val leaving = stack.top?.picture
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
+        // A place chosen in the bar starts Back over from it: the screens and the web view's history before it go.
+        if (NavStack.startsOver(barPressedAt, SystemClock.uptimeMillis(), n.step, n.depth ?: 0L, n.barItem != null || FrameUi.tabOf(n.route) != null)) {
+            stack.startOver()
+            (webPage() as? android.webkit.WebView)?.let { w -> w.post { w.clearHistory() } }
+        }
+        barPressedAt = null
         // The launch opened another screen than the one pictured (a start view changed while on
         // Settings): this launch has shown it, the next one will not (3.2).
         coldRoute?.let { if ((n.depth ?: 0L) == 0L && n.route != it) cold.forget() }

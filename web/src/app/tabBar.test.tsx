@@ -439,6 +439,11 @@ describe('hosted in the native frame', () => {
     await waitFor(() => !!document.querySelector('[role="dialog"]'), 'quick add open')
     await key(document.querySelector('[role="dialog"]')!, 'Escape')
     await waitFor(() => !document.querySelector('[role="dialog"]'), 'quick add closed')
+    // Native search's Search and commands: the command bar opens with its text (native-search D3).
+    await act(async () => { frameActions()!.tab('search', false, 'new label') })
+    await waitFor(() => document.querySelector<HTMLInputElement>('[role="dialog"] input')?.value === 'new label', 'the bar with the text')
+    await key(document.querySelector('[role="dialog"]')!, 'Escape')
+    await waitFor(() => !document.querySelector('[role="dialog"]'), 'the bar closed')
 
     // Native screens off: the page draws its own chrome again.
     await act(async () => { setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 }) })

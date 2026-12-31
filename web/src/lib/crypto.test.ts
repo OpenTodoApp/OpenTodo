@@ -10,6 +10,7 @@ import {
   isCiphertext, isEnvelope, parseRecoveryKey, RecoveryKeyFormatError, resetWithRecoveryKey, rewrapWithPassphrase, unlockWithPassphrase,
   unlockWithRecoveryKey, unwrapAccountKey, wrapAccountKey, WrongSecretError, MAX_PLAINTEXT_BYTES, PBKDF2_ITERATIONS, PREFIX_V1,
 } from './crypto'
+import { openKeyRecordSeal, sealKeyRecord } from './recordSeal'
 import { b64url, fromB64url } from './base64'
 import vectors from './e2ee.vectors.json'
 
@@ -35,6 +36,22 @@ describe('known-answer vectors', () => {
     const sealed = await encryptFile(key, f.id, new Blob([f.plaintext]), { prefix: hex(f.prefix), chunkSize: f.chunkSize })
     expect(toHex(await sealed.arrayBuffer())).toBe(f.envelope)
     expect(await (await decryptFile(key, f.id, new Blob([hex(f.envelope)]), 'text/plain')).text()).toBe(f.plaintext)
+  })
+
+  it('key record seals match the Go implementation (e2ee-rollback D9)', async () => {
+    expect(vectors.recordSeal.length).toBeGreaterThan(0)
+    for (const c of vectors.recordSeal) {
+      const key = await gcmKey(hex(c.key))
+      expect(await openKeyRecordSeal(key, c.record), c.name).toBe(c.valid ? c.counter : null)
+      if (!c.valid) continue
+      const nonce = fromB64url(c.record.seal!).slice(8, 20)
+      expect(await sealKeyRecord(key, { ...c.record, seal: undefined }, c.counter, nonce), c.name).toBe(c.record.seal)
+    }
+    const c = vectors.recordSeal[0]
+    const key = await gcmKey(hex(c.key))
+    const seal = await sealKeyRecord(key, c.record, 42)
+    expect(await openKeyRecordSeal(key, { ...c.record, seal })).toBe(42)
+    await expect(sealKeyRecord(key, c.record, 0)).rejects.toThrow()
   })
 
   it('AES-KW matches RFC 3394 section 4.6', async () => {

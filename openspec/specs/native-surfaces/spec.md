@@ -272,11 +272,15 @@ The Apple Watch SHALL offer two complications. **Today**: in a round slot one nu
 - **THEN** the complication shows today's count and no title
 
 ### Requirement: The bar on the side on iPhone Duo
-With Native screens on, the iOS app SHALL draw its tab bar (as an upright strip, Add at its foot) and its tablet rail on the edge iOS keeps for an app's bars when iOS names one, with a task's panel beside the rail. On an iPhone's inner display held upright the rail SHALL lie along the bottom. Elsewhere the bar stays at the bottom and the rail on the left. Presentation only: no data, works offline, and folding or rotating keeps the route and scroll.
+With Native screens on, the iOS app SHALL draw its tab bar (as an upright strip, Add at its foot) and its tablet rail on the edge iOS keeps for an app's bars when iOS names one, with a task's panel beside the rail. The tab bar on the side SHALL stand in the system's own column on that edge, under the status bar. On an iPhone's inner display held upright the rail SHALL lie along the bottom. Elsewhere the bar stays at the bottom and the rail on the left. Presentation only, offline; folding or rotating keeps the route and scroll.
 
 #### Scenario: Closed
 - **WHEN** Native screens are on and the person opens OpenTodo on an iPhone Duo's outer display
 - **THEN** the four tabs and Add stand in a strip on the right edge and the list fills the rest
+
+#### Scenario: Closed, the bar under the status bar
+- **WHEN** Native screens are on and the person opens Projects on an iPhone Duo's outer display, where the time and battery stand in a column on the right edge
+- **THEN** the tabs and Add stand in that same column, under the time and battery, and the page reaches that column, without a second strip beside it
 
 #### Scenario: Open and held sideways
 - **WHEN** the person unfolds the iPhone Duo and holds it sideways
@@ -460,3 +464,73 @@ With Native screens on, a hold on a row in a native Today, Upcoming, Inbox, proj
 #### Scenario: Today for a task due today
 - **WHEN** the person holds a task already due today
 - **THEN** the menu has Tomorrow and no Today
+
+### Requirement: Repeat from the native task page
+With Native screens on, on an iPhone, Repeat on the native task page SHALL open a native menu with the task panel's presets (every day, every weekday, every week on the task's weekday, every month on its day, every year on its date), Doesn't repeat and Custom…, the current choice marked. A read-only or done task shows its rule without the menu.
+
+#### Scenario: Every week
+- **WHEN** the person opens Repeat on the task page of a task due on a Thursday and picks Every week on Thursday
+- **THEN** the task repeats every Thursday, the row says so, and the toast offers Undo
+
+#### Scenario: Stop repeating
+- **WHEN** the person picks Doesn't repeat on a repeating task
+- **THEN** the task no longer repeats
+
+#### Scenario: Another rule
+- **WHEN** the task repeats every 3 days and the person opens Repeat
+- **THEN** Custom… is marked, and picking it opens the web task page
+
+### Requirement: The Repeat menu writes as the task panel
+A preset or Doesn't repeat picked in the task page's Repeat menu SHALL be written as the task panel writes it, with its Undo. Custom… SHALL open the web task page. Every word and every rule SHALL come from the web app.
+
+#### Scenario: Undo
+- **WHEN** the person picks Every day and then Undo in the toast
+- **THEN** the task has its earlier rule again
+
+### Requirement: Reminders from the native task page
+With Native screens on, on an iPhone, Reminder on the native task page SHALL open a native menu with the task panel's reminder presets (before the due time and, with a deadline, before the deadline) and Custom…, which opens the web task page. A preset the task already has SHALL be checked. A read-only or done task shows its count without the menu.
+
+#### Scenario: An hour before
+- **WHEN** the person opens Reminder and picks 1 hour before
+- **THEN** the task has a reminder an hour before its due time, and the menu shows it checked
+
+### Requirement: A checked reminder preset removes it
+Picking a checked preset in the task page's Reminder menu SHALL delete that reminder, as Delete reminder in the task panel does. Every word SHALL come from the web app.
+
+#### Scenario: Remove
+- **WHEN** the person picks the checked 1 hour before
+- **THEN** that reminder is gone and the row's count goes down
+
+### Requirement: The iOS bar in Apple's glass
+With Native screens on, on iOS 26 and later the iOS app SHALL draw its tab bar, its add button and its tablet rail in Apple's Liquid Glass, with the add button's glass tinted in the accent and what scrolls under the bar fading into the page's background so no row's text reads through the glass, and SHALL keep everything else the bar does: the places, their order, the counts, the holds, minimising, the side strip and the accessible names. Before iOS 26 the bar SHALL look as it does on Android and the web. Presentation only: no data, works offline.
+
+#### Scenario: iOS 26
+- **WHEN** Native screens are on and the person opens Today on an iPhone with iOS 26
+- **THEN** the bar and the add button are glass, the page shows through them, and the current place is marked
+
+#### Scenario: Older iOS
+- **WHEN** the person uses an iPhone with iOS 18
+- **THEN** the bar is the opaque capsule it was before
+
+#### Scenario: Holds stay
+- **WHEN** the person holds the Today tab on the glass bar
+- **THEN** the first task due today at a time still ahead opens, as before
+
+#### Scenario: A long row under the bar
+- **WHEN** a list scrolls a long task title under the glass bar, in light or dark, with Reduce Transparency on or off
+- **THEN** the title fades out above the bar and cannot be read through the glass
+
+### Requirement: The native list stays behind the phone drawer
+With Native screens on a phone, opening the menu from a native list SHALL keep that native list in view behind the drawer. The page SHALL say when the drawer is the only thing over its list (`covered` with `drawer`, for a shell that lists `frame-drawer`). Meanwhile it SHALL draw only the drawer and its scrim, over a clear background. Anything opened over the drawer SHALL cover the list as any overlay does. Screen readers SHALL read the drawer and not the list behind it.
+
+#### Scenario: Menu from the Inbox
+- **WHEN** the person opens the menu from the native Inbox
+- **THEN** the drawer opens over the native Inbox, and no web Inbox appears behind it
+
+#### Scenario: A dialog from the drawer
+- **WHEN** the person opens Something isn't working from the drawer's footer
+- **THEN** the page shows the dialog as before, and the native list steps aside
+
+#### Scenario: An older app
+- **WHEN** a shell that does not list `frame-drawer` opens the drawer
+- **THEN** the page covers its list as before

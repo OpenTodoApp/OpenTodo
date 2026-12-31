@@ -75,7 +75,7 @@ public typealias ShellReminderSchedule = [ShellReminder]
 /// A reminder whose task was completed (ios-withdraw-reminders D2): the shell removes its delivered notification when it was shown at or before `before`.
 public struct ShellReminderWithdrawal: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
-    /// The completion of its task (for a repeating task, of the occurrence), milliseconds since the epoch.
+    /// The latest firing that is over, milliseconds since the epoch: now for a completed task; for a repeating task the completion of its occurrence, or later up to the firing its reminder stands on.
     public var before: Int
 
     public init(id: String, before: Int) {

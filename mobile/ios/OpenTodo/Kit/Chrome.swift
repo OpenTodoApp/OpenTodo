@@ -57,8 +57,15 @@ struct PageTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 10) {
-                if let mark { Circle().fill(mark).frame(width: 12, height: 12).accessibilityHidden(true) }
+            HStack(alignment: .top, spacing: 10) {
+                // On the first line's middle, however many lines the title takes:
+                // a blank line of the title's type gives that line's height.
+                if let mark {
+                    Text(" ").kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).hidden()
+                        .frame(width: 12)
+                        .overlay(Circle().fill(mark).frame(width: 12, height: 12))
+                        .accessibilityHidden(true)
+                }
                 Text(title).kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).foregroundColor(kit.color("textStrong"))
                     .accessibilityAddTraits(.isHeader)
             }
@@ -140,6 +147,9 @@ struct Sheet<Header: View, Content: View>: View {
                 kit.color("scrim").ignoresSafeArea()
                     .onTapGesture { if dismissible { onDismiss() } }
                     .accessibilityAddTraits(.isButton)
+                    // A tap on the scrim closes: VoiceOver reads it as Dismiss, and hides it when it does not close.
+                    .accessibilityLabel(Text(String(localized: "Dismiss")))
+                    .accessibilityHidden(!dismissible)
                 VStack(spacing: 0) {
                     header().padding(.horizontal, 16)
                     content()
@@ -161,6 +171,9 @@ struct Sheet<Header: View, Content: View>: View {
             kit.color("scrim").ignoresSafeArea()
                 .onTapGesture { if dismissible { onDismiss() } }
                 .accessibilityAddTraits(.isButton)
+                // A tap on the scrim closes: VoiceOver reads it as Dismiss, and hides it when it does not close.
+                .accessibilityLabel(Text(String(localized: "Dismiss")))
+                .accessibilityHidden(!dismissible)
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     if dismissible {

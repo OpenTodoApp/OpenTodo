@@ -21,7 +21,7 @@ import (
 // the open tasks with each, through /api/v1/people. They need a full-access
 // token: `read` and `agent` tokens never reach people here.
 
-const peopleUsage = "ot people [--archived]\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--died YYYY-MM-DD|YYYY|yes] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk|--lent|--borrowed]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people archive <id|name> [--undo]\not people export [id|name] [-o people.vcf]\not people remind <id|name> [--day name] [--before days|--off]\not people delete <id|name> [--yes]\not people meetings [--on day]\not people due\not people heard <id|name> [--on day]\not people pause <id|name> [--until YYYY-MM-DD|N|week|month|year]\not people resume <id|name>\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add] [--update]"
+const peopleUsage = "ot people [--archived]\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--died YYYY-MM-DD|YYYY|yes] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk|--lent|--borrowed]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people archive <id|name> [--undo]\not people export [id|name] [-o people.vcf]\not people remind <id|name> [--day name] [--before days|--off]\not people delete <id|name> [--yes]\not people meetings [--on day]\not people due\not people heard <id|name> [--on day] [--how met|call|message] [--about text]\not people pause <id|name> [--until YYYY-MM-DD|N|week|month|year]\not people resume <id|name>\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add] [--update]"
 
 var personFlags = []flagSpec{
 	{Name: "nickname", Type: "string", Description: "another name you call them by"},
@@ -360,7 +360,12 @@ func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) erro
 			Ties json.RawMessage `json:"ties"`
 		}
 		_ = json.Unmarshal(ties, &tied)
-		return a.printJSON(map[string]json.RawMessage{"person": p.Raw, "open_tasks": tasks.Open, "meetings": next, "ties": tied.Ties})
+		lines, err := s.personHistory(ctx, *p)
+		if err != nil {
+			return err
+		}
+		history, _ := json.Marshal(lines)
+		return a.printJSON(map[string]json.RawMessage{"person": p.Raw, "open_tasks": tasks.Open, "meetings": next, "ties": tied.Ties, "history": history})
 	}
 	touch, err := s.touchLines(ctx, *p, a.Now().Format(time.DateOnly))
 	if err != nil {
@@ -400,6 +405,16 @@ func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) erro
 		fmt.Fprintln(a.Stdout, "\nNext meetings")
 		for _, e := range meetings {
 			fmt.Fprintf(a.Stdout, "  %s  %s  %s\n", e.Start.Date, eventClock(e), e.Summary)
+		}
+	}
+	lines, err := s.personHistory(ctx, *p)
+	if err != nil {
+		return err
+	}
+	if len(lines) > 0 {
+		fmt.Fprintln(a.Stdout, "\nHistory")
+		for _, l := range lines[:min(len(lines), 5)] {
+			fmt.Fprintf(a.Stdout, "  %s\n", l.words())
 		}
 	}
 	return s.printPersonTasks(a, raw)

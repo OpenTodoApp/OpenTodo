@@ -29,6 +29,7 @@ export const NotificationsEncryptedTitles: StoryObj = { render: () => notificati
 // shell-push: delivery through the user's UnifiedPush app, in the Android app only.
 // android-reminders-on-time: Android holds the app back in the background.
 export const NotificationsBatteryRestricted: StoryObj = { render: () => <ShellNotificationsView state={on} busy={false} message={null} push={{ offered: true, available: true, enabled: false }} onPush={noop} batteryRestricted onAllowBattery={noop} onEnable={noop} onIncludeContent={noop} onTest={noop} /> }
+export const NotificationsIphoneRelay: StoryObj = { render: () => <ShellNotificationsView state={on} busy={false} message={null} ios apple={{ offered: true, enabled: true }} onApple={noop} onEnable={noop} onIncludeContent={noop} onTest={noop} /> }
 export const NotificationsPushOff: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: false }) }
 export const NotificationsPushOn: StoryObj = { render: () => notifications(on, null, { offered: true, available: true, enabled: true }) }
 export const NotificationsPushNoApp: StoryObj = { render: () => notifications(on, null, { offered: true, available: false, enabled: false }) }

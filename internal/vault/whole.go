@@ -9,10 +9,10 @@ package vault
 // tasks made in the app that have no line yet.
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"maps"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -21,6 +21,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // WholeFile is the file a whole vault writes tasks made in the app to: one in
@@ -54,8 +55,14 @@ func (e *TrashError) Error() string {
 const BackupDir = StateDir + "/backup"
 
 var (
+	// sentLinkRe is the field the Obsidian plugin's Send line leaves on a
+	// line it sent: `[opentodo:: <server>/?task=<id>]`.
+	sentLinkRe     = regexp.MustCompile(`\[opentodo::[ \t]*([^\]\s]+)[ \t]*\]`)
 	projectFieldRe = regexp.MustCompile(`\[project::[ \t]*([^\[\]]*)\]`)
-	codeFenceRe    = regexp.MustCompile("^[ \t]*(```|~~~)")
+	// sbProjectRe is a SilverBullet space's `[project: "Work/Acme"]`, read
+	// with one colon or two, quoted or not.
+	sbProjectRe = regexp.MustCompile(`\[project::?[ \t]*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([^\[\]"']*))\]`)
+	codeFenceRe = regexp.MustCompile("^[ \t]*(```|~~~)")
 )
 
 // wholeConfig is what a whole vault reads from Obsidian's own settings.
@@ -68,7 +75,35 @@ type wholeConfig struct {
 	filter string
 	// textFilter is a global filter that is not a tag: lines must hold it.
 	textFilter string
+	// format is the vault's format. A SilverBullet space (vault-silverbullet-
+	// tagged) reads only lines carrying its tag, has no folder projects and
+	// writes no tasks of its own: see space().
+	format Format
 }
+
+// space reports a SilverBullet space: the whole vault of a SilverBullet
+// space, in which only lines that carry the space's tag are tasks.
+func (c wholeConfig) space() bool { return c.format.sb() }
+
+// loadSpaceConfig is a SilverBullet space's configuration: its tag (never
+// empty, "ot" when the state has none) and the vault's own exclusions.
+// SilverBullet's Library folder is fenced by the format itself.
+func loadSpaceConfig(tag string, own []string) wholeConfig {
+	c := wholeConfig{format: FormatSilverBullet, filter: strings.ToLower(strings.TrimPrefix(strings.TrimSpace(tag), "#"))}
+	if c.filter == "" {
+		c.filter = DefaultSpaceTag
+	}
+	for _, f := range own {
+		if f = strings.Trim(strings.TrimSpace(filepath.ToSlash(f)), "/"); f != "" && !slices.Contains(c.exclude, f) {
+			c.exclude = append(c.exclude, f)
+		}
+	}
+	return c
+}
+
+// DefaultSpaceTag is the tag that marks a task line in a SilverBullet space
+// when `ot vault init --tag` names none.
+const DefaultSpaceTag = "ot"
 
 // readJSON reads one key holder of a JSON settings file of the vault.
 func readJSON(dir, rel string, v any) {
@@ -139,9 +174,14 @@ func (c wholeConfig) keeps(content string) bool {
 		return strings.Contains(content, c.textFilter)
 	}
 	if c.filter == "" {
-		return true
+		return !c.space()
 	}
-	for _, t := range ParseLine("", false, content).Tags {
+	l := c.parse(head{}, content)
+	if c.space() && strings.TrimSpace(l.Title) == "" {
+		// `- [ ] #ot` while the title is still being typed: not a task yet.
+		return false
+	}
+	for _, t := range l.Tags {
 		if strings.ToLower(t) == c.filter {
 			return true
 		}
@@ -169,10 +209,15 @@ func (c wholeConfig) taskLines(lines []string) []bool {
 		if fence != "" || strings.HasPrefix(strings.TrimLeft(l, " \t"), ">") {
 			continue
 		}
-		_, _, content, ok := isTaskLine(l)
+		_, content, ok := c.format.taskHead(l)
 		out[i] = ok && c.keeps(content)
 	}
 	return out
+}
+
+// parse reads a task line's content in the vault's format.
+func (c wholeConfig) parse(h head, content string) Line {
+	return c.format.parseLine(h, content)
 }
 
 // splitLines splits a note into lines, keeping a `\r` of `\r\n` on its line.
@@ -187,8 +232,14 @@ func (c wholeConfig) maskNote(text string) string {
 	lines := splitLines(text)
 	keep := c.taskLines(lines)
 	for i, l := range lines {
-		if _, _, _, ok := isTaskLine(strings.TrimSuffix(l, "\r")); ok && !keep[i] {
+		if h, _, ok := c.format.taskHead(strings.TrimSuffix(l, "\r")); ok && !keep[i] {
 			lines[i] = ""
+			if c.space() {
+				// A plain item in its place, so a tagged line under an
+				// untagged one is not read as a subtask of the tagged line
+				// above them.
+				lines[i] = h.indent + "- ."
+			}
 		}
 	}
 	return strings.Join(lines, "\n")
@@ -212,6 +263,15 @@ func (v *view) projectPath(id string) string {
 		parts = append([]string{v.text("project", cur, "name")}, parts...)
 	}
 	return strings.Join(parts, "/")
+}
+
+// fieldPath is what `[project:: …]` says for a project: its path, "Inbox"
+// for the Inbox.
+func (v *view) fieldPath(id string) string {
+	if id == "" {
+		return "Inbox"
+	}
+	return v.projectPath(id)
 }
 
 // childNamed finds the live project named name (case ignored) under parent
@@ -259,6 +319,38 @@ func (v *view) projectByPath(text string) (string, bool) {
 	return "", false
 }
 
+// takeProjectField cuts `[project:: …]` (`[project: "…"]` in a SilverBullet
+// space) out of a line's trailing text.
+func (c wholeConfig) takeProjectField(l *Line) (string, bool) {
+	if !c.space() {
+		return takeProjectField(l)
+	}
+	m := sbProjectRe.FindStringSubmatchIndex(l.Trailing)
+	if m == nil {
+		return "", false
+	}
+	val := ""
+	for g := 1; g <= 3; g++ {
+		if m[2*g] >= 0 {
+			val = l.Trailing[m[2*g]:m[2*g+1]]
+			if g == 1 {
+				val = strings.NewReplacer(`\"`, `"`, `\\`, `\`).Replace(val)
+			}
+		}
+	}
+	l.Trailing = strings.Join(strings.Fields(l.Trailing[:m[0]]+" "+l.Trailing[m[1]:]), " ")
+	return strings.TrimSpace(val), true
+}
+
+// projectField is the field that puts a line in another project than its
+// folder's.
+func (c wholeConfig) projectField(path string) string {
+	if c.space() {
+		return sbAttr("project", quoteSB(path))
+	}
+	return "[project:: " + path + "]"
+}
+
 // takeProjectField cuts `[project:: …]` out of a line's trailing text.
 func takeProjectField(l *Line) (string, bool) {
 	m := projectFieldRe.FindStringSubmatchIndex(l.Trailing)
@@ -288,7 +380,9 @@ func (c wholeConfig) dropFilter(l *Line) {
 // folder was matched to before, else a live project of the same name under
 // the parent folder's project, else a new one.
 func (e *engine) wholeFolder(m *mergeRun, dir string) string {
-	if dir == "" {
+	if dir == "" || e.whole.space() {
+		// A SilverBullet space has no folder projects: its pages are
+		// journals and meetings as much as projects.
 		return ""
 	}
 	if pid, ok := e.st.Folders[dir]; ok && (m.av.projectLive(pid) || e.fresh["project:"+pid]) {
@@ -345,21 +439,35 @@ func (e *engine) mergeWhole() error {
 	over := map[*Node]string{}
 	noSection := func(string) bool { return false }
 	for _, p := range sortedKeys(e.changed) {
-		doc := ParseDoc(e.whole.maskNote(string(e.disk[p])), noSection)
+		doc := parseDoc(e.whole.maskNote(string(e.disk[p])), noSection, e.st.Format)
 		hasTasks := false
+		var lines []*Node
 		doc.Walk(func(_ *Block, _ *Node, n *Node) {
 			hasTasks = true
 			e.whole.dropFilter(&n.Line)
-			if val, ok := takeProjectField(&n.Line); ok {
+			if val, ok := e.whole.takeProjectField(&n.Line); ok {
 				if pid, found := m.av.projectByPath(val); found {
 					over[n] = pid
-				} else {
-					e.rep.warn("%s: %q: [project:: %s] names no project; the line stays in its folder's project", p, n.Line.Title, val)
+					return
 				}
+				e.rep.warn("%s: %q: %s names no project; the line stays in its folder's project", p, n.Line.Title, e.whole.projectField(val))
 			}
+			lines = append(lines, n)
 		})
-		pid := ""
-		if hasTasks {
+		// A note's `project` property is the project of its lines that name
+		// none; the folder is then not made a project for this note.
+		notePID, noteHas := "", false
+		if val, ok := e.whole.noteProjectValue(string(e.disk[p])); ok && hasTasks {
+			if notePID, noteHas = m.av.projectByPath(val); !noteHas {
+				e.rep.warn("%s: the property project: %s names no project; its lines stay in their folder's project", p, val)
+			}
+		}
+		pid := notePID
+		if noteHas {
+			for _, n := range lines {
+				over[n] = notePID
+			}
+		} else if hasTasks {
 			pid = e.wholeFolder(m, wholeDir(p))
 		}
 		doc.ID = pid
@@ -373,21 +481,35 @@ func (e *engine) mergeWhole() error {
 		if _, onDisk := e.disk[p]; onDisk || e.pending[p] || e.kept[p] {
 			continue
 		}
-		e.parsed[p] = ParseDoc("", noSection)
+		e.parsed[p] = parseDoc("", noSection, e.st.Format)
 		e.fileOf[p] = ""
 	}
 	if err := e.placeTasks(m); err != nil {
 		return err
 	}
 	for id, pl := range m.placed {
-		if pid, ok := over[pl.node]; ok {
+		if e.sent[id] {
+			// A sent line keeps its task where the app has it; the line is
+			// written again from the app, with [project:: …] when needed.
+			pl.project = e.app.Get("task", id).Str("project_id")
+			m.placed[id] = pl
+		} else if pid, ok := over[pl.node]; ok {
 			pl.project = pid
+			m.placed[id] = pl
+		} else if r := e.app.Get("task", id); e.whole.space() && !e.fresh["task:"+id] && r.Live() {
+			// A space has no folder projects: a line that names no project
+			// keeps its task where it is (a line copied from a vault folder
+			// does not move its task to the Inbox).
+			pl.project = r.Str("project_id")
 			m.placed[id] = pl
 		}
 	}
 	for _, id := range sortedKeys(m.placed) {
 		if err := e.mergeTask(m, m.placed[id]); err != nil {
 			return err
+		}
+		if e.whole.space() && e.fresh["task:"+id] {
+			e.pageOrigin(id, m.placed[id].path)
 		}
 	}
 	e.removedLines(m)
@@ -396,6 +518,50 @@ func (e *engine) mergeWhole() error {
 		e.wholePlaced[id] = pl.path
 	}
 	return nil
+}
+
+// sentTask is the task a whole vault's line without an id was sent to
+// before, with the plugin's Send line: the id in its `[opentodo:: <link>]`,
+// when that task is live in the account and has no line yet (none at the last
+// sync, none earlier in this one). "" otherwise: the line is a new task.
+func (e *engine) sentTask(l Line, taken map[string]bool) string {
+	if !e.st.Whole || e.whole.space() {
+		return ""
+	}
+	for _, m := range sentLinkRe.FindAllStringSubmatch(l.Trailing, -1) {
+		u, err := url.Parse(m[1])
+		if err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Host == "" {
+			continue
+		}
+		id := u.Query().Get("task")
+		switch {
+		case id == "" || taken[id] || e.sent[id] || e.st.Printed[id] != "":
+		case e.tn != nil && e.tn.ids[id]:
+		case e.app.Get("task", id).Live():
+			return id
+		}
+	}
+	return ""
+}
+
+// pageOrigin makes the page a task line was written on the origin of the task
+// it made in a SilverBullet space: an import from SilverBullet whose id and
+// title are the page's name.
+func (e *engine) pageOrigin(id, p string) {
+	b := e.body("task", id)
+	page := strings.TrimSuffix(p, ".md")
+	o := map[string]string{"kind": "import", "provider": "silverbullet", "id": page, "title": page}
+	if utf8.RuneCountInString(page) > 500 {
+		return
+	}
+	if e.sealing("task", id, "origin", b) {
+		// Sealed as its JSON text, as the other clients write it; a shared
+		// project's values are not encrypted and go as the object.
+		raw, _ := json.Marshal(o)
+		b["origin"] = string(raw)
+		return
+	}
+	b["origin"] = o
 }
 
 // wholeFolderOf is the folder a project's tasks made in the app go to: the
@@ -460,7 +626,7 @@ func (e *engine) planWhole(dry bool) error {
 		if !onDisk || e.pending[p] || e.o.ReadOnly && e.changed[p] {
 			continue
 		}
-		if out, changed := e.patchNote(v, bv, labels, printed, p, string(b), e.folderPID(p)); changed {
+		if out, changed := e.patchNote(v, bv, labels, printed, p, string(b), e.notePID(v, p, string(b))); changed {
 			writes[p] = []byte(out)
 		}
 	}
@@ -572,6 +738,11 @@ func (e *engine) folderPID(p string) string {
 func (e *engine) wholeAdds(v *view, labels map[string]string, printed map[string]string) map[string][]string {
 	// Open tasks without a line, from the app, go to OpenTodo.md.
 	adds := map[string][]string{}
+	if e.whole.space() {
+		// A SilverBullet space writes no task of its own: tasks made in the
+		// app reach SilverBullet through a vault folder.
+		return adds
+	}
 	var ids []string
 	skip := e.noteTaskIDs()
 	for _, id := range v.fileTasksAll() {
@@ -703,17 +874,19 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		if t, ok := strings.CutSuffix(l, "\r"); ok {
 			cr, l = "\r", t
 		}
-		indent, done, content, _ := isTaskLine(l)
-		cur := ParseLine(indent, done, content)
-		cur.Cancelled = isCancelled(l)
-		id, isFresh, old := cur.ID, false, cur.ID
+		h, content, _ := e.st.Format.taskHead(l)
+		indent := h.indent
+		cur := e.whole.parse(h, content)
+		id, isFresh, sent, old := cur.ID, false, false, cur.ID
 		// A line keeps its id unless the id was already taken (a copied
 		// line): then, like a line without one, it got a fresh id by its text.
 		if id == "" || claimed[id] || printed[id] != p {
 			key := strings.TrimSpace(l)
 			seen[key]++
 			if f := fresh[key+"\x00"+strconv.Itoa(seen[key])]; f != "" {
-				id, isFresh = f, true
+				// A line sent before with Send line got the id of its task:
+				// it is written again from the app, with the id.
+				id, isFresh, sent = f, !e.sent[f], e.sent[f]
 			}
 		}
 		claimed[id] = true
@@ -730,39 +903,64 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		if id == "" || !r.Live() || printed[id] != p {
 			continue
 		}
-		// What the line says now, and what the app says.
+		// What the line says now, and what the app says. A space keeps its
+		// tag as the page spells it.
+		tag := e.whole.filter
+		if e.whole.space() {
+			for _, t := range cur.Tags {
+				if strings.EqualFold(t, tag) {
+					tag = t
+					break
+				}
+			}
+		}
 		e.whole.dropFilter(&cur)
 		curProject := folder
-		if val, ok := takeProjectField(&cur); ok {
+		if val, ok := e.whole.takeProjectField(&cur); ok {
 			if pid, found := v.projectByPath(val); found {
 				curProject = pid
 			}
 		}
 		want := v.line(id, labels, cur.Trailing)
 		want.Indent = indent
+		if e.whole.space() {
+			// The page shows only the read-only values it showed: the origin
+			// of a line's own task is that page.
+			for k := range want.ReadOnly {
+				if _, ok := cur.ReadOnly[k]; !ok {
+					delete(want.ReadOnly, k)
+				}
+			}
+		}
 		appProject := r.Str("project_id")
 		// A line is printed again only for a change made in the app: a line
 		// that just got its task, or whose task changed only here, keeps
 		// what the app cannot say (dependencies, created dates, odd text).
-		if isFresh || !e.appChanged[id] || lineKey(cur, curProject) == lineKey(want, appProject) {
+		if !sent && (isFresh || !e.appChanged[id] || lineKey(cur, curProject) == lineKey(want, appProject)) {
 			switch {
 			case isFresh && old != "":
-				lines[i] = strings.Replace(l, markID+" "+old, markID+" "+id, 1) + cr
+				lines[i] = e.st.Format.replaceID(l, old, id) + cr
 				changed = true
 			case isFresh:
-				lines[i] = strings.TrimRight(l, " \t") + " " + markID + " " + id + cr
+				lines[i] = strings.TrimRight(l, " \t") + " " + e.st.Format.idSuffix(id) + cr
 				changed = true
 			}
 			continue
 		}
 		if appProject != folder {
-			want.Trailing = strings.TrimSpace(want.Trailing + " [project:: " + v.projectPath(appProject) + "]")
+			want.Trailing = strings.TrimSpace(want.Trailing + " " + e.whole.projectField(v.fieldPath(appProject)))
 		}
-		block := keepUnsaid(&want, cur, bv.line(id, labels, ""), e.app)
+		before := bv.line(id, labels, "")
+		if sent {
+			// The app's values win: nothing of the line is kept for a field
+			// the app leaves empty.
+			before = cur
+		}
+		block := keepUnsaid(&want, cur, before, e.app)
 		if e.whole.filter != "" {
-			want.Tags = append(want.Tags, e.whole.filter)
+			want.Tags = append(want.Tags, tag)
 		}
-		lines[i] = PrintLine(want) + block + cr
+		lines[i] = e.st.Format.printLine(want) + block + cr
 		changed = true
 	}
 	if len(cut) > 0 {
@@ -800,7 +998,7 @@ func (e *engine) trashedIn(app Store, id string) bool {
 func (e *engine) appTrashedLines(trial Store) int {
 	n := 0
 	for id, p := range e.wholePrinted() {
-		if b, ok := e.disk[p]; ok && !e.pending[p] && e.trashedIn(trial, id) && bytes.Contains(b, []byte(markID+" "+id)) {
+		if b, ok := e.disk[p]; ok && !e.pending[p] && e.trashedIn(trial, id) && e.st.Format.holdsID(b, id) {
 			n++
 		}
 	}

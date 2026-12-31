@@ -7,8 +7,9 @@
 // `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
 // by ShellChannelGate, only in a shell that opens the channel.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellBarIcon, ShellBarPress, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellTaskSheet, ShellUndo } from '../generated/bridge'
+import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellSearchResults, ShellBarIcon, ShellBarPress, ShellShortcut, ShellSidebarView, ShellTabPress, ShellProjectIntent, ShellTaskIntent, ShellTaskPage, ShellTaskSheet, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
+import { quickScheduleUndoable } from './undoable'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
 import { encryptionSnapshot, useEncryption } from '../lib/e2ee'
@@ -17,23 +18,27 @@ import type { Task } from '../lib/types'
 import type { ProjectViewMode } from '../lib/sections'
 import { toggleCollapsed } from './task-list/collapsedRows'
 import { useProjectLayoutRead } from '../lib/liveData'
-import { requestRowMenu, requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
+import { requestRowMenu, requestRowPicker, requestSelect, useFrameDrawer, useListCovered } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
 import type { QuickAddFeed } from './surfaces/QuickAddHost'
 import type { TaskSheetFeed } from './surfaces/TaskSheetHost'
+import type { SearchFeed } from './surfaces/SearchHost'
+import type { TaskPageFeed } from './surfaces/TaskPageHost'
+import { isNativeProjects } from './surfaces/projectsRoute'
 import { findTasks } from './surfaces/findQuery'
 import { switchWorkspace, workspaceOfSwitchPath } from './workspaceNav'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow, syncStarted } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
-import { useProjects, useUserPrefsRow } from '../lib/localData'
-import { shell } from '../lib/shell'
+import { useProjects, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
+import { has, shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { includeTitles } from '../lib/shellTitles'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
+import { readPriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { TEXT_SCALE, useTextSize } from '../lib/textSize'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { routeDepth } from './pageTransition'
@@ -55,9 +60,9 @@ export function useShellCounts(): ShellCounts | null {
   const locked = enc.enabled && !enc.unlocked
   const row = useUserPrefsRow()
   const order = tabBarDestinations(row).join()
-  // The person's places (tab-bar-places D6): sent only once chosen; an older shell never reads them.
+  // Combined places must also reach frames that would otherwise use their built-in bar.
   const places = useTabBarPlaces()
-  const chosen = placesChosen(row)
+  const sendBar = !!useWorkspaceState().all || placesChosen(row)
   const [titles, setTitles] = useState(false)
   useEffect(() => {
     let on = true
@@ -74,9 +79,9 @@ export function useShellCounts(): ShellCounts | null {
       if (live === undefined) return null
       const counts = shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: order.split(',') as ShellCounts['tabs'], encrypted: enc.enabled })
       // A view's or a project's name can say what the account holds: an encrypted account sends the generic one (D1).
-      return chosen ? { ...counts, bar: places.map((p) => ({ id: p.id, icon: barIcon(p.id), name: enc.enabled && p.id.includes(':') ? genericPlaceName(p.id) : p.label })) } : counts
+      return sendBar ? { ...counts, bar: places.map((p) => ({ id: p.id, icon: barIcon(p.id), name: enc.enabled && p.id.includes(':') ? genericPlaceName(p.id) : p.label })) } : counts
     },
-    [live, tab, today, minute, locked, titles, enc.enabled, order, chosen, places],
+    [live, tab, today, minute, locked, titles, enc.enabled, order, sendBar, places],
   )
 }
 
@@ -123,6 +128,8 @@ const ListViewHost = lazy(() => import('./surfaces/ListViewHost'))
 const QuickAddHost = lazy(() => import('./surfaces/QuickAddHost'))
 const SidebarViewHost = lazy(() => import('./surfaces/SidebarViewHost'))
 const TaskSheetHost = lazy(() => import('./surfaces/TaskSheetHost'))
+const SearchHost = lazy(() => import('./surfaces/SearchHost'))
+const TaskPageHost = lazy(() => import('./surfaces/TaskPageHost'))
 const NO_TASKS: readonly Task[] = []
 
 /** A project's layout from a native list's menu (native-lists-polish D5), saved as the web menu saves it. */
@@ -136,34 +143,51 @@ function saveLayout(path: string, layout: string): boolean {
 /** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
 function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) {
   if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
-  else if (sheet === 'select' && view) requestSelect(view)
+  else if (sheet === 'select' && view) requestSelect(view, ids)
   else if (sheet === 'win') logWinRequest.request('today')
   // The row's project picker, over the list (native-lists-android D4).
-  else if (sheet === 'move' && ids.length === 1) requestRowPicker(ids[0], 'move')
+  else if ((sheet === 'move' || sheet === 'labels' || sheet === 'edit-title') && ids.length === 1) requestRowPicker(ids[0], sheet)
+  else if (sheet === 'priority' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowPriority(ids[0]))
   // The web list's display panel, as its phone menu opens it (native-lists-polish D5).
   else if (sheet === 'display') void import('./views/DisplayPanel').then((m) => m.requestDisplayOptions())
 }
 
 /**
  * Tells the shell when the page shows something over its list (native-today-android D5): an
- * overlay of the stack (a sheet, a dialog, a menu, the drawer) or a list in selection mode. A
- * native screen standing in for the list steps aside meanwhile.
+ * overlay of the stack (a sheet, a dialog, a menu, the drawer) or a list selecting or editing a row. A
+ * native screen standing in for the list steps aside meanwhile, except behind the phone drawer
+ * alone (#3642): then `drawer` is true and the page draws only the drawer, over a clear background.
  */
 function CoveredReport({ channel }: { channel: ShellChannel }) {
   const depth = useOverlayDepth()
-  const selecting = useSelecting()
+  const listCovered = useListCovered()
   const typing = useTypingInList()
-  const covered = depth > 0 || selecting !== null || typing
-  const sent = useRef(false)
+  const frameDrawer = useFrameDrawer()
+  const covered = depth > 0 || listCovered || typing
+  const drawer = covered && frameDrawer && has('frame-drawer') && depth === 1 && !listCovered && !typing
+  const sent = useRef({ covered: false, drawer: false })
   useEffect(() => {
-    if (covered === sent.current) return
+    if (covered === sent.current.covered && drawer === sent.current.drawer) return
     // Uncovered a moment later: a menu that closes into a field (Rename, Add a section) keeps the page shown (native-list-menus D3).
-    const send = () => { sent.current = covered; channel.event('covered', { covered }) }
+    const send = () => {
+      sent.current = { covered, drawer }
+      channel.event('covered', drawer ? { covered, drawer } : { covered })
+      clearDrawn(drawer)
+    }
     if (covered) return send()
     const id = setTimeout(send, UNCOVER_MS)
     return () => clearTimeout(id)
-  }, [channel, covered])
+  }, [channel, covered, drawer])
+  useEffect(() => () => clearDrawn(false), [])
   return null
+}
+
+/** The page draws only the drawer (#3642), until a moment after the shell was told otherwise, so the native list is back in front first. */
+function clearDrawn(on: boolean): void {
+  const root = document.documentElement
+  if (on) return void root.setAttribute('data-frame-drawer', '')
+  if (!root.hasAttribute('data-frame-drawer')) return
+  requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-frame-drawer')))
 }
 
 /** How long the page waits before it says it is uncovered. */
@@ -218,6 +242,10 @@ export default function ShellChannelHost() {
   // The iPhone's quick task sheets (native-task-sheet D1): a TaskSheetHost while one is open.
   const [taskSheets] = useState<TaskSheetFeed>(() => ({ subs: new Set(), added: () => {} }))
   const [taskSheetWanted, setTaskSheetWanted] = useState(false)
+  const [searches, searchWanted, setSearchWanted] = useSearchFeed()
+  // The iPhone's native task pages (native-task-page D1): a TaskPageHost while one is open.
+  const [taskPages] = useState<TaskPageFeed>(() => ({ subs: new Set(), changed: () => {} }))
+  const [taskPageWanted, setTaskPageWanted] = useState(false)
   const live = useLiveTasks()
   const liveRef = useRef(live)
   liveRef.current = live
@@ -242,7 +270,7 @@ export default function ShellChannelHost() {
       const route = typeof args?.route === 'string' ? args.route : ''
       const send = emit as unknown as (view: ShellListView) => void
       let feed = lists.get(route)
-      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false, reorder: async () => null, step: async () => null }; lists.set(route, feed) }
+      if (!feed) { feed = { emits: new Set(), last: null, fold: () => false, reorder: async () => null, step: async () => null, gather: async () => null }; lists.set(route, feed) }
       const f = feed
       f.emits.add(send)
       if (f.last) send(f.last)
@@ -271,22 +299,18 @@ export default function ShellChannelHost() {
       else { quickAdd.waiting.push(answer); setQuickAddWanted(true) }
       return () => { live = false }
     })
-    ch.view('task-sheet', (emit, args, fail) => {
-      const sub = { id: typeof args?.id === 'string' ? args.id : '', emit: emit as unknown as (view: ShellTaskSheet) => void, fail: fail ?? (() => {}) }
-      taskSheets.subs.add(sub)
-      setTaskSheetWanted(true)
-      taskSheets.added()
-      return () => {
-        taskSheets.subs.delete(sub)
-        if (taskSheets.subs.size === 0) setTaskSheetWanted(false)
-      }
-    })
+    serveTaskSheets(ch, taskSheets, setTaskSheetWanted)
+    serveTaskPages(ch, taskPages, setTaskPageWanted)
+    serveSearch(ch, searches, setSearchWanted)
+    // The native Projects tab's actions (native-projects D2, D3).
+    ch.intent('project', (args) => import('./surfaces/projectIntent').then((m) => m.runProjectIntent(args as unknown as ShellProjectIntent)))
     // Siri's task intents (app-intents-engine D1): the open tasks a query names, from the local rows, at once.
     ch.view('find', (emit, args) => {
       const enc = encryptionSnapshot()
       emit(findTasks((args ?? {}) as ShellFindQuery, liveRef.current ?? NO_TASKS, projectsRef.current, enc.enabled && !enc.unlocked) as unknown as Record<string, unknown>)
       return () => {}
     })
+    ch.intent('quick-add-preset', (args) => import('../lib/shellQuickAddPreset').then((m) => m.preparePresetPath(args?.path)))
     ch.intent('quick-add', async (args) => {
       if (!quickAdd.engine) {
         setQuickAddWanted(true)
@@ -296,8 +320,9 @@ export default function ShellChannelHost() {
     })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
     const reorder = (route: string, id: string, above?: string, below?: string, section?: string) => lists.get(route)?.reorder(id, above, below, section) ?? Promise.resolve(null)
+    const gather = (route: string, ids: readonly string[], above?: string, below?: string, section?: string) => lists.get(route)?.gather(ids, above, below, section) ?? Promise.resolve(null)
     const step = (route: string | undefined, id: string, by: -1 | 1) => (route === undefined ? today : lists.get(route))?.step(id, by) ?? Promise.resolve(null)
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, step, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, gather, step, quickSchedule: quickScheduleUndoable, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, openPage: (path: string) => navigate(parseRoute(path)), fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
@@ -322,7 +347,7 @@ export default function ShellChannelHost() {
       ch.event('signed-out')
       resetShellChannel()
     }
-  }, [today, lists, quickAdd, sidebar, taskSheets])
+  }, [today, lists, quickAdd, sidebar, taskSheets, taskPages, searches, setSearchWanted])
 
   useEffect(() => {
     const s = latest.current
@@ -339,6 +364,8 @@ export default function ShellChannelHost() {
   // The theme after `ready`, then on every appearance the app applies and every text size this
   // device picks, when anything in it changed. Default leaves the native screens on the system's size.
   const textSize = useTextSize()
+  // Priority circles (#4109): the native rows fill P1 and P2 unless Settings says Outline.
+  const priorityOutline = readPriorityCircleStyle(useUserPrefsRow()) === 'outline'
   useEffect(() => {
     if (!channel || !loaded) return
     let sent = ''
@@ -347,14 +374,14 @@ export default function ShellChannelHost() {
       if (!now) return
       const { mode, density } = now.appearance
       const textScale = textSize === 'default' ? undefined : TEXT_SCALE[textSize]
-      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side), textScale })
+      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side), textScale, priorityOutline })
       if (theme.id === sent) return
       sent = theme.id
       channel.event('theme', theme)
     }
     send()
     return onAppearanceApplied(send)
-  }, [channel, loaded, textSize])
+  }, [channel, loaded, textSize, priorityOutline])
 
   const wasLocked = useRef(locked)
   useEffect(() => {
@@ -366,17 +393,16 @@ export default function ShellChannelHost() {
   // An encrypted account's page titles can name its tasks: like the counts, they stay out (D1).
   const secret = useRef(enc.enabled)
   useLayoutEffect(() => { secret.current = enc.enabled })
-  // The bar's places, for the place whose screen a route is (tab-bar-places D6).
-  const tabPlaces = useTabBarPlaces()
-  const barPlaces = useRef(tabPlaces)
-  useLayoutEffect(() => { barPlaces.current = tabPlaces })
+  // A workspace switch can change which place is current without changing the address.
+  const item = currentPlace(useTabBarPlaces(), route)
+  const lastSent = useRef<string | null>(null)
   const path = routePath(route)
   // The route is a list the `list` view draws (native-lists-android D5): a project only in its List layout.
   // A project's `navigated` waits for its layout, so a board never says it is a list for a moment.
   const projectId = route.view === 'project' ? route.id : null
   const layout = useProjectLayoutRead(projectId)
   const layoutKnown = !projectId || layout?.projectId === projectId
-  const isList = route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && layout?.mode === 'list')
+  const isList = isNativeProjects(route) || route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && (layout?.mode === 'list' || (layout?.mode === 'board' && has('board-native'))))
   // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
   const launch = useRef<string | 'last' | null>(null)
   // The route's last `navigated`, sent again when the answer comes after it and changes the flag
@@ -394,12 +420,12 @@ export default function ShellChannelHost() {
   }, [path])
   useEffect(() => {
     if (!channel || !layoutKnown) return
-    const step = routeStep()
+    const step = lastSent.current === path ? 'replace' : routeStep()
     let frame = 0
     const send = (painted: boolean) => {
       const opens = launchOpens(path, launch.current)
       resend.current = painted ? { launch: opens, send: () => send(true) } : null
-      const item = currentPlace(barPlaces.current, parseRoute(path))
+      lastSent.current = path
       channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens), ...(isList ? { list: true } : {}), ...(item ? { barItem: item } : {}) })
     }
     let live = true
@@ -416,7 +442,7 @@ export default function ShellChannelHost() {
       else go()
     }, 0)
     return () => { live = false; clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
-  }, [channel, path, isList, layoutKnown])
+  }, [channel, path, isList, layoutKnown, item])
 
   useEffect(() => {
     if (channel && upgrade === 'release') channel.event('server-upgraded')
@@ -429,9 +455,61 @@ export default function ShellChannelHost() {
       {quickAddWanted && <Suspense fallback={null}><QuickAddHost feed={quickAdd} /></Suspense>}
       {sidebarWanted && <Suspense fallback={null}><SidebarViewHost feed={sidebar} /></Suspense>}
       {taskSheetWanted && <Suspense fallback={null}><TaskSheetHost feed={taskSheets} /></Suspense>}
+      {searchWanted && <Suspense fallback={null}><SearchHost feed={searches} /></Suspense>}
+      {taskPageWanted && <Suspense fallback={null}><TaskPageHost feed={taskPages} /></Suspense>}
       {listRoutes.map((r) => { const feed = lists.get(r); return feed && <Suspense key={r} fallback={null}><ListViewHost route={r} feed={feed} /></Suspense> })}
     </>
   )
+}
+
+/** The `task-page` view (native-task-page D1): one subscriber per open page, a TaskPageHost while any is. */
+/** The iPhone's quick task sheets (native-task-sheet D1), and whether a TaskSheetHost answers them. */
+function serveTaskSheets(ch: ShellChannel, feed: TaskSheetFeed, wanted: (on: boolean) => void): void {
+  ch.view('task-sheet', (emit, args, fail) => {
+    const sub = { id: typeof args?.id === 'string' ? args.id : '', emit: emit as unknown as (view: ShellTaskSheet) => void, fail: fail ?? (() => {}) }
+    feed.subs.add(sub)
+    wanted(true)
+    feed.added()
+    return () => {
+      feed.subs.delete(sub)
+      if (feed.subs.size === 0) wanted(false)
+    }
+  })
+}
+
+function serveTaskPages(ch: ShellChannel, feed: TaskPageFeed, wanted: (on: boolean) => void): void {
+  ch.view('task-page', (emit, args, fail) => {
+    const sub = { id: typeof args?.id === 'string' ? args.id : '', emit: emit as unknown as (view: ShellTaskPage) => void, fail: fail ?? (() => {}) }
+    feed.subs.add(sub)
+    wanted(true)
+    feed.changed()
+    return () => {
+      feed.subs.delete(sub)
+      feed.changed()
+      if (feed.subs.size === 0) wanted(false)
+    }
+  })
+}
+
+/** The iPhone's native search's questions (native-search D1), and whether a SearchHost answers them. */
+function useSearchFeed(): [SearchFeed, boolean, (on: boolean) => void] {
+  const [feed] = useState<SearchFeed>(() => ({ subs: new Set(), added: () => {} }))
+  const [wanted, setWanted] = useState(false)
+  return [feed, wanted, setWanted]
+}
+
+/** The iPhone's native search (native-search D1): a SearchHost while a question is open. */
+function serveSearch(ch: ShellChannel, feed: SearchFeed, wanted: (on: boolean) => void): void {
+  ch.view('search', (emit, args) => {
+    const sub = { text: typeof args?.text === 'string' ? args.text : '', emit: emit as unknown as (view: ShellSearchResults) => void }
+    feed.subs.add(sub)
+    wanted(true)
+    feed.added()
+    return () => {
+      feed.subs.delete(sub)
+      if (feed.subs.size === 0) wanted(false)
+    }
+  })
 }
 
 /**
@@ -478,7 +556,7 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
     fn(a)
     return done()
   }
-  ch.intent('tab', (args) => { const p = args as unknown as ShellTabPress; return act((a) => a.tab(p.tab, p.hold === true)) })
+  ch.intent('tab', (args) => { const p = args as unknown as ShellTabPress; return act((a) => a.tab(p.tab, p.hold === true, p.text)) })
   // A place of the person's bar (tab-bar-places D6): what its tab does in the web bar.
   ch.intent('item', (args) => { const p = args as unknown as ShellBarPress; return act((a) => a.tab(p.id, p.hold === true)) })
   ch.intent('open-drawer', () => act((a) => a.openDrawer()))

@@ -5,7 +5,13 @@ The maintainer approved the design on #1025 (2026-11-08). The work lands in two 
 ## 0. Decisions
 
 - [x] 0.1 The maintainer answers questions 1 to 6 in design.md, and the answers and his three additions (report-only first, hosting tests before refusal, an actionable message) are folded into design.md, the specs and these tasks. Verified by `make openspec-validate` and the maintainer's approval on the pull request.
-- [ ] 0.2 The maintainer generates the release key and the recovery key offline with `websign keygen`, stores the release key as the secret `WEB_SIGNING_KEY` of the `web-signing` environment (deployment rule: `v*` tags only; required reviewer: the maintainer), keeps the recovery key offline with a second copy elsewhere, and commits both public keys to `internal/websign/release-keys.json`. Verified by `gh api repos/OpenTodoApp/OpenTodo/environments/web-signing` showing the tag rule and the reviewer, and by the two public keys in `internal/websign/release-keys.json`.
+- [x] 0.2 @person Check that the signing setup in GitHub is complete. The two keys already exist: both public keys are in the code since 28 December and release 1.33.0 was signed. Expect: the web-signing environment releases only tags starting with v, waits for your approval, and holds the secret WEB_SIGNING_KEY.
+  1. On a computer, open https://github.com/OpenTodoApp/OpenTodo/settings/environments and choose web-signing.
+  2. Under "Deployment protection rules", "Required reviewers" is ticked with you in it.
+  3. Under "Deployment branches and tags", "Selected branches and tags" lists only the rule v*.
+  4. Under "Environment secrets", WEB_SIGNING_KEY is there.
+  5. The recovery key file is on an offline device, with a second copy in another place, and no copy of the release key file is left on your computer.
+  6. If something is missing, fix it there; to make new keys instead, follow "Setting it up" in docs/security/signed-app.md.
 
 ## Phase 1: report-only
 
@@ -45,7 +51,7 @@ The maintainer approved the design on #1025 (2026-11-08). The work lands in two 
 - [x] 5.2 The image smoke test runs `websign verify` against the running container: unsigned is accepted until `internal/websign/release-keys.json` holds a key, then a tag build must verify. Verified by the image job.
 - [x] 5.3 Browser end to end, `scripts/e2e-signed.mjs`: v1 installed; v2 with one changed byte installed and recorded with its path (report-only); valid v2 accepted with the check passed; signed v0 recorded as older; offline reload from the verified set. Verified by `make e2e-signed`.
 - [x] 5.4 Threat model (saying plainly that report-only mode is on), limits, `docs/e2ee.md`, SECURITY.md and the new `docs/security/signed-app.md`, with the texts of design D14; `docs/security/how-we-verify.md` names the tests; the self-hosting docs (the own-key setting, proxies that rewrite files, `websign verify`, rolled-back servers). Verified by `make docs` and `make docs-check`.
-- [ ] 5.5 Website (`OpenTodoWebsite`): the fingerprints on the Security page, anchored at `#app-signing`, and the static `/security/verify` page that compares the address fragment. Verified by that repository's build and a manual check with a known and an unknown fingerprint. Waits for 0.2.
+- [x] 5.5 Website (`OpenTodoWebsite`): the fingerprints on the Security page, anchored at `#app-signing`, and the static `/security/verify` page that compares the address fragment. Verified by that repository's build and a manual check with a known and an unknown fingerprint. Waits for 0.2.
 - [x] 5.6 Changelog fragments under `changelog.d/Security/` and `changelog.d/Added/`, and the `external-security-review` item 6.13d pointing to this change. Verified by `make repo-check`.
 - [x] 5.7 Rehearse the rotation once with throwaway keys (answer 3): a server signed with key A, a release signed with A and B listing B, then one signed with B only, and the lost-key path with a throwaway recovery key; record the run in `docs/security/signed-app.md`. Verified by `scripts/e2e-signed.mjs` rotation cases. Done on 2026-11-11: the CLI against a real server and steps 8 to 14 of `scripts/e2e-signed.mjs` pass, recorded under Rotating keys › Rehearsal; it also fixed `websign verify -require-signed -keys`, which still required an official key.
 

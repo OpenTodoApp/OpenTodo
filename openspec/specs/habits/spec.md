@@ -715,7 +715,7 @@ Wherever an amount habit's day mark is shown filled by its share of the day's am
 - **THEN** the mark shows the new share at once
 
 ### Requirement: Checking in an overdue habit
-When a habit without a target or an amount is overdue and the logical today is one of its scheduled days, its check-in (the row's button, the Today strip, the habit's page and a reminder's Done) SHALL record today as done or tiny, leave the scheduled days it skipped over without a record so they read as missed, and move the habit to its next scheduled day after today, with one Undo that takes back both. On a day the habit is not scheduled, the check-in SHALL complete its late occurrence as before. Past days SHALL stay editable from the thread and the month grid. The writes SHALL be ordinary field operations that work offline and converge as any edit.
+When a habit without a target is overdue and the logical today is one of its scheduled days, its check-in, or for an amount habit the step that reaches today's amount, (the row's button, the Today strip, the habit's page and a reminder's Done) SHALL record today as done or tiny, leave the scheduled days it skipped over without a record so they read as missed, and move the habit to its next scheduled day after today, also when it was behind by one day only, with one Undo that takes back both. On a day the habit is not scheduled, the check-in SHALL complete its late occurrence as before. Past days SHALL stay editable from the thread and the month grid. The writes SHALL be ordinary field operations that work offline and converge as any edit.
 
 #### Scenario: Overdue daily habit
 - **WHEN** Read, every day, is due Monday 5 October and the user checks it in on Wednesday 14 October
@@ -724,6 +724,14 @@ When a habit without a target or an amount is overdue and the logical today is o
 #### Scenario: Not a scheduled day
 - **WHEN** Gym, every Monday, is due Monday 12 October and the user checks it in on Wednesday 14 October
 - **THEN** 12 October reads done and Gym is due 19 October
+
+#### Scenario: One day behind
+- **WHEN** Read, every day, is due Tuesday 13 October and the user checks it in on Wednesday 14 October
+- **THEN** 14 October reads done, 13 October reads missed, and Read is due 15 October
+
+#### Scenario: An amount left short
+- **WHEN** Water, 5 glasses every day, has 4 glasses on 13 November and the user adds 5 glasses on 14 November
+- **THEN** 14 November reads done, 13 November stays partial with no record, and Water is due 15 November
 
 ### Requirement: A habit is never late
 A habit SHALL never read as late or overdue, wherever late tasks are named: the Today briefing, the widgets' Today list and its overdue count, and the agent tools (`overdue` on a task, `today_summary`). A scheduled day without a check-in is missed, as the Habits screen, the strip and the month grid show it, and a target habit's series date names the occurrence a check-in completes, not a missed day. `today_summary` SHALL list a habit whose series date is before today under `due_today`; a habit measured over periods (a target per week or month) SHALL be listed there while its current period's target is open, and left out once the target is met. The rule SHALL be read from the device's or server's local rows, work offline and give the same answer after sync.
@@ -871,3 +879,37 @@ While both Habits and Goals are on and at least one open goal links to a habit, 
 #### Scenario: No habit-linked goals or Goals off
 - **WHEN** Goals is off, or no open goal links to any habit
 - **THEN** the Habits screen shows no goal tracker strip
+
+### Requirement: A habit's day dragged in the calendar
+While Habits is on, a habit's current occurrence dropped on another day or time in Day, Week or Month SHALL move that occurrence alone, as a later occurrence dropped there does: it gets its own record at the new date and time, and the habit keeps its schedule from its next scheduled day. A habit with a completion-relative rule SHALL move as before. The writes SHALL be ordinary field operations in one batch with one Undo, work offline and converge as any edit.
+
+#### Scenario: Today's occurrence moved to the morning
+- **WHEN** Read, every day at 20:00, is due today and the user drags it to 07:00 today in Week
+- **THEN** today's Read is at 07:00, Read is due tomorrow at 20:00 and every later day keeps 20:00
+
+### Requirement: Own order within a part of the day
+While Habits is on, a person SHALL be able to put their open habits in their own order within each part of the day (Morning, Afternoon, This Evening, Any time). The order SHALL be personal, stored with the person's settings as the ordered list of the habits placed by hand, and moving a habit SHALL never change its project, its position in the project, its part of the day or its time. Within a part of the day the habits placed by hand SHALL come first, in the stored order, then the others by Remind me time, then title, as before any move; a new habit SHALL come after the placed ones. The Habits screen (the week board, the rows and the phone screen), the Habits sidebar and Today's habit pills SHALL follow this order. A habit SHALL move one place with Move up and Move down in its menu and in the phone's hold sheet, with Alt+Up and Alt+Down on its focused row, and by dragging its row with a mouse within its part of the day; it SHALL not move into another part of the day this way, and Move up SHALL not be offered on the first habit of a part nor Move down on the last. Each move SHALL show "Order changed" with Undo, which restores the previous order. The order SHALL be one value written as one operation, applied locally first so it works offline, reaching the person's other devices after sync; concurrent moves on two devices SHALL converge to the newer whole order, with no habit listed twice or lost. The stored list SHALL hold at most 500 habit ids; ids of habits that are deleted or unknown SHALL be dropped at the next move.
+
+#### Scenario: Read before Run
+- **WHEN** Morning lists "Run" (Remind me 07:00) then "Read" (08:00) and the person chooses Move up in Read's menu
+- **THEN** Morning lists Read then Run, on the Habits screen, the sidebar and Today's pills, also after a reload and on the person's other devices after sync, and both habits keep their times
+
+#### Scenario: Keyboard
+- **WHEN** the person focuses Run's row on the Habits screen and presses Alt+Down
+- **THEN** Run moves one place down within its part of the day and keeps the focus
+
+#### Scenario: Not across parts
+- **WHEN** Read is the last habit of Morning
+- **THEN** its menu offers no Move down, Alt+Down does nothing, and a drag onto an Afternoon row does not move it
+
+#### Scenario: A new habit
+- **WHEN** the person has put Read above Run and then creates "Stretch" in Morning at 06:00
+- **THEN** Morning lists Read, Run, then Stretch
+
+#### Scenario: Undo
+- **WHEN** the person moves Read up and chooses Undo on "Order changed"
+- **THEN** Morning lists Run then Read again
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the person moves a habit
+- **THEN** the new order shows at once and reaches the other devices on the next sync

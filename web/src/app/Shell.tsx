@@ -1,12 +1,14 @@
 import { useFeatures } from '../lib/features'
+import { useSharing } from '../lib/sharingFeature'
 import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
+import { reportFrameDrawer } from '../lib/surfaceRequests'
 import { ROUTE_FEATURES } from './screens'
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { isOpenHabit } from '../lib/habits'
 import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
-import { setPersonForm } from './people/personFormStore'
+import { setPersonAdd, setPersonForm } from './people/personFormStore'
 import { usePeopleEnabled } from '../lib/peoplePrefs'
 import { useGoalsEnabled } from '../lib/goalPrefs'
 import { useNoteComposer } from './notes/noteComposer'
@@ -16,10 +18,11 @@ import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
 import type { User } from '../lib/types'
-import { openStartView, recordList } from './startView'
+import { useSpacePositionKeys } from './SpaceSwitch'
+import { launchRoute, openStartView, recordList } from './startView'
 import { describeRejected } from '../lib/sharing'
 import { useSyncStatus } from '../lib/sync'
-import { canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from './router'
+import { canonicalPath, navigate, offersQuickAdd, parseRoute, useRoute, type Route } from './router'
 import { useProjectViewMode } from '../lib/liveData'
 import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_COLLAPSED_REM, SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
@@ -45,6 +48,7 @@ import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
 import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAddSheet'
+import { QuickAddPanel } from './QuickAddPanel'
 import { PanelHost, preloadTaskDetail } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
 import { useTabletUi } from './tablet'
@@ -270,7 +274,7 @@ function usePhoneDrawer(sidebarOpen: boolean) {
  * Android's Back on the app's first screen (android-back-opens-sidebar): a closed phone drawer opens,
  * with no history entry, so the shell still has nowhere to go back to and the next Back asks again;
  * with the drawer open (or a dialog, or the sidebar a column) the page declines and the app leaves,
- * closing the drawer behind it. True while the open drawer is the one Back opened.
+ * closing the drawer behind it and going to the start view, so the app comes back there. True while the open drawer is the one Back opened.
  */
 function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen: (open: boolean) => void): boolean {
   const [byBack, setByBack] = useState(false)
@@ -281,6 +285,8 @@ function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen:
     if (document.querySelector('[aria-modal="true"]')) return false
     if (now.current.closed) { setByBack(true); setSidebarOpen(true); return true }
     if (now.current.open) setSidebarOpen(false)
+    // The app leaves: it comes back on the start view, as a launch would (android-back-tab-start-over).
+    void launchRoute().then((path) => { if (path !== 'last') navigate(parseRoute(path), { replace: true }) }, () => {})
     return false
   }), [setSidebarOpen])
   return byBack && drawer.open
@@ -291,7 +297,7 @@ function CommandBar({ palette, user, showShortcuts }: { palette: ReturnType<type
   return (
     <>
       {palette.warm && <PanelBoundary><Suspense fallback={null}><PaletteWarmer user={user} onDone={palette.warmed} /></Suspense></PanelBoundary>}
-      {palette.loaded && palette.open && <PanelBoundary resetKey={palette.open}><Suspense fallback={null}><CommandPalette user={user} initialMode={palette.mode} logWin={palette.win} onClose={palette.close} showShortcuts={showShortcuts} /></Suspense></PanelBoundary>}
+      {palette.loaded && palette.open && <PanelBoundary resetKey={palette.open}><Suspense fallback={null}><CommandPalette user={user} initialMode={palette.mode} initialText={palette.text} logWin={palette.win} onClose={palette.close} showShortcuts={showShortcuts} /></Suspense></PanelBoundary>}
     </>
   )
 }
@@ -319,14 +325,15 @@ function scrollerRoom(phoneChrome: boolean, addRoom: boolean): CSSProperties | u
   return phoneChrome ? { paddingBottom: addRoom ? `calc(${TAB_BAR_ROOM} + var(--add-room))` : TAB_BAR_ROOM } : undefined
 }
 
-/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People; with the feature off, its screen offers no add. */
+/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People, something with them on their page; with the feature off, its screen offers no add. */
 function screenAddOf(route: Route): ScreenAdd | null {
-  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? 'person' : null
+  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? (route.id ? 'with' : 'person') : null
 }
 function startAdd(kind: ScreenAdd | null): void {
   if (kind === 'note') navigate({ view: 'notes', create: true })
   else if (kind === 'habit') openHabitForm()
   else if (kind === 'person') setPersonForm(true)
+  else if (kind === 'with') setPersonAdd(true)
 }
 
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
@@ -364,10 +371,10 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     // `?task=<id>` (a notification click, an older shared link, a link in a note):
     // the task opens as its page over the page in the address, so Esc returns there
     // (task-full-page D4). Old and alias addresses (/activity, /calendar, earlier
-    // settings ids) are replaced in place.
+    // settings ids) are replaced in place. Quick add consumes its own project parameter.
     const canonical = canonicalPath(location.pathname)
     if (canonical && canonical !== location.pathname) history.replaceState(null, '', `${canonical}${location.search}`)
-    if (openAddressItem()) return
+    if (new URLSearchParams(location.search).has('add') || openAddressItem()) return
     if (location.pathname !== '/') return
     let cancelled = false
     launching.current = true; void openStartView({ replace: true, still: () => !cancelled && location.pathname === '/' }).finally(() => { launching.current = false })
@@ -402,7 +409,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const [showHelp, setShowHelp] = useState(false)
   const consentPending = useConsentPending()
   // Phone navigation (app-shell): the tab bar and the add button hide while a sheet or the panel is open, and on the task page (its own bar).
-  const { open: addOpen, context: addRequest, close: closeAdd, defaultsRoute: addRoute } = useQuickAddSheet(route)
+  const { open: addOpen, context: addRequest, id: editorId, prefill, close: closeAdd, defaultsRoute: addRoute } = useQuickAddSheet(route)
   const addButton = useRef<HTMLButtonElement>(null)
   const sheetOpen = useOverlayDepth() > 0
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
@@ -417,12 +424,13 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const frame = useRef<HTMLElement>(null)
   // Folded to icons while a docked panel needs the room (tablet-layouts D2).
   const { sidebar, toggle: toggleSidebar } = useRoomFold(frame), noneShown = useAllWorkspacesNone(route.view)
-  const on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
+  const sharing = useSharing(), on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
   // Off means off (habits-home D2, daily-notes D5): `g Shift+H` and `g j` do nothing unless Habits or Daily notes is on (habitsOn, dailyOn above).
   const habitForm = useHabitForm()
+  useSpacePositionKeys()
   useShortcutScope('global', {
     'go.inbox': go({ view: 'inbox' }), 'go.today': go({ view: 'today' }), 'go.upcoming': go({ view: 'upcoming' }), 'go.someday': go({ view: 'someday' }),
-    'go.anytime': go({ view: 'anytime' }), 'go.completed': go({ view: 'completed' }), 'go.assigned': go({ view: 'assigned' }), 'go.labels': go({ view: 'labels' }), 'go.projects': go({ view: 'projects' }),
+    'go.anytime': go({ view: 'anytime' }), 'go.completed': go({ view: 'completed' }), 'go.assigned': () => (sharing.anywhere ? navigate({ view: 'assigned' }) : false), 'go.labels': go({ view: 'labels' }), 'go.projects': go({ view: 'projects' }),
     'go.views': go({ view: 'views' }), 'go.start': () => { void openStartView() }, 'go.day': go({ view: 'day' }), 'go.week': go({ view: 'week' }), 'go.month': go({ view: 'month' }), 'go.quarter': go({ view: 'quarter' }), 'go.plan': go({ view: 'plan' }), 'go.filter': go({ view: 'filter' }), 'go.settings': go({ view: 'settings' }),
     'go.trash': go({ view: 'trash' }), 'go.triage': go({ view: 'triage' }), 'go.feed': go({ view: 'feed' }), 'go.ask': go({ view: 'ask' }), 'go.import': go({ view: 'import' }), 'go.help': go({ view: 'help' }),
     // Weekly review and Statistics (stats-and-review).
@@ -479,7 +487,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:mt-[max(0.5rem,var(--safe-top))] md:mb-2 md:me-2 md:overflow-hidden md:rounded-surface md:border md:border-default md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} style={framed.insetStart || framed.insetEnd ? { marginInlineStart: framed.insetStart, marginInlineEnd: framed.insetEnd } : undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
-        <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} />
+        <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} /><QuickAddPanel />
         {/* relative: the containing block of absolutely positioned content (every
             .sr-only label), which would otherwise be the page and stretch the
             document below the frame (issue #95). */}
@@ -550,11 +558,11 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         )}
       </main>
       <PanelBoundary><PanelHost user={user} /></PanelBoundary>
-      {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (screenAdd ? startAdd(screenAdd) : requestQuickAddSheet())} chrome={{ shown: phoneChrome, minimised: false, add: addRoom, addTask: addRoom && !screenAdd && !reusableHere }} insetBottom={framed.insetBottom} />}
+      {framed.hosted && <FramedChrome onSearch={openPalette} onSearchFor={palette.searchFor} onDrawer={openDrawer} onQuickAdd={() => (screenAdd ? startAdd(screenAdd) : requestQuickAddSheet())} chrome={{ shown: phoneChrome, minimised: false, add: addRoom, addTask: addRoom && !screenAdd && !reusableHere }} insetBottom={framed.insetBottom} />}
       {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} withAdd={addRoom || addOpen} />}{tabletUi && !framed.sidebar && !framed.hosted && <TabletRail route={route} onMenu={openDrawer} onSearch={openPalette} onAdd={palette.quickAdd} />}
       {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} kind={addOpen ? 'task' : screenAdd ?? 'task'}
         onClick={() => (screenAdd && !addOpen ? startAdd(screenAdd) : addOpen ? closeAdd() : requestQuickAddSheet())} />}
-      <QuickAddSheet open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
+      <QuickAddSheet key={editorId} prefill={prefill} open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}
         context={{ view: route.view, board: hasScope('board') || hasScope('timeline'), panelOpen: hasScope('panel') || !!panelTaskId() }} /></Suspense></PanelBoundary>}
       {helpRequest && <PanelBoundary><Suspense fallback={null}><HelpPanel key={helpRequest.screen} screen={helpRequest.screen} trigger={helpRequest.trigger} onClose={closeHelp} /></Suspense></PanelBoundary>}
@@ -582,6 +590,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 /** The open phone drawer as an overlay: its scrim (a swipe on it does not scroll the page behind, sidebar-drawer-scroll), Escape and Back through the stack, focus moved in and back to the menu button on close, and the tab bar and add button out of the page (they hide while an overlay is open). */
 function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject<HTMLElement | null>; onClose: () => void; backToClose: boolean }) {
   useOverlay({ panel, onClose, backToClose })
+  // In the native frame the native list may stay in view behind the phone's drawer (#3642).
+  const hosted = useFrameState().hosted
+  useEffect(() => { reportFrameDrawer(hosted); return () => reportFrameDrawer(false) }, [hosted])
   // Drawn only while the drawer is open: the phone's, and the touch tablet's (calm-mobile).
   return <div className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
 }

@@ -25,7 +25,7 @@ import { linkChanges } from './linkAttachment'
 import { originOf } from './taskOrigin'
 import { labelKey } from './labels'
 import { descendants } from './tree'
-import { dayPartFields, dayPartName, dayPartOf, doOnPatch, type DayPart, type DoOnChoice } from './dayParts'
+import { dayPartFields, dayPartName, dayPartOf, doOnPatch, partDropPatch, type DayPart, type DoOnChoice } from './dayParts'
 import { energyName, type Energy } from './energy'
 import { isRequest, isRequestStatus, requestStatusName, type RequestStatus } from './requests'
 import { sectorPatch } from './sectorWrites'
@@ -184,13 +184,17 @@ async function seriesEditUndoable(id: string, patch: Partial<Task>, label: strin
  * the first one); the records the old rule made are left as they are. This and following, and a new
  * rule that Also past ones writes to past records, go through setRecurrence as before.
  */
-export async function recurrenceUndoable(id: string, input: string | null, opts: { today?: string } = {}): ReturnType<typeof setRecurrence> {
+export async function recurrenceUndoable(id: string, input: string | null, opts: { today?: string } = {}): Promise<Awaited<ReturnType<typeof setRecurrence>> | { ok: true; rule: string | null; entry: UndoableResult['entry']; label: string }> {
   const task = await db.tasks.get(id)
   if (!task || editRedirected(id)) return setRecurrence(id, input, opts)
   const plan = planRecurrence(task, input, opts)
   if (!plan.ok) return plan
   if (plan.patch && plan.rule !== null && await reachesPast(task, plan.patch)) return setRecurrence(id, input, opts)
-  if (plan.patch) await apply([{ entity: 'task', entityId: id, patch: plan.patch }], t('Task updated'))
+  // The step's entry and label: the native task page's toast offers its Undo (native-repeat D2).
+  if (plan.patch) {
+    const r = await apply([{ entity: 'task', entityId: id, patch: plan.patch }], t('Task updated'))
+    return { ok: true, rule: plan.rule, entry: r.entry, label: r.label }
+  }
   return { ok: true, rule: plan.rule }
 }
 
@@ -735,6 +739,13 @@ export async function noNextActionUndoable(projectId: string, noNext: boolean, l
   return { entry, label }
 }
 
+/** Show a project in Anytime or keep it out (keep-project-out-of-anytime D1): one op on the shared project, with Undo. */
+export async function outOfAnytimeUndoable(projectId: string, out: boolean, label: string): Promise<UndoableResult> {
+  await getDeviceId()
+  const entry = await applyBatch([{ entity: 'project', entityId: projectId, patch: { out_of_anytime: out }, base: { out_of_anytime: false } }], { source: 'action', label })
+  return { entry, label }
+}
+
 /**
  * Apply a re-plan (replan-the-day D4): every move, and with "Move to tomorrow" every
  * unfit task, as one batch of `due` edits with one Undo. Each task is checked again
@@ -832,14 +843,13 @@ export async function dayPartUndoable(ids: readonly string[], part: DayPart | nu
  */
 export async function partDropUndoable(ids: readonly string[], part: DayPart | null, today = logicalToday()): Promise<UndoableResult> {
   const { tasks, all } = await readTicked(ids)
-  const fields = dayPartFields(part)
   let dated = false
   const changes = tasks.flatMap((task): Change[] => {
     if (task.completed_at) return []
     const patch: Partial<Task> = {}
     const late = overdueInToday(task, today) ? dayDropPatch(task, today, today) : null
     if (late) { Object.assign(patch, late); dated = true }
-    if (dayPartOf(task) !== part || (task.day_part ?? null) !== fields.day_part) Object.assign(patch, fields)
+    Object.assign(patch, partDropPatch(task, part, patch.due ?? task.due))
     return Object.keys(patch).length ? [{ entity: 'task', entityId: task.id, patch }] : []
   })
   if (!changes.length) return { entry: null, label: '' }

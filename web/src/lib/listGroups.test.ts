@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { currentDateTime } from './dates'
 import { isDeferred } from './views'
 import { buildProjectTree } from './projects'
-import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
+import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, hideEmptySections, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, completedForView, tasksForView, type GroupInput, type ListGroup } from './listGroups'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { setPriorityNames } from './priority'
 import { buildTaskTree } from './subtasks'
@@ -105,6 +105,22 @@ describe('tasksForView', () => {
     const grand = task({ title: 'Grand sub', parent_id: subs[0].id })
     const titles = tasksForView({ view: 'anytime' }, [blocker, ...Object.values(parents), ...subs, grand], [], TODAY).map((t) => t.title).sort()
     expect(titles).toEqual(['Blocked', 'Free', 'Free sub'])
+  })
+
+  // keep-project-out-of-anytime: a project kept out takes its sub-projects with it, open and completed.
+  it('Anytime leaves out the tasks of a project kept out and of its sub-projects; the project keeps them', () => {
+    const projects = [{ ...project('shop', 1), out_of_anytime: true }, { ...project('bakery', 2), parent_id: 'shop' }, project('home', 3)]
+    const milk = task({ title: 'Milk', project_id: 'shop' })
+    const all = [milk, task({ title: 'Bread', project_id: 'bakery' }), task({ title: 'Shelf', project_id: 'home' }), task({ title: 'Call' }), task({ title: 'Eggs', project_id: 'shop', completed_at: 5 }), task({ title: 'Paint', project_id: 'home', completed_at: 5 })]
+    const before = tasksForView({ view: 'anytime' }, all, projects, TODAY)
+    expect(before.map((t) => t.title).sort()).toEqual(['Call', 'Shelf'])
+    expect(completedForView(all, { view: 'anytime' }, projects, TODAY, undefined, false).map((t) => t.title)).toEqual(['Paint'])
+    expect(tasksForView({ view: 'project', id: 'shop' }, all, projects, TODAY).map((t) => t.title)).toEqual(['Milk'])
+    expect(tasksForView({ view: 'today' }, [{ ...milk, due: { date: TODAY } }], projects, TODAY).map((t) => t.title)).toEqual(['Milk'])
+    // A new item of the project stays out without working the list out in full.
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
+    const eggs = task({ title: 'More eggs', project_id: 'bakery' })
+    expect(patchViewTasks(before, [{ id: eggs.id, before: undefined, after: eggs }], { view: 'anytime' }, projects, TODAY, ctx)?.map((t) => t.title).sort()).toEqual(['Call', 'Shelf'])
   })
 
   it('Anytime follows a parent change in full, and a blocker of a parent too', () => {
@@ -1201,5 +1217,29 @@ describe('sub-projects in the list', () => {
     const display = { groupBy: 'none', sortBy: 'title', sortDir: 'desc', rowLayout: 'line' } as ListDisplay
     expect(titles(groups(['garden'], { display })[1])).toEqual(['Weed', 'Mow', 'Edge'])
     expect(titles(groups(['garden'], {}, { tasks: new Map([['garden', [weed]]]) })[1])).toEqual(['Weed'])
+  })
+})
+
+describe('hideEmptySections (hide-empty-sections)', () => {
+  const sec = (id: string, created = 1, archived = false) => ({ id, name: id, project_id: 'p', position: 1, created_at: created, ...(archived ? { archived_at: 5 } : {}) } as unknown as Section)
+  const tk = (id: string) => ({ id, title: id, project_id: 'p', parent_id: null, completed_at: null } as unknown as Task)
+  const g = (s: Section | null, rows: Task[] = [], count = rows.length): ListGroup => ({ key: `section:${s?.id ?? ''}`, heading: s?.name ?? null, section: s, count, rows: rows.map((x) => flatRow(x)) })
+  const opts = { projectId: 'p', open: false, done: new Map<string, Task[]>(), keep: () => false }
+  it('hides sections with nothing in them and adds one line after the last section', () => {
+    const out = hideEmptySections([g(sec('Fruit'), [tk('a')]), g(sec('Bakery')), g(sec('Dairy'), [tk('b')]), g(sec('Frozen'))], opts)
+    expect(out.map((x) => [x.key, !!x.hiddenEmpty])).toEqual([['section:Fruit', false], ['section:Bakery', true], ['section:Dairy', false], ['section:Frozen', true], ['empty-sections', false]])
+    expect(out[4]).toMatchObject({ heading: '2 empty sections', folded: true, openKey: 'project:p:empty-sections:open' })
+  })
+  it('keeps a collapsed section with tasks, one with a Later, one with completed tasks, an archived one and a kept one', () => {
+    const later: ListGroup = { key: 'later:Later', heading: 'Later', laterOf: 'Later', count: 1, folded: true, rows: [] }
+    const groups = [g(sec('Closed'), [], 3), g(sec('Later')), later, g(sec('Done')), g(sec('Old', 1, true)), g(sec('New', 9))]
+    const out = hideEmptySections(groups, { ...opts, done: new Map([['Done', [tk('d')]]]), keep: (s) => s.created_at >= 9 })
+    expect(out).toBe(groups)
+  })
+  it('open: every section stays, and the line can fold them away', () => {
+    const groups = [g(sec('Fruit'), [tk('a')]), g(sec('Bakery'))]
+    const out = hideEmptySections(groups, { ...opts, open: true })
+    expect(out.filter((x) => x.hiddenEmpty)).toEqual([])
+    expect(out.at(-1)).toMatchObject({ key: 'empty-sections', folded: false })
   })
 })

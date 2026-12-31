@@ -2745,6 +2745,331 @@
    }
   },
   {
+   "name": "Ordinal before a unit (en): Backup every 2nd week",
+   "line": "Backup every 2nd week",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Backup",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Water plants every 3rd day",
+   "line": "Water plants every 3rd day",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Water plants",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Oil change every 2nd month",
+   "line": "Oil change every 2nd month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Oil change",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 months",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Bins every 2nd week on friday",
+   "line": "Bins every 2nd week on friday",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Bins",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Backup every 3rd hour",
+   "line": "Backup every 3rd hour",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Backup every 3rd hour",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Rent every 2nd",
+   "line": "Rent every 2nd",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Rent",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2nd",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Rent every 2nd day of the month",
+   "line": "Rent every 2nd day of the month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Rent",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2nd",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Review every 2nd week of the month",
+   "line": "Review every 2nd week of the month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Review every 2nd week of the month",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (en): Pay rent every 2nd, week off",
+   "line": "Pay rent every 2nd, week off",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent week off",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2nd",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (fr): Arroser chaque 2e jour",
+   "line": "Arroser chaque 2e jour",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Arroser",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 days",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (de): Müll jede 2. Woche",
+   "line": "Müll jede 2. Woche",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Müll",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (de): Miete jeden 2. Tag des Monats",
+   "line": "Miete jeden 2. Tag des Monats",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Miete",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2nd",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Ordinal before a unit (nl): Vuilnis elke 2e week",
+   "line": "Vuilnis elke 2e week",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "nl",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Vuilnis",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
    "name": "Leading ordinal of every month (de): Miete am letzten Freitag jeden Monats",
    "line": "Miete am letzten Freitag jeden Monats",
    "ctx": {
@@ -4181,6 +4506,283 @@
     "recurrence": null,
     "reminders": [],
     "energy": "deep"
+   }
+  },
+  {
+   "name": "Own energy level: its stored word, unnamed",
+   "line": "Rest ~minimal",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: its name",
+   "line": "Rest ~plague",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: a prefix of its name",
+   "line": "Rest ~PLA,",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: accents, spaces and case are folded",
+   "line": "Rest ~survievide",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Survie vidé"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: a name in another script",
+   "line": "Rest ~болезнь",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Болезнь"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: the fixed levels come first",
+   "line": "Rest ~me",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Me time"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "medium"
+   }
+  },
+  {
+   "name": "Own energy level: another word stays text",
+   "line": "Rest ~plagues",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest ~plagues",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": ""
+   }
+  },
+  {
+   "name": "Own energy level: a number stays text",
+   "line": "Rest ~6",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest ~6",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": ""
+   }
+  },
+  {
+   "name": "Own energy level: only while energy is on",
+   "line": "Rest ~plague",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest ~plague",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": ""
    }
   },
   {

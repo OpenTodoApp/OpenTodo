@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
@@ -72,6 +75,8 @@ import app.opentodo.contract.ShellListCard
 import app.opentodo.contract.ShellListTile
 import app.opentodo.contract.ShellListTone
 import app.opentodo.contract.ShellRowAction
+import app.opentodo.contract.ShellSwipeSide
+import app.opentodo.contract.ShellTaskIntent
 import app.opentodo.contract.ShellRowView
 import app.opentodo.kit.Check
 import app.opentodo.kit.EmptyState
@@ -134,13 +139,26 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
     }
     // The sections a row is dragged into from another (native-list-move).
     val across = remember(view) { view?.sections.orEmpty().filter { it.across == true && it.reorderable }.map { it.id }.toSet() }
+    // While the list selects (native-list-select): the sections where ticked rows lift together.
+    val together = remember(view) { view?.sections.orEmpty().filter { it.together == true && it.reorderable }.map { it.id }.toSet() }
+    val selecting = surface.selecting
     // A row's drag (android-list-drag): followed by the list, dropped where its line shows.
     val drag = remember(surface) { ListDrag() }
     val dropAt by rememberUpdatedState { key: String ->
         val from = items.indexOfFirst { it.key == key }
         val moved = items.getOrNull(from) as? ListItem.Row
         val aim = if (moved != null) aimOf(list, items, key, drag.finger, across) else null
-        if (moved != null && aim != null) ListModel.dropped(items, from, aim, across)?.let { (section, next) ->
+        if (moved != null && aim != null && surface.selecting) {
+            // Ticked rows carried together: they gather where the row landed.
+            val ids = surface.tickedIds(items)
+            ListModel.gathered(items, from, aim, ids, across)?.let { g ->
+                val own = items.mapNotNull { (it as? ListItem.Row)?.takeIf { r -> r.section == g.section }?.row?.id }
+                if (g.ids != own) {
+                    haptic("tick")
+                    surface.gather(g, ids)
+                }
+            }
+        } else if (moved != null && aim != null) ListModel.dropped(items, from, aim, across)?.let { (section, next) ->
             haptic("tick")
             surface.reorder(section, next, moved.row.id, across = section != moved.section)
         }
@@ -157,20 +175,34 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
         val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
         if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
         val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
-        // The heading lands under the strip, which stays at the top (one item's worth above it).
-        if (at >= 0) scope.launch { list.animateScrollToItem(at + 1, scrollOffset = -stripRoom) }
+        // The heading lands under the strip, which stays at the top. The first day's heading follows
+        // the strip itself: the strip goes to the top, the title wholly under the bar. Landing a
+        // fixed height above that heading left the title half under the bar's buttons, with both
+        // strips drawn at once (#4088).
+        val strip = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == stripAt }?.size ?: stripRoom
+        if (at >= 0) scope.launch {
+            if (at == stripAt) list.animateScrollToItem(stripAt) else list.animateScrollToItem(at + 1, scrollOffset = -strip)
+        }
+    }
+    // A glance card that names a section (Late: Earlier) opens it and scrolls to its heading, as
+    // the web card does; tapping it when the section was already open did nothing (#4089).
+    val goToSection: (String) -> Unit = { id ->
+        val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == id } as ListItem.Heading?
+        if (heading != null && !heading.open) surface.toggle(id, folded = heading.section.folded == true, open = false)
+        val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
+        if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
     }
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
-            LazyColumn(Modifier.fillMaxSize().followsDrag(drag) { dropAt(it) }, state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp)) {
+            LazyColumn(Modifier.fillMaxSize().followsDrag(drag) { dropAt(it) }, state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp + if (selecting) 56.dp else 0.dp)) {
                 item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle, mark = hueColor(view?.mark)) }
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
                         is ListItem.Strip -> WeekStrip(item.days, m, picked, view?.words?.nothing, onDay = pickDay)
                         is ListItem.Events -> DayEvents(item.events, m)
-                        is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
+                        is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let(goToSection) })
                         is ListItem.Card -> if (item.card.kind == ListModel.BRIEFING) {
                             // On the phone the briefing is the header's line, under the date (ListHeader).
                             BasicText(item.card.title, m.padding(start = 4.dp, bottom = 16.dp), style = kit.text(Tokens.Type.PROSE, "muted"))
@@ -184,7 +216,26 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                             onSectionMenu = item.section.menu?.let { a -> { surface.act(a) } },
                         )
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
-                        is ListItem.Row -> SwipeRow(
+                        is ListItem.Row -> if (selecting) {
+                            // A row while the list selects (native-list-select): its mark in place of the check, a tap
+                            // ticks it; a ticked row of a section that takes ticked rows lifts and carries the others.
+                            val on = surface.ticked?.contains(item.row.id) == true
+                            val lifts = on && item.section in together
+                            val indent = ((item.row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
+                            Box(m.fillMaxWidth().clip(rowShape(item.first, item.last))
+                                .graphicsLayer { alpha = if (drag.moving && drag.key == item.key) 0.3f else 1f }
+                                .background(if (on || drag.key == item.key) kit.color("selected") else cardColor())
+                                .padding(start = indent)) {
+                                TaskRow(
+                                    remember(item.row) { rowModel(item.row) }, onCheck = {}, onOpen = { surface.tick(item.row.id) },
+                                    onHold = if (lifts) ({
+                                        haptic("selection")
+                                        drag.arm(item.key, topOf(list, item.key), true, menu = {}, size = sizeOf(list, item.key))
+                                    }) else null,
+                                    ticked = on,
+                                )
+                            }
+                        } else SwipeRow(
                             item.row, m, rowShape(item.first, item.last), divider = !item.first,
                             onCheck = { ask ->
                                 haptic(if (ask == Check.Ask.COMPLETE) "success" else "tick")
@@ -195,7 +246,8 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                                 haptic("selection")
                                 drag.arm(item.key, topOf(list, item.key), item.reorderable, menu = { surface.openMenu(ListMenu.Row(item.row, item.section)) }, size = sizeOf(list, item.key))
                             },
-                            onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
+                            onAction = { surface.act(it, item.section) },
+                            onChoices = { surface.openMenu(ListMenu.Row(item.row.copy(actions = it), item.section)) },
                             held = drag.key == item.key,
                             lifted = drag.moving && drag.key == item.key,
                             open = item.open,
@@ -216,7 +268,15 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                 picked, view?.words?.nothing, pinned = true, onDay = pickDay,
             )
         }
-        PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
+        val select = view?.select
+        if (selecting && select != null) {
+            // The selection's header (native-list-select): how many are ticked, and Done.
+            PageHeader(surface.selectTitle, true, Modifier.align(Alignment.TopCenter), leading = {
+                Box(Modifier.size(Tokens.Size.HIT_TARGET.dp))
+            }, trailing = {
+                KitTextButton(select.done, { surface.select(false) })
+            })
+        } else PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
                 // Search beside the menu on the tab bar's lists (app-shell "Phone navigation", #3793); the frame passes it on a phone only.
@@ -227,11 +287,14 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
             view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
             if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
         })
-        surface.toast?.let { t ->
-            UndoToast(
-                t.message, view?.words?.undo ?: "", onUndo = { surface.undo(t) }, onGone = { surface.toastGone(t) },
-                Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = bottom + 12.dp).widthIn(max = 480.dp),
-            )
+        Column(
+            Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = bottom + 12.dp).widthIn(max = 480.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            surface.toast?.let { t ->
+                UndoToast(t.message, view?.words?.undo ?: "", onUndo = { surface.undo(t) }, onGone = { surface.toastGone(t) })
+            }
+            if (selecting && select != null) SelectBar(select.actions, enabled = !surface.ticked.isNullOrEmpty()) { a -> surface.actOnTicked(a, items) }
         }
         when (val m = surface.menu) {
             is ListMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
@@ -247,6 +310,38 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                 surface.act(a)
             }
             null -> {}
+        }
+    }
+}
+
+/**
+ * The selection's bar (native-list-select): the view's buttons for the ticked rows, each its word, a
+ * destructive one in red, on a floating card over the tab bar. Off while nothing is ticked.
+ */
+@Composable
+private fun SelectBar(actions: List<ShellRowAction>, enabled: Boolean, onPick: (ShellRowAction) -> Unit) {
+    val kit = Kit.current
+    val shape = RoundedCornerShape(Tokens.Radius.CONTROL.dp)
+    Row(
+        Modifier.fillMaxWidth()
+            .graphicsLayer { alpha = if (enabled) 1f else 0.5f; shadowElevation = 8.dp.toPx(); this.shape = shape; clip = true }
+            .background(kit.color("surface"))
+            .border(1.dp, kit.color("border"), shape)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (a in actions) {
+            Box(
+                Modifier.weight(1f).heightIn(min = Tokens.Size.HIT_TARGET.dp)
+                    .clickable(remember(a.id) { MutableInteractionSource() }, kit.ripple, enabled = enabled, role = Role.Button) { onPick(a) },
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    a.label,
+                    style = kit.text(Tokens.Type.META, if (a.destructive == true) "danger" else "accent").copy(fontWeight = FontWeight.Medium),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -267,21 +362,52 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     priority = row.priority.toInt(),
     done = row.done,
     wontDo = row.wontDo == true,
+    waiting = row.waiting == true,
     facts = row.facts.map { f -> RowFact(f.kind, f.text, f.tone?.wire, f.color) },
     accessibleName = row.a11y,
     checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",
-    actions = row.actions.map { RowAction(it.id, it.label) },
-    readOnly = row.contextual == true,
+    actions = row.accessibleActions().map { RowAction(it.id, it.label) },
+    readOnly = row.contextual == true || row.actions.isEmpty(),
     detailed = row.detailed == true,
     fullTitle = row.fullTitle == true,
     notes = row.notes,
 )
 
-/**
- * A row that swipes (phone-ui row swipes): right completes, left schedules, each past the reveal
- * distance; a hold opens its menu. Under reduced motion it does not follow the finger, and the
- * release still acts, and the same actions stay in the menu and the screen reader's actions.
- */
+/** Scope the web engine's intent to its row. Only an absent side uses the legacy gesture. */
+private fun ShellRowView.choices(side: ShellSwipeSide?, fallback: String): List<ShellRowAction> {
+    if (side == null) return listOfNotNull(actions.firstOrNull { it.id == fallback })
+    return (listOfNotNull(side.primary) + side.more).map {
+        ShellRowAction(it.id, it.label, destructive = it.destructive, task = ShellTaskIntent(it.action, listOf(id), sheet = it.sheet))
+    }
+}
+
+private fun ShellRowView.accessibleActions(): List<ShellRowAction> {
+    if (swipeLeft == null && swipeRight == null) return actions
+    return (actions + choices(swipeLeft, "schedule") + choices(swipeRight, "complete")).distinctBy { it.id }
+}
+
+/** Logical dp, positive towards the end of the line. An unavailable first choice never promotes the next. */
+internal class RowSwipes(private val row: ShellRowView) {
+    private val left = row.choices(row.swipeLeft, "schedule")
+    private val right = row.choices(row.swipeRight, "complete")
+    val enabled = left.isNotEmpty() || right.isNotEmpty()
+    fun side(distance: Float) = if (distance > 0) right else left
+    private fun configured(distance: Float) = if (distance > 0) row.swipeRight else row.swipeLeft
+    fun asks(distance: Float): Boolean {
+        val settings = configured(distance) ?: return false
+        if (abs(distance) < 48f) return false
+        val primary = settings.primary ?: return settings.more.isNotEmpty()
+        if (primary.destructive == true || primary.action == "delete") return true
+        return settings.more.isNotEmpty() && abs(distance) < 96f
+    }
+    fun release(distance: Float): List<ShellRowAction> {
+        if (asks(distance)) return side(distance)
+        val threshold = if (configured(distance) == null) Gestures.Pull.THRESHOLD else 96f
+        return if (abs(distance) >= threshold) side(distance).take(1) else emptyList()
+    }
+}
+
+/** A short swipe can open the same native sheet as a hold, with just this side's choices. */
 @Composable
 private fun SwipeRow(
     row: ShellRowView,
@@ -291,7 +417,8 @@ private fun SwipeRow(
     onCheck: (Check.Ask) -> Unit,
     onOpen: () -> Unit,
     onHold: () -> Unit,
-    onAction: (String) -> Unit,
+    onAction: (ShellRowAction) -> Unit,
+    onChoices: (List<ShellRowAction>) -> Unit,
     /** Held: tinted until the release (android-list-drag). */
     held: Boolean = false,
     /** Lifted by a drag: a faint stand-in stays in its place while the row follows the finger. */
@@ -304,15 +431,32 @@ private fun SwipeRow(
     val kit = Kit.current
     val reduced = rememberReducedMotion()
     val density = LocalDensity.current
-    val reveal = with(density) { Gestures.Pull.THRESHOLD.dp.toPx() }
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val swipes = remember(row) { RowSwipes(row) }
     // The row follows the finger in step, and one settle brings it home after the release:
     // a snap queued behind the release used to cancel the settle and leave it half open (#3920).
     val offset = remember(row.id) { mutableFloatStateOf(0f) }
     val settle = remember(row.id) { arrayOfNulls<Job>(1) }
     val travel = remember(row.id) { floatArrayOf(0f) }
     val scope = rememberCoroutineScope()
-    val right = row.actions.firstOrNull { it.id == "complete" }
-    val left = row.actions.firstOrNull { it.id == "schedule" }
+    val release by rememberUpdatedState<(Float) -> Unit> { distance ->
+        val choices = swipes.release(distance)
+        if (swipes.asks(distance)) onChoices(choices) else choices.singleOrNull()?.let(onAction)
+    }
+    // onDragStopped also runs on cancellation. Only a normal Stop can dispatch a choice.
+    val drags = remember(row.id) { MutableInteractionSource() }
+    LaunchedEffect(drags) {
+        drags.interactions.collect { drag ->
+            if (drag is DragInteraction.Stop || drag is DragInteraction.Cancel) {
+                val distance = travel[0]
+                travel[0] = 0f
+                if (drag is DragInteraction.Stop) release(distance)
+                settle[0] = scope.launch {
+                    animate(offset.floatValue, 0f, animationSpec = tween(Tokens.Duration.UI)) { v, _ -> offset.floatValue = v }
+                }
+            }
+        }
+    }
     val indent = ((row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
     Box(
         modifier.fillMaxWidth()
@@ -325,55 +469,50 @@ private fun SwipeRow(
                 val id = RowKeys.action(e.key) ?: return@onPreviewKeyEvent false
                 val action = row.actions.firstOrNull { it.id == id } ?: return@onPreviewKeyEvent false
                 if (e.type == KeyEventType.KeyUp) {
-                    if (id == "complete") onCheck(if (row.done) Check.Ask.REOPEN else Check.Ask.COMPLETE) else onAction(action.id)
+                    if (id == "complete") onCheck(if (row.done) Check.Ask.REOPEN else Check.Ask.COMPLETE) else onAction(action)
                 }
                 true
             }
             .clip(shape)
             .draggable(
                 rememberDraggableState { d ->
-                    val next = travel[0] + d
-                    if ((next > 0 && right != null) || (next < 0 && left != null) || next == 0f) {
-                        travel[0] = next
-                        // Under reduced motion the row stays put; the release still acts.
-                        if (!reduced) offset.floatValue = next
-                    }
+                    val next = travel[0] + direction * d / density.density
+                    travel[0] = if (swipes.side(next).isEmpty()) 0f else next
+                    // Under reduced motion the row stays put; the release still acts.
+                    if (!reduced) offset.floatValue = travel[0]
                 },
                 Orientation.Horizontal,
+                enabled = swipes.enabled && !held,
+                interactionSource = drags,
                 onDragStarted = { settle[0]?.cancel(); travel[0] = offset.floatValue },
-                onDragStopped = {
-                    val o = travel[0]
-                    travel[0] = 0f
-                    when {
-                        o >= reveal && right != null -> onAction(right.id)
-                        o <= -reveal && left != null -> onAction(left.id)
-                    }
-                    settle[0] = scope.launch {
-                        animate(offset.floatValue, 0f, animationSpec = tween(Tokens.Duration.UI)) { v, _ -> offset.floatValue = v }
-                    }
-                },
             ),
     ) {
         val o = offset.floatValue
         if (o != 0f) {
-            val doing = if (o > 0) right else left
+            val doing = swipes.side(o).firstOrNull()
+            val color = when {
+                doing?.destructive == true -> "danger"
+                doing?.id == "complete" -> "success"
+                else -> "accent"
+            }
             Row(
-                Modifier.matchParentSize().background(kit.color(if (o > 0) "success" else "accent")).padding(horizontal = 20.dp),
+                Modifier.matchParentSize().background(kit.color(color)).padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (o > 0) Arrangement.Start else Arrangement.End,
             ) {
-                BasicText(doing?.label ?: "", style = kit.text(Tokens.Type.META, "onAccent").copy(fontWeight = FontWeight.Medium).let { s -> if (abs(o) >= reveal) s else s.copy(color = s.color.copy(alpha = 0.7f)) })
+                BasicText(doing?.label ?: "", style = kit.text(Tokens.Type.META, "onAccent").copy(fontWeight = FontWeight.Medium).let { s -> if (swipes.release(o).isNotEmpty()) s else s.copy(color = s.color.copy(alpha = 0.7f)) })
             }
         }
         val card = cardColor()
         val hairline = kit.color("borderSoft")
-        Box(Modifier.graphicsLayer { translationX = offset.floatValue }.background(if (held || selected) kit.color("selected") else card)
+        Box(Modifier.graphicsLayer { translationX = direction * offset.floatValue * density.density }.background(if (held || selected) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
             // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(start = indent)) {
             TaskRow(
-                remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = onHold,
+                remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onHold = onHold,
+                onAction = { id -> row.accessibleActions().firstOrNull { it.id == id }?.let(onAction) },
                 trailing = if (open != null) ({ FoldButton(open, row.fold?.let { if (open) it.collapse else it.expand } ?: "", onFold) }) else null,
             )
         }

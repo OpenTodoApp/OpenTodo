@@ -1,18 +1,21 @@
 // What a person writes about the people they keep (OpenSpec change people, design
 // D1 to D3): each action is one step of undo history, written locally first, so it
 // works offline. Loaded with the People screens or the first pick of a saved person.
+import { isPictureURL } from './personPictureUrl'
 import { followDays } from './dayReminders'
 import { db } from './db'
 import { t } from './i18n'
+import { formatList } from './i18n/catalog'
 import { planNewTasks, type Change } from './ops'
 import { taskPeople, WAITING_NAME_MAX } from './people'
 import { nameId, uuid } from './ids'
 import { linkChange } from './personLinks'
+import { dayTouchId, historyOf, lineChanges, MAX_WHAT, meetingTouchId, noLineChanges, type Line } from './personHistory'
 import { detailsOf, loanTitle, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
 import { tieKind } from './ties'
 import { datesOf, readDay, readDied } from './touch'
-import type { Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
+import type { CalendarEvent, Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
 import { formatDate, logicalToday } from './dates'
 import { applyBatch } from './undo'
@@ -42,6 +45,9 @@ export interface PersonInput {
   details?: PersonDetail[]
   /** "" while they live (people-archive D1). */
   died_on?: string
+  /** Their photo and top picture, "" for none (person-pictures D1). */
+  photo?: string
+  cover?: string
 }
 
 const cut = (s: string, max: number) => [...s.trim()].slice(0, max).join('').trim()
@@ -88,6 +94,8 @@ export const cleanPerson = (input: PersonInput) => ({
   ...(input.details && { details: cleanDetails(input.details) }),
   ...(input.died_on !== undefined && { died_on: readDied(input.died_on) ? input.died_on : '' }),
   ...(input.heard_on !== undefined && { heard_on: input.heard_on || null }),
+  ...(input.photo !== undefined && { photo: isPictureURL(input.photo) ? input.photo : '' }),
+  ...(input.cover !== undefined && { cover: isPictureURL(input.cover) ? input.cover : '' }),
 })
 
 /** The change that creates a person: only what is filled in, so an address book is few ops. */
@@ -105,22 +113,26 @@ export async function createPerson(input: PersonInput): Promise<{ id: string; re
 async function editPerson(person: Person, input: PersonInput): Promise<Change[]> {
   const next: Record<string, unknown> = cleanPerson(input)
   // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
-  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '' }
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '', photo: person.photo ?? '', cover: person.cover ?? '' }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
   if (!Object.keys(patch).length) return []
   return [{ entity: 'person', entityId: person.id, patch }, ...await followDays(person, patch)]
 }
 
+/** An import, and who it added without a circle. */
+export type Imported = UndoableResult & { added: readonly string[] }
+
 /** Adds the people chosen from contacts and takes over what changed for those already here (people-update), as one step. */
-export async function importPeople(chosen: readonly PersonInput[], changed: readonly { person: Person; input: PersonInput }[] = []): Promise<UndoableResult> {
+export async function importPeople(chosen: readonly PersonInput[], changed: readonly { person: Person; input: PersonInput }[] = []): Promise<Imported> {
   const now = Date.now()
   const edits = (await Promise.all(changed.map((c) => editPerson(c.person, c.input)))).flat()
   const label = [
     chosen.length > 0 && t('{n, plural, one {# person added} other {# people added}}', { n: chosen.length }),
     changed.length > 0 && t('{n, plural, one {# person updated} other {# people updated}}', { n: changed.length }),
   ].filter(Boolean).join(' · ')
-  const entry = await applyBatch([...chosen.map((input) => ({ ...newPerson(input, now), create: true })), ...edits], { source: 'bulk', label })
-  return { entry, label }
+  const added = chosen.map((input) => ({ ...newPerson(input, now), create: true }))
+  const entry = await applyBatch([...added, ...edits], { source: 'bulk', label })
+  return { entry, label, added: added.map((c) => c.entityId) }
 }
 
 /** Saves what changed; nothing changed records nothing. */
@@ -144,9 +156,37 @@ export const hidePersonFromAi = (person: Person, hidden: boolean): Promise<Undoa
 export const deletePerson = async (person: Person): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }, ...await followDays(person, { archived: true })], t('{name} deleted', { name: person.name }))
 
-/** The user heard from them today (people-in-touch D2). */
-export const heardFrom = (person: Person): Promise<UndoableResult> =>
-  apply([{ entity: 'person', entityId: person.id, patch: { heard_on: logicalToday() } }], t('In touch with {name}', { name: person.name }))
+const touchesOf = (person: Person) => db.personTouches.where('person_id').equals(person.id).toArray()
+const heardLabel = (people: readonly Person[]) => t('In touch with {name}', { name: formatList(people.map((p) => p.name)) })
+/** A day in touch as it is stored: one short line, by a way the app knows. */
+const cleanLine = (l: Omit<Line, 'id' | 'bare'>) => ({ on: l.on, how: l.how, what: cut(l.what.replace(/\s+/g, ' '), MAX_WHAT) })
+
+/** The user was in touch with them that day, today unless said: a line in their history, unless the day has one (people-history D2). */
+export async function heardFrom(person: Person, on = logicalToday()): Promise<UndoableResult> {
+  const rows = await touchesOf(person)
+  if (historyOf(person, rows).some((l) => l.on === on)) return { entry: null, label: '' }
+  return apply(lineChanges(person, rows, { id: dayTouchId(person.id, on), on, how: '', what: '' }), heardLabel([person]))
+}
+
+/** Saves a day in touch: the line it was, or without one a new line. */
+export async function saveLine(person: Person, was: Line | null, line: Omit<Line, 'id' | 'bare'>): Promise<UndoableResult> {
+  const changes = lineChanges(person, await touchesOf(person), { id: was?.id ?? uuid(), ...cleanLine(line) })
+  return changes.length ? apply(changes, was ? t('{name} updated', { name: person.name }) : heardLabel([person])) : { entry: null, label: '' }
+}
+
+/** Takes a day in touch away; the one before is the last again. */
+export const removeLine = async (person: Person, id: string): Promise<UndoableResult> =>
+  apply(noLineChanges(person, await touchesOf(person), id), t('{name} updated', { name: person.name }))
+
+/** The user met these people in an event: a line for each, as one step (people-history D3). */
+export async function metIn(ev: Pick<CalendarEvent, 'id'>, people: readonly Person[], line: Omit<Line, 'id' | 'bare'>): Promise<UndoableResult> {
+  const changes = await Promise.all(people.map(async (p) => lineChanges(p, await touchesOf(p), { id: meetingTouchId(p.id, ev.id), ...cleanLine(line) })))
+  return apply(changes.flat(), heardLabel(people))
+}
+
+/** Asks no more about an event: its rows are there, and deleted. */
+export const notMetIn = (ev: Pick<CalendarEvent, 'id'>, people: readonly Person[], now = Date.now()): Promise<UndoableResult> =>
+  apply(people.map((p) => ({ entity: 'person_touch', entityId: meetingTouchId(p.id, ev.id), patch: { person_id: p.id, created_at: now, deleted_at: now } })), t('Not noted'))
 
 /** Until that day nothing says it is time to hear from them; null ends the pause (people-rhythm D2). */
 export const pausePerson = (person: Person, until: string | null): Promise<UndoableResult> =>

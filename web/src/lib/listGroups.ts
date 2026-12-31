@@ -28,6 +28,7 @@ import { linkedPlaceId } from './locations'
 import { spanOf } from './span'
 import { locateById, noteChanges, patchOrdered, patchSorted, type TaskChange } from './taskDelta'
 import { heldBack, parentBlockers } from './heldBack'
+import { outOfAnytime } from './anytimeProjects'
 import { liveBlocked } from './dependencies'
 import { taskIndexOf } from './liveTasks'
 import { isAssignedTo } from './people'
@@ -114,6 +115,8 @@ export interface ListGroup {
   daySlot?: DaySlot
   /** One line under an open folded group's heading (today-closed-list: the Waiting hint). */
   hint?: string
+  /** A project's empty section while Empty sections is Hide (hide-empty-sections): left out of the list, shown while a task is dragged. */
+  hiddenEmpty?: true
   /**
    * Today's folded Waiting for a slot group (today-waiting-time-sensitive D2): the waiting
    * tasks with a time today, soonest first, listed under the heading while it is folded.
@@ -309,7 +312,8 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
       // A subtask follows its parent (anytime-follows-dated-parent): out while a task above it is planned or blocked.
       const byId = taskIndexOf(allTasks)
       const blocked = liveBlocked(allTasks)
-      return all.filter((task) => inAnytime(task, today) && !assignedToSomeoneElse(task, me)
+      const out = outOfAnytime(projects)
+      return all.filter((task) => inAnytime(task, today) && !out.has(task.project_id ?? '') && !assignedToSomeoneElse(task, me)
         && !heldBack(task, (id) => byId.get(id), (id) => blocked.has(id))).sort(compareByPosition)
     }
     case 'completed':
@@ -383,7 +387,8 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
       // A change to a parent, or to what blocks one, moves its subtasks too: worked out in full.
       const { taskOf, blocked, blocksAParent } = ctx
       if (changes.some((c) => ctx.hasChildren(c.id) || blocksAParent(c.id))) return null
-      return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !assignedToSomeoneElse(task, me)
+      const out = outOfAnytime(projects)
+      return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !out.has(task.project_id ?? '') && !assignedToSomeoneElse(task, me)
         && !heldBack(task, taskOf, blocked), compareByPosition)
     }
     case 'completed':
@@ -944,6 +949,44 @@ function archivedSections(p: GroupInput, order: ((a: Task, b: Task) => number) |
   return out
 }
 
+/** The key of a project's "n empty sections" line (hide-empty-sections). */
+export const EMPTY_SECTIONS = 'empty-sections'
+/** In the per-device collapse set while a project's hidden empty sections are shown again. */
+export const emptySectionsOpenKey = (projectId: string) => `project:${projectId}:empty-sections:open`
+
+const hiddenCopy = new WeakMap<ListGroup, ListGroup>()
+
+/**
+ * A project's List with Empty sections set to Hide (hide-empty-sections): a section with
+ * nothing listed in it (no open task, no Later, no completed task under its header) and not
+ * kept by `keep` (one added during this visit) is marked hidden, and one "n empty sections"
+ * line follows the last section; it folds them away (closed) or shows them (open, on this
+ * device under `emptySectionsOpenKey`). Nothing changes when no section is empty.
+ */
+export function hideEmptySections(groups: ListGroup[], o: { projectId: string; open: boolean; done: ReadonlyMap<string, readonly Task[]>; keep: (section: Section) => boolean }): ListGroup[] {
+  const withLater = new Set(groups.flatMap((g) => (g.laterOf !== undefined && (g.count || g.rows.length) ? [g.laterOf] : [])))
+  const empty = (g: ListGroup) => !!g.section && !g.section.archived_at && g.laterOf === undefined && !g.count && !g.rows.length
+    && !withLater.has(g.section.id) && !o.done.get(g.section.id)?.length && !o.keep(g.section)
+  let hidden = 0
+  let last = -1
+  const out = groups.map((g, i) => {
+    if (g.laterOf !== undefined || (g.section !== undefined && !g.section?.archived_at)) last = i
+    if (!empty(g)) return g
+    hidden++
+    if (o.open) return g
+    let copy = hiddenCopy.get(g)
+    if (!copy) hiddenCopy.set(g, (copy = { ...g, hiddenEmpty: true }))
+    return copy
+  })
+  if (!hidden) return groups
+  const line: ListGroup = {
+    key: EMPTY_SECTIONS, heading: t('{n, plural, one {# empty section} other {# empty sections}}', { n: hidden }),
+    folded: !o.open, openKey: emptySectionsOpenKey(o.projectId), rows: [],
+  }
+  out.splice(last + 1, 0, line)
+  return out
+}
+
 /** In the per-device collapse set while a project's Tasks group is folded (subprojects-above-tasks). */
 export const tasksFoldedKey = (projectId: string) => `project:${projectId}:tasks:folded`
 
@@ -1322,12 +1365,13 @@ type CompletedArgs = [scope: ListScope, projects: readonly Project[], today: str
 function completedTest(allTasks: readonly Task[], [scope, projects, today, userId, othersShown]: CompletedArgs): (task: Task) => boolean {
   const me = othersShown ? undefined : userId
   const archived = archivedIds(projects)
+  const out = outOfAnytime(projects)
   const parentOf = (id: string) => taskIndexOf(allTasks).get(id)
   const wouldHold = (open: Task): boolean => {
     switch (scope.view) {
       case 'inbox': return isInboxTask(open, parentOf)
       case 'upcoming': return inUpcoming(open, today) && !inToday(open, today) && !assignedToSomeoneElse(open, me)
-      case 'anytime': return inAnytime(open, today) && !assignedToSomeoneElse(open, me)
+      case 'anytime': return inAnytime(open, today) && !out.has(open.project_id ?? '') && !assignedToSomeoneElse(open, me)
       case 'someday': return isSomeday(open) && !assignedToSomeoneElse(open, me)
       case 'assigned': return !!userId && open.assignee_id === userId
       case 'label': return open.labels.includes(scope.id)

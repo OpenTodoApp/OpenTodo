@@ -546,15 +546,19 @@ export function calendarGridRoom() {
   if (line) {
     const before = sc.scrollTop
     const hr = head.getBoundingClientRect()
+    // Room for a moment after the last hour, so the line reaches the header on a tall window too: without it
+    // the scroll ended short of the header, or with the line across its edge, where it rightly shows.
+    if (grid) grid.style.paddingBottom = `${sc.clientHeight}px`
     sc.scrollTop += line.getBoundingClientRect().top - (hr.top + hr.height / 2)
     const lr = line.getBoundingClientRect()
-    if (lr.top > hr.top && lr.top < hr.bottom) {
+    if (lr.top > hr.top && lr.top + 1 < hr.bottom) {
       // The line ignores the pointer; hit-test it for a moment to see what is painted on top.
       line.style.pointerEvents = 'auto'
       const at = document.elementFromPoint(lr.left + lr.width / 2, lr.top + 1)
       line.style.pointerEvents = ''
       if (at?.closest('[data-now-line]')) out.push('the now line paints over the calendar header')
     }
+    if (grid) grid.style.paddingBottom = ''
     sc.scrollTop = before
   }
   return out

@@ -699,6 +699,8 @@
           "ref": "required"
         },
         "flags": {
+          "about": "string",
+          "how": "string",
           "on": "string"
         },
         "output": {
@@ -870,7 +872,9 @@
         },
         "flags": {
           "aisles": "bool",
+          "anytime": "bool",
           "no-aisles": "bool",
+          "no-anytime": "bool",
           "no-reusable": "bool",
           "parent": "string",
           "reusable": "bool"
@@ -1306,6 +1310,7 @@
         "flags": {
           "adopt": "bool",
           "format": "string",
+          "tag": "string",
           "whole": "bool"
         },
         "output": {
@@ -1836,6 +1841,11 @@
       },
       "person_detail": {
         "(type)": "object",
+        "history": "array",
+        "history[].how": "string",
+        "history[].id": "string",
+        "history[].on": "string",
+        "history[].what": "string",
         "meetings": "array",
         "open_tasks": "object",
         "open_tasks.about": "array",
@@ -3129,6 +3139,7 @@
         "archived": "bool",
         "card": "string",
         "circle_ids": "id_list",
+        "cover": "person_picture",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
@@ -3143,6 +3154,7 @@
         "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
+        "photo": "person_picture",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
@@ -3166,6 +3178,7 @@
         "card_notes": "bool",
         "completed": "string",
         "completed_in_place": "string",
+        "empty_sections": "string",
         "feed_seen_at": "number",
         "group_by": "string",
         "hidden_props": "string_list",
@@ -3194,6 +3207,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -3201,6 +3215,7 @@
         "workspace_id": "nullable_string"
       },
       "reminders": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -3295,6 +3310,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -3385,6 +3401,7 @@
         "deadline_dates": "string",
         "density": "string",
         "energy": "string",
+        "energy_own": "string",
         "favourites": "string",
         "first_run": "string",
         "focus_alert": "string",
@@ -3405,6 +3422,7 @@
         "full_titles": "string",
         "goals": "string",
         "habits": "string",
+        "habits_manual_order": "order_list",
         "haptics": "string",
         "id": "string",
         "inbox_done": "string",
@@ -3532,6 +3550,7 @@
       "people": "array",
       "person_links": "array",
       "person_ties": "array",
+      "person_touches": "array",
       "places": "array",
       "project_prefs": "array",
       "projects": "array",
@@ -3602,6 +3621,21 @@
       },
       "kind": "write"
     },
+    "create_frame": {
+      "arguments": {
+        "client_request_id": "string?",
+        "color": "string?",
+        "end": "string?",
+        "from_date": "string|null?",
+        "id": "string?",
+        "source": "string|null?",
+        "start": "string?",
+        "title": "string",
+        "until_date": "string|null?",
+        "weekdays": "array"
+      },
+      "kind": "write"
+    },
     "create_label": {
       "arguments": {
         "client_request_id": "string?",
@@ -3620,6 +3654,16 @@
         "label_ids": "array?",
         "project_id": "string?",
         "title": "string?"
+      },
+      "kind": "write"
+    },
+    "create_objective": {
+      "arguments": {
+        "client_request_id": "string?",
+        "id": "string?",
+        "period": "string",
+        "position": "number?",
+        "title": "string"
       },
       "kind": "write"
     },
@@ -3691,6 +3735,19 @@
         "items[].name": "string",
         "items[].position": "number?",
         "project_id": "string"
+      },
+      "kind": "write"
+    },
+    "create_slot": {
+      "arguments": {
+        "client_request_id": "string?",
+        "color": "string?",
+        "date": "string",
+        "id": "string?",
+        "minutes": "integer?",
+        "start": "string?",
+        "task_ids": "array?",
+        "title": "string?"
       },
       "kind": "write"
     },
@@ -4002,6 +4059,7 @@
         "projects[].id": "string",
         "projects[].no_next_action": "boolean",
         "projects[].open_count": "number",
+        "projects[].out_of_anytime": "boolean",
         "projects[].reusable": "boolean",
         "projects[].shared": "boolean",
         "projects[].status": "string",
@@ -4175,6 +4233,15 @@
       },
       "kind": "write"
     },
+    "note_in_touch": {
+      "arguments": {
+        "how": "string?",
+        "on": "string?",
+        "person_id": "string",
+        "what": "string?"
+      },
+      "kind": "write"
+    },
     "note_to_task": {
       "arguments": {
         "id": "string"
@@ -4342,15 +4409,33 @@
         "waiting_time_sensitive": "array"
       }
     },
+    "trash_frame": {
+      "arguments": {
+        "id": "string"
+      },
+      "kind": "write"
+    },
     "trash_note": {
       "arguments": {
         "ids": "array"
       },
       "kind": "write"
     },
+    "trash_objective": {
+      "arguments": {
+        "id": "string"
+      },
+      "kind": "write"
+    },
     "trash_routine": {
       "arguments": {
         "routine": "string"
+      },
+      "kind": "write"
+    },
+    "trash_slot": {
+      "arguments": {
+        "id": "string"
       },
       "kind": "write"
     },
@@ -4385,6 +4470,20 @@
       },
       "kind": "write"
     },
+    "update_frame": {
+      "arguments": {
+        "color": "string?",
+        "end": "string?",
+        "from_date": "string|null?",
+        "id": "string",
+        "source": "string|null?",
+        "start": "string?",
+        "title": "string?",
+        "until_date": "string|null?",
+        "weekdays": "array?"
+      },
+      "kind": "write"
+    },
     "update_labels": {
       "arguments": {
         "updates": "array",
@@ -4403,6 +4502,16 @@
         "id": "string",
         "label_ids": "array?",
         "project_id": "string|null?",
+        "title": "string?"
+      },
+      "kind": "write"
+    },
+    "update_objective": {
+      "arguments": {
+        "done": "boolean?",
+        "id": "string",
+        "period": "string?",
+        "position": "number?",
         "title": "string?"
       },
       "kind": "write"
@@ -4452,6 +4561,7 @@
         "id": "string",
         "name": "string?",
         "no_next_action": "boolean?",
+        "out_of_anytime": "boolean?",
         "parent_id": "string|null?",
         "position": "number?",
         "reusable": "boolean?",
@@ -4494,6 +4604,18 @@
         "updates[].id": "string",
         "updates[].name": "string?",
         "updates[].position": "number?"
+      },
+      "kind": "write"
+    },
+    "update_slot": {
+      "arguments": {
+        "color": "string?",
+        "date": "string?",
+        "id": "string",
+        "minutes": "integer?",
+        "start": "string?",
+        "task_ids": "array?",
+        "title": "string?"
       },
       "kind": "write"
     },
@@ -4754,6 +4876,7 @@
       "archived": "bool",
       "card": "string",
       "circle_ids": "id_list",
+      "cover": "person_picture",
       "created_at": "number",
       "dates": "person_dates",
       "deleted_at": "nullable_number",
@@ -4767,6 +4890,7 @@
       "merged_ids": "id_list",
       "name": "person_name",
       "nickname": "string",
+      "photo": "person_picture",
       "pinned": "bool",
       "position": "number",
       "private": "bool",
@@ -4789,6 +4913,14 @@
       "kind": "string",
       "other_id": "string",
       "person_id": "string"
+    },
+    "person_touch": {
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "how": "string",
+      "on": "date",
+      "person_id": "string",
+      "what": "string"
     },
     "place": {
       "address": "string",
@@ -4813,6 +4945,7 @@
       "name": "string",
       "no_next_action": "bool",
       "notes_doc": "doc",
+      "out_of_anytime": "bool",
       "parent_id": "nullable_string",
       "position": "number",
       "reusable": "bool",
@@ -4824,6 +4957,7 @@
       "card_notes": "bool",
       "completed": "string",
       "completed_in_place": "string",
+      "empty_sections": "string",
       "feed_seen_at": "number",
       "group_by": "string",
       "hidden_props": "string_list",
@@ -4837,6 +4971,7 @@
       "undated": "string"
     },
     "reminder": {
+      "at_time": "nullable_clock",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "delivered_at": "nullable_number",
@@ -4931,6 +5066,7 @@
       "habit_amount": "number",
       "habit_anchor": "string",
       "habit_ask": "bool",
+      "habit_ask_note": "bool",
       "habit_color": "string",
       "habit_graduated_at": "nullable_number",
       "habit_mode": "string",
@@ -5018,6 +5154,7 @@
       "deadline_dates": "string",
       "density": "string",
       "energy": "string",
+      "energy_own": "string",
       "favourites": "string",
       "first_run": "string",
       "focus_alert": "string",
@@ -5038,6 +5175,7 @@
       "full_titles": "string",
       "goals": "string",
       "habits": "string",
+      "habits_manual_order": "order_list",
       "haptics": "string",
       "inbox_done": "string",
       "inbox_group_by": "string",
@@ -5403,6 +5541,18 @@
     "DELETE /api/v1/people/{id}": {
       "policy": "signed-in"
     },
+    "DELETE /api/v1/people/{id}/history/{line}": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "how": "string",
+        "id": "string",
+        "on": "string",
+        "what": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "DELETE /api/v1/people/{id}/reminders": {
       "policy": "signed-in.full-tokens",
       "statuses": [
@@ -5515,6 +5665,9 @@
       "statuses": [
         "200"
       ]
+    },
+    "DELETE /api/v1/push/apple/due": {
+      "policy": "public"
     },
     "DELETE /api/v1/push/apple/{id}": {
       "policy": "signed-in.session-only"
@@ -5774,6 +5927,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -5834,6 +5988,17 @@
         "tokens[].name": "string",
         "tokens[].scope": "string",
         "tokens[].workspaces": "array"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/agents/{id}/workspaces/{workspaceId}/access": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "allProjects": "boolean",
+        "leftOut": "array",
+        "workspaceId": "string"
       },
       "statuses": [
         "200"
@@ -6294,6 +6459,7 @@
         "connections[].project_calendars": "object",
         "connections[].provider": "string",
         "connections[].read": "array",
+        "connections[].read_only": "boolean",
         "connections[].scope": "object",
         "connections[].scope.inboxes": "array",
         "connections[].scope.mode": "string",
@@ -6364,6 +6530,7 @@
         "keys.iterations": "number",
         "keys.kdf": "number",
         "keys.salt": "string",
+        "keys.seal": "string",
         "keys.updatedAt": "number",
         "keys.version": "number",
         "keys.wrappedByPassphrase": "string",
@@ -6384,6 +6551,7 @@
         "encryption.iterations": "number",
         "encryption.kdf": "number",
         "encryption.salt": "string",
+        "encryption.seal": "string",
         "encryption.updatedAt": "number",
         "encryption.version": "number",
         "encryption.wrappedByPassphrase": "string",
@@ -6396,6 +6564,7 @@
         "people": "array",
         "person_links": "array",
         "person_ties": "array",
+        "person_touches": "array",
         "places": "array",
         "project_prefs": "array",
         "resurface": "array",
@@ -7056,6 +7225,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },
@@ -7766,6 +7936,7 @@
         "people[].archived": "bool",
         "people[].card": "string",
         "people[].circle_ids": "id_list",
+        "people[].cover": "person_picture",
         "people[].created_at": "number",
         "people[].dates": "person_dates",
         "people[].deleted_at": "nullable_number",
@@ -7780,6 +7951,7 @@
         "people[].merged_ids": "id_list",
         "people[].name": "person_name",
         "people[].nickname": "string",
+        "people[].photo": "person_picture",
         "people[].pinned": "bool",
         "people[].position": "number",
         "people[].private": "bool",
@@ -7802,6 +7974,7 @@
         "archived": "bool",
         "card": "string",
         "circle_ids": "id_list",
+        "cover": "person_picture",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
@@ -7816,6 +7989,7 @@
         "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
+        "photo": "person_picture",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
@@ -7824,6 +7998,12 @@
         "timezone": "string",
         "ways": "person_ways"
       }
+    },
+    "GET /api/v1/people/{id}/history": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/people/{id}/reminders": {
       "policy": "signed-in.full-tokens",
@@ -7886,6 +8066,7 @@
         "projects[].name": "string",
         "projects[].no_next_action": "bool",
         "projects[].notes_doc": "doc",
+        "projects[].out_of_anytime": "bool",
         "projects[].parent_id": "nullable_string",
         "projects[].position": "number",
         "projects[].reusable": "bool",
@@ -7911,6 +8092,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -7940,6 +8122,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -8153,6 +8336,7 @@
       "policy": "signed-in",
       "response": {
         "reminders": "array",
+        "reminders[].at_time": "nullable_clock",
         "reminders[].created_at": "number",
         "reminders[].deleted_at": "nullable_number",
         "reminders[].delivered_at": "nullable_number",
@@ -8170,6 +8354,7 @@
     "GET /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -8889,6 +9074,7 @@
         "tasks[].habit_amount": "number",
         "tasks[].habit_anchor": "string",
         "tasks[].habit_ask": "bool",
+        "tasks[].habit_ask_note": "bool",
         "tasks[].habit_color": "string",
         "tasks[].habit_graduated_at": "nullable_number",
         "tasks[].habit_mode": "string",
@@ -8963,6 +9149,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -9028,6 +9215,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -9475,6 +9663,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -9655,6 +9844,7 @@
         "password": "string|null?",
         "project_calendars": "object|null?",
         "read": "array?",
+        "read_only": "boolean|null?",
         "scope": "object|null?",
         "scope.inboxes": "array",
         "scope.mode": "string",
@@ -9701,6 +9891,7 @@
         "connection.project_calendars": "object",
         "connection.provider": "string",
         "connection.read": "array",
+        "connection.read_only": "boolean",
         "connection.scope": "object",
         "connection.scope.inboxes": "array",
         "connection.scope.mode": "string",
@@ -10186,6 +10377,7 @@
         "archived": "bool?",
         "card": "string?",
         "circle_ids": "id_list?",
+        "cover": "person_picture?",
         "created_at": "number?",
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
@@ -10199,6 +10391,7 @@
         "merged_ids": "id_list?",
         "name": "person_name?",
         "nickname": "string?",
+        "photo": "person_picture?",
         "pinned": "bool?",
         "position": "number?",
         "private": "bool?",
@@ -10212,6 +10405,7 @@
         "archived": "bool",
         "card": "string",
         "circle_ids": "id_list",
+        "cover": "person_picture",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
@@ -10226,6 +10420,7 @@
         "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
+        "photo": "person_picture",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
@@ -10234,6 +10429,23 @@
         "timezone": "string",
         "ways": "person_ways"
       }
+    },
+    "PATCH /api/v1/people/{id}/history/{line}": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "how": "string|null?",
+        "on": "string|null?",
+        "what": "string|null?"
+      },
+      "response": {
+        "how": "string",
+        "id": "string",
+        "on": "string",
+        "what": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PATCH /api/v1/projects/{id}": {
       "policy": "signed-in",
@@ -10251,6 +10463,7 @@
         "name": "string?",
         "no_next_action": "bool?",
         "notes_doc": "doc?",
+        "out_of_anytime": "bool?",
         "parent_id": "nullable_string?",
         "position": "number?",
         "reusable": "bool?",
@@ -10273,6 +10486,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -10349,6 +10563,7 @@
     "PATCH /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -10362,6 +10577,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -10457,6 +10673,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -10527,6 +10744,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -11349,6 +11567,7 @@
         "connection.project_calendars": "object",
         "connection.provider": "string",
         "connection.read": "array",
+        "connection.read_only": "boolean",
         "connection.scope": "object",
         "connection.scope.inboxes": "array",
         "connection.scope.mode": "string",
@@ -11443,6 +11662,7 @@
         "connection.project_calendars": "object",
         "connection.provider": "string",
         "connection.read": "array",
+        "connection.read_only": "boolean",
         "connection.scope": "object",
         "connection.scope.inboxes": "array",
         "connection.scope.mode": "string",
@@ -13098,6 +13318,7 @@
         "archived": "bool?",
         "card": "string?",
         "circle_ids": "id_list?",
+        "cover": "person_picture?",
         "created_at": "number?",
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
@@ -13111,6 +13332,7 @@
         "merged_ids": "id_list?",
         "name": "person_name?",
         "nickname": "string?",
+        "photo": "person_picture?",
         "pinned": "bool?",
         "position": "number?",
         "private": "bool?",
@@ -13124,6 +13346,7 @@
         "archived": "bool",
         "card": "string",
         "circle_ids": "id_list",
+        "cover": "person_picture",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
@@ -13138,6 +13361,7 @@
         "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
+        "photo": "person_picture",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
@@ -13174,6 +13398,20 @@
         "200"
       ]
     },
+    "POST /api/v1/people/{id}/history": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "how": "string|null?",
+        "on": "string|null?",
+        "what": "string|null?"
+      },
+      "response": {
+        "how": "string",
+        "id": "string",
+        "on": "string",
+        "what": "string"
+      }
+    },
     "POST /api/v1/people/{id}/merge": {
       "policy": "signed-in.full-tokens",
       "request": {
@@ -13209,6 +13447,7 @@
         "name": "string?",
         "no_next_action": "bool?",
         "notes_doc": "doc?",
+        "out_of_anytime": "bool?",
         "parent_id": "nullable_string?",
         "position": "number?",
         "reusable": "bool?",
@@ -13231,6 +13470,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -13477,6 +13717,7 @@
       "response": {
         "error": "string",
         "outcome": "string",
+        "relay": "string",
         "status": "number",
         "subscription": "object",
         "subscription.createdAt": "number",
@@ -13539,6 +13780,7 @@
     "POST /api/v1/reminders": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -13552,6 +13794,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -14207,6 +14450,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -14277,6 +14521,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -14896,6 +15141,17 @@
         "200"
       ]
     },
+    "PUT /api/v1/agents/{id}/workspaces/{workspaceId}/access": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "allProjects": "boolean",
+        "leftOut": "array",
+        "workspaceId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PUT /api/v1/apps/self": {
       "policy": "signed-in",
       "request": {
@@ -15005,6 +15261,7 @@
         "iterations": "number",
         "kdf": "number",
         "salt": "string",
+        "seal": "string?",
         "updatedAt": "number",
         "version": "number",
         "wrappedByPassphrase": "string",
@@ -15018,6 +15275,7 @@
         "keys.iterations": "number",
         "keys.kdf": "number",
         "keys.salt": "string",
+        "keys.seal": "string",
         "keys.updatedAt": "number",
         "keys.version": "number",
         "keys.wrappedByPassphrase": "string",
@@ -15038,6 +15296,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },
@@ -15206,6 +15465,15 @@
       "response": {
         "inherited_from": "any",
         "kept_away": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/projects/{id}/agents/{agentId}/left-out": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "leftOut": "boolean"
       },
       "statuses": [
         "200"

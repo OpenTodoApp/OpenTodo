@@ -135,6 +135,17 @@ final class FrameBarTests: XCTestCase {
         XCTAssertEqual(FrameTabBar.icon(.projects), "FrameProjects")
     }
 
+    /// ios-liquid-glass-bar: the bar is glass exactly where iOS has Liquid Glass.
+    func testGlassOnlyFromIOS26() {
+        if #available(iOS 26.0, *) {
+            XCTAssertTrue(FrameGlass.on)
+            XCTAssertEqual(FrameGlass.currentTint, "accentText")
+        } else {
+            XCTAssertFalse(FrameGlass.on)
+            XCTAssertEqual(FrameGlass.currentTint, "accent")
+        }
+    }
+
     /// tab-bar-places D6: the person's places replace the built-in tabs; a built-in one keeps its tab.
     func testThePersonsPlaces() {
         let ui = FrameUi()
@@ -164,9 +175,21 @@ final class FrameBarTests: XCTestCase {
         // native-list-move: rows carried across sections, with the same frame.
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-move"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-move"))
+        // native-list-select: the list selects on the native screen, with the same frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-select"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-select"))
         // native-row-details: rows with every fact and the notes come with the frame.
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("row-details"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("board-native"))
+        // #3642: the phone drawer drawn by a see-through page over the native list.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("frame-drawer"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame-drawer"))
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("day-picker"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("day-picker"))
+        // native-projects-task-page: the Projects tab drawn natively comes with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("projects-native"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("projects-native"))
     }
 }
 
@@ -557,6 +580,33 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertTrue(frame.listShown)
     }
 
+    /// #3881: a sheet open when the page went (the app in the background, the page reloaded) never
+    /// says it closed; the new page starts uncovered, and Today is drawn again each time it comes back.
+    func testTodayComesBackAfterThePageReloadsUnderASheet() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let data = try fixture("today-seeded.json")
+        let first = try XCTUnwrap(todaySub)
+        channel.receive(#"{"v":2,"id":"\#(first)","kind":"answer","seq":0,"data":\#(data)}"#)
+        XCTAssertTrue(frame.listShown)
+        page("covered", #"{"covered":true}"#)
+        XCTAssertFalse(frame.listShown)
+        // The page goes while the sheet is open, and a new one loads.
+        channel.disconnect()
+        frame.pageChanged()
+        connect()
+        page("ready")
+        for _ in 0..<3 {
+            page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+            let sub = try XCTUnwrap(todaySub)
+            channel.receive(#"{"v":2,"id":"\#(sub)","kind":"answer","seq":0,"data":\#(data)}"#)
+            XCTAssertTrue(frame.listShown, "Today drawn natively again")
+            page("navigated", #"{"route":"/upcoming","canGoBack":false,"depth":0,"step":"replace"}"#)
+            XCTAssertFalse(frame.listShown)
+        }
+    }
+
     func testALockedTodayLeavesThePage() throws {
         settings.nativeScreens = true
         page("ready")
@@ -799,6 +849,24 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual(frame.quickAdd.text, "")
     }
 
+    /// #4198: the list's menu button waits for the page's chrome as a tab does, so a tap while
+    /// the page opens again is not answered "no hosted chrome" and lost.
+    func testTheMenuButtonWaitsForThePagesChromeAsTheTabsDo() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        let list = try XCTUnwrap(frame.currentList)
+        XCTAssertNotNil(list.drawerWanted)
+        channel.disconnect()
+        frame.pageChanged()
+        list.drawer()
+        connect()
+        page("ready")
+        XCTAssertTrue(intents("open-drawer").isEmpty, "the page's chrome is not up yet")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(intents("open-drawer").count, 1, "once the chrome is up")
+    }
+
     /// D4: a section's "+" in a native list opens the sheet for that section.
     func testASectionsPlusOpensTheSheetForItsSection() throws {
         settings.nativeScreens = true
@@ -863,23 +931,53 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual(frame.view.listInsets, .zero)
     }
 
-    /// An iPhone Duo's outer display (status bar on the side): the side bar's strip and the safe area
-    /// under it are kept once over the list, which keeps clear of the safe area itself.
-    func testASideBarKeepsItsSafeAreaOnceOverTheList() {
+    /// An iPhone Duo's outer display (status bar on the side): the bar stands in the system's own
+    /// column under the status bar's items, so the page and the list lose that column once, not a
+    /// strip of the bar's own beside it as well.
+    func testListsKeepRoomOnlyForABarAtTheBottom() {
+        // #4200: the room after a native list's last row follows the bar, as the page's `insetBottom` does.
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: false, side: .bottom), FrameBar.room)
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: false, side: .right), 0)
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: false, side: .left), 0)
+        XCTAssertEqual(FrameController.listBottom(hosted: true, tablet: true, side: .bottom), 0, "a tablet has no tab bar")
+        XCTAssertEqual(FrameController.listBottom(hosted: false, tablet: false, side: .bottom), 0)
+    }
+
+    func testASideBarStandsInTheSystemsStrip() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
         let root = UIViewController()
-        root.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 60)
+        root.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84)
         window.rootViewController = root
         window.makeKeyAndVisible()
         frame.view.edgeOverride = .trailing
         frame.view.frame = root.view.bounds
         root.view.addSubview(frame.view)
         frame.view.layoutIfNeeded()
+        let safe = frame.view.safeAreaInsets.right
         XCTAssertEqual(frame.view.side, .right)
-        XCTAssertGreaterThanOrEqual(frame.view.safeAreaInsets.right, 60)
-        XCTAssertEqual(frame.view.listInsets.right, FrameBar.strip)
+        XCTAssertGreaterThanOrEqual(safe, 84)
+        XCTAssertEqual(frame.view.listInsets.right, 0, "the list keeps the safe area itself, nothing more")
         XCTAssertEqual(frame.view.listInsets.left, 0)
-        XCTAssertEqual(frame.view.page.bounds.width, 466 - FrameBar.strip - frame.view.safeAreaInsets.right)
+        XCTAssertEqual(frame.view.page.bounds.width, 466 - safe)
+        if let bar = frame.view.bar { XCTAssertEqual(bar.frame.minX, 466 - safe, "the bar's host is the system's column") }
+        frame.view.removeFromSuperview()
+        window.isHidden = true
+    }
+
+    /// Where the side's safe area is narrower than the bar, the bar's strip keeps its own width.
+    func testASideBarKeepsItsStripWhereTheSafeAreaIsNarrow() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        frame.view.edgeOverride = .trailing
+        frame.view.frame = root.view.bounds
+        root.view.addSubview(frame.view)
+        frame.view.layoutIfNeeded()
+        let safe = frame.view.safeAreaInsets.right
+        XCTAssertEqual(frame.view.side, .right)
+        XCTAssertEqual(frame.view.page.bounds.width, 466 - max(FrameBar.strip, safe))
+        XCTAssertEqual(frame.view.listInsets.right, max(FrameBar.strip, safe) - safe)
         frame.view.removeFromSuperview()
         window.isHidden = true
     }
@@ -920,5 +1018,25 @@ final class FrameSideTests: XCTestCase {
         XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: false, portrait: true), .left, "an iPad upright")
         XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: false), .left, "a large iPhone sideways")
         XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: true), .bottom, "the inner display upright")
+    }
+
+    /// The phone's drawer over a native list (#3642): the see-through page goes over the list while
+    /// the drawer is open, and under it again after.
+    @MainActor
+    func testThePhonesDrawerDrawsThePageOverTheList() {
+        XCTAssertEqual(FrameHostView.phoneOrder(pageOverList: false), [.under, .page, .list, .over])
+        XCTAssertEqual(FrameHostView.phoneOrder(pageOverList: true), [.under, .list, .page, .over])
+        let page = UIView(), list = UIView()
+        let host = FrameHostView(page: page)
+        host.list = list
+        host.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        host.layoutIfNeeded()
+        XCTAssertLessThan(host.subviews.firstIndex(of: page)!, host.subviews.firstIndex(of: list)!, "the list over the page")
+        host.pageOverList = true
+        host.layoutIfNeeded()
+        XCTAssertGreaterThan(host.subviews.firstIndex(of: page)!, host.subviews.firstIndex(of: list)!, "the page and its drawer over the list")
+        host.pageOverList = false
+        host.layoutIfNeeded()
+        XCTAssertLessThan(host.subviews.firstIndex(of: page)!, host.subviews.firstIndex(of: list)!, "the list back over the page")
     }
 }

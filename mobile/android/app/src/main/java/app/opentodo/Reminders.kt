@@ -81,6 +81,24 @@ object Scheduler {
         if (at == null) am.cancel(pi) else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
     }
 
+    /**
+     * android-withdraw-without-push D6: arms the next sync while a reminder shows, or takes it away
+     * when no recent one does; true when it is armed. [fired] is one just posted, which Android may
+     * not list yet. With UnifiedPush the server's withdrawal closes it, so nothing is armed.
+     */
+    fun checkShown(context: Context, fired: Long? = null): Boolean {
+        val am = context.getSystemService(AlarmManager::class.java)
+        val intent = Intent(context, AlarmReceiver::class.java).setData(Uri.parse(AlarmReceiver.CHECK_SHOWN))
+        val pi = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val at = if (Push.state(context).registered) null else ReminderSchedule.shownCheckAt(Notifier.firings(context) + listOfNotNull(fired), System.currentTimeMillis())
+        when {
+            at == null -> am.cancel(pi)
+            canExact(context) -> am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            else -> am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        }
+        return at != null
+    }
+
     private fun cancelAll(context: Context, prefs: Prefs) {
         val am = context.getSystemService(AlarmManager::class.java)
         for (r in ReminderSchedule.parse(prefs.reminders, null)) am.cancel(alarmIntent(context, r.id))
@@ -293,13 +311,14 @@ object Notifier {
             .setContentIntent(open(context, ReminderSchedule.taskPath(r.taskId), notificationId(r.id)))
             .setPublicVersion(Focus.publicVersion(context, CHANNEL, context.getString(R.string.reminder_generic)))
             .actions(context, r.id, ReminderSchedule.LOCATION_ACTIONS, crossed)
-            .addExtras(names(r.id, r.taskId))
+            .addExtras(names(r.id, r.taskId).apply { putBoolean(EXTRA_LOCATION, true) })
             .build()
         return try { NotificationManagerCompat.from(context).notify(notificationId(r.id), n); true } catch (e: SecurityException) { false }
     }
 
     private const val EXTRA_REMINDER = "app.opentodo.reminderId"
     private const val EXTRA_TASK = "app.opentodo.taskId"
+    private const val EXTRA_LOCATION = "app.opentodo.location"
 
     /** The reminder and the task a notification is about, so a withdrawal can find it. */
     private fun names(reminderId: String, taskId: String) = Bundle().apply {
@@ -332,14 +351,22 @@ object Notifier {
 
     private class Shown(val sbn: StatusBarNotification, val reminderId: String, val taskId: String)
 
+    /** When the time reminders showing now fired. The web app withdraws no location reminder, so those do not count. */
+    fun firings(context: Context): List<Long> =
+        shown(context).filterNot { it.sbn.notification.extras.getBoolean(EXTRA_LOCATION) }.map { it.sbn.notification.`when` }
+
+    private fun shown(context: Context): List<Shown> {
+        val active = try { context.getSystemService(NotificationManager::class.java).activeNotifications } catch (e: RuntimeException) { return emptyList() }
+        return active.mapNotNull { sbn ->
+            val extras = sbn.notification.extras ?: return@mapNotNull null
+            Shown(sbn, extras.getString(EXTRA_REMINDER) ?: return@mapNotNull null, extras.getString(EXTRA_TASK) ?: return@mapNotNull null)
+        }
+    }
+
     /** Closes the reminder notifications [pick] chooses from those showing, with their alarms; true when there was one. */
     private fun close(context: Context, pick: (List<Shown>) -> List<Shown>): Boolean {
         val nm = context.getSystemService(NotificationManager::class.java)
-        val shown = try { nm.activeNotifications } catch (e: RuntimeException) { return false }
-        val gone = pick(shown.mapNotNull { sbn ->
-            val extras = sbn.notification.extras ?: return@mapNotNull null
-            Shown(sbn, extras.getString(EXTRA_REMINDER) ?: return@mapNotNull null, extras.getString(EXTRA_TASK) ?: return@mapNotNull null)
-        })
+        val gone = pick(shown(context))
         for (s in gone) {
             nm.cancel(s.sbn.tag, s.sbn.id)
             AlarmActivity.answered(s.reminderId)
@@ -366,15 +393,21 @@ class AlarmReceiver : BroadcastReceiver() {
         // android-reminders-on-time: before the next reminder, and after each one, the web app syncs
         // and hands over the schedule again, so a reminder moved or completed elsewhere follows.
         if (intent.data?.toString() == CHECK) return HiddenRun.enqueueRefresh(context)
+        // android-withdraw-without-push D6: a reminder still shows, and its task may be completed elsewhere by now.
+        if (intent.data?.toString() == CHECK_SHOWN) {
+            if (Scheduler.checkShown(context)) HiddenRun.enqueueRefresh(context)
+            return
+        }
         val id = intent.data?.schemeSpecificPart ?: return
         val r = Scheduler.find(context, id) ?: return
-        Notifier.reminder(context, r)
+        if (Notifier.reminder(context, r)) Scheduler.checkShown(context, r.fireAt)
         HiddenRun.enqueueRefresh(context)
     }
 
     companion object {
         /** The check's address; a reminder's is `opentodo-reminder:<id>`, so the two never meet. */
         const val CHECK = "opentodo-check:next"
+        const val CHECK_SHOWN = "opentodo-check:shown"
     }
 }
 

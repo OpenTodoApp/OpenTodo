@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { resetPanel } from '../app/panel'
 import { navigate } from '../app/router'
 import { Shell } from '../app/Shell'
+import { ShellChannelGate } from '../app/ShellChannelGate'
+import type { ShellChannelMessage } from '../generated/bridge'
 import { resetTaskTrail } from '../app/taskTrail'
 import { logicalToday } from '../lib/dates'
 import { db } from '../lib/db'
@@ -83,5 +85,32 @@ it('switches the revealed action at full travel and opens the phone date sheet',
   } finally {
     await act(async () => window.dispatchEvent(pointer('pointercancel', 192)))
     await app.unmount()
+  }
+})
+
+it('uncovers the web editor after a native Edit even when the WebView has no focus', async () => {
+  const id = await createTask({ title: 'Order the tiles', due: { date: logicalToday() } })
+  navigate({ view: 'today' })
+  const sent: ShellChannelMessage[] = []
+  const port = { postMessage: (json: string) => void sent.push(JSON.parse(json)), onmessage: null as ((e: { data: string }) => void) | null }
+  window.opentodoShell = { bridge: 1, platform: 'android', app: '1.32.0', capabilities: ['surfaces'], schema: 5 }
+  window.opentodoShellChannel = port
+  const app = await render(<><Shell user={user} onLogout={() => {}} /><ShellChannelGate /></>)
+  const focus = vi.spyOn(HTMLInputElement.prototype, 'focus').mockImplementation(() => {})
+  const covered = () => ([...sent].reverse().find(m => m.name === 'covered')?.data as { covered?: boolean } | undefined)?.covered
+  try {
+    await waitFor(() => sent.some(m => m.name === 'ready') && !!document.querySelector('[data-phone-row]'), 'native list ready')
+    await act(async () => port.onmessage!({ data: JSON.stringify({ v: 2, id: 'edit', kind: 'intent', name: 'task', args: { action: 'sheet', ids: [id], sheet: 'edit-title' } }) }))
+    await waitFor(() => !!document.querySelector('[data-inline-title]'), 'title editor')
+    expect(covered()).toBe(true)
+    const cancel = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-inline-editor] button')).find(b => b.textContent === 'Cancel')
+    await act(async () => cancel!.click())
+    await waitFor(() => covered() === false, 'native rows restored')
+    expect(document.querySelector('[data-inline-title]')).toBeNull()
+  } finally {
+    focus.mockRestore()
+    await app.unmount()
+    delete window.opentodoShellChannel
+    delete window.opentodoShell
   }
 })

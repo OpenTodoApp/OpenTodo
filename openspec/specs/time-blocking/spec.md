@@ -39,11 +39,11 @@ The client SHALL provide Day and Week views as one Calendar destination, reachab
 - **THEN** the current week renders with every timed task as a block and date-only tasks in each day's lane
 
 ### Requirement: Tasks as calendar blocks
-A visible task (open by default, also completed when Show completed tasks is on) with a due date and time SHALL appear as a block at that time, sized by its estimate, or by a 30-minute default rendered distinctly when unestimated. Tasks due that day without a time SHALL appear in an "unscheduled" lane above the grid. A task block SHALL be drawn as a soft fill of its project's palette hue (the Inbox hue for a task without a project) with a 3 px edge of the solid hue on its leading side and the strong text tone for its title, never as a white box with a coloured border; its edge SHALL meet 3:1 against the grid. A block on a day before today, and a block whose task is a completed occurrence shown by a view, SHALL be dimmed to the faint tone with its fill lightened, so the past reads as past at a glance. Today's grid SHALL carry one now line across its column at the current time, updated while the view is open, and no other day SHALL carry one. The selected block SHALL keep the accent ring as the one selection style. Blocks and lanes SHALL render from local data while offline and SHALL reflect converged task rows after sync.
+A visible task (open by default, also completed when Show completed tasks is on) with a due date and time SHALL appear as a block at that time, sized by its estimate, or by a 30-minute default rendered distinctly when unestimated. Tasks due that day without a time SHALL appear in the day's all-day row above the grid (see "Unscheduled lane on a touch screen"). A task block SHALL be drawn as a soft fill of its project's palette hue (the Inbox hue for a task without a project) with the strong text tone for its title, and SHALL begin with the task's completion circle in the solid hue, never as a white box with a coloured border; the circle SHALL meet 3:1 against the fill. The circle SHALL complete the task with Undo, like a list row's checkbox, and SHALL be absent on a read-only task. A block of an hour or longer SHALL show its time range on a second line; a shorter block SHALL be one line, its start time after the title in the muted tone. An unestimated block SHALL have a dashed outline. A block on a day before today, and a block whose task is a completed occurrence shown by a view, SHALL be dimmed to the faint tone with its fill lightened, so the past reads as past at a glance. Today's grid SHALL carry one now line across its column at the current time, updated while the view is open, and no other day SHALL carry one. The selected block SHALL keep the accent ring as the one selection style. Blocks and lanes SHALL render from local data while offline and SHALL reflect converged task rows after sync.
 
 #### Scenario: Unestimated block
 - **WHEN** a task due today at 10:00 has no estimate
-- **THEN** it appears as a 30-minute block with a dashed edge and no duration label, and its tooltip explains the dashed edge and offers Set estimate
+- **THEN** it appears as a 30-minute block with a dashed outline and no duration label, and its tooltip explains the dashed outline and offers Set estimate
 
 #### Scenario: Completed tasks
 - **WHEN** a task shown as a block is completed while Show completed tasks is off
@@ -53,13 +53,21 @@ A visible task (open by default, also completed when Show completed tasks is on)
 - **WHEN** a task shown as a block is completed while Show completed tasks is on
 - **THEN** it stays at the same due date and time with a struck-through title and an accessible completed status, and the day's planned total decreases accordingly
 
+#### Scenario: Complete from the block
+- **WHEN** the user activates the circle of the block "Plan the team offsite"
+- **THEN** the task is completed through the op log, Undo is offered, and the block leaves the grid unless Show completed tasks is on
+
 #### Scenario: Capacity as a bar
 - **WHEN** a day has 2 h 50 planned of 8 h with five unestimated tasks
 - **THEN** the lane shows a capacity bar whose tooltip reads "2 h 50 of 8 h planned · 5 tasks without estimate"
 
 #### Scenario: Filled block in the project hue
 - **WHEN** a task of the blue project "Work" is due today at 14:00 with a 1 h estimate
-- **THEN** its block has the blue soft fill, a 3 px solid blue edge on the left and the title in the strong text tone, in light and in dark
+- **THEN** its block has the blue soft fill, a blue completion circle before the title, the title in the strong text tone and "14:00–15:00" under it, in light and in dark
+
+#### Scenario: A short block is one line
+- **WHEN** a task is due at 16:00 with a 45-minute estimate
+- **THEN** its block shows the circle, the title and "16:00" on one line
 
 #### Scenario: Yesterday is dimmed
 - **WHEN** the Week shows yesterday with two open timed tasks
@@ -67,7 +75,7 @@ A visible task (open by default, also completed when Show completed tasks is on)
 
 #### Scenario: Now line on today only
 - **WHEN** the Week is open at 10:17
-- **THEN** today's column shows a line at 10:17 that moves as time passes, and the other six columns show none
+- **THEN** today's column shows an accent line at 10:17 that moves as time passes, and the other six columns show none
 
 ### Requirement: Planning list and phone agenda
 The list of tasks to plan SHALL open in the shell's panel slot with a design-system picker for its source, from Day, Week, Month and Plan. Its source SHALL be one of the Inbox, tasks without a date, earlier tasks, a project, a label or a saved list view, chosen with the Combobox (typing narrows the choices), and SHALL be remembered on the device; a source that no longer exists SHALL read as the Inbox. It SHALL list the source's open tasks only (never completed or deleted ones, nor tasks of archived projects), a label's by due date then priority and a view's in the view's own order. It SHALL stay open while the user moves to another day, week or month and switches between Day, Week, Month and Plan, and work with the range on screen. After `s` on a task in the list, Day and Week SHALL take the keys for the placement (arrows move it, Enter places it, Escape cancels it without closing the list) and SHALL then return focus to the list. Only its close button, Escape outside a placement, or opening a page outside the Calendar SHALL close it. Whether it is open SHALL be remembered on the device: closing it with its close button, Escape or the menu item remembers it closed, opening it remembers it open, and from 1024 px Day, Week, Month and Plan SHALL open it again on arrival while it is remembered open and the panel slot is empty; a task opened from the Calendar, or leaving the Calendar, SHALL not change what is remembered. Below 640 px the Week SHALL render as a vertical agenda grouped by day, or, while the device's **Time grid** choice in the page's menu is on, as the time grid of three consecutive days starting on the anchor day (today, or the day in the address). On that grid the previous and next controls and keys SHALL move three days, and a horizontal swipe across the grid SHALL do the same (a mostly vertical move scrolls, and a drag or a placement never swipes). The choice SHALL be stored with the device's grid preferences, off by default, and never synced.
@@ -478,58 +486,66 @@ The Calendar SHALL have a keyboard-accessible Show completed tasks toggle contro
 - **THEN** the slot keeps its checklist, checked status and capacity in both states, only the standalone completed task appears or disappears, and slot movement and resizing remain available
 
 ### Requirement: Unscheduled lane on a touch screen
-On a touch screen, or in a window narrower than 768 px, a Day or Week grid lane holding more than three items SHALL fold behind a header that names the lane Unscheduled and shows its number of items, folded by default. Activating the header SHALL show or fold the lane's rows, and the choice SHALL be kept on this device only, never synced, apply to every day's lane and survive reloads, offline included; after a choice to fold, every non-empty lane SHALL fold. While the keyboard selection is a task of a folded lane, that lane SHALL show its rows. A folded lane SHALL remain the lane's drop target. The all-day strips and lanes SHALL scroll inside one region of the sticky header no taller than three and a half rows or a quarter of the screen, so the hour grid keeps most of the screen. With a mouse in a window of 768 px or more the lane SHALL show every row as before. At every width the now line, ghosts and overlap lists of the hour grid SHALL stay below the sticky header and never paint over the all-day strips or lanes.
+On a computer with a mouse, from 768 px, the date-only tasks and all-day chips of Day and Week SHALL share one all-day row under the day names, shown only while some day of the range has at least one; a day with none SHALL draw nothing in it, no box and no label. Each day SHALL show at most three rows there, then "+N more", which shows the day's every row until folded, remembered on this device per day as the all-day strip is, never synced. While a task or block is dragged, the row SHALL show under every day as the drop target that removes the time, even when it was hidden. On a touch screen, or in a window narrower than 768 px, a Day or Week day holding date-only items SHALL show them as one line: the chips that fit and "+N", folded by default. Activating the line SHALL show or fold the day's rows, and the choice SHALL be kept on this device only, never synced, apply to every day's line and survive reloads, offline included; after a choice to fold, every non-empty line SHALL fold. While the keyboard selection is a task of a folded line, that line SHALL show its rows. A folded line SHALL remain the day's drop target. The all-day rows SHALL scroll inside one region of the sticky header no taller than three and a half rows or a quarter of the screen, so the hour grid keeps most of the screen. At every width the now line, ghosts and overlap lists of the hour grid SHALL stay below the sticky header and never paint over the all-day rows.
 
 #### Scenario: Seven tasks on a phone
 - **WHEN** a phone shows today's Day with seven date-only tasks and no stored choice
-- **THEN** the lane shows one header "Unscheduled 7" and no rows, and the hour grid fills the rest of the screen
+- **THEN** one line shows "all day", the first chips that fit and "+5", and the hour grid fills the rest of the screen
 
 #### Scenario: Opened and remembered
-- **WHEN** the person taps the header and reloads the Calendar on the same phone
-- **THEN** the rows show in a region that scrolls after three and a half rows, and the header folds them again on a tap
+- **WHEN** the person taps the line and reloads the Calendar on the same phone
+- **THEN** the rows show in a region that scrolls after three and a half rows, and a tap folds them again
 
 #### Scenario: Dropping on a folded lane
-- **WHEN** a block is dragged onto a folded lane's header
-- **THEN** the task keeps its date and loses its time, as on an open lane
+- **WHEN** a block is dragged onto a folded line
+- **THEN** the task keeps its date and loses its time, as on an open row
 
 #### Scenario: Now line under the header
 - **WHEN** the grid is scrolled so the current time is under the sticky header
-- **THEN** the now line is hidden behind the header and does not cross the lane
+- **THEN** the now line is hidden behind the header and does not cross the row
+
+#### Scenario: A week with no date-only tasks
+- **WHEN** a desktop with a mouse shows a Week in which every task has a time
+- **THEN** no all-day row is drawn, and dragging a block shows the row under every day as a drop target
 
 #### Scenario: Desktop unchanged
-- **WHEN** a desktop with a mouse shows a Day with seven date-only tasks
-- **THEN** the lane lists all seven rows with no header, as before
+- **WHEN** a desktop with a mouse shows a Week whose Friday has six date-only tasks and Wednesday none
+- **THEN** Friday shows three rows and "+3 more", Wednesday shows nothing under its name, and "+3 more" shows all six on this device until folded
 
 ### Requirement: Calendar chrome on a phone
-Below 768 px every view of the Calendar destination (Day, Week, Month, Plan and Year) SHALL have at most two rows of chrome above its content: the shell's bar, with the period as its title, and one row that holds the way to move in time and the view. The row SHALL show Previous, Today and Next at its start and, at its end, one button that shows the current view's name and opens Day, Week, Month, Plan and Year as a menu, the current view announced as checked. Choosing a view from the menu SHALL keep the anchor date, as the switch does from 768 px. Previous, Next and Today SHALL keep their accessible names ("Previous week", "Next week", "Today" and the like per view) and their shortcuts, and the views SHALL keep theirs. The view button's accessible name SHALL contain the view's name it shows, and the menu SHALL follow the menu keyboard model (arrow keys, Enter, Escape returning focus to the button). Every control of the row SHALL be at least 44 × 44 px on a touch screen, and the row SHALL stay one row at 360 px in every interface language. Where the account has other calendars, the Calendars toggle SHALL be an item of the page's menu below 768 px, checked while their events show, and SHALL NOT be in the row. A project's Calendar layout SHALL show the calendar's controls as the same single row in the project's header, followed by its Calendar options button. From 768 px the header SHALL be as it was: the five-part view switch and the Calendars button beside Previous, Today and Next. The row is device chrome only: it reads and writes no task data, and works offline like the views.
+Below 768 px every view of the Calendar destination (Day, Week, Month, Quarter and Plan) SHALL have at most two rows of chrome above its content: the shell's bar, with the period as its title and Today among its actions, and one row that holds Previous at its start, a segmented control of Day, Week and Month, and Next at its end. Quarter and Plan SHALL be checked choices of the page's menu, and while one is shown no segment SHALL be pressed. Choosing a view SHALL keep the anchor date, as the switch does from 768 px. Previous, Next and Today SHALL keep their accessible names ("Previous week", "Next week", "Today" and the like per view) and their shortcuts, and the views SHALL keep theirs. The segmented control SHALL be one group named "Calendar range", its segments announced as pressed or not, reachable with Tab and arrow keys. Every control of the row SHALL be at least 44 × 44 px on a touch screen, and the row SHALL stay one row at 360 px in every interface language. Where the account has other calendars, the Calendars toggle SHALL be an item of the page's menu below 768 px, checked while their events show, and SHALL NOT be in the row. A project's Calendar layout SHALL show the calendar's controls as the same single row in the project's header, followed by its Calendar options button. The row is device chrome only: it reads and writes no task data, and works offline like the views.
 
 #### Scenario: The Week on a small phone
 - **WHEN** the Week is open on a 360 px touch screen
-- **THEN** the bar shows the week's dates as its title, the row under it shows Previous week, Today, Next week and a button reading "Week", and the first day starts directly under that row
+- **THEN** the bar shows the week's dates as its title and Today, the row under it shows Previous week, Day, Week (pressed), Month and Next week, and the first day starts directly under that row
 
 #### Scenario: Choose a view
-- **WHEN** the user taps "Week" in the row while the week of 18 November is shown, and chooses Month
-- **THEN** November opens, and the button reads "Month"
+- **WHEN** the user taps Month in the row while the week of 18 November is shown
+- **THEN** November opens, and Month is pressed
 
 #### Scenario: Choose a view by keyboard
-- **WHEN** the user focuses the view button in the Day, presses Enter, ArrowDown and Enter
+- **WHEN** the user focuses the Day segment in the row, presses ArrowRight and Enter
 - **THEN** the Week opens on the same date
 
+#### Scenario: Plan on a phone
+- **WHEN** the user chooses Plan in the page's menu on a phone
+- **THEN** the Plan opens on the same date, and no segment of the row is pressed
+
 #### Scenario: Move in time
-- **WHEN** the user taps Next month in the Month's row on a phone, then Today
+- **WHEN** the user taps Next month in the Month's row on a phone, then Today in the bar
 - **THEN** the next month is shown, then the current month, and `[`, `]` and `t` do the same from a keyboard
 
 #### Scenario: Other calendars
 - **WHEN** a user with a subscribed calendar opens the Day on a phone and opens the "…" menu
-- **THEN** the menu has Calendars, checked, and choosing it hides the calendar's events on this device; the row under the bar still holds only Previous, Today, Next and the view
+- **THEN** the menu has Calendars, checked, and choosing it hides the calendar's events on this device; the row under the bar still holds only Previous, the views and Next
 
 #### Scenario: A project's Calendar layout
 - **WHEN** the project "Home" shows its Calendar layout on a 360 px screen
-- **THEN** the calendar's controls are one row of the project's header: Previous, Today, Next, the view button and Calendar options
+- **THEN** the calendar's controls are one row of the project's header: Previous, the views, Next and Calendar options
 
 #### Scenario: Wider screens
 - **WHEN** the Week is open on a 768 px or a 1280 px screen
-- **THEN** the header shows Previous, Today, Next and the switch Day, Week, Month, Plan, Year, as before
+- **THEN** the header shows Previous, Today, Next and the switch Day, Week, Month, and the page's menu holds Quarter and Plan
 
 ### Requirement: Tap to place from the planning list
 Where the panel slot covers the calendar (below 1024 px), tapping a task in the planning list in the Day, or in the Week while it shows its grid, SHALL start the same placement as `s`, close the list without changing whether it is remembered open, and show a bar at the bottom of the calendar with the task's title and Cancel, announced as a status. A tap on an empty time of a day column SHALL then place the task at that quarter hour as one undoable change, and the list SHALL open again with focus on the next task. Cancel or Escape SHALL end the placement without a change and open the list again with focus on that task. The keys of the placement SHALL keep working during it. From 1024 px a tap on a list task SHALL behave as before.
@@ -664,3 +680,55 @@ Each task in the planning list SHALL show, under its title and muted, where it c
 #### Scenario: Planning from the project itself
 - **WHEN** the user plans from "Homelab", where "OpenTodo" is listed indented under "Set up OIDC"
 - **THEN** "OpenTodo" shows nothing under its title
+
+### Requirement: A calm calendar header
+From 768 px the header of Day, Week and Month SHALL show the period as its title, then Previous, Today, Next and a switch of three parts: Day, Week and Month. Quarter and Plan SHALL be choices of the page's menu, announced as checked while shown, and choosing one SHALL keep the anchor date as the switch does. Their shortcuts and addresses SHALL not change. While Quarter or Plan is shown, the switch SHALL show no part as pressed. The time grid SHALL draw a line at each full hour only; placing, dragging and resizing SHALL still snap to 15 minutes. Today's now line SHALL be drawn in the accent tone. Saturday's and Sunday's columns, or the days the user's week marks as weekend, SHALL lie on a faint tint that keeps every block's contrast. The header reads and writes no task data and works offline.
+
+#### Scenario: Three views in the switch
+- **WHEN** the Week is open on a 1280 px screen
+- **THEN** the header shows Previous, Today, Next and Day, Week, Month with Week pressed, and the page's menu holds Quarter and Plan
+
+#### Scenario: Plan from the menu
+- **WHEN** the user chooses Plan in the page's menu while the week of 21 December is shown
+- **THEN** the Plan opens on 21 December, Plan is checked in the menu, and no part of the switch is pressed
+
+#### Scenario: Shortcuts unchanged
+- **WHEN** the user presses the Plan shortcut from the Month
+- **THEN** the Plan opens, as before
+
+#### Scenario: Hour lines, quarter-hour placement
+- **WHEN** the user drags a block in the Week
+- **THEN** the grid shows only hour lines, and the block lands on the nearest 15 minutes
+
+### Requirement: Day axis follows My day starts at
+When `user_prefs.day_start` is greater than `00:00` (`date-time-preferences`), the Day and Week calendar grids SHALL start each day column at `day_start` and end at `day_start` of the next calendar day. Hour labels for `00:00` and later on the next calendar day SHALL carry a `+1` mark. Timed tasks, additional task time blocks, events, slots, and projections starting before `day_start` on the following calendar day SHALL be drawn in the lower portion of the logical day's column, and items ending at or before `day_start` SHALL stay in the previous logical day's column only. Items straddling `day_start` SHALL keep the owning calendar date of each rendered column segment. A task block starting before midnight whose length runs past `24:00` SHALL extend past midnight up to `day_start (+1)` instead of being clipped at `23:59`, and task blocks / drag ghosts whose estimated end runs past `24:00` SHALL label that true end time with `(+1)`. Frame bands crossing `day_start` SHALL draw only the portion falling inside that logical day. Dragging, resizing, dropping, and drag ghosts SHALL map visual rows back to the item's real calendar date and `HH:MM` wall time without shifting stored values. The rotation is a read-time transform: it SHALL work offline, write nothing extra to the op log, and converge identically once devices sync `user_prefs.day_start`.
+
+#### Scenario: Night-owl column shows one unbroken day
+- **WHEN** `day_start` is `05:00`, a task is due on 2026-12-20 at `22:15` with a `105`-minute estimate, and another task is due on 2026-12-21 at `01:30`
+- **THEN** the `2026-12-20` column starts at `05:00`, labels `00:00` through `04:00` with `+1`, draws the `22:15` block extending to `00:00`, and draws the `01:30` task in the `2026-12-20` column under `01:00 +1`
+
+#### Scenario: Stored dates and times stay unchanged on drag
+- **WHEN** `day_start` is `05:00` and the user drags a task onto the `01:30 +1` slot of the `2026-12-20` column
+- **THEN** the task is stored with due date `2026-12-21` and due time `01:30`, both online and offline
+
+### Requirement: Grid ends past midnight
+When `user_prefs.day_start` is greater than `00:00`, the per-device **Grid ends** preference in Settings › Calendar SHALL allow whole hours past `24:00` up to `24 + floor(day_start / 60)` (at most `30`, i.e., `06:00 (+1)`), labelling hours after `24:00` as `HH:00 (+1)`. While `day_start` is `00:00`, the selector SHALL stop at `24:00`. Stored values above `24` SHALL remain valid up to `30` in `normalizeGridPrefs` and SHALL remain device-local (never synced, working offline). Server-facing assistant working-day requests and free-time reads SHALL clamp `endHour` to `24`.
+
+#### Scenario: Extend Grid ends for a 05:00 day start
+- **WHEN** `day_start` is `05:00` and the user opens Settings › Calendar
+- **THEN** **Grid ends** offers hours through `05:00 (+1)` (`29`) and saves the chosen value on this device only
+
+#### Scenario: Assistant requests clamp night-owl endHour
+- **WHEN** `GridPrefs.endHour` is `27` and an assistant skill reads `workday()`
+- **THEN** the returned `workday.endHour` is clamped to `24`
+
+### Requirement: Re-plan uses the logical day
+Re-plan SHALL treat the logical day's open timed tasks as `[today >= day_start]` plus `[tomorrow < day_start]` shifted past `24:00` (`DAY_MINUTES + minutes`). Tasks on the previous calendar day before `day_start` SHALL belong to yesterday's logical day and SHALL NOT be treated as missed blocks of today. When **Grid ends** extends past `24:00`, Re-plan SHALL pack missed blocks through that post-midnight horizon, treat tomorrow's early-morning tasks and busy events inside the horizon as obstacles, label post-midnight times with `(+1)` in the preview, and render post-midnight ghost blocks on the corresponding visual row without changing upstream ghost styling. Applying a move to a time at or past `24:00` SHALL write the next calendar date and modulo wall `HH:MM` through the ordinary op log, working offline and converging by last-writer-wins.
+
+#### Scenario: Yesterday's tasks are all excluded from today's Re-plan
+- **WHEN** `day_start` is `05:00`, today is `2026-12-21` at `08:45`, and yesterday has incomplete timed tasks at `2026-12-20 21:00`, `2026-12-20 22:30`, and `2026-12-21 01:30`
+- **THEN** none of those three tasks is offered as a missed block for Re-plan today
+
+#### Scenario: Post-midnight packing and Apply
+- **WHEN** `day_start` is `05:00`, **Grid ends** is `03:00 (+1)`, a missed block from `2026-12-20` is placed at `01:30 (+1)`, and the user chooses Apply
+- **THEN** the preview labels the target time `01:30 (+1)` and Apply writes due date `2026-12-21` and due time `01:30` as one undoable op batch

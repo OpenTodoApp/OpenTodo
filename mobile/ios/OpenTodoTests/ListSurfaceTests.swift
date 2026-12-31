@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import OpenTodo
 
@@ -35,6 +36,19 @@ final class ListSurfaceTests: XCTestCase {
 
     // MARK: - The items
 
+    func testGlanceCardsStackWhenEitherDoesNotFitItsHalf() {
+        // #4199: side by side only while each card's whole count fits its half of the width.
+        XCTAssertTrue(HalvesOrStack.fits([100, 120], width: 300, spacing: 10))
+        XCTAssertFalse(HalvesOrStack.fits([100, 150], width: 300, spacing: 10), "one wide card stacks both")
+        let cards = HalvesOrStack(spacing: 10) {
+            Color.red.frame(idealWidth: 150, idealHeight: 40)
+            Color.blue.frame(idealWidth: 90, idealHeight: 40)
+        }
+        let host = UIHostingController(rootView: cards)
+        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 400, height: 1000)).height, 40, accuracy: 0.5)
+        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 300, height: 1000)).height, 90, accuracy: 0.5)
+    }
+
     func testTheSeededDayInThePhonesOrder() throws {
         let v = try view("today-seeded.json")
         let items = ListModel.items(v)
@@ -50,6 +64,19 @@ final class ListSurfaceTests: XCTestCase {
         // A section's rows are one block, which a drag reorders.
         XCTAssertEqual(ListModel.blocks(items).map(\.id), ["card:briefing:\(v.cards[0].title)", "tiles", "head:earlier", "rows:earlier", "rows:today", "card:close-day:\(v.cards.last!.title)"])
         XCTAssertEqual(ListModel.blocks(items)[4].rowIds, ["call", "plain"])
+    }
+
+    /// A project of thousands of tasks: its section is one block, made in one pass (a run was
+    /// copied at every row before, so 3,000 rows took seconds).
+    func testALongSectionIsOneBlockMadeInOnePass() throws {
+        let items = ListModel.items(try view("today-seeded.json"))
+        guard case .row(let r, _, _, _, _, _)? = items.first(where: { if case .row = $0 { return true } else { return false } }) else { return XCTFail("no row") }
+        let long = (0..<20_000).map { _ in ListItem.row(r, section: "s", reorderable: true, first: false, last: false, open: nil) }
+        let start = Date()
+        let blocks = ListModel.blocks(long + [.row(r, section: "t", reorderable: false, first: false, last: false, open: nil)])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1)
+        XCTAssertEqual(blocks.map(\.id), ["rows:s", "rows:t"])
+        XCTAssertEqual(blocks[0].rowIds.count, 20_000)
     }
 
     func testEmptyLockedAndPaged() throws {
@@ -118,6 +145,15 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(rows(ListModel.items(v)).map(\.open), [true, nil])
     }
 
+    func testTheProjectsTabHasCardsAndNoRows() throws {
+        let v = try view("list-projects.json")
+        XCTAssertEqual(v.projects?.map(\.id), ["home", "shop"])
+        XCTAssertEqual(v.projects?.first?.menu.map(\.project.action), ["favourite", "archive"])
+        XCTAssertEqual(v.places?.map(\.route), ["/notes"])
+        XCTAssertNotNil(v.create)
+        XCTAssertEqual(rows(ListModel.items(v)).count, 0)
+    }
+
     /// A project whose sections take each other's rows (native-list-move).
     private func across() throws -> ShellListView {
         var v = try view("list-project.json")
@@ -160,6 +196,85 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(args["section"] as? String, "section:s-later")
         XCTAssertNil(args["before"])
         XCTAssertNil(args["after"])
+    }
+
+    /// A project whose sections take ticked rows together while it selects (native-list-select).
+    private func selectable() throws -> ShellListView {
+        var v = try across()
+        v.sections = v.sections.map { var x = $0; if x.id.hasPrefix("section:") { x.together = true }; return x }
+        let none = ShellTaskIntent(action: "complete", ids: [])
+        v.select = ShellListSelect(title: "{count} selected", done: "Done", actions: [
+            ShellRowAction(id: "complete", label: "Complete", task: none),
+            ShellRowAction(id: "delete", label: "Move to Trash", destructive: true, task: ShellTaskIntent(action: "delete", ids: [])),
+        ])
+        return v
+    }
+
+    func testTickedRowsDraggedTogetherGatherWhereTheDraggedRowLanded() throws {
+        let items = ListModel.items(try selectable())
+        guard case .span(let run) = ListModel.blocks(items, across: ["section:", "section:s-later"])[1] else { return XCTFail("no run") }
+        // "call" dragged under Later's heading carries "late": both there, in the list's order.
+        let later = try XCTUnwrap(ListModel.gathered(run, from: 1, to: 3, ticked: ["call", "late"]))
+        XCTAssertEqual(later, Gathered(section: "section:s-later", ids: ["call", "late"], above: nil, below: nil))
+        // A row that is not ticked does not carry the others.
+        XCTAssertNil(ListModel.gathered(run, from: 2, to: 3, ticked: ["call"]))
+        // Above the first heading: nowhere; in a section's own rows, that section.
+        XCTAssertNil(ListModel.gathered(run, from: 1, to: 0, ticked: ["call", "late"]))
+        let rowsOnly = Array(run[1...2])
+        XCTAssertEqual(ListModel.gathered(rowsOnly, from: 1, to: 0, home: "section:", ticked: ["late"])?.ids, ["late", "call"])
+        XCTAssertEqual(ListModel.gathered(rowsOnly, from: 1, to: 0, home: "section:", ticked: ["late"])?.below, "call")
+    }
+
+    func testTheListSelectsOnTheNativeScreenAndItsBarActsOnTheTickedRows() throws {
+        let (ch, sent) = channel()
+        let s = ListSurface(route: "/project/p1")
+        s.attach(ch)
+        s.start()
+        s.received(try raw(try selectable()))
+        // The menu's Select starts the selection here, and sends nothing.
+        let before = sent().count
+        s.act(try XCTUnwrap(s.view?.menu.first { $0.id == "select" }))
+        XCTAssertTrue(s.selecting)
+        XCTAssertEqual(sent().count, before)
+        s.tick("late")
+        s.tick("call")
+        XCTAssertEqual(s.selectTitle, "2 selected")
+        XCTAssertEqual(s.tickedIds, ["call", "late"], "in the list's order")
+        // Dragged together under Later: they show there, and one reorder names them all.
+        s.gather(Gathered(section: "section:s-later", ids: ["call", "late"], above: nil, below: nil), ticked: s.tickedIds)
+        XCTAssertEqual(s.order, ["section:s-later": ["call", "late"]])
+        var args = try XCTUnwrap(sent().last?["args"] as? [String: Any])
+        XCTAssertEqual(args["action"] as? String, "reorder")
+        XCTAssertEqual(args["ids"] as? [String], ["call", "late"])
+        XCTAssertEqual(args["section"] as? String, "section:s-later")
+        XCTAssertEqual(args["route"] as? String, "/project/p1")
+        // Complete: every ticked row, and the selection ends.
+        s.actOnTicked(try XCTUnwrap(s.view?.select?.actions.first))
+        args = try XCTUnwrap(sent().last?["args"] as? [String: Any])
+        XCTAssertEqual(args["action"] as? String, "complete")
+        XCTAssertEqual(args["ids"] as? [String], ["call", "late"])
+        XCTAssertFalse(s.selecting)
+        // A web app without the selection: Select sends its intent, as before.
+        var old = try selectable()
+        old.select = nil
+        s.received(try raw(old))
+        s.act(try XCTUnwrap(s.view?.menu.first { $0.id == "select" }))
+        XCTAssertFalse(s.selecting)
+        XCTAssertEqual((sent().last?["args"] as? [String: Any])?["sheet"] as? String, "select")
+    }
+
+    func testASelectionKeepsTheRowsStillListedAndEndsWithAViewWithoutIt() throws {
+        let s = ListSurface(route: "/project/p1")
+        s.received(try raw(try selectable()))
+        s.select(true)
+        s.tick("call")
+        s.tick("gone")
+        s.received(try raw(try selectable()))
+        XCTAssertEqual(s.ticked, ["call"])
+        var old = try selectable()
+        old.select = nil
+        s.received(try raw(old))
+        XCTAssertNil(s.ticked)
     }
 
     // MARK: - The surface

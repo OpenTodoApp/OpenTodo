@@ -23,7 +23,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 
 | Change | What | Status |
 | --- | --- | --- |
-| `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (28 of 40) |
+| `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (30 of 40) |
 | `external-security-review` | A threat model and disclosure policy; an independent security review is optional, depending on funding | In progress (38 of 44) |
 | `caldav-verified` | CalDAV verified on real clients | In progress (6 of 16) |
 | `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (19 of 28) |
@@ -31,7 +31,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
-| `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (9 of 29) |
+| `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (23 of 30) |
 | `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (15 of 18) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | Shipped in 1.17 |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
@@ -46,8 +46,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-microphone-origin` | The iPhone app grants the microphone to the configured server only, without a second prompt | Shipped in 1.7 |
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | Shipped in 1.7 |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
-| `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
-| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (8 of 9) |
+| `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (7 of 8) |
+| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | Shipped in 1.33 |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped in 1.18 |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | Shipped in 1.7 |
@@ -75,6 +75,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-monica` | Bring in everything from Monica, with notes, ties, reminders and money owed | Shipped in 1.33 |
 | `people-smart` | Circles that fill themselves, such as friends in Berlin you have not heard from in three months | Shipped in 1.33 |
 | `people-update` | Importing contacts again shows what changed for the people already here, and you choose what to take over | Shipped in 1.33 |
+| `people-history` | Short lines on when you were in touch with somebody, and a question after a meeting with them | Shipped in 1.33 |
 | `people-one-design` | What matters about a person comes first, and People looks like one place | Shipped in 1.32 |
 | `people-briefing` | Today's meetings with people you keep, and what is good to know before each | Shipped in 1.32 |
 | `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |
@@ -161,6 +162,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
 | `workspace-feature-switches` | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | Shipped in 1.8 |
+| `sharing-switch` | A Sharing switch beside the other features: off hides Share, Assign, Assigned to me and publishing for people who work alone; what is shared stays shared and visible | Shipped |
 | `workspace-calendars` | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | Shipped in 1.21 |
 | `workspace-fields` | Fields a workspace's owner defines once for every project of the workspace | Shipped in 1.10 |
 | `global-fields` | Fields a person defines once for every project of theirs, in every workspace | Shipped in 1.17 |
@@ -394,11 +396,12 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens) | Shipped in 1.20 |
 | `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | Shipped in 1.20 |
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
-| `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
+| `watch-companion-ios` | An Apple Watch app with complications | In progress (5 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | Shipped in 1.17 |
 | `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | Shipped in 1.25 |
 | `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | Shipped in 1.25 |
 | `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | Shipped in 1.25 |
+| `native-list-select` | Select on the native list: tick tasks, complete, trash or open more actions for all of them, and drag the ticked tasks together | In progress (5 of 9) |
 | `native-list-menus` | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | Shipped in 1.25 |
 | `native-default` | Native screens on by default in the Android and iOS apps; the switch stays as the way back | Shipped in 1.24 |
 | `native-row-details` | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | Shipped in 1.25 |

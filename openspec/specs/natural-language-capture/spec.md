@@ -135,11 +135,11 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** every row produces the same title, due, recurrence and reminder as the web parser
 
 ### Requirement: Live preview chips
-While the user types, the client SHALL show each recognised attribute (due, project, label, priority, estimate, recurrence, reminder) and the title as it will be saved, and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
+While the user types, the client SHALL show each recognised attribute (due, project, label, priority, estimate, recurrence, reminder) and the title as it will be saved (under the list's line only when the line has no title left, since the field shows it), and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
 
 #### Scenario: Chips appear as tokens are typed
 - **WHEN** the user has typed `Buy milk tomorrow p2`
-- **THEN** a due chip reading tomorrow's date and a priority chip reading `P2` are shown, the title preview reads `Buy milk`, and in the field `tomorrow` carries the due tint and `p2` the priority tint
+- **THEN** a due chip reading tomorrow's date and a priority chip reading `P2` are shown, the task will be saved as `Buy milk`, and in the field `tomorrow` carries the due tint and `p2` the priority tint
 
 #### Scenario: Chips disappear when text changes
 - **WHEN** the user deletes `p2` from the line
@@ -151,7 +151,7 @@ While the user types, the client SHALL show each recognised attribute (due, proj
 
 #### Scenario: Recurrence and reminder chips
 - **WHEN** today is Friday 2026-10-09 and the user has typed `Water plants every Monday remind me at 8`
-- **THEN** a recurrence chip reads `every monday · Mon 12 Oct`, a reminder chip reads `1 hour before`, and the title preview reads `Water plants`
+- **THEN** a recurrence chip reads `every monday · Mon 12 Oct`, a reminder chip reads `1 hour before`, and the task will be saved as `Water plants`
 
 #### Scenario: Dismissing the recurrence chip keeps the text
 - **WHEN** the user dismisses the recurrence chip, or presses Backspace twice with the caret at the end of `Water plants every Monday`
@@ -773,7 +773,7 @@ While the user's Day parts preference (OpenSpec `day-parts`) is on, the parser S
 - **THEN** the phrases are respectively not read and read, whatever the preference
 
 ### Requirement: Energy tokens
-While the Energy levels switch (OpenSpec `task-energy`) is on, the quick-add line SHALL recognise `~deep`, `~medium` and `~low`, and the prefixes `~d`, `~m` and `~l`, ignoring case, in every interface language, as the task's energy. A recognised token SHALL be removed from the title and shown as a dismissable chip; the last energy token on the line SHALL win. `~` followed by anything else SHALL stay in the title. Typing `~` SHALL suggest the three values. While the switch is off the token SHALL not be parsed or suggested. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors.
+While the Energy levels switch (OpenSpec `task-energy`) is on, the quick-add line SHALL recognise `~deep`, `~medium` and `~low`, and any start of them, `~minimal` and any start of it that is not a start of Medium (`~mi`), and the person's own name for that level or a start of it (OpenSpec `task-energy` "A level of one's own"), read without its spaces and accents, ignoring case, in every interface language, as the task's energy. Deep, Medium and Low SHALL win over the own name. A recognised token SHALL be removed from the title and shown as a dismissable chip; the last energy token on the line SHALL win. `~` followed by anything else SHALL stay in the title. Typing `~` SHALL suggest the three values, and the own level by its name while it has one. While the switch is off the token SHALL not be parsed or suggested. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors.
 
 #### Scenario: Token in a full line
 - **WHEN** the switch is on and the user enters `Draft the strategy #Work ~deep +2h`
@@ -794,6 +794,18 @@ While the Energy levels switch (OpenSpec `task-energy`) is on, the quick-add lin
 #### Scenario: Same in the CLI
 - **WHEN** the line `Sort receipts ~low` is parsed by the CLI's quick add
 - **THEN** the result equals the web parser's, as pinned by the shared vectors
+
+#### Scenario: The own name
+- **WHEN** the switch is on, the level below Low is named "Sick day" and the user enters `Drink water ~sick`
+- **THEN** the task is titled `Drink water` with energy `minimal`, and the preview shows the name
+
+#### Scenario: A name like a fixed level
+- **WHEN** the level is named "Lowest" and the user enters `Tidy up ~low`
+- **THEN** the task's energy is Low, and the suggestion for "Lowest" inserts `~minimal`
+
+#### Scenario: Name the server cannot read
+- **WHEN** an end-to-end encrypted account sends `Drink water ~sick` to the server's quick add
+- **THEN** `~sick` stays in the title, and `~minimal` sets the energy
 
 ### Requirement: Bare month names
 A month name alone (without a day) SHALL be a date only while the line has no complete date phrase after it: a later relative day word, weekday, relative period, month and day, numeric date or `tonight`/`this morning` phrase SHALL replace it, and the month word SHALL then stay in the title. A second month name alone SHALL not replace the first. A month name alone directly after `from`, `since`, `of`, `for` or a bundled equivalent (`seit`, `von`, `vom`, `ab`, `für`; `depuis`, `de`, `du`, `des`; `da`, `dal`, `di`, `del`; `desde`, `de`, `del`; `desde`, `de`, `do`) SHALL stay text and set no date. The TypeScript parser and the Go port SHALL agree on shared vectors.
@@ -909,7 +921,7 @@ A connector directly before a recurrence phrase, or before the start phrase in f
 ### Requirement: A wrapping line and notes in quick add
 Quick add's field SHALL wrap a long title onto further lines and grow with it up to five lines, then scroll vertically; it SHALL never scroll sideways. The title SHALL stay one line of text: Enter SHALL add the task, and a line break pasted into a field that holds text, or dictated, SHALL become a space (a multi-line paste into an empty field stays the paste offer). The controls beside the field SHALL stay beside its first line, and the inline tints SHALL wrap with the text.
 
-Shift+Enter in the field SHALL open a notes field under it and move the caret there, except in the command bar's Add mode, where Shift+Enter keeps adding and opening the task, and on a screen that has its own notes field for the new task (the share screen). The text of the notes field SHALL be saved as the new task's notes, trimmed and never parsed, in the same local operation that creates the task, so it works offline and converges like any task field. In the notes field Enter SHALL add the task, Shift+Enter SHALL insert a line break, and Backspace in the empty field SHALL close it and put the caret at the end of the title. The notes field SHALL grow up to six lines, then scroll. After an add both fields SHALL be empty and the notes field closed.
+Shift+Enter in the field SHALL open a notes field under it and move the caret there, except in the command bar's Add mode, where Shift+Enter keeps adding and opening the task, and on a screen that has its own notes field for the new task (the share screen). On a touch screen where no hardware keyboard has been seen, Shift is the on-screen keyboard's own capital (iOS turns it on after a full stop), never a chord: there Enter SHALL add the task whether or not Shift is reported, in the field and in the command bar's Add mode alike, and the notes field opens with its button. The text of the notes field SHALL be saved as the new task's notes, trimmed and never parsed, in the same local operation that creates the task, so it works offline and converges like any task field. In the notes field Enter SHALL add the task, Shift+Enter SHALL insert a line break, and Backspace in the empty field SHALL close it and put the caret at the end of the title. The notes field SHALL grow up to six lines, then scroll. After an add both fields SHALL be empty and the notes field closed.
 
 #### Scenario: A long title wraps
 - **WHEN** the user types a title longer than the field's width
@@ -930,6 +942,11 @@ Shift+Enter in the field SHALL open a notes field under it and move the caret th
 #### Scenario: The command bar keeps add and open
 - **WHEN** the user presses Shift+Enter in the command bar's Add mode
 - **THEN** the task is added and opened, and no notes field opens
+
+#### Scenario: The on-screen keyboard's capital does not open the notes
+- **GIVEN** a phone with no hardware keyboard, its on-screen keyboard showing a capital after a dictated full stop
+- **WHEN** the user presses Enter in quick add's field and the press says Shift
+- **THEN** the task is added and no notes field opens
 
 ### Requirement: Quick add keeps its draft
 Quick add in a list, the phone's quick-add sheet and the command bar's Add mode SHALL each keep its unsent line, its notes and the words kept as text in this browser's storage, so leaving the field, closing the sheet or the bar, moving to a view without quick add, or reloading the page SHALL bring the same draft back the next time that quick add opens. The draft SHALL be removed when the task is added and when both the line and the notes are emptied. Text the quick add is opened with (a share, a widget, a notification) SHALL take the place of the draft. Signing out SHALL remove every draft, so the next person on the device never sees it. The draft is kept on the device only and is never synced.
@@ -1141,7 +1158,7 @@ In quick add in a list on the web, the calendar of the calendar button SHALL ope
 - **THEN** the projects open under the field
 
 ### Requirement: Assignee token
-In every quick add (the list's line, a section's add row, the phone's sheet, the command bar's Add mode and each line of a multi-line paste), a whitespace-separated token of `&` followed by letters, digits, `.`, `_`, `-` or `'` (a trailing comma dropped) SHALL name the task's assignee among the members of its target project: the line's `#project`, else the project the field adds to. A member SHALL answer to their whole name without spaces, its first word and the part of their email before `@`, ignoring case and accents; one exact match SHALL win, else one prefix match. The first `&` token that names a member SHALL set the assignee, be removed from the title and be previewed as a dismissible chip reading the member's name; every other `&` token SHALL stay in the title. Without a target project, or when the target is not shared, `&` tokens SHALL stay in the title with no chip. In a shared target, a token that names nobody or several members SHALL stay in the title with a grey chip that says so without naming anyone. Only members of projects the field offers SHALL ever be matched, so a name from another workspace never resolves. A `&` alone or inside a word SHALL be text. Dismissal and double quotes SHALL apply as to every token. Typing `&` SHALL list the target project's members, narrowed as typed, while it has any, with no Create entry; picking one SHALL insert a token that names exactly that member. The command bar SHALL show an Assignee row when the line sets one. The assignee SHALL be written as the task's `assignee_id` in the task's creating batch, offline included, and the server's membership check SHALL apply as to any assignment. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors.
+In every quick add (the list's line, a section's add row, the phone's sheet, the command bar's Add mode and each line of a multi-line paste), a whitespace-separated token of `&` followed by letters, digits, `.`, `_`, `-` or `'` (a trailing comma dropped) SHALL name the task's assignee among the members of its target project: the line's `#project`, else the project the field adds to. A member SHALL answer to their whole name without spaces, its first word and the part of their email before `@`, ignoring case and accents; one exact match SHALL win, else one prefix match. The first `&` token that names a member SHALL set the assignee, be removed from the title and be previewed as a dismissible chip reading the member's name; every other `&` token SHALL stay in the title. Without a target project, or when the target is not shared, `&` tokens SHALL stay in the title with no chip, unless one names someone in People (people "Name someone while adding a task"). In a shared target, a token that names several members SHALL stay in the title with a grey chip that says so without naming anyone; one that names nobody SHALL do the same unless it names someone in People. Only members of projects the field offers SHALL ever be matched, so a name from another workspace never resolves. A `&` alone or inside a word SHALL be text. Dismissal and double quotes SHALL apply as to every token. Typing `&` SHALL list the target project's members, narrowed as typed, while it has any, then the user's people, with no Create entry; picking one SHALL insert a token that names exactly that member. The command bar SHALL show an Assignee row when the line sets one. The assignee SHALL be written as the task's `assignee_id` in the task's creating batch, offline included, and the server's membership check SHALL apply as to any assignment. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors, which name no people.
 
 #### Scenario: Assign while adding
 - **WHEN** the user is in the shared project "Flat", whose members include Vanessa Rossi, and enters `Take out the bins tomorrow &vanessa`
@@ -1156,7 +1173,7 @@ In every quick add (the list's line, a section's add row, the phone's sheet, the
 - **THEN** the first two assign Sam Lee and the third Samira Haddad, while `Bins &sa` assigns nobody, keeps `&sa` in the title and shows "2 members match “sa”"
 
 #### Scenario: Nobody else to assign
-- **WHEN** the user enters `Bins &vanessa` in the Inbox, in Today without a `#project`, or in a project that is not shared
+- **WHEN** the user, with nobody named Vanessa in People, enters `Bins &vanessa` in the Inbox, in Today without a `#project`, or in a project that is not shared
 - **THEN** the title is `Bins &vanessa`, nobody is assigned and no chip is shown
 
 #### Scenario: Another project's member
@@ -1450,6 +1467,33 @@ A dotted time `H.MM` (hours 0 to 23, minutes 00 to 59) directly after a date phr
 - **WHEN** the user enters `Buy 2.50 milk` or `Read chapter 4.20 tomorrow`
 - **THEN** `2.50` and `4.20` stay in the title, and the second task is due tomorrow without a time
 
+### Requirement: Danish natural-language capture
+Quick Add SHALL offer Danish independently of the interface language and retain English as an active fallback. When Danish is active, both web and Go SHALL read Danish date, time, recurrence, reminder and deadline phrases locally.
+
+#### Scenario: Danish date and half-hour
+- **WHEN** today is 2026-10-09 and a user types `Ring i morgen kl. halv 4` with Danish active
+- **THEN** the title is `Ring` and the task is due on 2026-10-10 at 03:30
+
+#### Scenario: Dotted times and recurrence intervals
+- **WHEN** a user types `Mød i morgen kl. 9.30 om aftenen` with Danish active
+- **THEN** the title is `Mød` and the task is due tomorrow at 21:30
+- **WHEN** a user types `Gør rent hver 2. uge` with Danish active
+- **THEN** the title is `Gør rent` and the recurrence is `every 2 weeks`
+
+#### Scenario: Danish recurrence and reminder
+- **WHEN** a user types `Ring hver fredag kl. 15 mind mig 30 minutter før` with Danish active
+- **THEN** the title is `Ring`, the recurrence is `every friday`, and a reminder is set 30 minutes before the due time
+
+#### Scenario: Danish deadline
+- **WHEN** today is 2026-10-09 and a user types `Send rapport senest 12. november` with Danish active
+- **THEN** the title is `Send rapport`, the deadline is 2026-11-12, and there is no due date
+
+#### Scenario: Plain title and English fallback
+- **WHEN** a user types `Se klippet Halv 4 igen` with Danish active
+- **THEN** the title stays as typed and no date is set
+- **WHEN** the user types `Ring tomorrow` with Danish active
+- **THEN** the title is `Ring` and its due date is tomorrow
+
 ### Requirement: A calendar in quick add on the web
 While recognition is on, quick add on the web SHALL offer the date picker of "Quick add tools on a phone": in the quick-add palette, editing the **When** row (a click, or Tab on the highlighted row) SHALL open it under the rows; in quick add in a list, a calendar button beside the field SHALL open it under the line. The picker SHALL offer quick dates, a month calendar, times and Clear, SHALL write a picked day (and time) into the line as words the parser reads back as exactly that date, replacing the line's existing due date and any other words of the When field (`someday`, `this week`, `evening`), and SHALL remove that date on Clear, exactly as on the phone. Escape SHALL close the open picker before anything else, keeping the field focused and the quick add open. A click in the picker SHALL keep the focus in the field; its controls SHALL be reachable with the keyboard. Typing a date SHALL keep working as before. The picker writes only the line, so it has no offline or convergence behaviour of its own.
 
@@ -1548,3 +1592,17 @@ The parser SHALL bundle Latvian independently of interface catalogs. It SHALL ac
 #### Scenario: Existing offline creation and sync
 - **WHEN** a Latvian line is parsed offline and the user saves it
 - **THEN** the existing task writer stores resolved fields locally through ops and syncs those fields on reconnect, without parsing the original line again
+
+### Requirement: A reminder time on a date-only due reads as that time
+
+When the quick add line gives a reminder time and the task's due has a date and no time, the reminder chip SHALL read that time ("Remind at 14:00"), with its day when the day is not the due day, and never an offset from the 09:00 anchor. The task page SHALL name such a reminder by the moment it fires. The reminder SHALL still be stored as an offset from 09:00 on the due day, so it fires at the typed time on the due day and keeps that time when the due date moves. A chip's tooltip SHALL open under the chip, never over the line being typed.
+
+#### Scenario: A time on a dated task
+
+- **WHEN** the person types "Call the tax office on 2 Jan 2027 remind me at 14:00"
+- **THEN** the reminder chip reads "Remind at 14:00", and the reminder fires at 14:00 on 2 January
+
+#### Scenario: The due moves
+
+- **WHEN** that task's due date moves to 5 January
+- **THEN** the reminder fires at 14:00 on 5 January

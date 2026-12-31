@@ -355,10 +355,11 @@ export function EncryptionPanel() {
       onLock={() => void run(async () => {
         await lock()
       })}
-      onReuploadRecord={() => void run(async () => {
+      // Only an unlocked device can seal the record it uploads (e2ee-rollback D9).
+      onReuploadRecord={state.unlocked ? () => void run(async () => {
         await reuploadKeyRecord()
         setMode({ kind: 'idle' })
-      })}
+      }) : undefined}
       onDisable={() => void run(async () => {
         // Files first, while the key record still exists: each is re-uploaded
         // decrypted, and the record goes only once the last one is stored (D8).

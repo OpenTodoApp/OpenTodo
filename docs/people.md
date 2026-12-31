@@ -18,13 +18,31 @@ Keep the people in your life beside your tasks, and see on one page what is open
 
 ## Add someone
 
-Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
+Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow, now or on their page. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
+
+Under each name the list says when you were last in touch and one of their circles. The time takes a warning colour once their [rhythm](#circles-and-whom-to-hear-from) has passed. From nine people on, the menu beside **Find people** orders the list by **Name**, **Longest silence** or **Next date**, and the device remembers it.
+
+On a phone you can put People in the [tab bar](tab-bar.md).
 
 **Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
 
+### A photo and a picture on top
+
+⋯ → **Edit** on someone's page gives them a **Photo** and a **Top picture**: **Add** or **Change** picks a picture from your device, the bin takes it away, and **Save** keeps it. The photo shows wherever their face does, in People, Today and your calendar; the top picture goes across the top of their page. Without them, their colour and initials stay; on a phone the page then starts with the face and the name. The app makes each picture small before keeping it and drops what the file says about where and when it was taken.
+
+## Someone's page
+
+Under the name you read when you were last in touch, how often you want to be and a day that comes up. Then, one tap each:
+
+- **In touch today** says you spoke, wrote or met. The arrow beside it has **Yesterday** and **Another day…**.
+- **Call** and **Email**, when there is a number or an address.
+- **Add**, on a phone the round **+**: something **To talk about**, **Waiting on** or **To do**, something **Lent or borrowed…**, or **A day in touch…**.
+
+**Details** holds what you know about them. The pencil beside a heading changes that part where you read it: **Save** keeps it, **Cancel** or <kbd>Esc</kbd> does not. At the end, **Add** offers what is missing, such as a phone number, a birthday or gift ideas; **More** has the rest. ⋯ → **Edit** opens everything at once, with the name and the pictures.
+
 ## What is open with someone
 
-<picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: Waiting on, To talk about and To do, and beside them when you were last in touch, his circle, his ties to Giulia and Lena, Lisbon with the time there, and his birthday in nine days."></picture>
+<picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: when you were last in touch and his birthday under his name, then Waiting on, To talk about, To do and History, and beside them what is known about him."></picture>
 
 A person's page lists your open tasks with them, from every workspace:
 
@@ -33,19 +51,34 @@ A person's page lists your open tasks with them, from every workspace:
 - **To do**: everything else that is about them.
 - **Lent** and **Borrowed**, while there is something: what they have of yours, and what you have of theirs.
 
-**+** beside a group adds a task there; it also goes to your Inbox. Completing it on the page completes it everywhere.
+A group stands there while something is in it. **Add** puts a task in one; it also goes to your Inbox. Completing it on the page completes it everywhere.
 
 ## Lent and borrowed
 
-⋯ → **Lent or borrowed…** on someone's page keeps a book, a drill or twenty euros in mind: choose which way it went, say what it is and, if you know, when it should be **Back by**. It becomes a task such as *Bosch drill, back from Marta*, so it can have a [reminder](reminders.md), shows in Today on its day and before you meet them, and is done once it is back.
+**Add** → **Lent or borrowed…** on someone's page keeps a book, a drill or twenty euros in mind: choose which way it went, say what it is and, if you know, when it should be **Back by**. It becomes a task such as *Bosch drill, back from Marta*, so it can have a [reminder](reminders.md), shows in Today on its day and before you meet them, and is done once it is back.
 
 ## Link a task
 
 - In a task, choose the person under **Assignee → Not in the app**: the task waits on them. A new name typed there is added to People too.
 - In a task's menu, **Person…** puts it under **To do** on their page; choosing them again takes it off.
 - On their page, a task's menu moves it to another group or removes it from them.
+- In quick add, `&marta` links the new task to Marta, also in the Inbox. In a shared project a member with that name comes first and is assigned instead ([quick add](quick-add.md)).
 
 A task that already waits on a typed name appears on the page of the one person with that name or nickname. When two people share it, it appears on neither until you choose one.
+
+A task linked to someone shows them wherever it is listed: their face and name beside its date, or the first name and **+1** for more. The open task has a **With** line: choose a name to open their page, or **+** to link someone else or take someone off. Only you see these links, also in a shared project.
+
+## Several people at once
+
+⋯ → **Select people** in **Everyone** puts a box beside each person. Tick some, then choose in the bar:
+
+- **Circle** puts them all in a circle, takes them out of one they are all in, or makes a **New circle** of them.
+- **Hear from them** gives them all the same rhythm.
+- **Archive** takes them out of the lists.
+
+One Undo takes it back for all of them. **Close** ends the selection. On a computer, <kbd>Ctrl</kbd> or <kbd>Shift</kbd> and a click start it too.
+
+With the keyboard, <kbd>j</kbd> and <kbd>k</kbd> or the arrows move from person to person, <kbd>Enter</kbd> opens, <kbd>c</kbd> says you were in touch today and <kbd>x</kbd> ticks ([all keys](keyboard.md)).
 
 ## The same person twice
 
@@ -55,7 +88,7 @@ When two people may be the same, because of their name, an email address or a nu
 
 ⋯ → **Archive** on someone's page takes them out of the lists, Orbit, Today and the pickers, with everything you kept. **Archived**, at the end of **Everyone**, holds them; a search finds them too, and **Unarchive** on their page brings them back.
 
-When somebody has died, choose **Died** under **Dates** in their form and give the day, only the year, or neither. They stay in People, but their birthday no longer comes up and nothing asks you to be in touch.
+When somebody has died, choose **Died** under **Dates** on their page or in their form and give the day, only the year, or neither. They stay in People, but their birthday no longer comes up and nothing asks you to be in touch.
 
 ### Be reminded before a birthday
 
@@ -69,45 +102,58 @@ Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ad
 
 ## Dates and gift ideas
 
-A person's form holds their **Birthday**, other days that matter and **Gift ideas**. A day may leave out the year; with it, their page also says how old they turn, or how many years it is. The next day comes first under **Details**, and People names one that is less than two weeks away beside the person.
+**Details** holds their **Birthday**, other days that matter and **Gift ideas**. A day may leave out the year; with it, their page also says how old they turn, or how many years it is. The next day comes first, and People names one that is less than two weeks away beside the person.
 
 ## Circles, and whom to hear from
 
-⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
+⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; on a phone a circle has one line of faces, and opens to list everyone in it. **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
 
 A circle can also fill itself: choose **By conditions** and set what its people have in common, and it holds everyone who meets all of it, now and whenever something changes. **Also in**, **Lives in**, **Not in touch for**, **Tasks with them** and **Birthday** together make, for example, friends in Berlin you have not heard from in three months. The circle says its conditions under its name. It has no rhythm, and leaves out who is archived or has died. **By hand** brings back the people you had put in it, or starts with who is in it now.
 
-**In touch today** on a person's page says you spoke, wrote or met; change the day in their form. OpenTodo never works it out from your calendar or messages.
+OpenTodo never works out from your calendar or messages that you were in touch: you say it, with **In touch today** on a person's page.
 
-The rhythm beside **In touch** on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause** says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
+You can say it from the list too, without opening the page:
+
+| | Phone | Computer |
+| --- | --- | --- |
+| In touch today | Swipe the row to the right | The check on the row |
+| Pause | Swipe the row to the left | ⋯ on the row |
+| Yesterday, another day, resume | Hold the row | ⋯ on the row |
+
+The rhythm under the name on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause…**, last in the menu, says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
+
+## History
+
+**History** on a person's page lists the days you were in touch, the newest first. **In touch today** adds a day by itself; **Add** → **A day in touch…** adds one with how it was (in person, a phone call or a message), what about and the day, all but the day optional. Choose a line to change or delete it. When you were last in touch is always the newest day.
 
 ## Orbit
 
 <picture><source srcset="images/people-orbit-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-orbit-light.webp" alt="Orbit: ten people on rings around you, family closest, close friends further out and old friends on the outer ring, with lines for the ties between them."></picture>
 
-**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
+**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone. On a phone a ring shows the faces that fit, those you have not heard from for longest, and **+3** for the others; tap a ring to list its people.
 
 ## Places
 
-A person's form holds where they **live** and their **time zone**, which is filled in when the town has a zone of its own, such as Lisbon or Berlin. Their page then says what time it is there, and **Places** in People lists everyone by town. Towns are compared as you wrote them, whatever the case and accents; nothing is looked up and there is no map.
+**About** on a person's page holds where they **live** and their **time zone**, which is filled in when the town has a zone of its own, such as Lisbon or Berlin. Their page then says what time it is there, and **Places** in People lists everyone by town. Towns are compared as you wrote them, whatever the case and accents; nothing is looked up and there is no map.
 
 ## Ties and details of your own
 
-**+** beside **Ties** on a person's page says what somebody else in People is to them: partner, parent, friend, manager, the one who introduced them, or a word of your own. It shows on both pages, each from its own side, and two people have one tie.
+**New tie** in **Details → Add → More** says what somebody else in People is to them: partner, parent, friend, manager, the one who introduced them, or a word of your own. It shows on both pages, each from its own side, and two people have one tie.
 
-**More about them** in the form holds up to 30 lines of your own, such as "Shoe size: 39". The labels you used on other people are offered while you type.
+**More about them** under **About** holds up to 30 lines of your own, such as "Shoe size: 39". The labels you used on other people are offered while you type.
 
 ## People in Today
 
 <picture><source srcset="images/people-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-today-light.webp" alt="Today: In touch above the tasks, with Ana Lima's birthday and three people you have not heard from for longer than their rhythm, each with a check."></picture>
 
-Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. When something waits under **To talk about** on their page, Today shows the first of it instead of how long it has been, such as *Ask how the move went*, with **+1** when there is more. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
+Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. When something waits under **To talk about** on their page, Today shows the first of it instead of how long it has been, such as *Ask how the move went*, with **+1** when there is more. Choose a name to open the person, or its check when you have been in touch. **Pause…** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
 
 ## Before you meet
 
 When a calendar of yours has a meeting today with somebody you keep, Today shows it above the tasks with their face. Choose it to read what is good to know: what to remember about them, a birthday or other day in the next 30 days with your gift ideas, when you were last in touch, the tasks open between you and the newest notes that link to them. With today's events shown in Today, the faces are on the events instead.
 
 - Once the meeting has begun, **Today** beside **In touch** says you met. OpenTodo never does that by itself.
+- Once it is over, Today asks **Did you meet?** until the end of the next day. **Yes** notes it under **History** as a meeting in person, named after the event; choose its name to change the words or who was there first; **No** notes nothing and does not ask again. **Hide from Today** in the event's menu stops the question for a meeting that repeats.
 - **Take notes** starts a note named after the meeting with a link to each person, so it is there the next time you meet.
 
 It works offline and with encryption on, because your device puts it together. In the terminal it is `ot people meetings`.
@@ -125,6 +171,8 @@ After you turn People on, a calendar brings its guests with its next refresh, fo
 ## Import contacts
 
 ⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. One Undo takes the whole import back. Birthdays come along; photos do not.
+
+Then the new people come up one at a time: tap a circle and the next one follows. **Skip** leaves somebody for later, **Back** returns to correct a choice, and you can close whenever you like. Those who bring their circles from OpenTodo People or Monica are not asked about.
 
 **From an address book**, when the server's owner has [calendar sync](calendar-sync.md) on: iCloud, Fastmail, Nextcloud or any other CardDAV server, up to 5,000 contacts.
 
@@ -171,11 +219,11 @@ Contacts apps can't read an account with [end-to-end encryption](e2ee.md). Sync 
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, photos and top pictures, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is, how and what about you were in touch and the names of circles are encrypted; who is tied to whom, the days you were in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below, and never their pictures. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
-AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates, gift ideas, places, ties and details, the tasks open with each and the notes that link to them, and with a token that can make changes also add, change and merge people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, a circle, filled by you or by itself, shows only with somebody else in it, and a tie with them shows nowhere; a task that waits on them, or a note you wrote about them, still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates, gift ideas, places, ties, details and history, the tasks open with each and the notes that link to them, and with a token that can make changes also add, change and merge people, note a day in touch and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, a circle, filled by you or by itself, shows only with somebody else in it, and a tie with them shows nowhere; a task that waits on them, or a note you wrote about them, still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
 
 ## From the terminal and the API
 

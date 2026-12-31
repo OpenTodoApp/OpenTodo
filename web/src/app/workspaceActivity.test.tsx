@@ -87,4 +87,26 @@ describe('workspace activity page', () => {
     expect(document.body.textContent).toContain('Old one')
     await r.unmount()
   })
+
+  it('names each entry by the task\'s title then; a server page without it keeps the current title (activity-title-then)', async () => {
+    await seed()
+    await applyOps([op('task', 'plan', 'title', 'Final plan', Date.now() - 10_000)])
+    vi.spyOn(api, 'workspaceActivity').mockResolvedValue({
+      events: [
+        { id: 'then', kind: 'completed', actor: 'bob', actorName: 'Bob', entity: 'task', entityId: 'moved', taskId: 'moved', taskTitle: 'Now renamed', taskTitleThen: 'Was called this', ts: 2000, opIds: ['then'], changes: [], projectId: 'planning' },
+        { id: 'older', kind: 'completed', actor: 'bob', actorName: 'Bob', entity: 'task', entityId: 'gone', taskId: 'gone', taskTitle: 'Old one', ts: 1000, opIds: ['older'], changes: [], projectId: 'planning' },
+      ],
+      more: false,
+    })
+    const r = await render(<WorkspaceActivity id="work" />)
+    await waitFor(() => rows().length === 7, 'local and server events')
+    await waitFor(() => document.body.textContent!.includes('Draft the plan'), 'the titles then')
+    const text = (kind: string) => [...document.querySelectorAll(`[data-workspace-activity] li[data-event="${kind}"]`)].map((li) => li.textContent ?? '')
+    expect(text('edited').some((t) => t.includes('Final plan'))).toBe(true)
+    expect(text('completed').some((t) => t.includes('Draft the plan'))).toBe(true)
+    expect(text('completed').some((t) => t.includes('Was called this'))).toBe(true)
+    expect(text('completed').some((t) => t.includes('Old one'))).toBe(true)
+    expect(document.body.textContent).not.toContain('Now renamed')
+    await r.unmount()
+  })
 })

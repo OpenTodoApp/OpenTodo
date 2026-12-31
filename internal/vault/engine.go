@@ -148,6 +148,10 @@ type engine struct {
 	// freshLines are the ids given to new lines, by file and by the line's
 	// text and its occurrence: a file saved during the run gets them still.
 	freshLines map[string]map[string]string
+	// sent are the tasks a whole vault found by the [opentodo:: <link>] of a
+	// line sent with the plugin's Send line: the line takes the task's id and
+	// the app's values (whole.go sentTask).
+	sent map[string]bool
 	// sn is the run's standalone notes, nil while the vault's notes are off.
 	sn *standalone
 	// tsAt stamps single ops ("entity:id:field") with a timestamp of their own
@@ -218,9 +222,11 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		base: base, app: st.Store.Clone(), startCursor: st.Cursor,
 		refused: map[string]bool{}, stamped: map[string]int64{}, conf: map[string][]string{},
 		bodies: map[string]map[string]map[string]any{}, fresh: map[string]bool{}, retouch: map[string]bool{},
-		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, tsAt: map[string]int64{}}
+		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, sent: map[string]bool{}, tsAt: map[string]int64{}}
 	e.clk = clock{st: st, now: o.Now}
-	if st.Whole {
+	if st.Whole && st.Format.sb() {
+		e.whole = loadSpaceConfig(st.Tag, st.Exclude)
+	} else if st.Whole {
 		e.whole = loadWholeConfig(o.Dir, st.Exclude)
 	}
 	if err := e.loadNotes(); err != nil {
@@ -423,6 +429,40 @@ func scanFiles(dir string, fences ...string) (map[string][]byte, error) {
 	return out, err
 }
 
+// inOtherVault reports a note of a SilverBullet space inside a folder that is
+// a vault of its own (a vault folder `Tasks/` in the space): that vault syncs
+// its lines, the space never reads them. seen caches the folders looked at.
+func (e *engine) inOtherVault(p string, seen map[string]bool) bool {
+	for d := wholeDir(p); d != ""; d = wholeDir(d) {
+		v, ok := seen[d]
+		if !ok {
+			_, err := os.Stat(filepath.Join(e.o.Dir, filepath.FromSlash(d), StateDir, stateFile))
+			v = err == nil
+			seen[d] = v
+		}
+		if v {
+			return true
+		}
+	}
+	return false
+}
+
+// templatePage reports a SilverBullet template, a page tagged meta/template
+// (in its front matter or as #meta/template): a space never reads it, so the
+// pages made from it do not copy a task's id.
+func templatePage(b []byte) bool {
+	if bytes.Contains(b, []byte("#meta/template")) {
+		return true
+	}
+	text := strings.ReplaceAll(string(b), "\r\n", "\n")
+	if rest, ok := strings.CutPrefix(text, "---\n"); ok {
+		if fm, _, ok := strings.Cut(rest, "\n---"); ok && strings.Contains(fm, "meta/template") {
+			return true
+		}
+	}
+	return false
+}
+
 // scan reads the folder, finds the files changed since the last write and
 // checks the file limits.
 func (e *engine) scan() error {
@@ -436,8 +476,9 @@ func (e *engine) scan() error {
 	}
 	e.kept = map[string]bool{}
 	if e.st.Whole {
+		inVault := map[string]bool{}
 		for p := range disk {
-			if e.whole.excluded(p) {
+			if e.whole.excluded(p) || e.whole.space() && (e.inOtherVault(p, inVault) || templatePage(disk[p])) {
 				delete(disk, p)
 				e.kept[p] = true
 			}

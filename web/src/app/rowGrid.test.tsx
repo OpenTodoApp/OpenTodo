@@ -97,6 +97,18 @@ describe('the slots (D2)', () => {
     expect(wide).toMatch(/\[data-row-props\] \{\n\s+--slot-project[^}]*column-gap: 0;/)
   })
 
+  it('A task with more than one person widens the assignee slot for the whole list, so "MP +1" never runs into the date', () => {
+    const one = task({ id: 'a', assignee_id: 'u', due: { date: '2026-10-20' } })
+    const two = task({ id: 'b', assignee_id: 'u', co_assignees: ['v'] })
+    expect(unusedSlots([one]).split(' ')).not.toContain('others')
+    expect(unusedSlots([one, two]).split(' ')).toContain('others')
+    expect(unusedSlots([one, task({ id: 'c', assignee_id: 'u', co_assignees: ['u'] })]).split(' ')).not.toContain('others')
+    // Hidden people take no slot at all.
+    expect(unusedSlots([one, two], { hidden: ['assignee'] }).split(' ')).not.toContain('others')
+    // Before the rule that closes an unused slot, so a hidden assignee still takes no width.
+    expect(wide.indexOf('[data-slots-off~="others"] { --slot-assignee: 3.5rem; }')).toBeLessThan(wide.indexOf('[data-slots-off~="assignee"] { --slot-assignee: 0rem; }'))
+  })
+
   it('A slot no row uses: a project list without estimates marks it on every row', () => atNoon(async () => {
     const p = await createProject({ name: 'Home' })
     await createTask({ title: 'Paint', project_id: p, labels: [], due: { date: '2026-10-20' } })

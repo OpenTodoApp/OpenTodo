@@ -710,7 +710,7 @@ CI SHALL run the tests of the built web app (the precache and deny list of the s
 - **THEN** they fail instead of being skipped
 
 ### Requirement: Tiered CI
-CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a change touches code, the web, server and image checks and one server binary; the browser layout and end-to-end checks in one engine at every width when it changes the web app, the server or their scripts; the workbench accessibility and visual checks and the accessibility gate on real screens when it changes the web app's sources or the workbench; the Android, iOS, extension and skill jobs only when their own files change; and a change to the docs alone SHALL run the repository checks and the docs website check, and outside pull requests the site bundle. A change to the CI workflow or its path filter SHALL turn on every job of the path tier (on a pull request or a push to the default branch, every job of their fast tier; the queue runs the rest). The merge queue SHALL run the whole path tier for what the queued change adds, and its result SHALL be the check that lets a change reach the default branch. A pull request, draft or not, SHALL run the path tier without the browser layout and end-to-end, workbench accessibility, real-screen accessibility, Android, iOS, binary and site bundle jobs, which the merge queue runs before the change lands; a pull request that changes the web app's sources or the workbench SHALL run the workbench visual check, and SHALL fail when a story differs from its baseline. A push to the default branch SHALL run the path tier for what it changed since the commit before, without the browser layout and end-to-end, workbench, real-screen accessibility, Android and iOS jobs, which the merge queue ran on the same tree; the image, its publishing and the CI result SHALL still run on it. A release tag, the nightly run and a run by hand without a base SHALL run every job and every engine, width, language and platform, and a release SHALL publish only after all of them succeeded; a job skipped by a tier SHALL never be the reason a pull request or a queued change fails.
+CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a change touches code, the web, server and image checks and one server binary; the browser layout and end-to-end checks in one engine at every width when it changes the web app, the server or their scripts; the workbench accessibility and visual checks and the accessibility gate on real screens when it changes the web app's sources or the workbench; the Android, iOS, extension and skill jobs only when their own files change; and a change to the docs alone SHALL run the repository checks and the docs website check, and outside pull requests the site bundle. A change to the CI workflow or its path filter SHALL turn on every job of the path tier (on a pull request or a push to the default branch, every job of their fast tier; the queue runs the rest). The merge queue SHALL run the whole path tier for what the queued change adds, and its result SHALL be the check that lets a change reach the default branch. A pull request, draft or not, SHALL run the path tier without the browser layout and end-to-end, workbench accessibility, real-screen accessibility, Android, iOS, binary and site bundle jobs, which the merge queue runs before the change lands; a pull request that changes the web app's sources or the workbench SHALL run the workbench visual check on the stories whose files import, directly or through others, a file it changes, on every story when it changes what all of them share (the styles, the workbench, its checks or a dependency), and SHALL fail when a story differs from its baseline; every other run of the visual check SHALL compare every story. The static checks of the Go code SHALL run beside the server tests, and only when the change touches Go or how it is built. A push to the default branch SHALL run the path tier for what it changed since the commit before, without the browser layout and end-to-end, workbench, real-screen accessibility, Android and iOS jobs, which the merge queue ran on the same tree; the image, its publishing and the CI result SHALL still run on it. A run by hand with a base SHALL run the jobs of the path tier that a pull request leaves out, and SHALL NOT report under the name of the required check unless it was asked to run the whole path tier. A change that only adds or changes visual baselines SHALL run, of the code jobs, only the workbench checks, and in a run by hand one that only removes them none. A release tag, the nightly run and a run by hand without a base SHALL run every job and every engine, width, language and platform, and a release SHALL publish only after all of them succeeded; a job skipped by a tier SHALL never be the reason a pull request or a queued change fails. The CI result SHALL fail when any other job it waits for ended in anything but success, also when GitHub never gave it a runner.
 
 #### Scenario: A server-only pull request
 - **WHEN** a pull request changes only `internal/sync`
@@ -739,6 +739,26 @@ CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a
 #### Scenario: The push runs everything
 - **WHEN** a release tag is pushed
 - **THEN** the run runs every layout leg (Chromium and WebKit at each width, German and French), all six binaries and the workbench checks, and the image is published only if every one of them passed
+
+#### Scenario: The heavy jobs before merging
+- **WHEN** someone starts CI by hand on a branch with `base: main` while its pull request's tests fail
+- **THEN** the run runs the layout, end-to-end, accessibility, binary and phone jobs the change needs and none the pull request already runs, and the pull request's CI result stays failed
+
+#### Scenario: Baselines leave the default branch
+- **WHEN** the baselines workflow opens its pull request, which only removes baselines, and starts CI for it
+- **THEN** that run runs the repository checks and reports the CI result, and builds and tests nothing else
+
+#### Scenario: A pull request that changes one screen
+- **WHEN** a pull request changes only a component that three stories show
+- **THEN** the visual check compares those three stories on one runner, and the nightly run compares every story
+
+#### Scenario: A pull request that changes the styles
+- **WHEN** a pull request changes `web/src/index.css`
+- **THEN** the visual check compares every story
+
+#### Scenario: A job never gets a runner
+- **WHEN** GitHub gives up finding a runner for the iOS job, and every other job of the run passes
+- **THEN** the CI result fails
 
 ### Requirement: Nightly failures are reported
 The nightly checks SHALL report their result on the default branch as a GitHub issue labelled `ci-nightly`: a failed or timed-out nightly job SHALL open that issue, or comment on it when it is already open, naming the run and the failed jobs; a night on which every job passes SHALL close it. A first attempt whose only unsuccessful jobs never got a runner (GitHub gave them no hosted runner, so no step ran) SHALL NOT be reported; it SHALL be re-run once, failed and cancelled jobs only, and the re-run's result SHALL be reported as above. A job that failed on a runner SHALL never be re-run automatically, and a second attempt SHALL never be retried. The report and the retry SHALL use only the workflow's own token.
@@ -820,7 +840,7 @@ The release gates SHALL run for `x.y.z`. For a candidate, a value of the release
 - **THEN** the GitHub release is a pre-release with the candidate's section as its notes, and the Helm chart, Google Play, Claude plugin and Obsidian plugin jobs do not run
 
 ### Requirement: A pull request waits for few runners
-On a pull request, the web app SHALL be built inside the server job, the only job of a pull request that needs it, instead of in a job of its own, so a pull request's longest chain is changed paths → server. Everywhere else the web app SHALL be built once in its own job and shared with the jobs that read its output (the image builds its own in its Dockerfile). Both SHALL run the same build, bundle budget and tests of the built app.
+On a pull request, the web app SHALL be built inside the server job, the only job of a pull request that needs it, instead of in a job of its own, so a pull request's longest chain is changed paths → server. Everywhere else the web app SHALL be built once in its own job and shared with the jobs that read its output (the image builds its own in its Dockerfile), and that job SHALL run whenever one of them does. Both SHALL run the same build, bundle budget and tests of the built app.
 
 #### Scenario: A code pull request
 - **WHEN** a pull request changes `web/src`
@@ -829,6 +849,10 @@ On a pull request, the web app SHALL be built inside the server job, the only jo
 #### Scenario: The queue shares one build
 - **WHEN** that pull request enters the merge queue
 - **THEN** the web build job runs once, and the server, layout, accessibility and binary jobs use its output
+
+#### Scenario: Only a check's script changes
+- **WHEN** CI runs the heavy jobs for a branch that changes only `scripts/ux-audit/measure.mjs`
+- **THEN** the web build job runs, and the layout and accessibility jobs run on its output instead of being skipped with it
 
 ### Requirement: Release trust gates
 CI SHALL analyse the workflows statically on every pull request and fail on a high finding. The jobs that read signing keys SHALL first check that the tag's commit is on `main` and stop otherwise. On release tags, builds SHALL use no dependency or image cache, and the shipped web app SHALL be installed without package install scripts. The repository checks SHALL list, per workflow, the secrets, environments and write permissions it may hold and fail on any difference, SHALL refuse `pull_request_target`, and SHALL fail when the signed web app's `refuse` switch goes from `true` back to `false`. CI SHALL fail on a known high or critical vulnerability in a shipped npm package, on a shipped npm package whose licence is not on the AGPL-3.0-compatible list, and on a new package with an install script.
@@ -951,3 +975,14 @@ The Helm chart SHALL offer an optional Gateway API `HTTPRoute` (`gateway.network
 #### Scenario: No Gateway named
 - **WHEN** `httpRoute.enabled=true` is set without `httpRoute.parentRefs`
 - **THEN** `helm install` and `helm template` fail with a message naming `httpRoute.parentRefs`
+
+### Requirement: Helm chart route labels
+The Helm chart SHALL add the labels in `httpRoute.labels` (none by default) to its Gateway API `HTTPRoute`, beside the chart's own labels. Without them, the rendered manifests SHALL be the same as before the option existed. The labels change no data, so offline behaviour and convergence are unaffected.
+
+#### Scenario: No labels set
+- **WHEN** the chart is installed with `httpRoute.enabled=true`, a parent Gateway and no `httpRoute.labels`
+- **THEN** the `HTTPRoute` carries only the chart's own labels
+
+#### Scenario: Labels set
+- **WHEN** `httpRoute.labels` also holds `dns.example.com/public: "true"`
+- **THEN** the `HTTPRoute` carries that label and the chart's own labels

@@ -6,10 +6,10 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
-import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData, ShellWidgetSlice } from '../generated/bridge'
+import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData, ShellWidgetSlice } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
-export type { ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+export type { ShellApplePushError, ShellApplePushRegistration, ShellApplePushState, ShellApplePushToken, ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
 
 /** What a widget row may carry besides its own fields: its deadline and subtask progress. */
 export type ShellWidgetDetails = Pick<import('../generated/bridge').ShellWidgetTodayRow, 'deadline' | 'subtasks'>
@@ -45,6 +45,7 @@ export interface OpenTodoShell {
   testNotification?(): Promise<boolean> | boolean | void
   /** ios-withdraw-reminders D1: a JSON `ShellReminderWithdrawals`; the shell removes those reminders' notifications shown before `before`. */
   withdrawReminders?(json: string): void
+  clearWidgets?(): void
   publishWidget?(json: string): void
   biometricStore?(keyB64: string): Promise<boolean> | boolean
   biometricRead?(): Promise<string | null> | string | null
@@ -109,6 +110,17 @@ export interface OpenTodoShell {
   pushState?(): Promise<string> | string
   /** shell-push D5: unregisters from the UnifiedPush app and deletes the keys. */
   pushUnsubscribe?(): void
+  /**
+   * ios-push-relay D9: asks for notifications if needed, registers with Apple and mints the due
+   * token; answers a JSON `ShellApplePushRegistration` or `{"error": ShellApplePushError}`. The visible app only.
+   */
+  applePushRegister?(): Promise<string> | string
+  /** ios-push-relay D7: the phone's address again, a JSON `ShellApplePushToken` or an error, never the due token. */
+  applePushRenew?(): Promise<string> | string
+  /** ios-push-relay D9: a JSON `ShellApplePushState`. Asks the user nothing; works in a background run. */
+  applePushState?(): Promise<string> | string
+  /** ios-push-relay D7: deletes the due token. */
+  applePushForget?(): void
   /** focus-live-activity D1: the whole Focus session as a JSON `ShellFocus`; the shell replaces what it shows. */
   publishFocus?(json: string): void
   /**
@@ -116,6 +128,11 @@ export interface OpenTodoShell {
    * after it, `on`, `off` or `denied` (turned on, but Android shows no notification).
    */
   quickAddNotification?(json: string): Promise<string> | string
+  /**
+   * fastest-capture D3: asks the system to add a `ShellPlace`, the quick settings tile
+   * (`add-tile`) or the home screen widget (`add-widget`); answers a `ShellPlaced`.
+   */
+  addToPhone?(place: ShellPlace): Promise<string> | string
   /**
    * android-app-lock D1: `on` turns this phone's app lock on (the shell asks for a
    * fingerprint or the screen lock first), `off` turns it off, nothing reads it.
@@ -166,6 +183,13 @@ export async function quickAddNotification(req: ShellQuickAddRequest): Promise<S
   if (!s || !has('quick-add-notification') || !s.quickAddNotification) return null
   const out = await s.quickAddNotification(JSON.stringify(req))
   return out === 'on' || out === 'denied' ? out : 'off'
+}
+
+/** Asks the system to add the tile or the widget, in a shell that lists it; whether it was added. */
+export async function addToPhone(place: ShellPlace): Promise<boolean> {
+  const s = shell()
+  if (!s || !has(place === 'tile' ? 'add-tile' : 'add-widget') || !s.addToPhone) return false
+  return (await s.addToPhone(place)) === 'added'
 }
 
 /** What the shell is handed when no session runs (sign-out, lock, nothing stored). */
@@ -324,9 +348,12 @@ export function forgetShellData(): void {
     void Promise.resolve(s.scheduleGeofences?.(JSON.stringify(NO_GEOFENCES))).catch(() => undefined)
   }
   // The icon badge goes with the account (ios-app-icon-badge D1).
+  if (has('widgets')) s.clearWidgets?.()
   if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [], ...(has('badge') ? { badge: { counts: {} } } : {}) }))
   if (has('biometric')) s.biometricForget?.()
   if (has('push')) s.pushUnsubscribe?.()
+  // The phone tells its server to drop the registration too (ios-push-relay D7).
+  if (has('apple-push')) s.applePushForget?.()
   if (has('focus')) publishFocus(NO_FOCUS, true)
   if (has('quick-add-notification')) void quickAddNotification({ on: false, reply: false }).catch(() => undefined)
   if (has('capture')) s.forgetCaptures?.()

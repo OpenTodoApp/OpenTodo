@@ -29,6 +29,7 @@ class Bridge(
     private val context: Context,
     private val origin: String,
     private val host: Host?,
+    val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null,
     private val backgroundDone: ((String?) -> Unit)? = null,
 ) {
     interface Host {
@@ -45,6 +46,11 @@ class Bridge(
         fun allowUrgentAlarms() {}
         /** android-reminders-on-time: the app's own system page, where the user lets it run unrestricted. */
         fun openBatterySettings() {}
+        /**
+         * fastest-capture D3: asks the system to add the tile or the widget (main thread); done gets
+         * whether it was added. The default refuses, so a host without a screen never asks.
+         */
+        fun addToPhone(place: AddToPhone.Place, done: (Boolean) -> Unit) = done(false)
         /** The microphone for dictation. The default refuses, so a host without a screen never grants it. */
         fun requestMicrophone(done: (Boolean) -> Unit) { done(false) }
         fun biometricStore(key: ByteArray, done: (Boolean) -> Unit)
@@ -85,11 +91,6 @@ class Bridge(
 
     private val main = Handler(Looper.getMainLooper())
 
-    /**
-     * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
-     */
-    val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null
-
     /** native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events. */
     val theme: KitTheme = KitTheme(object : ThemeStore {
         override fun load() = Prefs(context).theme
@@ -115,6 +116,7 @@ class Bridge(
         biometric = host != null && BiometricKeyStore.available(context),
         surfaces = channel != null,
         appLock = host != null && AppLock.secure(context),
+        pinWidget = host != null && AddToPhone.canPinWidget(context),
     )
 
     /** False on a WebView too old for origin-restricted injection: the app then runs as the plain web app. */
@@ -150,6 +152,7 @@ class Bridge(
             "withdrawReminders" -> Notifier.withdraw(context, args.optString(0, "[]"))
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
+            "clearWidgets" -> WidgetStore.clear(context)
             "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
             // focus-live-activity D1: the whole session each time; only the visible app has a session to show.
             "publishFocus" -> if (host != null) Focus.publish(context, args.optString(0, ""))
@@ -198,6 +201,12 @@ class Bridge(
             // android-quick-add-notification D2: only the visible app turns it on or asks for the permission.
             "quickAddNotification" -> if (host == null) answer("off") else main.post {
                 QuickAddNotification.handle(context, QuickAddNotification.parse(args.optString(0, "{}")), { done -> host.requestNotificationPermission(done) }) { answer(it) }
+            }
+            // fastest-capture D3: only the visible app asks, and only for a place it knows.
+            "addToPhone" -> {
+                val place = AddToPhone.place(args.optString(0))
+                if (host == null || place == null) answer(AddToPhone.NOT_ADDED)
+                else main.post { host.addToPhone(place) { answer(AddToPhone.answer(it)) } }
             }
             "setSystemBars" -> if (host != null) {
                 // A malformed payload keeps the bars, and nothing of it is logged.
@@ -250,22 +259,26 @@ class Bridge(
          * The capability list, by what the bridge has: geofences never in the Play build,
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
-        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true, appLock: Boolean = false): List<String> {
+        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = hasScreen, appLock: Boolean = false, pinWidget: Boolean = false): List<String> {
             val caps = mutableListOf("reminders", "widgets", "workspace-lists", "withdraw-reminders")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
             if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "root-back")
             // bridge-contract D4: the version 2 channel, with `schema` in the page script.
-            if (surfaces && hasScreen) caps += "surfaces"
+            if (surfaces && !background) caps += "surfaces"
             // native-chrome-android: the native frame, over the same channel.
             if (surfaces && hasScreen) caps += "frame"
             // native-list-reorder: the native lists send the list's route with a drag's `reorder`.
             if (surfaces && hasScreen) caps += "list-reorder"
             // native-list-move: a drag carries a row into another section the view marks `across`.
             if (surfaces && hasScreen) caps += "list-move"
+            // native-list-select: the list selects on the native screen and carries ticked rows together.
+            if (surfaces && hasScreen) caps += "list-select"
             // native-row-details: the native rows draw Detailed rows, their notes and every fact.
             if (surfaces && hasScreen) caps += "row-details"
+            // #3642: the phone drawer alone over the list leaves the native list in view behind it.
+            if (surfaces && hasScreen) caps += "frame-drawer"
             // android-reminders-on-time: the notice and its Allow live in the visible app's Settings.
             if (hasScreen) caps += "battery-settings"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
@@ -273,6 +286,9 @@ class Bridge(
             if (hasScreen && biometric) caps += "biometric"
             // android-app-lock D1: only where the phone has a screen lock to fall back to.
             if (hasScreen && appLock) caps += "app-lock"
+            // fastest-capture D3: the tile's question came with Android 13; the widget's needs a launcher that asks.
+            if (hasScreen && AddToPhone.canAskForTile(sdkInt)) caps += "add-tile"
+            if (hasScreen && pinWidget) caps += "add-widget"
             if (background && !hasScreen) caps += "background"
             return caps
         }
@@ -351,6 +367,7 @@ class Bridge(
                 withdrawReminders: function (json) { send('withdrawReminders', [String(json)]) },
                 scheduleGeofences: function (json) { return call('scheduleGeofences', [String(json)]) },
                 testNotification: function () { return call('testNotification', []) },
+                clearWidgets: function () { send('clearWidgets', []) },
                 publishWidget: function (json) { send('publishWidget', [String(json)]) },
                 publishFocus: function (json) { send('publishFocus', [String(json)]) },
                 biometricStore: function (key) { return call('biometricStore', [String(key)]) },
@@ -374,7 +391,8 @@ class Bridge(
                 pushSubscribe: function (key) { return call('pushSubscribe', [String(key)]) },
                 pushState: function () { return call('pushState', []) },
                 pushUnsubscribe: function () { send('pushUnsubscribe', []) },
-                quickAddNotification: function (json) { return call('quickAddNotification', [String(json)]) }
+                quickAddNotification: function (json) { return call('quickAddNotification', [String(json)]) },
+                addToPhone: function (place) { return call('addToPhone', [String(place)]) }
               });
             })();
         """.trimIndent()

@@ -33,13 +33,13 @@ enum ListLook {
     /// The row as the kit draws it, from the view's row.
     static func rowModel(_ row: ShellRowView) -> RowModel {
         RowModel(
-            id: row.id, title: row.title, priority: row.priority, done: row.done, wontDo: row.wontDo == true,
+            id: row.id, title: row.title, priority: row.priority, done: row.done, wontDo: row.wontDo == true, waiting: row.waiting == true,
             facts: row.facts.map { RowFact(id: $0.kind, text: $0.text, tone: $0.tone?.rawValue, mark: nil) },
             accessibleName: row.a11y,
             checkLabel: row.actions.first { $0.id == (row.done ? "reopen" : "complete") }?.label
                 ?? row.actions.first { $0.id == "complete" }?.label ?? "",
             actions: row.actions.map { RowAction(id: $0.id, label: $0.label) },
-            readOnly: row.contextual == true,
+            readOnly: row.contextual == true || row.actions.isEmpty,
             detailed: row.detailed == true,
             fullTitle: row.fullTitle == true,
             notes: row.notes
@@ -69,12 +69,59 @@ struct Glance: View {
             if stacked || rest.count < 2 {
                 ForEach(rest, id: \.kind) { t in SmallCard(tile: t) { onTap(t) } }
             } else {
-                HStack(spacing: 10) {
+                // Side by side only while each card fits its half whole; else one under the other (#4199).
+                HalvesOrStack(spacing: 10) {
                     ForEach(rest, id: \.kind) { t in SmallCard(tile: t) { onTap(t) } }
                 }
             }
         }
         .padding(.bottom, 6)
+    }
+}
+
+/// Cards side by side in equal halves when each one's ideal width fits its half, else stacked (#4199):
+/// the choice follows the width the list has, so a narrow window or a Duo's outer display never cuts a count.
+struct HalvesOrStack: Layout {
+    var spacing: CGFloat = 10
+
+    /// Whether `ideals` fit side by side in `width`, each in an equal share.
+    static func fits(_ ideals: [CGFloat], width: CGFloat, spacing: CGFloat) -> Bool {
+        guard ideals.count > 1 else { return true }
+        let half = (width - spacing * CGFloat(ideals.count - 1)) / CGFloat(ideals.count)
+        return ideals.allSatisfy { $0 <= half }
+    }
+
+    private func row(_ proposal: ProposedViewSize, _ subviews: Subviews) -> Bool {
+        guard let width = proposal.width, width.isFinite else { return true }
+        return Self.fits(subviews.map { $0.sizeThatFits(.unspecified).width }, width: width, spacing: spacing)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +)
+        if row(proposal, subviews) {
+            let share = (width - spacing * CGFloat(max(subviews.count - 1, 0))) / CGFloat(max(subviews.count, 1))
+            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: share, height: nil)).height }.max() ?? 0
+            return CGSize(width: width, height: height)
+        }
+        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        return CGSize(width: width, height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        if row(ProposedViewSize(width: bounds.width, height: nil), subviews) {
+            let share = (bounds.width - spacing * CGFloat(max(subviews.count - 1, 0))) / CGFloat(max(subviews.count, 1))
+            let size = ProposedViewSize(width: share, height: bounds.height)
+            for (i, v) in subviews.enumerated() {
+                v.place(at: CGPoint(x: bounds.minX + CGFloat(i) * (share + spacing), y: bounds.minY), proposal: size)
+            }
+        } else {
+            var y = bounds.minY
+            for v in subviews {
+                let h = v.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
+                v.place(at: CGPoint(x: bounds.minX, y: y), proposal: ProposedViewSize(width: bounds.width, height: h))
+                y += h + spacing
+            }
+        }
     }
 }
 
@@ -137,28 +184,49 @@ private struct NextCard: View {
         let card = ListLook.card(kit)
         GlanceCard(tile: tile, tappable: tile.route != nil,
                    fill: LinearGradient(colors: [kit.color("accentSoft"), card, card], startPoint: .top, endPoint: .bottom), onTap: onTap) {
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Kicker(text: tile.label, role: "accent")
-                    if !tile.value.isEmpty {
-                        Text(tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle)
-                            .foregroundColor(kit.color("textStrong")).lineLimit(1)
-                    } else {
-                        // No time: the web card's sun badge.
-                        Image(systemName: "sun.max.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("onAccent"))
-                            .frame(width: 36, height: 36).background(Circle().fill(kit.color("accent"))).padding(.top, 4)
+            // At the larger text sizes the title goes under the time, so it keeps its words whole
+            // ("Buy paint sampl / es" beside it on a narrow screen).
+            if stacked {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        lead
+                        title.lineLimit(4)
                     }
-                    if let note = tile.note {
-                        Text(note).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
-                    }
+                    if tile.route != nil { Chevron(role: "faint") }
                 }
-                Capsule().fill(kit.color("accent").opacity(0.3)).frame(width: 2).frame(minHeight: 56)
-                Text(tile.detail ?? "").kitFont(Tokens.TypeScale.title).foregroundColor(kit.color("textStrong"))
-                    .lineLimit(stacked ? 4 : 2).frame(maxWidth: .infinity, alignment: .leading)
-                if tile.route != nil { Chevron(role: "faint") }
+            } else {
+                HStack(spacing: 16) {
+                    lead
+                    Capsule().fill(kit.color("accent").opacity(0.3)).frame(width: 2).frame(minHeight: 56)
+                    title.lineLimit(2)
+                    if tile.route != nil { Chevron(role: "faint") }
+                }
+                .frame(minHeight: 56)
             }
-            .frame(minHeight: 56)
         }
+    }
+
+    /// The card's name, the time (or the sun) and how soon.
+    private var lead: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Kicker(text: tile.label, role: "accent")
+            if !tile.value.isEmpty {
+                Text(tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle)
+                    .foregroundColor(kit.color("textStrong")).lineLimit(1)
+            } else {
+                // No time: the web card's sun badge.
+                Image(systemName: "sun.max.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("onAccent"))
+                    .frame(width: 36, height: 36).background(Circle().fill(kit.color("accent"))).padding(.top, 4)
+            }
+            if let note = tile.note {
+                Text(note).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(tile.detail ?? "").kitFont(Tokens.TypeScale.title).foregroundColor(kit.color("textStrong"))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -191,6 +259,10 @@ private struct SmallCard: View {
                                 Text("/\(total)").kitFont(Tokens.TypeScale.h2, tabular: true).foregroundColor(kit.color("faint")).lineLimit(1)
                             }
                         }
+                        // A fraction reads left to right in every language ("1/3", never "/31").
+                        .environment(\.layoutDirection, .leftToRight)
+                        // The count keeps its room before the note gives up any (#4199).
+                        .layoutPriority(1)
                     }
                     Spacer(minLength: 0)
                     if late {
@@ -238,10 +310,12 @@ struct Chevron: View {
     var size: CGFloat = 13
     var down = false
     @Environment(\.kit) private var kit
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        Image(systemName: "chevron.right").font(.system(size: size, weight: .semibold)).foregroundColor(kit.color(role))
-            .rotationEffect(.degrees(down ? 90 : 0))
+        // Forward: it points left in a right-to-left language, and turns down the same way.
+        Image(systemName: "chevron.forward").font(.system(size: size, weight: .semibold)).foregroundColor(kit.color(role))
+            .rotationEffect(.degrees(down ? (direction == .rightToLeft ? -90 : 90) : 0))
             .accessibilityHidden(true)
     }
 }
@@ -275,6 +349,37 @@ struct ActionsMenu<Label: View>: View {
                 Button(role: a.destructive == true ? .destructive : nil) { onPick(a) } label: { Text(a.label) }
             }
         } label: { label() }
+    }
+}
+
+/// The selection's bar (native-list-select): the view's buttons for the ticked rows, each its word,
+/// a destructive one in red, on a floating card over the tab bar. Off while nothing is ticked.
+struct SelectBar: View {
+    let actions: [ShellRowAction]
+    let enabled: Bool
+    let onPick: (ShellRowAction) -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(actions, id: \.id) { a in
+                Button { onPick(a) } label: {
+                    Text(a.label).kitFont(Tokens.TypeScale.meta, weight: 500)
+                        .foregroundColor(kit.color(a.destructive == true ? "danger" : "accent"))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("list-select-\(a.id)")
+            }
+        }
+        .padding(.horizontal, 4)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.5)
+        .background(RoundedRectangle(cornerRadius: Tokens.Radius.control).fill(kit.color("surface")))
+        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.control).stroke(kit.color("border"), lineWidth: 1))
+        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
     }
 }
 

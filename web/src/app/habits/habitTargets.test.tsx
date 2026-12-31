@@ -63,9 +63,12 @@ describe('the New habit form (3.1)', () => {
     await type(document.querySelector<HTMLInputElement>('[data-habit-goal]')!, '8')
     await type(document.querySelector<HTMLInputElement>('[data-habit-unit]')!, 'glasses')
     await click(document.querySelector<HTMLInputElement>('[data-habit-ask]')!)
+    // Off by default; ticked, the habit asks how it went (habit-note-ask).
+    expect(document.querySelector<HTMLInputElement>('[data-habit-ask-note]')!.checked).toBe(false)
+    await click(document.querySelector<HTMLInputElement>('[data-habit-ask-note]')!)
     await click(document.querySelector('[data-habit-save]')!)
     await waitFor(async () => (await db.tasks.filter((x) => x.title === 'Water').count()) === 1, 'Water')
-    expect(await db.tasks.filter((x) => x.title === 'Water').first()).toMatchObject({ recurrence: 'every day', habit_amount: 8, habit_unit: 'glasses', habit_step: 1, habit_ask: true, habit_target: 0 })
+    expect(await db.tasks.filter((x) => x.title === 'Water').first()).toMatchObject({ recurrence: 'every day', habit_amount: 8, habit_unit: 'glasses', habit_step: 1, habit_ask: true, habit_ask_note: true, habit_target: 0 })
     await r2.unmount()
   })
 })
@@ -87,6 +90,18 @@ describe('amounts (3.2)', () => {
     await changeAmount(id, { add: -1 }, { today: TODAY })
     expect((await stats(id))!.amount).toBe(7)
     expect((await db.tasks.get(occurrenceId(id, TODAY)))?.deleted_at).not.toBeNull()
+  })
+
+  it('a day left short moves on: the next day is its own and done once reached (#4144)', async () => {
+    const id = await habit('Water', { habit_amount: 5, habit_unit: 'glasses' })
+    for (let i = 0; i < 4; i++) await checkIn(id, false, { today: TODAY })
+    const NEXT = '2026-11-14'
+    for (let i = 0; i < 5; i++) await checkIn(id, false, { today: NEXT })
+    const next = await db.tasks.get(occurrenceId(id, NEXT))
+    expect(next?.completed_at).toBeTruthy()
+    expect((await water(id)).due?.date).toBe('2026-11-15')
+    // The day left short stays as it was: no record, still partial.
+    expect(await db.tasks.get(occurrenceId(id, TODAY))).toBeUndefined()
   })
 
   it('an exact amount sets the own tally to the rest', async () => {

@@ -1,12 +1,12 @@
 // The preview of a parsed line (OpenSpec changes nlp-quick-add and smart-title-tokens):
 // one dismissible chip per recognised attribute in the words the task will read, and a
-// grey chip for a #token that names no project or an &name that names no member. Shared by quick add and the title
+// grey chip for a #token that names no project or an &name that names no member or several people. Shared by quick add and the title
 // editors, so a title typed in either place reads the same.
 import { describeDue, formatDate, hhmmOf, logicalToday, todayISO } from '../lib/dates'
 import { sectorLabel } from '../lib/sectorNames'
 import { type Chip, describeOffset, findLabel, formatMinutes, type LabelRef, type ProjectRef, type ReminderPhrase, resolveReminder } from '../lib/nlp'
 import type { Unmatched } from '../lib/nlp/parse'
-import type { MemberRef } from '../lib/nlp/attributes'
+import type { MemberRef, PersonRef } from '../lib/nlp/attributes'
 import type { Due } from '../lib/types'
 import { hueFor, Icon, Tooltip, type HueName } from '../ui'
 import { msg, t, translatedMap } from '../lib/i18n'
@@ -34,6 +34,7 @@ export const CHIP_HUE: Record<Chip['kind'], HueName> = {
   reminder: 'yellow',
   energy: 'pink',
   assignee: 'blue',
+  person: 'blue',
 }
 
 function dueInWords(due: Due): string {
@@ -65,6 +66,8 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
       const now = new Date()
       const res = resolveReminder(r, line?.due ?? null, todayISO(now), hhmmOf(now))
       if (res.kind === 'absolute') return t('Remind {date}, {time}', { date: formatDate(res.date, 'long'), time: res.time })
+      // A typed time on a date-only due reads as that time, not as hours after 09:00 (reminder-at-time D1).
+      if (r.kind === 'moment' && line?.due && !line.due.time) return (r.date ?? line.due.date) === line.due.date ? t('Remind at {time}', { time: r.time }) : t('Remind {date}, {time}', { date: formatDate(r.date!, 'long'), time: r.time })
       return line?.due ? describeOffset(res.offsetMinutes) : `${describeOffset(res.offsetMinutes)} · ${t('needs a due date')}`
     }
     case 'due':
@@ -100,15 +103,18 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
       const m = chip.value as MemberRef
       return m.name || m.email || m.id
     }
+    case 'person':
+      return t('With {names}', { names: (chip.value as PersonRef).name })
   }
 }
 
-const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('Deadline'), start: msg('Start'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link'), assignee: msg('Assignee') })
+const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('Deadline'), start: msg('Start'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link'), assignee: msg('Assignee'), person: msg('Person') })
 
 
 /** Why a token stays in the title; it never names anyone (quick-add-assignee D4). */
 export function missText(m: Unmatched): string {
   const name = m.span.text.slice(1).replace(/[,;]+$/, '')
+  if (m.of === 'person') return t('{count} people match “{name}”', { count: m.reason === 'ambiguous' ? m.count : 0, name })
   if (m.of === 'member') return m.reason === 'ambiguous' ? t('{count} members match “{name}”', { count: m.count, name }) : t('No member “{name}” · stays in the title', { name })
   return m.reason === 'ambiguous' ? t('{count} projects match “{name}”', { count: m.count, name: m.span.text.slice(1) }) : t('No project “{name}” · stays in the title', { name: m.span.text.slice(1) })
 }
@@ -124,9 +130,11 @@ export interface ParseChipsProps {
   onDismiss: (chip: Chip) => void
   /** An unmatched chip was activated (reopen the list for its token). */
   onMiss?: (miss: Unmatched) => void
+  /** The chip's words open its field to change it (add-row-c). */
+  onEdit?: (chip: Chip, index: number, from: HTMLElement) => void
 }
 
-export function ParseChips({ chips, misses = [], projects, labels, highlight = null, line, onDismiss, onMiss }: ParseChipsProps) {
+export function ParseChips({ chips, misses = [], projects, labels, highlight = null, line, onDismiss, onMiss, onEdit }: ParseChipsProps) {
   return (
     <>
       {chips.map((c, i) => {
@@ -134,7 +142,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
         const source = c.spans.map((s) => s.text).join(' … ')
         const label = c.kind === 'label' ? findLabel(String(c.value), labels) : undefined
         return (
-          <Tooltip key={c.key} label={t('{kind} from “{source}”', { kind: KIND_NAME[c.kind], source })}>
+          <Tooltip key={c.key} side="bottom" /* under the chip, never over the line being typed (reminder-at-time D3) */ label={t('{kind} from “{source}”', { kind: KIND_NAME[c.kind], source })}>
           <span
             data-chip={c.kind}
             data-hue={CHIP_HUE[c.kind]}
@@ -146,12 +154,17 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
             {c.kind === 'start' && <Icon name="calendar-range" size="xs" />}
             {c.kind === 'someday' && <Icon name="archive" size="xs" />}
             {c.kind === 'evening' && <Icon name="moon" size="xs" />}
-            {c.kind === 'assignee' && <Icon name="user-round" size="xs" />}
-            {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
+            {(c.kind === 'assignee' || c.kind === 'person') && <Icon name="user-round" size="xs" />}
+            {onEdit
+              ? <button type="button" data-chip-edit className="rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-focus" onMouseDown={(e) => e.preventDefault()} onClick={(e) => onEdit(c, i, e.currentTarget)}>
+                  {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
+                </button>
+              : c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
             {/* The touch rule's 44 px minimum would blow the chip up to a box (subtask-line-tokens):
                 the button stays 24 px and a transparent 44 px area around it (::after) takes the tap, as LabelChip's. */}
             <button
               type="button"
+              data-chip-dismiss
               data-touch-exempt="hit-area"
               style={{ minWidth: 0, minHeight: 0 }}
               className="relative -my-1 inline-flex h-6 w-6 items-center justify-center rounded-full leading-none text-muted after:absolute after:-inset-2.5 hover:bg-sunken hover:text-default"
@@ -173,7 +186,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
         <button key={`miss-${m.span.start}`} type="button" data-unmatched={m.reason} data-unmatched-of={m.of}
           className="inline-flex items-center gap-1 rounded-full border border-dashed border-input px-2 py-0.5 text-muted hover:bg-sunken dark:hover:bg-raised"
           onClick={() => onMiss?.(m)}>
-          <Icon name={m.of === 'member' ? 'user-round' : 'folder'} size="xs" className="text-faint" />
+          <Icon name={m.of === 'member' || m.of === 'person' ? 'user-round' : 'folder'} size="xs" className="text-faint" />
           {missText(m)}
         </button>
       ))}

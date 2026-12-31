@@ -80,6 +80,15 @@ Added in review.
 - **A push takes a title only from its own task.** `UnifiedPush.shown` compares the task ids, not only the reminder's.
 - **The regular and location reminders have a public version on Android**, "Reminder", as urgent ones have.
 
+### D7. The push relay on iPhone
+
+Added in review, once `ios-push-relay` had landed.
+
+- **The server is told "Include task titles" only.** `lib/applePush.ts` registers `includeTitles()`, as the UnifiedPush subscription does (D3). Turning "Show decrypted task titles" on or off makes no request.
+- **The registration reads the stored lock too** (D1). By the in-memory state, a phone that starts locked would register again until that state is loaded.
+- **A pushed reminder keeps the phone's own title.** The notification extension removes the phone's notification for the reminder it shows, so that it shows once. The server has no title for an encrypted account, so with the switch on a named reminder would turn into the generic text. Before it removes them, the extension takes the title, and the due text of the same firing, from the phone's notification of the same reminder and task: the one still waiting, else one shown for this very firing. The one still waiting decides, so a switch turned off since then counts; one already on the screen keeps the name it shows. A notification that names its task carries a mark (`titled`), so the generic text is never taken for a title. The extension gets no key and reads no task data.
+- **What stays generic:** a reminder the phone has not scheduled yet, as with UnifiedPush (D4), and the push beside an urgent reminder that rings as an alarm, since iOS shows the extension no alarms. The server sends a `due` wake only for what it thinks the phone does not have, so the second is rare.
+
 ## Data model, size
 
 One per-device meta key, cleared at sign-out with the rest of the device's data. No op field, table, route or dependency; no effect on the image or on memory. The bridge contract keeps its fields: "only when not encrypted" leaves the descriptions of `focus` and `geofences`, which changes comments in the generated types.

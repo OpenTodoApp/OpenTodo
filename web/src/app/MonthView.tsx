@@ -41,7 +41,7 @@ import { useOnline } from '../lib/online'
 import { useResetOnChange } from '../lib/useResetOnChange'
 import { columnEntries } from '../lib/plan'
 import { projectionsByDate, type Projection } from '../lib/occurrences'
-import { isProjectionTarget, ProjectedItem, useCalendarProjections } from './calendar/projections'
+import { isProjectionTarget, moveHabitOccurrence, ProjectedItem, useCalendarProjections } from './calendar/projections'
 import { moveSpanPatch, spanCovers, spanOf } from '../lib/span'
 import { MonthRow } from './calendar/MonthRow'
 import { CalendarRowDrawContext } from './task-list/rowDraw'
@@ -191,7 +191,7 @@ export function MonthView({ date }: { date?: string }) {
   const dropOn = useCallback((id: string, d: string) => {
     const task = viewedMap.get(id)
     if (!task || task.completed_at || task.due?.date === d) return
-    act(setDueWithUndo(id, dueFromView(rawMap.get(id)?.due, { date: d, ...(task.due?.time ? { time: task.due.time } : {}) })))
+    if (!moveHabitOccurrence(rawMap.get(id), d)) act(setDueWithUndo(id, dueFromView(rawMap.get(id)?.due, { date: d, ...(task.due?.time ? { time: task.due.time } : {}) })))
     setSelectedId(id)
     setFocused(d)
   }, [viewedMap, rawMap])

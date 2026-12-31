@@ -181,6 +181,7 @@
       "archived",
       "card",
       "circle_ids",
+      "cover",
       "created_at",
       "dates",
       "deleted_at",
@@ -194,6 +195,7 @@
       "merged_ids",
       "name",
       "nickname",
+      "photo",
       "pinned",
       "position",
       "private",
@@ -216,6 +218,14 @@
       "kind",
       "other_id",
       "person_id"
+    ],
+    "person_touch": [
+      "created_at",
+      "deleted_at",
+      "how",
+      "on",
+      "person_id",
+      "what"
     ],
     "place": [
       "address",
@@ -240,6 +250,7 @@
       "name",
       "no_next_action",
       "notes_doc",
+      "out_of_anytime",
       "parent_id",
       "position",
       "reusable",
@@ -251,6 +262,7 @@
       "card_notes",
       "completed",
       "completed_in_place",
+      "empty_sections",
       "feed_seen_at",
       "group_by",
       "hidden_props",
@@ -264,6 +276,7 @@
       "undated"
     ],
     "reminder": [
+      "at_time",
       "created_at",
       "deleted_at",
       "delivered_at",
@@ -358,6 +371,7 @@
       "habit_amount",
       "habit_anchor",
       "habit_ask",
+      "habit_ask_note",
       "habit_color",
       "habit_graduated_at",
       "habit_mode",
@@ -445,6 +459,7 @@
       "deadline_dates",
       "density",
       "energy",
+      "energy_own",
       "favourites",
       "first_run",
       "focus_alert",
@@ -465,6 +480,7 @@
       "full_titles",
       "goals",
       "habits",
+      "habits_manual_order",
       "haptics",
       "inbox_done",
       "inbox_group_by",
@@ -634,6 +650,7 @@
     "person": [
       "about",
       "card",
+      "cover",
       "dates",
       "details",
       "died_on",
@@ -641,6 +658,7 @@
       "lives_in",
       "name",
       "nickname",
+      "photo",
       "remember",
       "timezone",
       "ways"
@@ -650,6 +668,10 @@
     ],
     "person_tie": [
       "kind"
+    ],
+    "person_touch": [
+      "how",
+      "what"
     ],
     "place": [
       "address",
@@ -693,6 +715,7 @@
     "user_prefs": [
       "app_link_schemes",
       "billing_snippets",
+      "energy_own",
       "priority_name_1",
       "priority_name_2",
       "priority_name_3",

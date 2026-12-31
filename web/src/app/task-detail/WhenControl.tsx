@@ -9,10 +9,10 @@ import { raisesKeyboard, touchOnly } from '../../lib/keyboardLikely'
 import { useSeriesRecords } from '../../lib/localData'
 import { Suspense, type KeyboardEvent, type RefObject, useEffect, useRef, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { dueFromView, localDueOf, logicalToday, quickChoices, weekday } from '../../lib/dates'
+import { dueFromView, localDueOf, logicalToday, quickChoices } from '../../lib/dates'
 
-import { parseRule } from '../../lib/recurrence'
 import { ruleWords } from '../../lib/recurrenceWords'
+import { currentPreset, repeatPresets } from '../../lib/repeatPresets'
 import type { WhenSegmentId } from '../../lib/facets'
 import type { Task } from '../../lib/types'
 import { Button, Icon, type IconName, SegmentedControl, Switch } from '../../ui'
@@ -243,9 +243,6 @@ function SlotChoices({ task }: { task: Task }) {
   )
 }
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`
-
 /**
  * The Repeat segment (task-panel-polish D4): the rule in words, then presets built
  * from the due date (today without one), then Custom…, the full rule editor. A preset
@@ -254,22 +251,14 @@ const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 =
 function RepeatPresets({ task, onOpen }: { task: Task; onOpen?: (id: string) => void }) {
   const dt = useDateTimeFormat()
   const zone = useViewerZone()
-  const base = localDueOf(task.due, zone)?.date ?? logicalToday()
-  const day = Number(base.slice(8))
-  const wd = new Date(Number(base.slice(0, 4)), Number(base.slice(5, 7)) - 1, day).getDay()
-  const presets = [
-    { id: 'daily', label: t('Every day'), rule: 'every day' },
-    { id: 'weekdays', label: t('Every weekday'), rule: 'every weekday' },
-    { id: 'weekly', label: t('Every week on {weekday}', { weekday: weekday(base) }), rule: `every ${WEEKDAYS[wd]}` },
-    { id: 'monthly', label: t('Every month on day {day}', { day }), rule: `every ${ordinal(day)}` },
-    { id: 'yearly', label: t('Every year on {date}', { date: dt.formatDate(base, 'compact') }), rule: 'every year' },
-  ].map((p) => ({ ...p, canonical: (() => { const r = parseRule(p.rule); return r.ok ? r.canonical : p.rule })() }))
-  const current = presets.find((p) => p.canonical === task.recurrence)?.id ?? null
+  const presets = repeatPresets(task, zone, dt.resolved)
+  const current = currentPreset(task, presets)
   const [custom, setCustom] = useState(false)
   useResetOnChange([task.id], () => setCustom(false))
   const showCustom = custom || (!!task.recurrence && !current)
+  // The sentence of Custom… is the rule in words already (repeat-rule-pickers), so the line above goes while it shows.
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 has-[[data-repeat-sentence]]:[&_[data-rule-words]]:hidden">
       {task.recurrence && <p className="text-body text-default" data-rule-words>{ruleWords(task.recurrence)}</p>}
       <div role="radiogroup" aria-label={t('Repeat')} className="flex flex-col gap-1" data-repeat-presets>
         {presets.map((p) => (

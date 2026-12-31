@@ -81,6 +81,8 @@ interface WorkerMessage { type?: string; state?: string; check?: CheckResult; ow
 /** A chunk failed to load this long after the last automatic reload: ask instead of looping. */
 const RELOAD_GUARD_MS = 10_000
 const RELOAD_KEY = 'opentodo.chunkReloadAt'
+/** A chunk that fails this soon after the page began to leave was dropped by the browser, not removed by a release. */
+const LEAVING_MS = 10_000
 
 function readReloadedAt(): number {
   return Number(readString(RELOAD_KEY, 'session') ?? 0) || 0
@@ -102,6 +104,9 @@ interface UpdateTarget {
  * so nothing being typed is lost. Offline, a chunk that fails to load says
  * nothing about a release: the error reaches its caller and the page stays
  * (a reload would open an empty page while the service worker is not in control).
+ * Nor does one that fails while the page is leaving: Firefox and Safari report the
+ * chunks still loading as failed, and a reload would take the place of the way out,
+ * such as the return to a confirmation after a sign-in through a provider.
  */
 export function watchAppUpdates(win: UpdateTarget = window, sw: Pick<ServiceWorkerContainer, 'addEventListener' | 'controller'> | undefined = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined, now: () => number = Date.now, online: () => boolean = () => typeof navigator === 'undefined' || navigator.onLine !== false, compare: () => Promise<boolean> = compareWorker): void {
   // The worker checks for updates after navigations; a tab left open asks it
@@ -109,9 +114,11 @@ export function watchAppUpdates(win: UpdateTarget = window, sw: Pick<ServiceWork
   const ask = () => sw?.controller?.postMessage({ type: 'opentodo-app', check: true })
   win.addEventListener('online', ask)
   win.addEventListener('focus', ask)
+  let leavingSince = -Infinity
+  win.addEventListener('beforeunload', () => { leavingSince = now() })
   win.addEventListener('vite:preloadError', (ev) => {
-    if (!online()) return
     const at = now()
+    if (!online() || at - leavingSince < LEAVING_MS) return
     if (at - readReloadedAt() < RELOAD_GUARD_MS) {
       // Reloaded a moment ago and still missing: show the prompt (and let the
       // error reach the screen's boundary) instead of reloading in a loop.

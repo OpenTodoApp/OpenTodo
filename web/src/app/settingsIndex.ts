@@ -3,6 +3,7 @@
 // SETTINGS_SECTIONS so every settings card and row is findable without a second
 // hand-kept list. The settings search field and the command palette read the
 // same index.
+import { CAPTURE_WAYS, captureWays } from '../lib/captureWays'
 import { encryptionSnapshot } from '../lib/e2ee'
 import { getHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
@@ -78,6 +79,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       people: 'people',
       energy: 'energy-levels',
       billing: 'billing',
+      ownEnergy: 'own-energy',
       snippets: 'billing-snippets',
       unlinked: 'unlinked-mentions',
       formatting: 'formatting-button',
@@ -88,12 +90,13 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       focus: 'feature-focus',
       tracking: 'feature-time-tracking',
       locations: 'feature-locations',
+      sharing: 'feature-sharing',
       desk: 'feature-desk',
     },
     rowVisible: { desk: owner },
   },
   'features-plan': { section: 'features', page: 'all', keywords: 'planning calendar routines reviews objectives goals sectors workspace turn on' },
-  'features-work': { section: 'features', page: 'all', keywords: 'focus timer time tracking energy billing locations workspace turn on' },
+  'features-work': { section: 'features', page: 'all', keywords: 'focus timer time tracking energy billing locations sharing workspace turn on' },
   'features-notes': { section: 'features', page: 'all', keywords: 'notes habits people contacts mentions formatting workspace turn on' },
   invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },
   session: { section: 'account', page: 'security', keywords: 'logout log out sign out' },
@@ -118,6 +121,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     section: 'appearance',
     keywords: 'dark light theme palette colours colors look accent compact rows',
     rowAnchors: {
+      ownColours: 'appearance-own-colours',
       mode: 'appearance-mode',
       themes: 'appearance-themes',
       accent: 'appearance-theme',
@@ -167,11 +171,16 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },
   'routine-runs': { section: 'notifications', page: 'push', keywords: 'routine notification' },
   'notification-channels': { section: 'notifications', page: 'channels', keywords: 'ntfy pushover gotify webhook phone' },
+  'iphone-push': { section: 'notifications', page: 'channels', visible: owner, keywords: 'ios ipad apple apns push relay' },
   'email-digest': { section: 'notifications', page: 'digest', keywords: 'email summary review statistics' },
   // Capture
   'quick-add': { section: 'capture', page: 'quick-add', keywords: 'natural language parsing' },
   'add-position': { section: 'capture', page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
-  'quick-add-notification': { section: 'capture', page: 'quick-add', keywords: 'android notification' },
+  'fastest-capture': {
+    section: 'capture', page: 'quick-add', keywords: 'fast quick anywhere',
+    visible: () => captureWays().length > 0,
+    rowVisible: Object.fromEntries(CAPTURE_WAYS.map((way) => [way, () => captureWays().includes(way)])),
+  },
   'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
   capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension outlook add-in' },
   'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
@@ -205,6 +214,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'your-apps': { section: 'integrations', page: 'your-apps', keywords: 'opentodo family read other apps switch icons sidebar address' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
   assistants: { section: 'ai', page: 'apps', keywords: 'mcp claude chatgpt cursor connected apps ai apps' },
+  'ai-instructions': { section: 'ai', page: 'apps', keywords: 'mcp custom instructions conventions rules prompt claude chatgpt' },
   'agent-accounts': { section: 'ai', page: 'agents', keywords: 'agent agents bot a2a delegate delegation token' },
   // Data
   data: { section: 'data', keywords: 'backup download json zip todoist things ticktick linear csv offline pending', rowVisible: { backups: owner }, rowHosted: { backups: 'managed', attachments: 'managed' } },
@@ -236,8 +246,9 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
 function firstCopyText(text: CopyText | undefined): string {
   if (!text) return ''
   if (typeof text === 'string') return text
-  const first = Object.values(text)[0]
-  return first ?? ''
+  // A variant with a placeholder ("OpenTodo {version} · …") has nothing to fill it here: the plain one reads right (#4106).
+  const all = Object.values(text)
+  return all.find((v) => !v.includes('{')) ?? all[0] ?? ''
 }
 
 function joinKeywords(...parts: (string | readonly string[] | undefined)[]): string | undefined {

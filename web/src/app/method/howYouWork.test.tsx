@@ -170,3 +170,27 @@ describe('Billing on Features', () => {
     await r.unmount()
   })
 })
+
+// The energy level below Low (OpenSpec change own-energy-level, D2).
+describe('One more level on Features', () => {
+  const field = () => document.querySelector<HTMLInputElement>('#own-energy-field')
+  it('shows only while Energy levels is on, and writes the trimmed name on Enter', async () => {
+    const r = await render(<FeaturesSettings />)
+    const sw = () => document.querySelector<HTMLElement>('[data-energy-levels-switch] [role="switch"], [data-energy-levels-switch] input')!
+    await waitFor(() => !!sw())
+    expect(field()).toBeNull()
+    await click(sw())
+    await waitFor(() => !!field())
+    await type(field()!, '  Sick   day ')
+    await act(async () => { field()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
+    await waitFor(async () => (await db.userPrefs.get('me'))?.energy_own === 'Sick day')
+    await r.unmount()
+  })
+  it('is not shown while its name cannot be decrypted', async () => {
+    await db.userPrefs.put({ id: 'me', energy: 'on', energy_own: '', _e2ee: { raw: { energy_own: 'e2ee' } } } as never)
+    const r = await render(<FeaturesSettings />)
+    await waitFor(() => !!document.querySelector('[data-energy-levels-switch] [aria-checked="true"], [data-energy-levels-switch] input:checked'))
+    expect(field()).toBeNull()
+    await r.unmount()
+  })
+})

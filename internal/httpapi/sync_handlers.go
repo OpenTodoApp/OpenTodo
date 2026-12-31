@@ -88,6 +88,9 @@ func (s *Server) handleSync(w http.ResponseWriter, r *http.Request) {
 		// Wake the other devices of everyone who can see the change; this one
 		// learns the cursor from the response.
 		s.sync.NotifyApplied(res, in.Device)
+		// A new project, or one moved to another workspace, reaches the
+		// caller's agents with workspace access (agent-project-access).
+		s.afterProjectOps(r.Context(), uid, in.Ops)
 	}
 	if in.supports("push_only") {
 		s.writePushOnly(w, r, uid, res)

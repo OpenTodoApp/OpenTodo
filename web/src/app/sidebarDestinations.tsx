@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo } from 'react'
 import { Icon, type IconName, Kbd, Menu, MenuItem, ReadAs, SIDEBAR_HEADING, SidebarItem, StatusDot, Tooltip } from '../ui'
-import { orderDestinations, readAppearance, type DestinationId, type Promotable } from '../lib/appearance'
+import { orderDestinations, readAppearance, readHiddenDestinations, type DestinationId, type Promotable } from '../lib/appearance'
 import { useAssistantStatus } from '../lib/assistantStatus'
 import { readCalendarMode } from '../lib/calendarMode'
 import { formatInstant } from '../lib/dates'
@@ -10,11 +10,11 @@ import { useReviewRow } from '../lib/localData'
 import { readMethodMode, type MethodMode } from '../lib/method/mode'
 import { dayClosed, monthlyDue, reviewAgo, reviewDue } from '../lib/review'
 import { SHORTCUTS } from '../lib/shortcuts'
-import { FEATURES, type FeatureId } from '../lib/features'
+import { FEATURE_DISCOVERY_ORDER, type FeatureId } from '../lib/features'
 import type { Review, UserPrefs } from '../lib/types'
 import { navigateFromSidebar, type Route } from './router'
 import { ROUTE_FEATURES } from './screens'
-import { COMBINED_VIEWS } from './combinedViews'
+import { CALENDAR_VIEWS, COMBINED_PLACES } from './combinedViews'
 import { taskDrop } from './taskDrop'
 import { openTasksLabel } from './useSidebarCounts'
 import { useTabBarPlaces } from './tabBarPlaces'
@@ -47,11 +47,9 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const appearance = useMemo(() => readAppearance(prefsRow), [prefsRow])
   // A `tip` on a destination (the Review entry's rhythm text, weekly-review "Rhythm markers") is its tooltip.
   const item = (r: Route, label: string, icon: IconName, count?: number, badge?: ReactNode, tip?: string) => {
-    // Day, Week, Month, Quarter and Plan are one Calendar destination (ux-overhaul, planner-view).
-    const calendar = (v: string) => v === 'day' || v === 'week' || v === 'month' || v === 'quarter' || v === 'plan'
     // Anytime is one destination in full or by First task per project (fewer-destinations D1).
     // All notes and Graph: the Notes page's two modes, a note open beside them or not (notes-graph-page D1).
-    const active = calendar(r.view) ? calendar(route.view) : r.view === 'views' ? VIEWS_PAGES.has(route.view) : r.view === 'anytime' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : r.resurface ? !!route.resurface : r.journal ? !!route.journal : !route.day && !route.resurface && !route.journal && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
+    const active = CALENDAR_VIEWS.has(r.view) ? CALENDAR_VIEWS.has(route.view) : r.view === 'views' ? VIEWS_PAGES.has(route.view) : r.view === 'anytime' || r.view === 'stats' ? route.view === r.view : r.view === 'notes' && route.view === 'notes' ? (r.day ? route.day === r.day : r.resurface ? !!route.resurface : r.journal ? !!route.journal : !route.day && !route.resurface && !route.journal && !!r.graph === !!route.graph) : JSON.stringify(r) === JSON.stringify(route)
     // With "Show shortcut hints" on, the destination prints its `g` key (keyboard-shortcuts "Hints preference").
     const go = hints && !collapsed && badge == null ? GO_KEYS[r.view] : undefined
     const node = <SidebarItem key={label} icon={icon} label={label} count={count} countLabel={openTasksLabel(count)} badge={go ? <Kbd k={go} only data-go-hint /> : badge} active={active} collapsed={collapsed} onClick={() => navigateFromSidebar(r)} data-destination={r.view} aria-description={tip && badge == null ? tip : undefined} {...(r.view === 'inbox' ? INBOX_DROP : r.view === 'today' ? TODAY_DROP : r.view === 'anytime' ? ANYTIME_DROP : {})} />
@@ -62,8 +60,10 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
 
   // The More group (app-shell "Sidebar structure"): the less frequent destinations,
   // collapsed by default on this device; a promoted destination (appearance
-  // preferences, synced) leaves it for the primary items.
+  // preferences, synced) leaves it for the primary items, and a hidden default-primary
+  // destination moves into More so it stays reachable (sidebar-hide-all-items, #3292).
   const promoted = appearance.sidebar ?? []
+  const hidden = useMemo(() => new Set<string>(readHiddenDestinations(prefsRow)), [prefsRow])
   const unreadBadge = unreadTotal > 0 ? <UnreadBadge n={unreadTotal} label={t('unread updates')} /> : undefined
   // The weekly review (stats-and-review): when the last one was, and a marker once it is due.
   const method = readMethodMode(prefsRow), calendarMode = readCalendarMode()
@@ -74,9 +74,12 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, on })
   const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
-  const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
+  const defaultPrimary = primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_PLACES.some((id) => id === d.id)))
+  const hiddenPrimary = all ? [] : defaultPrimary.filter((d) => hidden.has(d.id)).map((d) => ({ id: d.id as DestinationId, route: d.route, label: d.label, icon: d.icon, node: item(d.route, d.label, d.icon, d.count) }))
+  const visiblePrimary = all ? defaultPrimary : defaultPrimary.filter((d) => !hidden.has(d.id))
+  const rest = all ? [] : [...hiddenPrimary, ...more.filter((m) => !primaryExtra.includes(m))]
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7, tab-bar-places D4): by default Anytime, Calendar and Views.
-  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
+  const primary = orderedPrimary([...visiblePrimary.map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
     ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer ? new Set(barPlaces.map((p) => p.id)) : null)
   return { item, primary, rest }
 }
@@ -91,7 +94,7 @@ function UnreadBadge({ n, label }: { n: number; label: string }) {
 }
 
 // Each More destination once, as data: an item in the inline group, or a menu item.
-export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'places' | 'nearby' | 'rules' | 'features'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
+export type MoreEntry = { id: DestinationId | 'ask' | 'stats' | 'places' | 'nearby' | 'rules' | 'features'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
 
 /** Whether a destination's route is on in the current workspace (workspace-feature-switches D4). */
 const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) => on(ROUTE_FEATURES[r.view])
@@ -120,7 +123,7 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
     { id: 'filter', route: { view: 'filter' }, label: t('New view'), icon: 'filter' },
     ...(o.ask ? [{ id: 'ask' as const, route: { view: 'ask' } as Route, label: t('Assistant'), icon: 'message-circle' as IconName }] : []),
     // While the workspace has a feature off (a new account starts with the core, #2746): where to turn it on.
-    ...(FEATURES.some((f) => !on(f)) ? [{ id: 'features' as const, route: { view: 'settings', section: 'features', page: 'all' } as Route, label: t('Add features'), icon: 'sliders-horizontal' as IconName }] : []),
+    ...(FEATURE_DISCOVERY_ORDER.some((f) => !on(f)) ? [{ id: 'features' as const, route: { view: 'settings', section: 'features', page: 'all' } as Route, label: t('Add features'), icon: 'sliders-horizontal' as IconName }] : []),
   ]
   return all.filter((m) => routeOn(m.route, on))
 }

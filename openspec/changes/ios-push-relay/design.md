@@ -38,7 +38,7 @@ The relay learns which handles one server address wakes and when. `due` times ap
 
 ### D2. Two keys, each minted by the party that uses it
 
-- **The due token is minted on the phone.** When the user turns push on, the shell creates `dueToken`, 32 random bytes. It keeps the token in the Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, shared with the notification extension through the App Group keychain, so it is never in a backup.
+- **The due token is minted on the phone.** When the user turns push on, the shell creates `dueToken`, 32 random bytes. It keeps the token in the Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, shared with the notification extension through the App Group keychain, so it is never in a backup. The widget and share extensions are in the same App Group and could read it too; they are the app's own code and do not. The server's address is kept with the token, so it is never sent to another server.
   - It is the extension's bearer credential at the user's server (D8).
   - It crosses the bridge once, to the web app, which posts it to the server over the session and keeps no copy.
   - The server stores only its SHA-256. The relay never sees it.
@@ -82,7 +82,7 @@ HTTPS only. JSON bodies of at most 4 KB, and unknown fields are refused. No cook
 | --- | --- | --- | --- |
 | `POST /v1/register` | `{token (hex, 64–200), environment ("production" \| "development"), wakeKey (base64url 32 B)}` | none: anyone can register a token they know (D6 says why that is acceptable). Nothing is stored. | `200 {handle, expiresAt}`; `400 invalid`; `429` with `Retry-After` |
 | `POST /v1/wake` | `{handle, kind ("refresh" \| "due"), ts (unix seconds), sig}`; `sig = base64url(HMAC-SHA256(wakeKey, "opentodo-push-relay/1\n" + kind + "\n" + ts + "\n" + handle))` | the signature with the handle's own `wakeKey`; `ts` within ±300 s | `202`; `400 invalid`; `401 signature` (bad signature, unknown key id, skew); `410 expired` / `410 gone` (Apple says the token is dead); `429` with `Retry-After`; `502 apns` (transient) |
-| `GET /v1/health` | — | public | `200 {"protocol": 1}` |
+| `GET /v1/health` | — | public | `200 {"protocol": 1}`; `502 apns` while Apple takes no push |
 
 There are no other routes, and nothing lists, reads or deletes devices. `401` carries the same body for a bad signature, a forged handle and an unknown key, so the relay offers no oracle. A replayed wake within the 300 s window re-sends the same content-free push, within the per-handle limits of D6.
 
@@ -109,11 +109,14 @@ The counters live in memory, in fixed windows, inside an LRU of at most 200,000 
 | --- | --- |
 | per device, `refresh` | 3 an hour (Apple's guidance for background pushes) |
 | per device, `due` | 4 an hour, 24 a day |
-| per source address (IPv4, IPv6 per /56), `wake` | 3,000 an hour (a server with hundreds of iPhones) |
+| per source address (IPv4, IPv6 per /56), `wake` | 3,000 an hour (a server with hundreds of iPhones), 10 a second |
 | per source address, `register` | 30 an hour |
-| whole instance | 50 wakes a second, queued briefly and then answered with `429`, so one abuser cannot get the project's APNs key throttled by Apple |
+| per IPv6 /48 | 4 times the limits of an address, since one customer commonly gets a whole /48 |
+| whole instance | 50 wakes a second that go to Apple, then `429`, so one abuser cannot get the project's APNs key throttled by Apple |
 
 The `due` cap is low on purpose. It is the most a stranger can send to one phone, and a user who has more than four reminders an hour on a stale schedule gets the rest from the phone's own schedule, or from the next refresh, as today.
+
+**What counts** (added after the review before the first deployment). The device's limit is checked before the instance's, so a phone over its cap cannot use up everyone's. A wake that certainly did not reach Apple, or that Apple refused, is given back to the device, so an outage does not leave a phone capped when its reminder is sent again. A push that was sent and never answered stays counted, since the phone may have it. A token Apple refuses gives its counters back and is remembered for the rest of the clock hour, so invented tokens do not fill the device counters and reach Apple about once an hour each. A wake counts when its body has arrived, and the limiter never steps back to an earlier window, so a slow request cannot start a limit over.
 
 Registration carries no proof of a genuine app. DeviceCheck was considered and dropped: its token is not bound to the APNs token or to the request, so it proves only that some Apple device ran the app once, and it adds a call to Apple per registration. Instead, what a registration can do is bounded:
 - **Registering a token** only works for a token the caller already knows, and APNs tokens are known to the device, Apple, and the device's own server.
@@ -136,7 +139,7 @@ Registration goes **through the user's server**. The phone only ever talks to it
 How a registration changes over time:
 - **Renewal:** the server's answer to a schedule report (D8) carries `renew: true` once the handle expires within 7 days. The web app asks the shell for the current token (`applePushRenew`, which returns the token and environment, never `dueToken`), and the server registers again with a new wake key and replaces the handle. A device that stops running, because it was signed out, wiped or abandoned, stops renewing, and its handle dies within 30 days.
 - **Token rotation:** when iOS hands the app a new APNs token (a restore, a reinstall, or Apple rotating it), the shell reports `tokenChanged` and the web app renews at once.
-- **Unregistering:** turning the switch off, signing out, changing servers, locking an encrypted account, or the server revoking the session all delete the server's row. The shell deletes `dueToken`. The relay needs no call: the server no longer holds the handle, and the handle expires. A wake that still arrives finds no token in the Keychain. The notification extension then shows the generic text, or nothing with the filtering entitlement (D9).
+- **Unregistering:** turning the switch off, signing out, changing servers, locking an encrypted account, or the server revoking the session all delete the server's row. The shell deletes `dueToken` and says goodbye to the server it was for with `DELETE /api/v1/push/apple/due`, which also covers a changed server and a wiped session, when the web app that knew the registration is gone. Offline, that request is lost: Apple then answers the next wake with "gone", which removes the row. If the phone turns delivery on at another server before that and Apple gives it the same address, the old server's wakes still arrive, as the generic text, until its handle expires (at most 30 days). The relay needs no call: the server no longer holds the handle, and the handle expires. A wake that still arrives finds no token in the Keychain. The notification extension then shows the generic text, or nothing with the filtering entitlement (D9).
 - **Apple's 410** reaches the server as `410 gone`. The server deletes the row, and the web app re-registers at its next run if the switch is still on.
 
 ### D8. The server
@@ -162,7 +165,7 @@ A row is deleted with its session and on a revoked device. There are at most 10 
 - `POST /api/v1/push/apple` (session): register or replace this device's registration.
 - `PUT /api/v1/push/apple/{id}/schedule` (session) `{cursor, until}`: "this device's local schedule reflects the op log up to `cursor`, through `until`." It answers `{renew}`, or `404` when the row is gone, and the web app then re-registers.
 - `DELETE /api/v1/push/apple/{id}` (session).
-- `GET /api/v1/push/apple/due`: authenticated by `Authorization: Bearer <dueToken>`, registered as `public("notification extension: its own device due token")` as other routes with their own credential are.
+- `GET /api/v1/push/apple/due`: authenticated by `Authorization: Bearer <dueToken>`, registered as `public("notification extension: its own device due token")` as other routes with their own credential are. `DELETE` on the same path, with the same credential, removes the registration.
   - It answers the reminders of that device's user firing in `[now − 5 min, now + 1 min]`: `id`, `taskId`, `fireAt`, and `title` only when `include_content` is set and the account is not end-to-end encrypted.
   - A title is plain text, with Markdown marks removed, truncated to 120 characters.
   - It is limited to 30 requests an hour per device and answers `401` to an unknown token.
@@ -174,6 +177,16 @@ A row is deleted with its session and on a revoked device. There are at most 10 
   - A device whose schedule is current gets nothing, so a reminder rings once from the phone's own schedule.
   - Reminders due in the same minute share one wake, and the server keeps under the relay's caps (4 an hour, 24 a day) and sends nothing beyond them.
 - **Results:** `410` deletes the row. `429` waits `Retry-After`. `5xx` and timeouts retry `due` until 5 minutes past the reminder's time, then give up, and retry nothing for `refresh` (the next change wakes again). After 3 days of failures the delivery check shows "relay unreachable". While the switch is on, the delivery check may call `/v1/health`.
+
+- **As built.** Both wakes are queued on the registration (`apple_devices`, `apple_device_wakes`) and sent by a job of their own, `applepush`, so a slow relay holds up nothing. A run stops after a minute (10 seconds on a multi-tenant host, whose jobs share a pass), sends the reminders before the refreshes, reads each registration again before sending, and pauses 30 seconds when the relay cannot be reached.
+  - *Refresh:* the first one waits 10 seconds, to gather the edits of one moment. One that failed counts for the 20 minutes, since the phone may have got it.
+  - *Who is woken:* a change counts only for the people who can see its scope, whatever ids a client chose, and only the account's own changes can come from one of its devices. The lookup reads the reminders of the changed tasks, not every reminder.
+  - *Another relay is never a fallback:* when the owner's address cannot be read, nothing is sent.
+  - *Hosts:* a multi-tenant host keeps the relay off for its tenants. Before one offers it, the pause after an unreachable relay has to be shared by all its tenants: each would otherwise hold one of the pass's four slots for its 10 seconds, and delay the others' Web Push.
+  - *Changed after the cursor* leaves out the device's own ops and the server's `delivered_at`, and counts a task completed, reopened, deleted, restored or moved to another project, and a project above it archived, unarchived, deleted, restored or moved. A project's change queues no refresh; the `due` wake covers its reminders.
+  - *Handles:* one is only ever sent to the relay that sealed it, and one the relay refuses with `401` is not used again: the next schedule report asks to renew. A `401` while the clocks are 5 minutes apart is a failure to retry, not a refusal. A renewal leaves out the due token (the shell hands it over once), belongs to the session that registered, and keeps the registration's id, its queue and what counts toward the caps. One that comes back after the device opted out stores nothing.
+  - *Limits:* the server counts the `due` wakes it sent in the last hour and day, and does not ask the relay for more than its caps allow. `Retry-After` (at most a day) holds the later wakes of that kind too.
+  - A reminder that fires again (a missed occurrence, an interval) has no row in the due route's answer, so a stale phone shows the generic text for it.
 
 **Offline and convergence.** Wake-ups write no data. A device that missed a wake converges at its next background run or start, exactly as today. Done and Snooze from a pushed notification run the web app's own reminder operations, which apply offline and converge like any op.
 
@@ -194,7 +207,7 @@ A row is deleted with its session and on a revoked device. There are at most 10 
 - **Alert push (`due`) and the notification extension.** On a `due`, the extension:
   1. reads the server origin from the App Group and `dueToken` from the shared Keychain;
   2. calls `GET /api/v1/push/apple/due` with an 8-second timeout;
-  3. for the first due reminder, sets the title (plain text, as the server sent it) or the generic text, the category with Done, Snooze 10 min and Dismiss, and `userInfo {reminderId, taskId}`, so a tap and the actions work as for a local notification;
+  3. for the first due reminder, sets the title (plain text, as the server sent it; without one, the title of the phone's own notification for it, `encrypted-reminder-titles` D7) or the generic text, the category with Done, Snooze 10 min and Dismiss, and `userInfo {reminderId, taskId}`, so a tap and the actions work as for a local notification;
   4. removes a pending or delivered local notification `opentodo.reminder.<id>` so the reminder shows once;
   5. if more than one reminder is due, sets the body to the count and opens Today on tap;
   6. on any failure keeps the generic text. That includes an unreachable server, a token that is gone, and a login wall in front of the server (Authelia, Cloudflare Access, basic auth) that does not let `/api/v1/push/apple/due` through. The extension writes nothing else and logs nothing about the content.
@@ -231,7 +244,7 @@ Nothing gets worse than today:
 ### D12. Privacy: what the relay logs, and for how long
 
 - **Per request:** nothing. No address, handle, token, kind or timing is written anywhere. Errors are logged by class (`apns 410`) without the request's data.
-- **Counters:** every hour, the relay writes one line to stdout: registrations, wakes by kind and outcome, `429`s by limit, and APNs errors by reason. There is no metrics endpoint. The counters live in memory and are gone on restart.
+- **Counters:** once a day (an hour would show when the only user of a small relay got a reminder), the relay writes one line to stdout: registrations, wakes by kind and outcome, `429`s by limit, and APNs errors by reason. There is no metrics endpoint. The counters live in memory and are gone on restart.
 - **The rate-limit LRU** holds salted, daily-rotated keys in memory only.
 - **The host:** the deployment turns off the proxy's access logs, and the deployment notes say so. The hosting provider can still see connection metadata at the network level. `docs/push-relay.md` says that openly, names the host the project uses, and says that the relay operator together with Apple could link a server's address to the Apple devices it wakes.
 - **The server** keeps no APNs token after registration, and the relay keeps nothing at all.
@@ -268,7 +281,8 @@ Nothing gets worse than today:
   - someone who has a server's database can do the same for that server's iPhones until their handles expire. The wake signature does not help there, because the key sits beside the handle (D2);
   - a flood from many addresses below the per-address limit, beyond the instance cap;
   - a restart of the relay resets its limits;
-  - someone holding a very large number of valid handles (about 100,000, each needing a registration, capped at 30 an hour per address) can fill the device counters: no cap is reset, because device counters are never evicted, but phones without counters that day get `429` until the UTC day ends and keep their own schedule.
+  - a stranger who knows a phone's APNs token, such as the operator of a server the phone once used, can use up its caps, so that hour's real alerts are refused; the phone's own schedule still rings. Only a proof that the caller holds the phone would prevent it, which the protocol does not have;
+  - someone holding a very large number of handles of real devices (about 67,000: a token Apple does not know holds no counter) can fill the device counters: no cap is reset, because device counters are never evicted, but phones without counters that day get `429` until the UTC day ends and keep their own schedule.
 
 **Component "Push relay":**
 - *Code:* `internal/pushrelay`, `cmd/opentodo-push-relay`, `internal/push/apple.go`, `mobile/ios/OpenTodoNotify`.
@@ -287,7 +301,7 @@ Nothing gets worse than today:
 ### Size and memory
 
 - **OpenTodo server:** about 10 KB of code and no dependency. The image grows by that much.
-- **Relay:** a separate image of about 10 MB distroless. It keeps two rate-limit LRUs of at most 200,000 keys each, one for source addresses and one for device tokens, and uses under 80 MB of memory with both full.
+- **Relay:** a separate image of about 10 MB distroless. It keeps three rate-limit LRUs of at most 200,000 keys each (source addresses, device tokens and tokens Apple refused): about 80 MB live with all three full, so give it 200 MB. The device counters hold about 67,000 phones a day.
 - **iOS:** the extension target adds about 200 KB.
 - **Web:** `applePush.ts` is a lazy chunk, so the first load does not grow (`make bundle-budget`).
 

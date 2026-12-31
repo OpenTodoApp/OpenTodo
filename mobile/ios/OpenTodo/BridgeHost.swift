@@ -53,7 +53,7 @@ final class BridgeHost: BridgeActions {
         guard WidgetPublication.publish(json) else { return }
         Reminders.showBadge()
         // encrypted-reminder-titles D6: the account was just locked, so what already showed goes too.
-        if Reminders.justLocked(from: before, to: WidgetPublication.load()) { Reminders.removeShown() }
+        if Reminders.justLocked(from: before, to: WidgetPublication.load()) { Task { await NotificationRemoval.allDelivered() } }
     }
 
     /// A background run has no session to show (it never lists `focus`).
@@ -71,6 +71,18 @@ final class BridgeHost: BridgeActions {
     func bridgedAckCaptures(_ json: String) { CaptureQueue.acknowledge(json) }
 
     func bridgedForgetCaptures() { CaptureQueue.clear() }
+
+    /// ios-push-relay D9: turning delivery on asks for the permission, so only the visible app can.
+    func bridgedApplePushRegister() async -> String {
+        guard interactive else { return "{\"error\":\"unavailable\"}" }
+        return await ApplePush.shared.register()
+    }
+
+    func bridgedApplePushRenew() async -> String { await ApplePush.shared.renew() }
+
+    func bridgedApplePushState() async -> String { await ApplePush.shared.state() }
+
+    func bridgedApplePushForget() { ApplePush.shared.forget() }
 
     func bridgedBiometricStore(_ keyB64: String) async -> Bool {
         guard interactive, let key = BiometricKeyStore.decode(keyB64) else { return false }

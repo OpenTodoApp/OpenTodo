@@ -379,6 +379,19 @@ func (f Format) holdsID(b []byte, id string) bool {
 	return false
 }
 
+// replaceID swaps a line's id field for old with one for id.
+func (f Format) replaceID(line, old, id string) string {
+	if !f.sb() {
+		return strings.Replace(line, markID+" "+old, markID+" "+id, 1)
+	}
+	for _, form := range []string{`[ot: "%s"]`, `[ot:: "%s"]`, `[ot: %s]`, `[ot:: %s]`, `[ot: '%s']`, `[ot:: '%s']`} {
+		if from := fmt.Sprintf(form, old); strings.Contains(line, from) {
+			return strings.Replace(line, from, sbAttr("ot", quoteSB(id)), 1)
+		}
+	}
+	return line
+}
+
 // fence is the folder a vault in this format never reads: SilverBullet's
 // Library.
 func (f Format) fence() string {
@@ -392,8 +405,11 @@ func (f Format) fence() string {
 // Obsidian format: TaskNotes is an Obsidian plugin.
 var ErrTaskNotesFormat = errors.New("a TaskNotes folder can only be linked to a vault in the Obsidian format")
 
-// ErrWholeFormat refuses a whole vault in a format other than Obsidian's.
-var ErrWholeFormat = errors.New("--whole works with the Obsidian format only")
+// ValidTag reports a tag name (without `#`) that a task line can carry.
+func ValidTag(name string) bool {
+	m := tagRe.FindStringSubmatch("#" + name)
+	return m != nil && m[1] == name && isTag(name)
+}
 
 // sbMarkNames names a field in a message by its SilverBullet attribute.
 var sbMarkNames = strings.NewReplacer(markDue, "due", markStart, "start", markDone, "completed", markRecur, "repeat", markBlocked, "blocked", markID, "ot")

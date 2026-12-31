@@ -10,9 +10,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { ackCaptures, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { ackCaptures, addToPhone, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic, type ShellPlace } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
+import { parseAppleRegistration, parseAppleState, parseAppleToken } from './applePush'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
 import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals } from './shellPublish'
 import { progressMap } from './subtasks'
@@ -26,7 +27,7 @@ import { openOrigin } from './originOpen'
 import vectors from '../../../internal/origin/testdata/origin_vectors.json'
 import appLinkVectors from '../../../internal/origin/testdata/app_links.vectors.json'
 import { openAppLink, setAppLinkSchemes, trustScheme } from './appLinks'
-import type { Place, Reminder, Task } from './types'
+import type { Place, Reminder, Section, Task } from './types'
 import { SCROLL_TOP_EVENT } from '../ui/scrollTop'
 import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
@@ -36,11 +37,14 @@ import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, S
 import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
-import { listView, notNative, type ListInput } from '../app/surfaces/listView'
+import { boardGroups, listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
 import { taskSheetView } from '../app/surfaces/taskSheetView'
+import { taskPageView } from '../app/surfaces/taskPageView'
+import { projectsView } from '../app/surfaces/projectsView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
 import { findTasks } from '../app/surfaces/findQuery'
+import { searchView } from '../app/surfaces/searchView'
 import { buildProjectTree } from './projects'
 import type { Label, Project, View } from './types'
 import { resolveDateTime } from './dates'
@@ -250,7 +254,7 @@ function fixtures(): Record<string, Fixture> {
   // ios-withdraw-reminders D2: a completed task, and an occurrence of a series completed three hours ago.
   const withdrawals = shellWithdrawals([
     ...reminders,
-    reminder('r-water', 'water', NOW + 21 * HOUR),
+    reminder('r-water', 'water', NOW - 2 * HOUR),
     reminder('r-water-early', 'water', NOW + 20 * HOUR),
   ], [...tasks, series, task('water-1', { series_id: 'water', completed_at: NOW - 3 * HOUR } as Partial<Task>)], NOW)
   const shown = (id: string, at: number, removed: boolean) => ({ identifier: `opentodo.reminder.${id}`, at, removed })
@@ -303,9 +307,9 @@ function fixtures(): Record<string, Fixture> {
       expect: urgent.map((r) => ({ id: r.id, taskId: r.taskId, fireAt: r.fireAt, title: r.title ?? null, due: r.due ?? null, urgent: r.urgent === true })),
     },
     'reminders-withdraw.json': {
-      description: 'Withdrawals (ios-withdraw-reminders): the reminders of tasks completed in the last 7 days, each with the time of the completion, newest first; for an occurrence of a repeating task, its series\' reminders. A shell removes a delivered reminder notification of a listed reminder only when it showed at or before `before`: delivered lists what a phone shows and whether it goes. The next occurrence\'s notification, shown after the completion, stays.',
+      description: 'Withdrawals (ios-withdraw-reminders): the reminders of tasks completed in the last 7 days, newest completion first; for an occurrence of a repeating task, its series\' reminders. `before` is now for a completed task, so a reminder that fired after the completion on a phone that had not synced goes too, and up to the firing the reminder stands on for a series. A shell removes a delivered reminder notification of a listed reminder only when it showed at or before `before`: delivered lists what a phone shows and whether it goes. The next occurrence\'s notification stays.',
       method: 'withdrawReminders', payload: JSON.stringify(withdrawals), now: NOW,
-      expect: { delivered: [shown('r-done', NOW - 2 * HOUR, true), shown('r-water-early', NOW - 4 * HOUR, true), shown('r-water', NOW - 2 * HOUR, false), shown('r-soon', NOW - 60_000, false), shown('test', NOW - 2 * HOUR, false)] },
+      expect: { delivered: [shown('r-done', NOW - 2 * HOUR, true), shown('r-done', NOW - 60_000, true), shown('r-water-early', NOW - 4 * HOUR, true), shown('r-water', NOW - 2 * HOUR, false), shown('r-soon', NOW - 60_000, false), shown('test', NOW - 2 * HOUR, false)] },
     },
     'reminders-signed-out.json': {
       description: 'Sign-out: the schedule is emptied.',
@@ -494,7 +498,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings', 'add-tile']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'workspace-lists', 'push']
   const called: string[] = []
@@ -506,7 +510,7 @@ function capabilities() {
   const background = { shellVisible: shellVisible(), openAlarmSettings: openAlarmSettings(), allowUrgentAlarms: allowUrgentAlarms(), backgroundDone: backgroundDone() }
   delete window.opentodoShell
   return {
-    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
+    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock, add-widget and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
     visibleOnly, backgroundOnly, both,
     methods: { openAlarmSettings: 'alarm-settings', allowUrgentAlarms: 'urgent-alarms', backgroundDone: 'background', playCompletionSound: 'completion-sound', painted: 'first-paint', openBatterySettings: 'battery-settings' },
     expect: { visible, background, called },
@@ -568,6 +572,24 @@ function pushBridge() {
   }
 }
 
+/** ios-push-relay D9: the answers of the iPhone's push methods, read by the web app and the iOS tests. */
+function applePushBridge() {
+  const token = { token: '0a1b2c3d'.repeat(8), environment: 'production' }
+  return {
+    description: 'Reminders on time through the push relay (ios-push-relay D9): a shell that lists apple-push answers applePushRegister() (the visible app only) with the JSON text of registration or of {"error": one of errors}, applePushRenew() with the JSON text of renewal, which never carries the due token, or of an error, and applePushState() with the JSON text of one of states; applePushForget() takes nothing and answers nothing.',
+    capability: 'apple-push' as const,
+    methods: ['applePushRegister', 'applePushRenew', 'applePushState', 'applePushForget'],
+    registration: { ...token, dueToken: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8' },
+    renewal: token,
+    errors: ['denied', 'unavailable', 'failed'],
+    states: [
+      { available: false, authorized: false, registered: false, tokenChanged: false },
+      { available: true, authorized: true, registered: true, tokenChanged: false },
+      { available: true, authorized: true, registered: true, tokenChanged: true },
+    ],
+  }
+}
+
 const text = (v: unknown) => JSON.stringify(v, null, 2) + '\n'
 
 /**
@@ -606,6 +628,26 @@ function quickAdd() {
     answers: ['on', 'off', 'denied'],
     replies,
     done: done.map((json) => { const r = json ? (JSON.parse(json) as { added: string[]; failed?: boolean }) : null; return { json: json ?? null, added: r?.added ?? [], failed: r?.failed ?? false } }),
+  }
+}
+
+/** fastest-capture D3: the places the web app asks for, captured from the real calls, and the answers it reads. */
+async function addToPhoneCalls() {
+  const calls: string[] = []
+  const shellOf = (capabilities: string[], answer: string): OpenTodoShell => ({ bridge: 1, platform: 'android', app: '1.34.0', capabilities, addToPhone: (place: string) => { calls.push(place); return answer } })
+  window.opentodoShell = shellOf(['add-tile', 'add-widget'], 'added')
+  const added = [await addToPhone('tile'), await addToPhone('widget')]
+  window.opentodoShell = shellOf([], 'added')
+  // A shell that does not list the capability is never called.
+  const unlisted = await addToPhone('tile')
+  delete window.opentodoShell
+  if (!added.every(Boolean) || unlisted) throw new Error('addToPhone reads "added" only from a shell that lists the place')
+  return {
+    description: 'Add to the phone (fastest-capture D3): the visible Android app lists add-tile from Android 13 and add-widget where the launcher can ask. The web app calls the method with one of calls when the person presses Add; the shell asks the system and answers one of answers. An unknown place is answered not-added.',
+    capabilities: { tile: 'add-tile', widget: 'add-widget' } satisfies Record<ShellPlace, ShellCapability>,
+    method: 'addToPhone' as const,
+    calls,
+    answers: ['added', 'not-added'],
   }
 }
 
@@ -724,7 +766,7 @@ function listFixtures(): Record<string, unknown> {
     view: 'list',
     data: JSON.stringify(v),
     expect: {
-      native: v.native ?? true, hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
+      native: v.native ?? true, ...(v.board ? { board: true } : {}), hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
       sections: v.sections.map((s) => ({ id: s.id, title: s.title ?? null, rows: s.rows.length, folded: s.folded ?? false, events: s.events?.length ?? 0, add: s.add ?? null })),
       // native-lists-polish: the header's button, the project's dot, the menu and the rows' folds.
       primary: v.primary?.label ?? null, mark: v.mark ?? null, menu: v.menu.map((a) => a.id),
@@ -766,6 +808,12 @@ function listFixtures(): Record<string, unknown> {
       } as Partial<Task>)), row(byId('plain'))] },
     ], { fullTitles: true, details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
+    // native-board D1: a board in a shell that draws one, its columns as the sections, List among the layouts.
+    'list-board-native.json': view('a project shown as a board, for a shell that draws one: its columns as the sections, each taking an add.', listView(base('project', '/project/home', 'Zuhause', boardGroups([
+      { key: '', section: null, cards: [byId('call'), byId('late')] },
+      { key: 's-doing', section: section('s-doing', 'Doing') as Section, cards: [byId('plain')] },
+      { key: 's-done', section: section('s-done', 'Done') as Section, cards: [] },
+    ]), { color: 'blue', mark: 'blue', sectionAdd: true, layouts: true, addSection: 'home', board: true }))),
   }
 }
 
@@ -838,20 +886,80 @@ function findFixtures(): Record<string, unknown> {
   }
 }
 
+/** The `search` view (native-search D1): two tasks as native rows (an open one first), a project, and a locked account. */
+function searchFixtures(): Record<string, unknown> {
+  const home = { id: 'home', name: 'Home renovation', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
+  const labels = [{ id: 'l-quick', name: 'quick', color: 'green', position: 0, created_at: 1, deleted_at: null }] as unknown as Label[]
+  const tasks = [
+    { id: 't-quotes', title: 'Get three quotes for the kitchen', project_id: 'home', parent_id: null, priority: 2, due: { date: TODAY }, labels: [], completed_at: null, deleted_at: null },
+    { id: 't-old', title: 'Quotes from last year', project_id: null, parent_id: null, priority: 4, due: null, labels: [], completed_at: 1, deleted_at: null },
+  ] as unknown as Task[]
+  const input = { today: TODAY, projectMap: new Map([[home.id, home]]), labelMap: new Map(labels.map((l) => [l.id, l])), progress: new Map() }
+  const entry = (description: string, text: string, locked: boolean) => ({
+    description: `The search view (native-search D1): ${description}`,
+    view: 'search',
+    args: JSON.stringify({ text }),
+    data: JSON.stringify(searchView(text, tasks, [home], labels, input, locked)),
+  })
+  return {
+    'search.json': entry('"quot" finds an open task in Home renovation, then a done one.', 'quot', false),
+    'search-places.json': entry('"ho" finds the project Home renovation.', 'ho', false),
+    'search-locked.json': entry('a locked encrypted account: nothing read.', 'quot', true),
+  }
+}
+
 /** The `task-sheet` view (native-task-sheet D1): one task's quick sheet, editable and read-only. */
 function taskSheetFixtures(): Record<string, unknown> {
   const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
   const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
   const one = { id: 't-dentist', title: 'Call the dentist', project_id: 'home', parent_id: null, priority: 2, due: { date: '2026-10-23' }, labels: [], completed_at: null, deleted_at: null } as unknown as Task
-  const entry = (description: string, readOnly: boolean) => ({
+  const entry = (description: string, readOnly: boolean, dayPicker = false) => ({
     description: `The task-sheet view (native-task-sheet D1): ${description}`,
     view: 'task-sheet',
     args: JSON.stringify({ id: one.id }),
-    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly })),
+    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly, dayPicker })),
   })
   return {
     'task-sheet.json': entry('a task due tomorrow in Home with priority 2: Tomorrow and P2 selected, Choose… and Move to project as web sheets.', false),
     'task-sheet-read-only.json': entry('the same task in a project shared read-only: values, no picks, no actions.', true),
+    'task-sheet-day-picker.json': entry('the same task for a shell that lists day-picker (native-day-picker D1): Choose… as a month calendar from Monday, its day marked, More options for the web date sheet.', false, true),
+  }
+}
+
+/** The `task-page` view (native-task-page D1): the native task page, editable and read-only. */
+function taskPageFixtures(): Record<string, unknown> {
+  const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
+  const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
+  const one = { id: 't-quotes', title: 'Get three quotes', description: 'Ask Marco **first**.', project_id: 'home', parent_id: null, priority: 2, due: { date: '2026-10-23' }, labels: ['l-calls'], completed_at: null, deleted_at: null } as unknown as Task
+  const labels = [{ id: 'l-calls', name: 'calls', color: '#16a34a' }] as unknown as Label[]
+  const sub = (id: string, title: string, done: boolean) => ({ id, title, parent_id: one.id, priority: 4, completed_at: done ? 1 : null, deleted_at: null }) as unknown as Task
+  const subtasks = [sub('s-call', 'Call the first', true), sub('s-compare', 'Compare prices', false)]
+  const entry = (description: string, readOnly: boolean) => ({
+    description: `The task-page view (native-task-page D1): ${description}`,
+    view: 'task-page',
+    args: JSON.stringify({ id: one.id }),
+    data: JSON.stringify(taskPageView(one, { today: TODAY, dateTime, project: home, readOnly, labels, subtasks, reminders: 1, comments: 2, attachments: 0 })),
+  })
+  return {
+    'task-page.json': entry('a task due tomorrow in Home, priority 2, a label, notes in plain Markdown, one reminder, two subtasks (one done) and two comments.', false),
+    'task-page-read-only.json': entry('the same task in a project shared read-only: values, no picks, no circles, only More.', true),
+  }
+}
+
+/** The Projects tab as a native list (native-projects D1): cards, places, New project and the menu. */
+function projectsFixtures(): Record<string, unknown> {
+  const project = (id: string, name: string, extra: Partial<Project> = {}) => ({ id, name, color: '#2563eb', parent_id: null, position: 1, archived: false, deleted_at: null, ...extra }) as unknown as Project
+  const projects = [project('home', 'Zuhause'), project('kitchen', 'Küche', { parent_id: 'home' }), project('shop', 'Groceries', { position: 2, color: null } as unknown as Partial<Project>)]
+  const rows = [task('quotes', { title: 'Get three quotes', project_id: 'kitchen', due: { date: TODAY } }), task('paint', { title: 'Paint', project_id: 'home' })]
+  const summaries = new Map([['home', { open: 7, done: 2 }], ['shop', { open: 5, done: 0, area: true }]])
+  const v = projectsView({ projects, tasks: rows, summaries, favourite: (id) => id === 'home', places: [{ id: 'notes', label: 'Notes', icon: 'notebook-pen', route: { view: 'notes' } }] })
+  return {
+    'list-projects.json': {
+      description: 'The list view on /projects (native-projects D1): two top-level projects as cards (one pinned, with its progress and next task; one an area with its open count), Notes as a place, New project and the header menu. No sections.',
+      view: 'list',
+      data: JSON.stringify(v),
+      expect: { projects: (v.projects ?? []).map((c) => ({ id: c.id, name: c.name, count: c.count ?? null, next: c.next ?? null, favourite: c.favourite ?? false, route: c.route, menu: c.menu.map((m) => m.project.action) })), places: (v.places ?? []).map((p) => p.route), create: v.create?.label ?? null, menu: (v.projectMenu ?? []).map((m) => m.project.action) },
+    },
   }
 }
 
@@ -1037,8 +1145,8 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
-    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'apple-push-bridge.json': text(applePushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...taskPageFixtures(), ...projectsFixtures(), ...sidebarFixtures(), ...findFixtures(), ...searchFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -1069,6 +1177,13 @@ describe('Android bridge fixtures', () => {
     expect(validate('ShellPushSubscription', push.subscription)).toBeNull()
     for (const e of push.errors) expect(validate('ShellPushError', e)).toBeNull()
     for (const st of push.states) expect(validate('ShellPushState', st)).toBeNull()
+    const apple = applePushBridge()
+    expect(validate('ShellApplePushRegistration', apple.registration)).toBeNull()
+    expect(validate('ShellApplePushToken', apple.renewal)).toBeNull()
+    expect(validate('ShellApplePushToken', apple.registration), 'a renewal never carries the due token').not.toBeNull()
+    for (const e of apple.errors) expect(validate('ShellApplePushError', e)).toBeNull()
+    for (const st of apple.states) expect(validate('ShellApplePushState', st)).toBeNull()
+    expect(validate('ShellCapability', apple.capability)).toBeNull()
     const caps = capabilities()
     for (const c of [...caps.visibleOnly, ...caps.backgroundOnly, ...caps.both]) expect(validate('ShellCapability', c), c).toBeNull()
     expect(validate('ShellHaptic', haptics().unknown)).not.toBeNull()
@@ -1091,6 +1206,10 @@ describe('Android bridge fixtures', () => {
       expect(validate('ShellFound', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellFindQuery', JSON.parse(f.args)), name).toBeNull()
     }
+    for (const [name, f] of Object.entries(searchFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellSearchResults', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellSearchQuery', JSON.parse(f.args)), name).toBeNull()
+    }
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellQuickAddLine', JSON.parse(f.line)), name).toBeNull()
@@ -1099,6 +1218,11 @@ describe('Android bridge fixtures', () => {
       expect(validate('ShellTaskSheet', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellTaskRef', JSON.parse(f.args)), name).toBeNull()
     }
+    for (const [name, f] of Object.entries(taskPageFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellTaskPage', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellTaskRef', JSON.parse(f.args)), name).toBeNull()
+    }
+    for (const [name, f] of Object.entries(projectsFixtures()) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
     const ch = channelFixtures()
     const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null
     for (const { message } of (ch['channel-messages.json'] as { messages: { message: string }[] }).messages) {
@@ -1151,6 +1275,16 @@ describe('Android bridge fixtures', () => {
     expect(await pushState()).toEqual(f.states[2])
     expect(pushUnsubscribe()).toBe(true)
     expect(called).toEqual(['pushSubscribe:key', 'pushState', 'pushUnsubscribe'])
+  })
+
+  it('the web app reads every answer of the iPhone\'s push methods, and a malformed one changes nothing', () => {
+    const f = applePushBridge()
+    expect(parseAppleRegistration(JSON.stringify(f.registration))).toEqual(f.registration)
+    expect(parseAppleToken(JSON.stringify(f.renewal))).toEqual(f.renewal)
+    for (const error of f.errors) expect(parseAppleRegistration(JSON.stringify({ error }))).toEqual({ error })
+    for (const state of f.states) expect(parseAppleState(JSON.stringify(state))).toEqual(state)
+    for (const bad of ['not json', 'null', '{}', JSON.stringify(f.renewal), JSON.stringify({ ...f.registration, environment: 'beta' })]) expect(parseAppleRegistration(bad)).toEqual({ error: 'failed' })
+    for (const bad of ['not json', '{}', '{"available":true}']) expect(parseAppleState(bad)).toBeNull()
   })
 
   it('every address the shell opens is read back by the web app', () => {

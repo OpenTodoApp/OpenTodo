@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { FIXED_DESTINATIONS, PROMOTABLE, type Appearance, type DestinationId, type Promotable, type SidebarCounts } from '../lib/appearance'
+import { FIXED_DESTINATIONS, PROMOTABLE, type Appearance, type DestinationId, type HideablePrimary, type Promotable, type SidebarCounts } from '../lib/appearance'
 import { deriveAccent } from '../lib/accentDerive'
 import type { TextSize } from '../lib/textSize'
 import { AppearanceView, SidebarView, TaskDetailsView } from './AppearanceSection'
@@ -13,8 +13,9 @@ import type { IconName } from '../ui'
 function Panel({ initial }: { initial: Appearance }) {
   const [v, setV] = useState(initial)
   const [size, setSize] = useState<TextSize>('default')
+  const [own, setOwn] = useState(false)
   const values = v.custom ? deriveAccent(v.custom) : null
-  return <AppearanceView value={v} onMode={(mode) => setV({ ...v, mode })} onAccent={(accent) => setV({ ...v, accent })}
+  return <AppearanceView value={v} ownColours={{ on: own, onChange: setOwn }} onMode={(mode) => setV({ ...v, mode })} onAccent={(accent) => setV({ ...v, accent })}
     custom={{ values, onPick: (hex) => setV({ ...v, accent: 'custom', custom: hex }) }} textSize={{ value: size, onChange: setSize }} />
 }
 
@@ -30,10 +31,17 @@ export const CustomKept: StoryObj = { render: () => <Panel initial={{ mode: 'lig
 /** The sidebar card (sidebar-polish D1, D3): the counts choice, then the ordered destinations with handles, menus and switches. */
 function Sidebar({ arranged = false }: { arranged?: boolean }) {
   const [promoted, setPromoted] = useState<Promotable[]>(['completed'])
+  const [hidden, setHidden] = useState<HideablePrimary[]>([])
+  const [schedule, setSchedule] = useState(true)
   const [counts, setCounts] = useState<SidebarCounts>('all')
   const [order, setOrder] = useState<DestinationId[]>(['today', 'inbox', 'completed', ...FIXED_DESTINATIONS.slice(2), ...PROMOTABLE.filter((p) => p !== 'completed')])
-  return <SidebarView promoted={promoted} arranged={arranged} counts={counts} onCounts={setCounts} order={order}
+  return <SidebarView promoted={promoted} hidden={hidden} schedule={{ on: schedule, onChange: setSchedule }} arranged={arranged} counts={counts} onCounts={setCounts} order={order}
     onPromote={(id, on) => setPromoted((p) => (on ? [...p, id] : p.filter((x) => x !== id)))}
+    onToggle={(id, on) => {
+      if (id === 'inbox') return
+      if ((PROMOTABLE as readonly string[]).includes(id)) setPromoted((p) => (on ? [...p, id as Promotable] : p.filter((x) => x !== id)))
+      else setHidden((h) => (on ? h.filter((x) => x !== id) : [...h, id as HideablePrimary]))
+    }}
     onMove={async (id, delta) => setOrder((o) => { const n = [...o]; const i = n.indexOf(id); n.splice(i + delta, 0, ...n.splice(i, 1)); return n })} />
 }
 export const SidebarCard: StoryObj = { render: () => <Sidebar /> }

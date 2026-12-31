@@ -38,8 +38,7 @@ import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
-import type { Membership } from './types'
-import type { Project, Reminder, Task, UserPrefs, View } from './types'
+import type { Label, Membership, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
 import { buildTaskTree, progressMap, withoutKept, withoutWaiting, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { pickedForToday } from './todayViewPref'
@@ -47,7 +46,7 @@ import { activeViews, compareTasks, isDashboard, neverLate, runView, type ViewCo
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { Partition, readAllHidden, readWorkspaceState, type WorkspaceState } from './workspaces'
+import { Partition, readAllHidden, readWorkspaceState, sortWorkspaces, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -99,15 +98,27 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
   return out.sort((a, b) => a.fireAt - b.fireAt)
 }
 
+/** iOS keeps this many notifications waiting (`Reminders.maxPending`); the later ones are not on the phone. */
+const IOS_PENDING_MAX = 64
+
+/** Through when the phone's own schedule reaches: a week, or up to the first reminder iOS has no room for. */
+export function scheduledUntil(list: readonly ShellReminder[], now: number): number {
+  const left = list[IOS_PENDING_MAX]
+  return left ? left.fireAt - 1 : now + WEEK_MS
+}
+
 /** The most withdrawals handed over at once (the contract's maxItems). */
 const WITHDRAW_MAX = 500
 
 /**
  * The reminders whose notifications a completion made out of date (ios-withdraw-reminders
  * D2, D3): each time reminder on a task completed in the last 7 days, or on the series of an
- * occurrence completed then, with the time of that completion; newest first, at most 500.
- * The shell removes a notification only when it showed at or before `before`, so the next
- * occurrence's notification stays. A skipped occurrence is no completion.
+ * occurrence completed then; newest completion first, at most 500. The shell removes a
+ * notification only when it fired at or before `before`. A phone that had not synced may show
+ * a reminder after its task was completed, so `before` is not the completion alone
+ * (android-withdraw-without-push D5): now for a completed task, whose every reminder is over;
+ * for a series, up to the firing its reminder stands on now, so the next occurrence's
+ * notification stays. A skipped occurrence is no completion.
  */
 export function shellWithdrawals(reminders: readonly Reminder[], tasks: readonly Task[], now: number): ShellReminderWithdrawal[] {
   const done = new Map<string, number>()
@@ -119,13 +130,17 @@ export function shellWithdrawals(reminders: readonly Reminder[], tasks: readonly
     }
   }
   if (!done.size) return []
-  const out: ShellReminderWithdrawal[] = []
+  const over = new Set(tasks.filter((task) => task.completed_at != null).map((task) => task.id))
+  const out: { id: string; before: number; at: number }[] = []
   for (const r of reminders) {
-    const before = done.get(r.task_id)
-    if (before === undefined || r.deleted_at || r.kind === 'arrive' || r.kind === 'leave') continue
-    out.push({ id: r.id, before })
+    const at = done.get(r.task_id)
+    if (at === undefined || r.deleted_at || r.kind === 'arrive' || r.kind === 'leave') continue
+    // A minute less: the phone and a push may name the same firing a little differently.
+    const before = over.has(r.task_id) ? now : Math.max(at, Math.min(now, (r.fire_at ?? 0) - 60_000))
+    out.push({ id: r.id, before, at })
   }
-  return out.sort((a, b) => b.before - a.before || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, WITHDRAW_MAX)
+  out.sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return out.slice(0, WITHDRAW_MAX).map(({ id, before }) => ({ id, before }))
 }
 
 const NO_PROGRESS: ReadonlyMap<string, Progress> = new Map()
@@ -349,6 +364,8 @@ export function shellInbox(tasks: readonly Task[], all: readonly Task[], locked:
 /** The Project widget's projects and rows per project (android-project-widget D1). */
 const PROJECT_MAX = 50
 const PROJECT_ROWS = 20
+const WORKSPACE_MAX = 50
+const LABEL_MAX = 200
 
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
@@ -356,10 +373,11 @@ const PROJECT_ROWS = 20
  * open tasks and its first 20, in the order the project's Display options choose (`displays`, by
  * project id; Position by default, the task tree's own order; GitHub issue #3230), each subtask
  * after its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while
- * readable; locked, the counts alone.
+ * readable; locked, the counts alone. Quick add presets use the workspace ID when readable.
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map(), today?: string): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly (Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'> & { workspace_id?: string | null })[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map(), workspaces?: WorkspaceState, today?: string): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id), projects) : null
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
     if (!task.project_id) continue
@@ -374,9 +392,11 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
     const order = display && !(display.sortBy === 'position' && display.sortDir === 'asc') ? compareTasks(display.sortBy, display.sortDir) : null
     const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
     if (locked) return { id: p.id, count: list.length, tasks: [] }
+    const workspaceId = partition ? partition.project(p.id) : undefined
     return {
       id: p.id,
       name: p.name,
+      ...(workspaceId ? { workspaceId } : {}),
       count: list.length,
       tasks: list.slice(0, PROJECT_ROWS).map((task) => {
         const due = localDueOf(task.due)
@@ -431,6 +451,35 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
     if (out.length === PROJECT_MAX) break
   }
   return out
+}
+
+/**
+ * The account's workspaces for Quick add presets (android-quick-add-presets D1): sorted
+ * as the workspace switcher lists them (default first, then by name), at most 50.
+ * Locked: ids only, no names.
+ */
+export function shellWorkspaces(workspaces: readonly Workspace[], locked: boolean): NonNullable<ShellWidgetData['workspaces']> {
+  return sortWorkspaces(workspaces).slice(0, WORKSPACE_MAX).map((w) => (
+    locked ? { id: w.id } : { id: w.id, name: w.name, ...(w.default ? { default: true } : {}) }
+  ))
+}
+
+/**
+ * Live labels across workspaces for Quick add presets (android-quick-add-presets D1):
+ * sorted by name, at most 200. Locked: ids only, no names.
+ */
+export function shellLabels(labels: readonly Label[], locked: boolean, workspaces?: WorkspaceState): NonNullable<ShellWidgetData['labels']> {
+  const partition = !locked && workspaces && workspaces.list.length > 0 ? new Partition(workspaces.defaultId, workspaces.list.map((w) => w.id)) : null
+  return labels
+    .filter((l) => !l.deleted_at)
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .slice(0, LABEL_MAX)
+    .map((l) => {
+      if (locked) return { id: l.id }
+      const workspaceId = partition ? partition.own(l.workspace_id) : undefined
+      return { id: l.id, name: l.name, ...(workspaceId ? { workspaceId } : {}) }
+    })
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -595,6 +644,7 @@ export async function setShellNotifications(on: boolean): Promise<ShellPermissio
   if (!on) {
     // Push delivery goes with the device's notifications (shell-push D6).
     if (has('push')) await import('./shellPush').then((m) => m.disableShellPush()).catch(() => undefined)
+    if (has('apple-push')) await import('./applePush').then((m) => m.disableApplePush()).catch(() => undefined)
     await scheduleReminders([])
     return 'granted'
   }
@@ -627,12 +677,18 @@ export async function recheckShellNotifications(): Promise<void> {
  * refusal turns the setting off, and refused exact alarms are announced.
  */
 export async function publishReminders(now = Date.now()): Promise<ShellPermission | null> {
-  if (!(await shellNotificationsEnabled()) || (await isLocked())) return scheduleReminders([])
+  if (!(await shellNotificationsEnabled()) || (await isLocked())) {
+    if (has('apple-push')) void import('./applePush').then((m) => m.syncApplePush()).catch(() => undefined)
+    return scheduleReminders([])
+  }
+  // Read before the rows: what syncs in between counts as not yet on the phone (ios-push-relay D8).
+  const cursor = await getMeta<number>('cursor', 0)
   const [reminders, tasks, projects, titles, prefs] = await Promise.all([db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), shellTitlesEnabled(), db.userPrefs.get('me')])
   // A kept subtask, or one under a task in the Trash, fires no reminder (keep-open-subtasks D3, subtask-reminders-follow-parent D5).
   const onTime = shell()?.platform === 'android' && await shellOnTimeEnabled()
   const list = shellReminders(reminders, withoutWaiting(tasks), now, { titles, away: prefs?.away, silent: !reminderSoundOn(prefs), onTime }, projects)
   const permission = await scheduleReminders(list)
+  if (has('apple-push') && permission !== 'denied') void import('./applePush').then((m) => m.syncApplePush({ cursor, until: scheduledUntil(list, now) })).catch(() => undefined)
   // ios-withdraw-reminders D4: with every hand-over, so a completion synced in either run closes its notifications.
   if (has('withdraw-reminders')) withdrawReminders(shellWithdrawals(reminders, tasks, now))
   if (!list.length || !shellVisible()) return permission
@@ -717,9 +773,12 @@ export async function publishToday(now = Date.now()): Promise<void> {
     inbox: shellInbox(open, tasks, locked, { ...inbox, workspaces }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
     // Each in its project's own order (Display options, project_prefs sort_by and sort_dir).
-    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)])), scopedLists ? today : undefined),
+    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)])), workspaces, scopedLists ? today : undefined),
     // Saved views the Project widget may show instead (widget-saved-view).
     views: shellViews(open, views, context, locked, progress, scopedLists),
+    // Quick add presets (android-quick-add-presets D1): workspaces and labels across workspaces.
+    workspaces: shellWorkspaces(workspaces.list, locked),
+    labels: shellLabels(labels, locked, workspaces),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),

@@ -1179,7 +1179,7 @@ The Android shell SHALL offer an app lock, a setting of the phone that is off by
 ### Requirement: Withdrawn reminders close on Android
 When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `reminders`, a completed task withdraws its reminder notifications), it SHALL close every reminder notification it shows for the task or series the withdrawal names, time and location reminders alike, including an urgent reminder's alarm and its alarm screen, and SHALL show nothing. Other notifications SHALL stay. When it closed one, the shell SHALL refresh in the background so its schedule and widgets follow the completion.
 
-A phone without UnifiedPush SHALL follow too: the Android shell SHALL list `withdraw-reminders`, in the visible app and in a background run, and SHALL close each time reminder's notification the web app names as completed ("Withdrawn reminders close on the iPhone") whose reminder fired at or before that completion, with its alarm. A reminder that fired after the completion, such as a repeating task's next occurrence, SHALL stay. Offline, a completion made on the phone closes its notification at once and one made elsewhere closes it once the phone has synced; handing the same completions again closes nothing more.
+A phone without UnifiedPush SHALL follow too: the Android shell SHALL list `withdraw-reminders`, in the visible app and in a background run, and SHALL close each time reminder's notification the web app names as completed ("Withdrawn reminders close on the iPhone") whose reminder fired at or before the moment handed over for it, with its alarm. A repeating task's next occurrence SHALL stay. While a time reminder that fired in the last 12 hours shows and the phone is not registered with UnifiedPush, the Android shell SHALL sync in the background every 15 minutes, also while the phone sleeps as far as Android allows, and SHALL stop once none shows. Offline, a completion made on the phone closes its notification at once and one made elsewhere closes it once the phone has synced; handing the same completions again closes nothing more.
 
 #### Scenario: Completed on the computer
 - **WHEN** a reminder for "Call the dentist" shows on the phone and the user completes the task on a computer
@@ -1199,7 +1199,11 @@ A phone without UnifiedPush SHALL follow too: the Android shell SHALL list `with
 
 #### Scenario: Completed elsewhere without UnifiedPush
 - **WHEN** the same task is completed on a computer while the phone's app is closed
-- **THEN** the notification closes at the phone's next background refresh, or when the app is opened
+- **THEN** the notification closes at the phone's next background refresh, within about 15 minutes while Android lets the app run, or when the app is opened
+
+#### Scenario: Completed before the reminder fires, without UnifiedPush
+- **WHEN** a task is completed on a computer, its reminder then fires on a phone that has not synced since, and the phone syncs
+- **THEN** the notification closes
 
 #### Scenario: The next occurrence without UnifiedPush
 - **WHEN** yesterday's occurrence of a daily task was completed and today's reminder shows
@@ -1309,7 +1313,7 @@ When the page opens a file input that names no types, or names an image type or 
 - **THEN** Android's file picker opens without the camera, as before
 
 ### Requirement: Withdrawn reminders close on the iPhone
-The web app SHALL hand a shell that lists `withdraw-reminders` the reminders of tasks completed in the last 7 days, each with the time of its task's completion (for a repeating task, the completion of its occurrence), with every hand-over of the schedule, in the visible app and in a background refresh. The iPhone shell SHALL remove each delivered reminder notification of those reminders that was shown at or before that completion, and SHALL stop an urgent reminder's alarm that rings for one. A notification shown after the completion and every other notification SHALL stay. Nothing SHALL be sent through the push relay, which stays content-free. Offline, the withdrawal follows the completion once the iPhone's web app has synced it; handing the same withdrawals again removes nothing more.
+The web app SHALL hand a shell that lists `withdraw-reminders` the reminders of tasks completed in the last 7 days, newest completion first, with every hand-over of the schedule, in the visible app and in a background refresh. Each SHALL carry the latest moment whose firings are over: now for a completed task, also when its reminder fired after the completion on a phone that had not synced; for a repeating task the completion of its occurrence, or later up to the firing its reminder now stands on. The iPhone shell SHALL remove each delivered reminder notification of those reminders that was shown at or before that moment, and SHALL stop an urgent reminder's alarm that rings for one. A repeating task's next occurrence and every other notification SHALL stay. Nothing SHALL be sent through the push relay, which stays content-free. Offline, the withdrawal follows the completion once the iPhone's web app has synced it; handing the same withdrawals again removes nothing more.
 
 #### Scenario: Completed on the computer
 - **WHEN** a reminder for "Call the dentist" shows on the iPhone and the user completes the task on a computer
@@ -1474,6 +1478,77 @@ When a widget's own sheet (the Android Project widget's picker or a widget's app
 - **WHEN** someone taps the Project widget's title, picks "Garden" in place of "Work", and the sheet closes
 - **THEN** the widget's title reads "Garden" and its list shows Garden's tasks
 
+### Requirement: Configurable task swipe actions
+The web app SHALL store swipe settings on this device and let users configure 0 to 3 left-swipe actions and 0 to 3 right-swipe actions on task rows (`Complete`, `Schedule`, `Today`, `Tomorrow`, `Next week`, `Edit title`, `Priority`, `Move to project`, `Labels`, `Duplicate`, `Delete`).
+
+#### Scenario: Configuring single or multiple actions per swipe side
+- **WHEN** the user opens Swipe actions from in-app Settings and picks actions for Swipe right and Swipe left
+- **THEN** swiping a task row in the configured direction displays the chosen action(s) immediately without restarting the app
+- **AND** when multiple actions are configured on a side, a short swipe reveals a tappable action tray while a full swipe executes an available non-destructive primary action
+
+#### Scenario: Disabling one swipe side
+- **WHEN** the user clears all actions for a swipe direction
+- **THEN** swiping a task row in that direction performs no action
+
+### Requirement: Cancel interrupted row swipes
+
+When the platform cancels a row swipe at any distance, the app SHALL restore the row without dispatching its action.
+
+#### Scenario: The platform cancels a swipe after the commit threshold
+
+- **WHEN** the pointer is cancelled
+- **THEN** the row returns to its original position and the task is unchanged
+
+### Requirement: Honor device swipe actions on native list routes
+
+With Native screens enabled, Android and iOS SHALL keep the native list when swipe preferences change. The web engine SHALL supply the available actions in the configured order with their labels and task intents. Empty directions SHALL do nothing. Existing edit permissions, scheduling rules and Undo SHALL apply. Preferences stay on the device. Offline writes use the usual operations and converge on sync.
+
+#### Scenario: Choosing multiple actions or disabling one side
+
+- **WHEN** a person chooses several actions on one side and disables the other
+- **THEN** a short swipe on the enabled side reveals the choices and a full swipe invokes only an available non-destructive first action
+- **AND** the other side performs no action, including after relaunch
+
+#### Scenario: Unavailable action or interrupted gesture
+
+- **WHEN** the original first choice is unavailable or the system cancels a gesture
+- **THEN** releasing cannot run a secondary action
+- **AND** read-only rows expose no writes and locked lists expose no rows
+
+#### Scenario: Changing the setting and using older apps
+
+- **WHEN** a person changes a choice while a native list is subscribed
+- **THEN** the new row actions take effect without changing routes or replacing the native list
+- **AND** a row without custom choices keeps the original completion and scheduling gestures, including with an older bridge
+
+#### Scenario: Picker and hold menu
+
+- **WHEN** a swipe requests a picker or title edit
+- **THEN** an editable control appears above the native list for that task and closing it returns to the list
+- **AND** the checkbox, hold menu, keyboard and reorder remain independent of swipe choices
+
+#### Scenario: Restoring the default gestures
+
+- **WHEN** a person restores both directions to their defaults
+- **THEN** the same native list uses Complete or Reopen and Schedule as before
+
+#### Scenario: Delete needs a tap
+
+- **WHEN** Delete is first or alone on either side
+- **THEN** a short or full swipe reveals the choices without deleting the task
+- **AND** only tapping Delete moves the task to Trash and offers Undo
+
+#### Scenario: Bounded swipe choices
+
+- **WHEN** a version 5 shell receives a custom swipe action
+- **THEN** the action has a 1 to 60 character id, a 1 to 40 character intent name and a label of at most 200 characters
+
+#### Scenario: Edit from a native row
+
+- **WHEN** a person chooses Edit on a native swipe and the web view has no keyboard focus
+- **THEN** the native list steps aside for the title field and its Save and Cancel controls without waiting for a focus event
+- **AND** closing the editor restores the native list
+
 ### Requirement: Add task from outside the app opens the native sheet
 
 On Android with native screens on, Add task from the launcher shortcut, the quick settings tile or a widget's "+" SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.
@@ -1554,7 +1629,7 @@ Settings → Notifications in the Android app SHALL offer **Ring on time**, off 
 ### Requirement: Task titles in notifications on an encrypted account
 On an account with end-to-end encryption the web app SHALL hand a shell a task's title and due text for a notification only while "Show decrypted task titles" is on for that device, a switch only such an account has (OpenSpec `reminders` "Notification settings"). It SHALL be off until the person turns it on, and the device's "include task titles" option, which belongs to an account without encryption, SHALL NOT count, whatever it is or was. The switch SHALL cover everything a shell shows as a notification with a task's title: scheduled reminders, urgent alarms, location reminders and the running Focus session. While it is on, these SHALL read exactly as on an account without encryption; while it is off, the shell SHALL be handed no title and no due text and SHALL show its generic text.
 
-The titles SHALL come from the device's own decrypted copy, and neither they nor the choice SHALL be sent to the server, so the switch works offline. It is stored on the device and never synced, so there is nothing to converge, and signing out SHALL forget it. While the account is locked the shell SHALL be handed nothing, whatever the switch says, from the first hand-over after a start on, and SHALL delete what it holds. When the account is locked on the device, the shell SHALL also remove the reminder notifications and the Focus session's end it is showing, since they may name their tasks. Text the device has not decrypted yet SHALL count as none, so a notification never shows ciphertext. On a lock screen set to hide private content, Android's reminder notifications SHALL read the generic text.
+The titles SHALL come from the device's own decrypted copy, and neither they nor the choice SHALL be sent to the server, so the switch works offline. It is stored on the device and never synced, so there is nothing to converge, and signing out SHALL forget it. While the account is locked the shell SHALL be handed nothing, whatever the switch says, from the first hand-over after a start on, and SHALL delete what it holds. When the account is locked on the device, the shell SHALL also remove the reminder notifications and the Focus session's end it is showing, since they may name their tasks. Text the device has not decrypted yet SHALL count as none, so a notification never shows ciphertext. On a lock screen set to hide private content, Android's reminder notifications SHALL read the generic text. A reminder that arrives through the push relay without a title SHALL take the title and the due text from the phone's own notification of the same reminder and task, which it replaces.
 
 #### Scenario: Never turned on
 - **WHEN** an encrypted account is unlocked in the app, "Show decrypted task titles" was never turned on, and a reminder fires
@@ -1579,6 +1654,14 @@ The titles SHALL come from the device's own decrypted copy, and neither they nor
 #### Scenario: Locked with titles on
 - **WHEN** the switch is on and the person locks the encrypted account on the device
 - **THEN** the shell deletes its schedule with the titles, removes the reminder notifications already shown, and shows no reminder until the device is unlocked, after which the titles are handed over again
+
+#### Scenario: Pushed to an iPhone that has it scheduled
+- **WHEN** the switch is on, the iPhone has the reminder of "Call the plumber" scheduled, and a wake through the push relay brings the same reminder without a title
+- **THEN** one notification remains, and it reads "Call the plumber"
+
+#### Scenario: Pushed to an iPhone that does not have it yet
+- **WHEN** the switch is on and a wake through the push relay brings a reminder set on a computer a minute ago, which the iPhone has not scheduled
+- **THEN** the notification reads the generic text
 
 #### Scenario: Not decrypted yet
 - **WHEN** the switch is on and a reminder is handed over for a task whose title is still ciphertext on the device

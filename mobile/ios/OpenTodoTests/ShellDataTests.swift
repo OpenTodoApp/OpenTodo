@@ -608,6 +608,35 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(WidgetPublication.Badge(counts: [:]).count(today: "2026-10-22"), 0)
     }
 
+    /// The badge is set off the main thread, in order: the center can wait there behind a removal
+    /// (`NotificationRemoval`), which froze the app for 30 s after Connect on a fresh install.
+    func testTheBadgeIsSetOffTheMainThreadInOrder() throws {
+        func publication(_ count: Int) throws -> WidgetPublication.Publication {
+            try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(
+                #"{"updatedAt":1,"locked":false,"today":"2026-10-22","count":0,"overdue":0,"tasks":[],"badge":{"counts":{"2026-10-22":\#(count)}}}"#.utf8))
+        }
+        XCTAssertTrue(Thread.isMainThread)
+        let busy = DispatchSemaphore(value: 0)
+        final class Log: @unchecked Sendable { let lock = NSLock(); var set: [Int] = []; var onMain = false }
+        let log = Log()
+        let done = expectation(description: "both counts set")
+        done.expectedFulfillmentCount = 2
+        let record: @Sendable (Int) -> Void = { count in
+            if count == 3 { busy.wait() }
+            log.lock.withLock { log.set.append(count); log.onMain = log.onMain || Thread.isMainThread }
+            done.fulfill()
+        }
+        let start = Date()
+        Reminders.showBadge(try publication(3), set: record)
+        Reminders.showBadge(try publication(5), set: record)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 0.5, "a busy center does not hold the caller")
+        busy.signal()
+        // The queue is the app's own: on a busy simulator a badge of the app itself can hold it for 30 s.
+        wait(for: [done], timeout: 60)
+        XCTAssertEqual(log.set, [3, 5])
+        XCTAssertFalse(log.onMain)
+    }
+
     /// The cases of Android's CompletedModelTest.
     func testTheCompletedModelKeepsOnlyWhatItCanShow() {
         XCTAssertEqual(Completed.parse(Data(#"{"updatedAt":5,"locked":true,"completed":{"today":3,"days":[{"day":"2026-11-21","done":3}]}}"#.utf8)),

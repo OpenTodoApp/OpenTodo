@@ -83,6 +83,8 @@ export async function updateReminder(id: string, input: ReminderInput): Promise<
   const shape = await shapeOf(input, task)
   const patch: Partial<Reminder> = { kind: shape.kind, offset_minutes: shape.offset_minutes, fire_at: shape.fire_at }
   if (shape.radius_m != null || r.radius_m != null) patch.radius_m = shape.radius_m
+  // A reminder set by hand is no longer the time of day typed in quick add (reminder-keeps-time D3).
+  if (r.at_time && (shape.kind !== r.kind || shape.offset_minutes !== r.offset_minutes)) patch.at_time = null
   // Another interval leaves the firing and its delivery state alone (repeating-reminders).
   if ('repeat_minutes' in input) {
     const repeat = checkRepeat(input.repeat_minutes)
@@ -163,9 +165,9 @@ export async function followSharedDueChanges(ops: Op[]): Promise<number> {
   }
   if (roots.length === 0) return 0
   const changes: Change[] = []
-  for (const { reminder: r, fireAt } of await followerFirings(roots, dbReader)) {
+  for (const { reminder: r, fireAt, offset } of await followerFirings(roots, dbReader)) {
     if (fireAt === r.fire_at) continue
-    changes.push({ entity: 'reminder', entityId: r.id, patch: { fire_at: fireAt, delivered_at: null, dismissed_at: null } })
+    changes.push({ entity: 'reminder', entityId: r.id, patch: { fire_at: fireAt, delivered_at: null, dismissed_at: null, ...(offset !== undefined ? { offset_minutes: offset } : {}) } })
   }
   if (changes.length) await mutateMany(changes)
   return changes.length

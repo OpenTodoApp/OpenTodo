@@ -4,7 +4,7 @@ import { cardCopy } from '../lib/settingsCopy'
 import type { SpeechSettings } from '../lib/types'
 import { SettingsSection } from '../ui'
 import { SpeechServerView } from './SpeechServerPanel'
-import { ServerSpeechStatement } from './VoiceSettings'
+import { ServerSpeechStatement } from './VoiceConsent'
 
 const meta: Meta = { title: 'Settings/Speech to text' }
 export default meta

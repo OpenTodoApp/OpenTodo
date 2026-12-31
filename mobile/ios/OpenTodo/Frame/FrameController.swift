@@ -59,6 +59,16 @@ final class FrameHostView: UIView {
     var drawerOpen = false {
         didSet { if drawerOpen != oldValue { setNeedsLayout() } }
     }
+    /// On a phone, the web app's drawer over the native list (#3642): the page, see-through but for
+    /// the drawer and its scrim, is drawn over the list instead of under it.
+    var pageOverList = false {
+        didSet { if pageOverList != oldValue { setNeedsLayout() } }
+    }
+    enum PhoneLayer: Equatable { case under, page, list, over }
+    /// The phone's layers, back to front: the list over the page, or under it while the drawer is open.
+    static func phoneOrder(pageOverList: Bool) -> [PhoneLayer] {
+        pageOverList ? [.under, .list, .page, .over] : [.under, .page, .list, .over]
+    }
     /// A tap outside the drawer or the panel; it dims nothing, as on the web.
     let scrim = UIControl()
     var onScrim: () -> Void = {}
@@ -138,8 +148,11 @@ final class FrameHostView: UIView {
                             phone: traitCollection.userInterfaceIdiom == .phone, portrait: bounds.height > bounds.width)
         // Bounds and centre, not frames: the layers move by their transforms.
         let railRoom = tablet?.rail ?? 0
-        // The phone's bar on the side takes a strip of its own there (duo-side-bar).
-        let strip = tablet == nil && side.vertical ? FrameBar.strip + (side == .left ? safeAreaInsets.left : safeAreaInsets.right) : 0
+        // The phone's bar on the side stands in the system's own strip there, under the status bar's
+        // items (duo-side-bar, duo-bar-in-system-strip): the safe area on that side, never beside it.
+        // It is widened to the bar's own strip only where the safe area is narrower than the bar.
+        let sideSafe = side == .left ? safeAreaInsets.left : side == .right ? safeAreaInsets.right : 0
+        let strip = tablet == nil && side.vertical ? max(FrameBar.strip, sideSafe) : 0
         // The tablet's rail along the bottom keeps a band as tall as the left rail is wide.
         let band = tablet != nil && side == .bottom ? FrameRail.width + 12 + max(12, safeAreaInsets.bottom) : 0
         let lead = side == .left ? railRoom + strip : 0
@@ -170,9 +183,9 @@ final class FrameHostView: UIView {
             v.clipsToBounds = panel
         }
         // The list is drawn to the window's edges and keeps clear of the safe area itself: over it the
-        // side bar keeps only its strip, never the safe area under the strip a second time (the outer
-        // display's status bar is on the side, and its rows were squeezed into half the screen).
-        let barRoom = strip > 0 ? FrameBar.strip : 0
+        // side bar keeps only what its strip takes beyond the safe area, never the safe area a second
+        // time (the outer display's status bar is on the side, and its rows were squeezed).
+        let barRoom = strip > 0 ? strip - sideSafe : 0
         listInsets = UIEdgeInsets(top: 0, left: side == .left ? railRoom + barRoom : 0, bottom: band,
                                   right: side == .right ? railRoom + barRoom : 0)
         if let list { place(list, bounds) }
@@ -210,8 +223,9 @@ final class FrameHostView: UIView {
         // Front to back by the order touches reach them: on a phone the list over the page; on a
         // tablet the panel over the scrim over the list, then the rail, then the drawer (with the
         // scrim over the rest while it is open); the bar and the quick-add sheet over everything.
+        let layers: [PhoneLayer: UIView?] = [.under: under, .page: page, .list: list, .over: over]
         let order: [UIView?] = tablet == nil
-            ? [under, page, list, over]
+            ? Self.phoneOrder(pageOverList: pageOverList).map { layers[$0] ?? nil }
             : panel && !drawerOpen ? [list, scrim, under, page, over, rail] : drawerOpen ? [under, page, list, over, rail, scrim, sidebar] : [under, page, list, over, rail]
         for v in order { if let v { bringSubviewToFront(v) } }
         if let bar { bringSubviewToFront(bar) }
@@ -286,11 +300,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private let kit: KitModel
     private var host: UIHostingController<AnyView>?
     private var listHost: UIHostingController<AnyView>?
+    /// A native list covers the page, so VoiceOver skips the page.
+    private var listCoversPage = false
     private var sheetHost: UIHostingController<AnyView>?
     /// The native quick-add sheet (native-quick-add-ios).
     let quickAdd: QuickAddSurface
     /// The quick sheet of a task over a native list on a phone (native-task-sheet).
     let taskSheet = TaskSheetSurface()
+    let search = SearchSurface()
+    /// The native task page behind the quick sheet's Open details (native-task-page).
+    let taskPage = TaskPageSurface()
     /// The tablet's sidebar (native-tablet-ios D2).
     let sidebar = SidebarSurface()
     private let tabletUi = TabletUi()
@@ -314,6 +333,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var peek: String?
     /// The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside.
     private var covered = false
+    /// The only thing over the page is the phone's drawer (#3642): the list stays, under the page.
+    private var coveredByDrawer = false
+    /// The web view's own colours while the page is see-through over the list.
+    private var pageColors: (UIColor?, UIColor?, UIColor?)?
     /// The launch drew a native list from its kept view; it stays until the page says where it is.
     private var coldList: ListSurface?
     private var listWaitDue: Task<Void, Never>?
@@ -400,8 +423,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                         onHold: { [weak self] in self?.hold($0) },
                         onAdd: { [weak self] in self?.add() },
                         onItem: { [weak self] in self?.item($0) })
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .ignoresSafeArea(.keyboard)
+                .modifier(FrameBarPlacement(ui: ui))
         })
         let hosting = UIHostingController(rootView: bar)
         hosting.view.backgroundColor = .clear
@@ -409,14 +431,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         host = hosting
         view.bar = hosting.view
         let list = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [layer] in
-            ListLayerView(layer: layer, bottom: FrameBar.room).ignoresSafeArea(.keyboard)
+            ListLayerView(layer: layer).ignoresSafeArea(.keyboard)
         }))
         list.view.backgroundColor = .clear
         list.view.isHidden = true
         listHost = list
         view.list = list.view
-        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet] in
+        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet, taskPage, search] in
             ZStack {
+                SearchScreen(surface: search)
+                TaskPageView(surface: taskPage)
                 QuickAddSheet(surface: quickAdd)
                 TaskSheetView(surface: taskSheet)
             }
@@ -455,6 +479,21 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         quickAdd.changed = { [weak self] in self?.sheetChanged() }
         taskSheet.attach(channel)
         taskSheet.changed = { [weak self] in self?.sheetChanged() }
+        search.attach(channel)
+        search.changed = { [weak self] in self?.sheetChanged() }
+        // A task found: its quick sheet over the search, sending through the search (native-search D3).
+        search.sheetWanted = { [weak self] r in
+            guard let self, self.channel.connected else { return false }
+            return self.taskSheet.open(id: r.id, route: r.route, send: { [weak self] in self?.search.send($0) }, open: { [weak self] in self?.search.open($0) })
+        }
+        search.commandsWanted = { [weak self] text in self?.tab(.search, hold: false, text: text) }
+        taskPage.attach(channel)
+        taskPage.changed = { [weak self] in self?.sheetChanged() }
+        // Open details: the native page on a phone, opening its web parts through the web app.
+        taskSheet.pageWanted = { [weak self] id, route, open in
+            guard let self, !self.tablet, self.channel.connected else { return false }
+            return self.taskPage.open(id: id, route: route, open: open)
+        }
         quickAdd.fallback = { [weak self] in self?.intent("open-quick-add") }
         wire(today)
         listen()
@@ -491,7 +530,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         }
         channel.on("covered") { [weak self] d in
             guard let self else { return }
-            self.covered = Self.read(d, ShellCovered.self)?.covered == true
+            let c = Self.read(d, ShellCovered.self)
+            self.covered = c?.covered == true
+            self.coveredByDrawer = c?.drawer == true
             self.showToday()
         }
         // A locked or signed-out account leaves no picture of its pages behind (D6).
@@ -505,6 +546,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.coldList = nil
                 self.quickAdd.forget()
                 self.taskSheet.close()
+                self.search.close()
+                self.taskPage.close()
                 self.showToday()
             }
         }
@@ -512,7 +555,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A sheet opened or closed: its layer shows while one is open, and the bar hides under it.
     private func sheetChanged() {
-        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown)
+        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown || taskPage.shown || search.shown)
+        // Native search covers the screen: VoiceOver reads it alone (native-search D3).
+        sheetHost?.view.accessibilityViewIsModal = search.shown
+        webView.accessibilityElementsHidden = listCoversPage || search.shown
+        view.list?.accessibilityElementsHidden = search.shown
         showChrome()
     }
 
@@ -540,6 +587,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             guard let self, let s, self.channel.connected else { return }
             self.quickAdd.open(route: s.route ?? "/today", section: section)
         }
+        // The menu button, through the same wait for the page's chrome as the tabs and the edge swipe (#4198).
+        s.drawerWanted = { [weak self] in self?.intent(ListSurface.drawerIntent) }
         // A task row's quick sheet, on a phone only: a tablet opens the task in its panel.
         s.sheetWanted = { [weak self, weak s] r in
             guard let self, let s, !self.tablet, self.channel.connected, !self.quickAdd.shown else { return false }
@@ -598,6 +647,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         loaded = false
         chromeDue = true
         lastFrame = nil
+        // A new page has nothing over its list yet: a sheet open when the old one went (the app in the
+        // background, the page reloaded) never says it closed, and kept the native list hidden (#3881).
+        covered = false
+        coveredByDrawer = false
     }
 
     /// Whether the web view shows the server's own pages (not a sign-in page of another origin).
@@ -629,7 +682,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             _ = later(Double(Tokens.Duration.emphasis) / 1000) { [weak self] in self?.captureSoon() }
         }
         follow(now)
-        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close() }
+        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close(); taskPage.close(); search.close() }
         showChrome()
         showToday()
         sendFrame(force: changed || force)
@@ -641,6 +694,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let insets = view.listInsets
         let edges = EdgeInsets(top: 0, leading: insets.left, bottom: insets.bottom, trailing: insets.right)
         if layer.insets != edges { layer.insets = edges }
+        syncListBottom()
         // The bar or the rail turned (duo-side-bar): lay out again once SwiftUI has drawn it so.
         if ui.side != view.side {
             ui.side = view.side
@@ -742,12 +796,30 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         view.drawerOpen = false
     }
 
+    /// Whether the tab bar stands at the bottom: hosted, on a phone, not on the side (duo-side-bar).
+    static func barAtBottom(hosted: Bool, tablet: Bool, side: FrameSide) -> Bool {
+        hosted && !tablet && side == .bottom
+    }
+
+    /// The room native lists keep for the bar at their end (#4200): none when the bar is on the side
+    /// or there is none (the tablet), as the page is told by the `frame` event.
+    static func listBottom(hosted: Bool, tablet: Bool, side: FrameSide) -> CGFloat {
+        barAtBottom(hosted: hosted, tablet: tablet, side: side) ? FrameBar.room : 0
+    }
+
+    /// The list's bottom room, kept in step with the page's.
+    private func syncListBottom() {
+        let room = Self.listBottom(hosted: hosted, tablet: tablet, side: view.side)
+        if layer.bottom != room { layer.bottom = room }
+    }
+
     /// The `frame` event, when it says something new (or `force`): the room is the bar and the home indicator's area.
     private func sendFrame(force: Bool) {
+        syncListBottom()
         guard channel.connected else { return }
         // On a tablet there is no tab bar: no room at the bottom, and the page leaves out its own sidebar (D3).
         // A bar on the side (duo-side-bar) narrows the page instead.
-        let bottomBar = hosted && !tablet && view.side == .bottom
+        let bottomBar = Self.barAtBottom(hosted: hosted, tablet: tablet, side: view.side)
         // The rail's room over the page, by the page's own sides (its start is the right in a right-to-left language).
         let rtl = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
         let page = view.pageInsets
@@ -781,7 +853,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown && !search.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -898,6 +970,22 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         return topList ? listFor(top.route) : nil
     }
 
+    /// The page see-through over the list while the drawer is open, its own colours back after.
+    private func seeThroughPage(_ on: Bool) {
+        if on {
+            if pageColors == nil { pageColors = (webView.backgroundColor, webView.scrollView.backgroundColor, webView.underPageBackgroundColor) }
+            webView.isOpaque = false
+            webView.backgroundColor = .clear
+            webView.scrollView.backgroundColor = .clear
+            webView.underPageBackgroundColor = .clear
+        } else if let (bg, scroll, under) = pageColors {
+            pageColors = nil
+            webView.backgroundColor = bg
+            webView.scrollView.backgroundColor = scroll
+            webView.underPageBackgroundColor = under
+        }
+    }
+
     /// A native list stands in for the web list while the frame is hosted, the page is on the
     /// list with nothing above it, and the web app sends its view (not locked, drawn natively).
     /// It steps aside while the page covers its list (a sheet, a dialog, selection), which it then
@@ -910,7 +998,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         wanted?.start()
         if let wanted, layer.current !== wanted { layer.current = wanted }
         let waiting = wanted?.waiting == true
-        let shown = wanted.map { ($0.drawable || waiting) && !covered } ?? false
+        // The pane: a task beside its list; on the list itself, the pane is empty (D3).
+        let paneTask = detail && (stack.top?.depth ?? 0) > 0
+        // A sheet or a dialog of the task in the pane opens inside the pane: the list stays, and the
+        // page keeps its width, which would otherwise grow to the whole window and draw the page
+        // anew without the sheet (#3881).
+        // The phone's drawer: the list stays, under the see-through page that draws the drawer (#3642).
+        let drawerOverList = covered && coveredByDrawer && !tablet
+        let shown = wanted.map { ($0.drawable || waiting) && (!covered || paneTask || drawerOverList) } ?? false
         // Still waiting for its first view: the page shows if none comes in time.
         listWaitDue?.cancel()
         listWaitDue = nil
@@ -918,11 +1013,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
         }
         view.list?.isHidden = !shown
+        // Beside a pane task's sheet or dialog the list stays in view, under the panel's scrim for a
+        // tap (which closes the pane), and VoiceOver leaves it out until the sheet closes (#3881).
+        let pageOverList = drawerOverList && shown
+        view.list?.accessibilityElementsHidden = (paneTask && covered) || pageOverList
+        view.pageOverList = pageOverList
+        seeThroughPage(pageOverList)
         applyTablet(listShown: shown)
-        // The pane: a task beside its list; on the list itself, the pane is empty (D3).
-        let paneTask = detail && (stack.top?.depth ?? 0) > 0
         webView.alpha = detail && shown && !paneTask ? 0 : 1
-        webView.accessibilityElementsHidden = shown && !paneTask
+        listCoversPage = shown && !paneTask && !pageOverList
+        webView.accessibilityElementsHidden = listCoversPage || search.shown
         let open = paneTask ? stack.top?.route : nil
         for s in [today] + lists.map(\.surface) where s.openRoute != (s === wanted ? open : nil) { s.openRoute = s === wanted ? open : nil }
     }
@@ -939,11 +1039,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     // MARK: - The bar's taps
 
     /// A tap or a hold on a tab: the web app's own tab does what it does (`tab`).
-    func tab(_ t: ShellTab, hold: Bool) {
+    func tab(_ t: ShellTab, hold: Bool, text: String? = nil) {
+        // Search on a phone: the native search where the page answers it (native-search D3).
+        if t == .search, !hold, text == nil, !tablet, channel.connected, search.open() { return }
         // Search focuses the page's field: the page takes the keyboard first, so a hardware keyboard
         // types there even though the tap was on the rail, not in the page (#3623).
         if t == .search && tablet { webView.becomeFirstResponder() }
-        guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
+        guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil, text: text)) else { return }
         intent("tab", args: args)
     }
 
@@ -1086,7 +1188,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown
+        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown && !search.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {
@@ -1329,6 +1431,8 @@ final class ListLayer: ObservableObject {
     @Published var current: ListSurface?
     /// The room the rail keeps over the list (`FrameHostView.listInsets`).
     @Published var insets = EdgeInsets()
+    /// The room the tab bar keeps at the list's end: none when it is on the side or absent (#4200).
+    @Published var bottom: CGFloat = FrameBar.room
     /// The tablet layout: the rail has the menu, so the list's header leaves its own out.
     @Published var tablet = false
     /// The web app's bar ends with Projects (calm-mobile D2); an older one's ends with Search.
@@ -1340,12 +1444,11 @@ final class ListLayer: ObservableObject {
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
 struct ListLayerView: View {
     @ObservedObject var layer: ListLayer
-    let bottom: CGFloat
 
     var body: some View {
         if let s = layer.current {
             // Search beside the menu on a phone (#3793): a tablet's rail has it, and an older web app's bar.
-            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet,
+            ListScreen(surface: s, bottom: layer.bottom, drawer: !layer.tablet,
                        search: layer.tablet || !layer.projects ? nil : layer.onSearch).id(ObjectIdentifier(s))
                 .modifier(RoomForRail(insets: layer.insets))
         }

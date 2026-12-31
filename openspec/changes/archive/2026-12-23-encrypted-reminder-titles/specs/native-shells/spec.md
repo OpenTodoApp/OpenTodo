@@ -5,7 +5,7 @@
 ### Requirement: Task titles in notifications on an encrypted account
 On an account with end-to-end encryption the web app SHALL hand a shell a task's title and due text for a notification only while "Show decrypted task titles" is on for that device, a switch only such an account has (OpenSpec `reminders` "Notification settings"). It SHALL be off until the person turns it on, and the device's "include task titles" option, which belongs to an account without encryption, SHALL NOT count, whatever it is or was. The switch SHALL cover everything a shell shows as a notification with a task's title: scheduled reminders, urgent alarms, location reminders and the running Focus session. While it is on, these SHALL read exactly as on an account without encryption; while it is off, the shell SHALL be handed no title and no due text and SHALL show its generic text.
 
-The titles SHALL come from the device's own decrypted copy, and neither they nor the choice SHALL be sent to the server, so the switch works offline. It is stored on the device and never synced, so there is nothing to converge, and signing out SHALL forget it. While the account is locked the shell SHALL be handed nothing, whatever the switch says, from the first hand-over after a start on, and SHALL delete what it holds. When the account is locked on the device, the shell SHALL also remove the reminder notifications and the Focus session's end it is showing, since they may name their tasks. Text the device has not decrypted yet SHALL count as none, so a notification never shows ciphertext. On a lock screen set to hide private content, Android's reminder notifications SHALL read the generic text.
+The titles SHALL come from the device's own decrypted copy, and neither they nor the choice SHALL be sent to the server, so the switch works offline. It is stored on the device and never synced, so there is nothing to converge, and signing out SHALL forget it. While the account is locked the shell SHALL be handed nothing, whatever the switch says, from the first hand-over after a start on, and SHALL delete what it holds. When the account is locked on the device, the shell SHALL also remove the reminder notifications and the Focus session's end it is showing, since they may name their tasks. Text the device has not decrypted yet SHALL count as none, so a notification never shows ciphertext. On a lock screen set to hide private content, Android's reminder notifications SHALL read the generic text. A reminder that arrives through the push relay without a title SHALL take the title and the due text from the phone's own notification of the same reminder and task, which it replaces.
 
 #### Scenario: Never turned on
 - **WHEN** an encrypted account is unlocked in the app, "Show decrypted task titles" was never turned on, and a reminder fires
@@ -30,6 +30,14 @@ The titles SHALL come from the device's own decrypted copy, and neither they nor
 #### Scenario: Locked with titles on
 - **WHEN** the switch is on and the person locks the encrypted account on the device
 - **THEN** the shell deletes its schedule with the titles, removes the reminder notifications already shown, and shows no reminder until the device is unlocked, after which the titles are handed over again
+
+#### Scenario: Pushed to an iPhone that has it scheduled
+- **WHEN** the switch is on, the iPhone has the reminder of "Call the plumber" scheduled, and a wake through the push relay brings the same reminder without a title
+- **THEN** one notification remains, and it reads "Call the plumber"
+
+#### Scenario: Pushed to an iPhone that does not have it yet
+- **WHEN** the switch is on and a wake through the push relay brings a reminder set on a computer a minute ago, which the iPhone has not scheduled
+- **THEN** the notification reads the generic text
 
 #### Scenario: Not decrypted yet
 - **WHEN** the switch is on and a reminder is handed over for a task whose title is still ciphertext on the device

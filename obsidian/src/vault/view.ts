@@ -16,7 +16,7 @@ export type Plain = (entity: string, id: string, field: string, value: string) =
 
 export const isCiphertext = (s: string) => s.startsWith(CIPHER_PREFIX)
 export const storedPart = (p: string) => p === 'morning' || p === 'afternoon'
-export const validEnergy = (e: string) => e === 'deep' || e === 'medium' || e === 'low'
+export const validEnergy = (e: string) => e === 'deep' || e === 'medium' || e === 'low' || e === 'minimal'
 
 /** path.Join of a folder and a name without slashes. */
 export const join = (dir: string, name: string) => (dir === '' ? name : `${dir}/${name}`)

@@ -1103,7 +1103,7 @@
             "Home.md: \"Water the plants\": 📅 2026-02-30 is not a date",
             "Home.md: \"Water the plants\": daypart noon is not morning or afternoon",
             "Home.md: \"Water the plants\": span maybe is not true or false",
-            "Home.md: \"Water the plants\": energy huge is not deep, medium or low",
+            "Home.md: \"Water the plants\": energy huge is not deep, medium, low or minimal",
             "Home.md: \"Water the plants\": estimate forever is not a duration from 1 minute to 7 days"
           ],
           "cursor": 75,

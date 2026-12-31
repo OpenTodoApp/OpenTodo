@@ -21,6 +21,7 @@ import { readFragments, unreleasedProblems } from './release/fragments.mjs'
 import { gateProblems, latestRelease, tableProblems, verificationProblems, VERIFICATION_TABLES } from './release/verificationTables.mjs'
 import { finishedProblems, gitLastTouched, openChanges, staleWarnings, taskCounts } from './openspec-hygiene.mjs'
 import { unguardedHover } from './css-hover.mjs'
+import { configVariables } from './deploy/common.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(path.join(root, p), 'utf8')
@@ -80,6 +81,9 @@ const table = [
 const tiers = [
   [['web/src/app/App.tsx'], { ui: 'true', layout: 'true', extension: 'false', skill: 'false' }],
   [['web/src/ui/Button.stories.tsx'], { ui: 'true', layout: 'true' }],
+  // A visual baseline alone runs the comparison and no more (ci-less-waste D2).
+  [['web/src/ui/__screenshots__/button.png'], { code: 'false', docs: 'false', ui: 'true', layout: 'false', a11y: 'false', obsidian: 'false', mobile: 'false' }],
+  [['web/src/ui/__screenshots__/button.png', 'web/src/ui/Button.tsx'], { code: 'true', ui: 'true', layout: 'true' }],
   [['web/src/lib/sync.ts'], { ui: 'true', layout: 'true' }],
   [['web/vitest.contract.config.ts'], { ui: 'false', layout: 'true' }],
   [['internal/sync/ops.go'], { ui: 'false', layout: 'true', extension: 'false', skill: 'false' }],
@@ -128,6 +132,7 @@ test('go.mod pins a patched toolchain that the Dockerfile and every setup-go ste
   }
   assert.ok(ci.includes('actions/setup-go@'))
   assert.match(ci, /go run golang\.org\/x\/vuln\/cmd\/govulncheck@v\d+\.\d+\.\d+ \.\/\.\.\./, 'CI runs a pinned govulncheck')
+  assert.equal(ci.match(/govulncheck@(v[\d.]+)/)[1], read('Makefile').match(/^GOVULNCHECK_VERSION := (v[\d.]+)$/m)?.[1], 'the server job and the security scan run the same govulncheck')
 })
 
 test('the root docker-compose.yml publishes on every interface unless OPENTODO_BIND says otherwise', () => {
@@ -136,6 +141,26 @@ test('the root docker-compose.yml publishes on every interface unless OPENTODO_B
   assert.equal(ports[2], '${OPENTODO_BIND:-0.0.0.0}:${OPENTODO_PORT:-8080}:8080')
   assert.match(ports[1], /OPENTODO_BIND=127\.0\.0\.1/, 'the comment explains the safer setting behind a proxy')
   assert.match(read('.env.example'), /^#? ?OPENTODO_BIND=/m)
+})
+
+test('the root docker-compose.yml forwards every server OPENTODO_* variable', () => {
+  // Set by the Dockerfile or used on the host side of ports: in docker-compose.yml.
+  const containerOwned = new Set(['OPENTODO_ADDR', 'OPENTODO_PORT', 'OPENTODO_DATA_DIR'])
+  const serverVars = new Set([...configVariables(root)].filter((v) => !containerOwned.has(v)))
+  const compose = read('docker-compose.yml')
+  const forwarded = new Set()
+  for (const m of compose.matchAll(/^\s+- (OPENTODO_[A-Z0-9_]+)=/gm)) {
+    assert.ok(!forwarded.has(m[1]), `docker-compose.yml lists ${m[1]} twice`)
+    forwarded.add(m[1])
+  }
+  const missing = [...serverVars].filter((v) => !forwarded.has(v)).sort()
+  const unknown = [...forwarded].filter((v) => !serverVars.has(v)).sort()
+  assert.deepEqual(missing, [], `docker-compose.yml does not forward: ${missing.join(', ')}`)
+  assert.deepEqual(unknown, [], `docker-compose.yml forwards variables internal/config does not read: ${unknown.join(', ')}`)
+  for (const m of read('.env.example').matchAll(/^#?\s*(OPENTODO_[A-Z0-9_]+)=/gm)) {
+    if (m[1] === 'OPENTODO_BIND' || m[1] === 'OPENTODO_PORT') continue
+    assert.ok(forwarded.has(m[1]), `.env.example lists ${m[1]}, which docker-compose.yml does not forward`)
+  }
 })
 
 test('SECURITY.md names the X-Forwarded-For hop the code uses (the nearest untrusted one)', () => {
@@ -245,6 +270,8 @@ test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request an
   assert.match(sec, /language: go\n/)
   assert.match(sec, /language: javascript-typescript\n/)
   assert.match(sec, /run: make gosec-sarif/)
+  // ci-less-waste D3: the code scanning rule holds a pull request without any one of these results.
+  for (const id of ['codeql', 'gosec']) assert.doesNotMatch(jobsOf(sec)[id], /^ {4}if:|pull_request/m, `${id} runs on every pull request`)
   assert.match(read('Makefile'), /^GOSEC_VERSION := v\d+\.\d+\.\d+$/m, 'gosec runs at one exact version')
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
 })
@@ -343,11 +370,12 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   assert.match(ci, /types: \[opened, synchronize, reopened\]/, 'drafts and ready pull requests run the same tier, so marking one ready starts no run')
   const jobs = jobsOf(ci)
   assert.match(jobs.changes, /full: \$\{\{ steps\.filter\.outputs\.full \}\}/)
-  assert.match(jobs.changes, /git diff --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
-  assert.match(jobs.changes, /git diff --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
-  assert.match(jobs.changes, /git diff --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
   // ci-pr-visual: a pull request that changes `ui` paths compares the screenshots; the workbench's accessibility waits for the queue.
-  for (const id of ['ui-storybook', 'ui-visual']) assert.match(jobs[id], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, `${id} runs on every event that changes the interface, pull requests included`)
+  assert.match(jobs['ui-storybook'], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, 'ui-storybook runs on every event that changes the interface, pull requests included')
+  assert.match(jobs['ui-visual'], /^ {4}if: needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.light == 'true'$/m, 'ui-visual runs wherever the interface changed, but not again in a run by hand for the heavy jobs')
   assert.match(jobs['ui-a11y'], /^ {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.ui == 'true'$/m, 'ui-a11y runs in the merge queue, not on pull requests')
   for (const id of ['ui-storybook', 'ui-visual']) assert.ok(needsOf(jobs.result).includes(id), `CI result, the required check, must need ${id}`)
   assert.doesNotMatch(jobs.changes, /DRAFT/, 'a draft is no longer a tier of its own')
@@ -356,6 +384,43 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   // ci-pr-shorter-chain: the binaries and the site bundle only lengthen a pull request's chain.
   for (const id of ['cli', 'site-bundle']) assert.match(jobs[id], /^ {4}if: \$\{\{ !cancelled\(\) && (!failure\(\) && )?github\.event_name != 'pull_request' && /m, `${id} runs in the merge queue, not on pull requests`)
   for (const id of ['cli', 'site-bundle']) assert.doesNotMatch(jobs[id].match(/^ {4}if: .*$/m)[0], /merge_group|github\.event_name == /, `${id} is skipped on no other event`)
+})
+
+// ci-shorter-pr: a pull request compares the stories it can change; every other run all of them.
+test('the visual comparison leaves stories out only on a pull request, and the static Go checks run beside the server', () => {
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  assert.match(jobs['ui-storybook'], /if \[ "\$EVENT" = pull_request \]; then[\s\S]*?affected\.mjs web\/storybook-static < changed\.txt[\s\S]*?else\n\s+echo "stories=all" >> "\$GITHUB_OUTPUT"\n\s+echo "shards=\[1,2,3\]" >> "\$GITHUB_OUTPUT"/)
+  assert.match(jobs['ui-visual'], /\[ "\$STORIES" = all \] \|\| export ONLY="\$STORIES"/)
+  for (const step of ['go vet ./...', 'make staticcheck', 'govulncheck@']) {
+    assert.ok(jobs['go-checks'].includes(step), `go-checks runs ${step}`)
+    assert.ok(!jobs.server.includes(step), `the server job does not wait for ${step}`)
+  }
+  for (const [file, want] of [['internal/sync/ops.go', 'true'], ['go.mod', 'true'], ['Makefile', 'true'], ['.github/workflows/ci.yml', 'true'], ['web/src/app/App.tsx', 'false'], ['docs/api.md', 'false']]) assert.equal(changes([file]).go, want, file)
+})
+
+// ci-result-unrun-jobs: a job GitHub never gave a runner ends as "abandoned".
+test('the CI result passes only when every job succeeded or was skipped', () => {
+  const job = jobsOf(read('.github/workflows/ci.yml')).result
+  const script = job.match(/^ {8}run: \|\n((?: {10}.*\n?)+)/m)[1].replace(/^ {10}/gm, '')
+  const passes = (results) => {
+    try { execFileSync('bash', ['-e', '-c', script], { env: { ...process.env, RESULTS: results }, stdio: 'pipe' }); return true } catch { return false }
+  }
+  assert.ok(passes('success skipped success'))
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  for (const g of needsOf(jobs.docker)) assert.ok(g === 'result' || needsOf(jobs.result).includes(g), `publishing waits for ${g}, so the result must too`)
+  for (const bad of ['failure', 'cancelled', 'abandoned', 'timed_out']) assert.ok(!passes(`success ${bad} skipped`), `${bad} fails the result`)
+})
+
+// ci-less-waste: a run by hand with a base runs only what the pull request left out.
+test('a run by hand with a base runs only the heavy jobs and never reports as the required check', () => {
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  const byHand = String.raw`github\.event_name != 'workflow_dispatch' \|\| inputs\.base == '' \|\| inputs\.whole`
+  assert.match(jobs.changes, new RegExp(String.raw`^ {6}light: \$\{\{ ${byHand} \}\}$`, 'm'), 'every other event runs the light jobs')
+  assert.match(jobs.checks, new RegExp(String.raw`^ {4}if: \$\{\{ ${byHand} \}\}$`, 'm'))
+  const light = Object.keys(jobs).filter((id) => / && needs\.changes\.outputs\.light == 'true'/.test(jobs[id].match(/^ {4}if: .*$/m)?.[0] ?? ''))
+  assert.deepEqual(light.sort(), ['docs-site', 'extension', 'go-checks', 'image', 'obsidian', 'server', 'skill', 'ui-visual', 'web', 'web-scale'], 'the jobs a pull request already runs')
+  assert.match(jobs.result, /^ {4}name: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.base != '' && !inputs\.whole && 'Heavy jobs result' \|\| 'CI result' \}\}$/m, 'a run without the tests must not satisfy the required "CI result"')
+  assert.match(read('.github/workflows/ui-baselines.yml'), /gh workflow run ci\.yml --ref "\$BRANCH" -f base=main -f whole=true$/m, 'the fold has no pull request run, so it needs the whole tier')
 })
 
 test('the image, stable tag and release are published only after every gate', () => {
@@ -479,6 +544,14 @@ test('browser end-to-end checks run in CI and the race detector nightly', () => 
   assert.match(ciJobs['web-build'] ?? '', /run: \.\/scripts\/ci-web-build\.sh/, 'the web-build job runs the CI web build')
   // ci-pr-server-builds-web: on a pull request the server job builds the web app itself.
   assert.match(ciJobs['web-build'] ?? '', /^ {4}if: .*github\.event_name != 'pull_request'/m, 'web-build is skipped on pull requests')
+  // A job that needs web-build is skipped with it, so web-build runs for every filter that starts one:
+  // a change to the layout check alone once came back green without running it.
+  const readers = Object.entries(ciJobs).filter(([id, job]) => id !== 'result' && needsOf(job).includes('web-build') && !/!cancelled\(\)/.test(job))
+  const filters = new Set(readers.flatMap(([, job]) => [...(job.match(/^ {4}if: (.*)$/m)?.[1] ?? '').matchAll(/needs\.changes\.outputs\.(\w+) == 'true'/g)].map((m) => m[1])))
+  assert.ok(filters.has('layout') && filters.has('a11y'), 'the layout and accessibility jobs read web-build')
+  const buildIf = ciJobs['web-build'].match(/^ {4}if: (.*)$/m)[1]
+  assert.equal(buildIf.split(' && ').length, 2, 'any one of those filters is enough to start web-build')
+  for (const f of ['code', ...filters]) assert.ok(buildIf.includes(`needs.changes.outputs.${f} == 'true'`), `web-build runs for a change that starts a job with ${f}`)
   assert.match(ciJobs.server ?? '', /if: github\.event_name == 'pull_request'\n\s+run: \|\n\s+\(cd web && npm ci --no-audit --no-fund\)\n\s+\.\/scripts\/ci-web-build\.sh\n\s+rm -rf web\/node_modules\n/, 'on a pull request the server job runs the CI web build, then removes node_modules before the Go steps')
   assert.match(ciJobs.server ?? '', /if: github\.event_name != 'pull_request'\n\s+with:\n\s+name: web-dist/, 'elsewhere it downloads web-dist')
   assert.match(ciJobs.server ?? '', /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && needs\.web-build\.result != 'cancelled' && /m, 'the server job runs when web-build was skipped, not when it was cancelled')

@@ -119,6 +119,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | reminder | `offset_minutes` | integer −525600…525600 (minutes from the due time, or from 09:00 on the deadline for `deadline`; negative = before) or null |
 | reminder | `fire_at` | positive number (Unix ms, the resolved firing instant) or null |
 | reminder | `repeat_minutes` | integer 15…1440 or null: once `fire_at` has passed, a time reminder fires again every that many minutes while its task is open, derived on each device and on the server and never written (OpenSpec change repeating-reminders) |
+| reminder | `at_time` | `HH:MM` or null: the time of day a relative reminder was typed with in quick add; whoever changes the due writes its offset and `fire_at` again so it stays at that time (OpenSpec change reminder-keeps-time) |
 | reminder | `delivered_at`, `dismissed_at` | number or null |
 | reminder | `created_at` | number |
 | reminder | `deleted_at` | number or null |
@@ -176,7 +177,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | user_prefs | `routines_seen_at` | number (Unix ms: the server time of the newest routine run the Inbox card "Routines since your last visit" displayed; a client never writes a smaller value than it holds, LWW keeps the later mark; run-log retention reads it) |
 | user_prefs | `routines_hide_successes` | string: `"on"` leaves successful runs out of the Inbox card (failures stay); `""` or unknown reads as off |
 | user_prefs | `sidebar_order` | string: a comma-separated order of the primary sidebar destinations (`inbox`, `today`, `upcoming`, `calendar` and promotable ids); missing ids follow in the default order, unknown ids are ignored and kept |
-| user_prefs | `tab_bar` | string: the phone tab bar's four places, comma-separated (`inbox`, `today`, `upcoming`, `anytime`, `calendar`, `projects`, `notes`, `habits`, `view:<id>`, `project:<id>`); empty is the default bar; an unknown, repeated or unavailable place reads as the first default place the bar lacks, and the row is not rewritten |
+| user_prefs | `tab_bar` | string: the phone tab bar's four places, comma-separated (`inbox`, `today`, `upcoming`, `anytime`, `calendar`, `projects`, `notes`, `habits`, `people`, `nearby`, `view:<id>`, `project:<id>`); empty is the default bar; an unknown, repeated or unavailable place reads as the first default place the bar lacks, and the row is not rewritten |
 | user_prefs | `focus_presets` | string: up to four comma-separated whole minutes (5-180), the Countdown presets; empty or unreadable reads as `10,20,40`, entries out of range are ignored and the value is kept |
 | user_prefs | `focus_noise` | string: `"off"`, `"white"`, `"pink"` or `"brown"`, background noise during work sessions (empty or unknown reads as off and is kept); the volume is device storage, never synced |
 | user_prefs | `focus_alert` | string: `"short"` or `"long"`, the length of the end-of-session sound while `focus_sound` is `"on"` (empty or unknown reads as short and is kept); a client without it plays the short tone |
@@ -297,6 +298,8 @@ The activity log is derived from ops, never written (design D4). `internal/activ
 5. An event is classified by the fields it touched, in this order: `created_at` → created; `completed_at` → completed / reopened; `deleted_at` → deleted / restored; `due` → rescheduled; `assignee_id` → assigned / unassigned; `project_id` → moved; `archived` → archived / unarchived; anything else → edited. A comment group is commented (creation), comment_deleted or comment_edited. A group that changed nothing is dropped.
 
 The event id is the id of its first op. Devices record every task, project and comment op they apply (author, old value from the local row, project) in a local `activity` table and derive events from it, so per-task and per-project activity works offline and shows the device's unsent ops as pending. The table keeps at most 500 events per project, dropping the oldest; `GET /api/v1/{tasks|projects}/{id}/activity` serves the full history from the op log, and clients merge older pages by event id and op ids. A device that receives ops out of timestamp order may fold an event slightly differently from the server; the merge never shows an op twice.
+
+Each event about a task (the task, its comments and time entries) can be labelled with the title the task had then (OpenSpec `activity-title-then`): a rename gives the title it set, any other event the last title op at or before its `ts` in the same `(ts, device)` order, and when the device no longer holds the earlier ops, the known old value of the first rename after it; an empty title is unknown. Nothing is stored: the title follows from the title ops, so devices holding the same ops agree and a late op corrects it on the next read. The server reads the title ops only from scopes the reader can read and returns the result as `taskTitleThen`; the device works it out from its local `activity` rows, and the shared fixture's `titles` cases pin the rule on both sides.
 
 ### Project preferences and the activity feed
 

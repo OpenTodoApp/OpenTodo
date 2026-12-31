@@ -40,6 +40,8 @@ export async function shellTitlesEnabled(): Promise<boolean> {
 /** Sets the switch of that kind of account; the publishers hand everything over again. */
 export async function setShellTitles({ encrypted, on }: ShellTitles): Promise<void> {
   await setMeta(encrypted ? META_ENCRYPTED : META_INCLUDE, on)
-  // A push subscription carries "Include task titles" too (shell-push D6).
-  if (!encrypted && has('push')) void import('./shellPush').then((m) => m.syncShellPush()).catch(() => undefined)
+  if (encrypted) return
+  // A push subscription carries "Include task titles" too (shell-push D6, ios-push-relay D7).
+  if (has('push')) void import('./shellPush').then((m) => m.syncShellPush()).catch(() => undefined)
+  if (has('apple-push')) void import('./applePush').then((m) => m.syncApplePush()).catch(() => undefined)
 }

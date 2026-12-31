@@ -53,6 +53,14 @@ describe('energy suggestions (task-energy D4)', () => {
     expect(energySuggestions('L').map((s) => s.level)).toEqual(['low'])
     expect(energySuggestions('6')).toEqual([])
   })
+  it('lists the own level by its name, and inserts what reads as it (own-energy-level D3)', () => {
+    expect(energySuggestions('', 'Sick day').map((s) => s.token)).toEqual(['~deep', '~medium', '~low', '~sickday'])
+    expect(energySuggestions('si', 'Sick day')).toEqual([{ level: 'minimal', token: '~sickday' }])
+    expect(energySuggestions('mi', 'Sick day').map((s) => s.level)).toEqual(['minimal'])
+    // A name that would read as another level inserts the fixed word.
+    expect(energySuggestions('lo', 'Low').map((s) => s.token)).toEqual(['~low', '~minimal'])
+    expect(energySuggestions('', '🤒').at(-1)?.token).toBe('~🤒')
+  })
 })
 
 describe('projectSuggestions', () => {

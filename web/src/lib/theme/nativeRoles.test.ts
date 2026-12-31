@@ -119,4 +119,13 @@ describe('the theme event', () => {
     expect(t.textScale).toBe(1.5)
     expect(validate('ShellTheme', t)).toBeNull()
   })
+
+  it('says when priority circles are outlined, and leaves it out when they are filled (#4109)', () => {
+    const base = { themes: {}, mode: 'system' as const, density: 'comfortable' as const, shown: 'light' as const, probe }
+    expect(nativeTheme(base)).not.toHaveProperty('priorityOutline')
+    const t = nativeTheme({ ...base, priorityOutline: true })
+    expect(t.priorityOutline).toBe(true)
+    expect(t.id).not.toBe(nativeTheme(base).id)
+    expect(validate('ShellTheme', t)).toBeNull()
+  })
 })

@@ -239,7 +239,7 @@ describe('a new task out of sight is announced (3.2)', () => {
     await r.unmount()
   })
 
-  it('a visible row is not announced', async () => {
+  it('a visible row is not announced as elsewhere: it is tinted and the toast offers Undo (add-row-c D6)', async () => {
     const p = await createProject({ name: 'Small' })
     for (let i = 0; i < 5; i++) await createTask({ title: `Task ${i}`, project_id: p })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
@@ -247,7 +247,9 @@ describe('a new task out of sight is announced (3.2)', () => {
     await submitQuickAdd(r.container, 'Fits')
     await waitFor(() => rowTitles(r.container).length === 6)
     await flush()
-    expect(bulkToast()).toBeNull()
+    expect(bulkToast()?.label).toBe('Task added')
+    expect(bulkToast()?.action?.label).toBe('Undo')
+    expect(r.container.querySelector('[data-just-added]')).not.toBeNull()
     await r.unmount()
   })
 

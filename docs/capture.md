@@ -15,7 +15,7 @@ Many tasks start as "deal with this page later". OpenTodo can receive a page fro
 | --- | --- | --- |
 | Phone or desktop share sheet | Install the app, then choose **OpenTodo** in the share menu | Yes, once the app has been opened online |
 | Any desktop browser | The bookmarklet from **Settings → Capture → Bookmarklet and extension** | The popup opens from the app's offline cache once the app has been loaded in that browser |
-| Chromium and Firefox | The browser extension in [`extension/`](../extension/) | Same as the bookmarklet in Capture screen mode |
+| Chromium and Firefox | The browser extension in [`extension/`](../extension/) | Same as the bookmarklet in Review in OpenTodo mode |
 | Outlook (web, Windows, Mac, phones) | The [Outlook add-in](outlook.md) from **Settings → Capture → Bookmarklet and extension** | No: Outlook needs the server |
 
 The capture screen proposes:
@@ -100,12 +100,12 @@ If nothing happens, the browser blocked the popup: allow pop-ups for the site yo
 
 [`extension/`](../extension/) holds a small Manifest V3 extension for Chromium-based browsers (Chrome, Edge, Brave, Vivaldi) and Firefox 128 or later. The toolbar button and **Alt+Shift+O** (change it at `chrome://extensions/shortcuts` or in Firefox's **Manage Extension Shortcuts**) open a popup: one line with the page's title, the text you selected, a project and a label picker, the page as the task's origin (remove it with its cross), and **Save**. **Enter** saves, **Esc** closes without keeping anything.
 
-Right-click to start from something else with **Add to OpenTodo**: on a link, the link's text is the line and its address the origin; on an image, the file name is the line and the image's address starts the description (the extension never downloads the image). On a message open in Gmail or Outlook on the web, the subject is the line and **From:** with the sender starts the description; the message body is never read.
+Right-click to start from something else with **Add to OpenTodo**: on a link, the link's text is the line and its address the origin; on an image, the file name is the line and the image's address starts the description (the extension never downloads the image). On a message open in Gmail or Outlook on the web (the classic pages and the new one at `outlook.cloud.microsoft`), the subject is the line and **From:** with the sender starts the description; the message body is never read.
 
 **Two modes**, chosen in the extension's options:
 
-- **Capture screen** (the default): Save opens your server's capture screen in a popup window with the line, the text and the address, where you check and save as above. The extension holds no token and sends nothing itself.
-- **Quick save**: paste a full-access [API token](api.md) (create one per browser, so you can revoke it alone). Save then creates the task at once and shows **Saved** with a link to it. While you type, the line is previewed as chips (date, project, labels, priority, reminders, the part of the day while your [day parts](day-parts.md) are on, and the energy while [Energy levels](method/set-up.md#energy-levels) is on) in your account's language; a `#name` that is no project shows a grey chip and stays in the title. A label that does not exist yet is created. If the server cannot be reached or refuses the token, the popup keeps your text and offers **Open capture screen**. On an account with [end-to-end encryption](e2ee.md), save from the capture screen, which encrypts on your device. A read-only token previews but does not save.
+- **Review in OpenTodo** (the default): Save opens your server's capture screen in a popup window with the line, the text and the address, where you check and save as above. The extension holds no token and sends nothing itself.
+- **Quick save**: paste a full-access [API token](api.md) (create one per browser, so you can revoke it alone). Save then creates the task at once and shows **Saved** with a link to it. While you type, the line is previewed as chips (date, project, labels, priority, reminders, the part of the day while your [day parts](day-parts.md) are on, and the energy while [Energy levels](method/set-up.md#energy-levels) is on) in your account's language; a `#name` that is no project shows a grey chip and stays in the title. A label that does not exist yet is created. If the server cannot be reached or refuses the token, the popup keeps your text and offers **Review in OpenTodo**. On an account with [end-to-end encryption](e2ee.md), save from the capture screen, which encrypts on your device. A read-only token previews but does not save.
 
 The extension's own texts follow the browser's interface language in English, German, French, Spanish, Italian, Portuguese and Simplified Chinese, and English otherwise; the chips and the capture screen follow your [interface language](language.md).
 
@@ -118,7 +118,7 @@ To load it without a store, download `opentodo-browser-extension-chrome.zip` or 
 
 **First use**: if no server is set, the extension opens its options page and asks for your server's address (for example `https://todo.example.com`); the capture you started continues once it is saved.
 
-**Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; clip more from the same page and each quote joins that note.
+**Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; on a message open in Gmail or Outlook on the web the subject is the title and **From:** with the sender starts the quote. Clip more from the same page and each quote joins that note.
 
 **Firefox sidebar**: open the sidebar (the sidebar button, or View → Sidebar) and pick OpenTodo: your server's app stays beside the page you are reading, signed in as in a tab, at any sidebar width. Until the server's address is set, the sidebar asks for it. Chrome's side panel cannot show it.
 

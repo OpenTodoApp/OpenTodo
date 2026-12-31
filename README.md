@@ -102,7 +102,7 @@ Write notes beside your tasks: a quick Stream of thoughts, voice notes, pages yo
 
 ## The OpenTodo ecosystem
 
-Three apps you host yourself. Family needs an OpenTodo server; Read runs on its own.
+Four apps you host yourself. Family needs an OpenTodo server; Read and Wall run on their own.
 
 <a href="https://github.com/OpenTodoApp/OpenTodoFamily"><img src="https://raw.githubusercontent.com/OpenTodoApp/OpenTodoFamily/main/brand/icon-light.svg" width="64" align="left" alt=""></a>
 
@@ -111,6 +111,8 @@ Three apps you host yourself. Family needs an OpenTodo server; Read runs on its 
 It is early work: [try the demo](https://demo-family.open-todo.app), where nothing leaves your browser, or [install it](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md).
 
 **[OpenTodo Read](https://github.com/OpenTodoApp/OpenTodoRead)** is a reader for what you follow: feeds, blogs, newsletters and podcasts, fetched by your own server and read as a list or a newspaper. Five a day can be chosen for you, by what you usually open or by an AI you bring. With OpenTodo, what you put off to read can become a task. Early work too: [try the demo](https://demo-read.open-todo.app) or [install it](https://github.com/OpenTodoApp/OpenTodoRead/blob/main/docs/install.md).
+
+**[OpenTodo Wall](https://github.com/OpenTodoApp/OpenTodoWall)** is a wall for what belongs together: pictures, notes, links, colours and drawings side by side, and walls inside walls. With OpenTodo, a task can hang on a wall and be ticked in either place; with Read, so can the articles and highlights you kept. It is the newest of the four and has no release yet: [try the demo](https://demo-wall.open-todo.app).
 
 ## Companion apps
 
@@ -121,6 +123,7 @@ People who use OpenTodo every day build their own apps on its API. These are mad
 | [Dayline](https://open-todo.app/get/community/dayline/) | A native task app, by Olli0103 | iPhone, Mac, Apple Watch |
 | [DoFlow](https://open-todo.app/get/community/doflow/) | A calm to-do list in the style of Microsoft To Do, by Mercu7io | Android, Wear OS, Windows |
 | [Odot](https://open-todo.app/get/community/odot/) | An offline-first Android app, by driftywinds | Android |
+| [Otterdo](https://open-todo.app/get/community/otterdo/) | Home-screen widgets for tasks, habits and issues, by titandrive | Android |
 | [Buddy for OpenTodo](https://open-todo.app/get/community/buddy/) | A keyboard-first desktop companion, by GibaJr | macOS, Windows, Linux |
 | [otclip](https://open-todo.app/get/community/otclip/) | OpenTodo in your terminal, by Jesse Collins | Linux, macOS, Windows |
 | [OpenTodo for Vicinae and Raycast](https://open-todo.app/get/community/vicinae-raycast/) | Your tasks in the keyboard launcher, by RayBB | macOS, Linux, Windows |

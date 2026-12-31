@@ -346,14 +346,18 @@ describe('withdrawn reminders in the iPhone app', () => {
     return withdrawReminders
   }
 
-  it('a completed task\'s reminder is handed over with the time of the completion', async () => {
+  it('a completed task\'s reminder is handed over with the time of the hand-over', async () => {
     const withdraw = shellWith(['reminders', 'withdraw-reminders'])
     const id = await createTask({ title: 'Call the dentist' })
     const reminder = await addReminder(id, { kind: 'absolute', fire_at: Date.now() - 60 * 1000 })
     await completeTask(id)
-    const completed = (await db.tasks.get(id))!.completed_at
+    const from = Date.now()
     await publishReminders()
-    expect(JSON.parse((withdraw.mock.calls.at(-1) as unknown as [string])[0])).toEqual([{ id: reminder, before: completed }])
+    const [handed, ...rest] = JSON.parse((withdraw.mock.calls.at(-1) as unknown as [string])[0])
+    expect(rest).toEqual([])
+    expect(handed.id).toBe(reminder)
+    expect(handed.before).toBeGreaterThanOrEqual(from)
+    expect(handed.before).toBeLessThanOrEqual(Date.now())
   })
 
   it('a shell without the capability is handed none', async () => {

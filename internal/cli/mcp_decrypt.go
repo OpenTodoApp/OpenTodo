@@ -67,7 +67,10 @@ type decrypter struct {
 	key []byte
 	// version is the key version the stored key belongs to.
 	version int
-	rows    map[string]map[string]map[string]json.RawMessage // entity → id → row
+	// stamp seals the write calls' content values (stamp.go); a call refused
+	// with stale_ciphertext is sealed again and sent once more (cmd_mcp.go).
+	stamp *stamper
+	rows  map[string]map[string]map[string]json.RawMessage // entity → id → row
 }
 
 // before prepares one client message: a tools/call or resources/read first
@@ -225,7 +228,7 @@ func (d *decrypter) encryptCall(params map[string]any) error {
 			if !ok {
 				continue
 			}
-			v, err := crypt.Seal(d.key, spec.entity, id, f, s)
+			v, err := d.stamp.seal(spec.entity, id, f, s)
 			if err != nil {
 				return err
 			}
@@ -527,4 +530,27 @@ func (d *decrypter) openLocation(ctx context.Context, obj, u map[string]any, id 
 	if l.Name != "" || l.Address != "" {
 		u["location"] = map[string]any{"name": l.Name, "address": l.Address}
 	}
+}
+
+// retryStale sends a tools/call once more when the server refused it because
+// a value's stamp would not win (stale_ciphertext, e2ee-rollback D3), with
+// every value this call sealed sealed again after currentTs. What the stamper
+// remembers of the call is dropped afterwards, whatever the answer.
+func (d *decrypter) retryStale(ctx context.Context, c *client, message, response []byte, status int, err error) ([]byte, int, error) {
+	defer d.stamp.forget()
+	if err != nil {
+		return response, status, err
+	}
+	cur, ok := mcpStaleCurrentTs(response)
+	if !ok {
+		return response, status, err
+	}
+	again, found, serr := d.stamp.reseal(message, cur)
+	if serr != nil {
+		return nil, 0, serr
+	}
+	if !found {
+		return response, status, err
+	}
+	return c.mcp(ctx, again)
 }
