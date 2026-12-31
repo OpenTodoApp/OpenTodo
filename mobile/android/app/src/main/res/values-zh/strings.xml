@@ -62,6 +62,8 @@
     <string name="widget_note_label">新建笔记</string>
     <string name="widget_note_description">打开 OpenTodo 以撰写新笔记</string>
     <string name="note_widget_blank">空白笔记</string>
+    <string name="note_widget_template">模板</string>
+    <string name="note_widget_save">保存</string>
     <string name="note_widget_unlock">解锁 OpenTodo 以选择你的模板。</string>
     <string name="widget_updated">更新于 %1$s</string>
     <string name="widget_open_app">打开一次 OpenTodo，以填充此小组件。</string>

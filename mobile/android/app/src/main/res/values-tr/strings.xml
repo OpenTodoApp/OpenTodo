@@ -62,6 +62,8 @@
     <string name="widget_note_label">Yeni not</string>
     <string name="widget_note_description">Yeni bir not yazmak için OpenTodo’yu açar</string>
     <string name="note_widget_blank">Boş not</string>
+    <string name="note_widget_template">Şablon</string>
+    <string name="note_widget_save">Kaydet</string>
     <string name="note_widget_unlock">Şablonlarını seçmek için OpenTodo’nun kilidini açın.</string>
     <string name="widget_updated">Güncellendi: %1$s</string>
     <string name="widget_open_app">Bu widget’ı doldurmak için OpenTodo’yu bir kez açın.</string>

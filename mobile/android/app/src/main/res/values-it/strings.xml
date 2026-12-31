@@ -62,6 +62,8 @@
     <string name="widget_note_label">Nuova nota</string>
     <string name="widget_note_description">Apre OpenTodo per scrivere una nuova nota</string>
     <string name="note_widget_blank">Nota vuota</string>
+    <string name="note_widget_template">Modello</string>
+    <string name="note_widget_save">Salva</string>
     <string name="note_widget_unlock">Sblocca OpenTodo per scegliere i tuoi modelli.</string>
     <string name="widget_updated">Aggiornato alle %1$s</string>
     <string name="widget_open_app">Apri OpenTodo una volta per riempire questo widget.</string>

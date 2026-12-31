@@ -62,6 +62,8 @@
     <string name="widget_note_label">Новая заметка</string>
     <string name="widget_note_description">Открывает OpenTodo, чтобы написать новую заметку</string>
     <string name="note_widget_blank">Пустая заметка</string>
+    <string name="note_widget_template">Шаблон</string>
+    <string name="note_widget_save">Сохранить</string>
     <string name="note_widget_unlock">Разблокируйте OpenTodo, чтобы выбрать свои шаблоны.</string>
     <string name="widget_updated">Обновлено %1$s</string>
     <string name="widget_open_app">Откройте OpenTodo один раз, чтобы заполнить виджет.</string>

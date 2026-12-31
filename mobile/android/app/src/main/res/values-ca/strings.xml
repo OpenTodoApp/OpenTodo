@@ -62,6 +62,8 @@
     <string name="widget_note_label">Nota nova</string>
     <string name="widget_note_description">Obre OpenTodo per escriure una nota nova</string>
     <string name="note_widget_blank">Nota en blanc</string>
+    <string name="note_widget_template">Plantilla</string>
+    <string name="note_widget_save">Desa</string>
     <string name="note_widget_unlock">Desbloqueja OpenTodo per triar les teves plantilles.</string>
     <string name="quick_add_preset_title">Preajust d’afegiment ràpid</string>
     <string name="quick_add_preset_workspace">Espai de treball</string>

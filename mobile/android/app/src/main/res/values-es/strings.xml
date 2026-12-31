@@ -62,6 +62,8 @@
     <string name="widget_note_label">Nueva nota</string>
     <string name="widget_note_description">Abre OpenTodo para escribir una nota nueva</string>
     <string name="note_widget_blank">Nota en blanco</string>
+    <string name="note_widget_template">Plantilla</string>
+    <string name="note_widget_save">Guardar</string>
     <string name="note_widget_unlock">Desbloquea OpenTodo para elegir tus plantillas.</string>
     <string name="widget_updated">Actualizado %1$s</string>
     <string name="widget_open_app">Abre OpenTodo una vez para llenar este widget.</string>

@@ -62,6 +62,8 @@
     <string name="widget_note_label">New note</string>
     <string name="widget_note_description">Opens OpenTodo to write a new note</string>
     <string name="note_widget_blank">Blank note</string>
+    <string name="note_widget_template">Template</string>
+    <string name="note_widget_save">Save</string>
     <string name="note_widget_unlock">Unlock OpenTodo to pick your templates.</string>
     <string name="widget_updated">Updated %1$s</string>
     <string name="widget_open_app">Open OpenTodo once to fill this widget.</string>

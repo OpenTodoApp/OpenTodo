@@ -51,6 +51,8 @@
     <string name="widget_note_label">Нова нотатка</string>
     <string name="widget_note_description">Відкриває OpenTodo, щоб написати нову нотатку</string>
     <string name="note_widget_blank">Порожня нотатка</string>
+    <string name="note_widget_template">Шаблон</string>
+    <string name="note_widget_save">Зберегти</string>
     <string name="note_widget_unlock">Розблокуйте OpenTodo, щоб вибрати свої шаблони.</string>
     <string name="widget_updated">Оновлено %1$s</string>
     <string name="widget_open_app">Відкрийте OpenTodo один раз, щоб заповнити цей віджет.</string>

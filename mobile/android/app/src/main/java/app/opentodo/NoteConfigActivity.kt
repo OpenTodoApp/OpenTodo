@@ -5,9 +5,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,11 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,9 +43,9 @@ import app.opentodo.kit.ThemeStore
 import app.opentodo.kit.Tokens
 
 /**
- * Configures a New note home-screen widget (android-note-widget D1): the template the note
- * starts from — Blank note, one of the user's templates or a built-in one, as the web app
- * published them — and the widget's own theme.
+ * Configures a New note home-screen widget (android-note-widget D1) in the Quick add widget's
+ * settings format: the template the note starts from — Blank note, one of the user's templates
+ * or a built-in one, as the web app published them — and the widget's own theme.
  */
 class NoteConfigActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -105,6 +97,8 @@ class NoteConfigActivity : ComponentActivity() {
     private fun widgetResult(widgetId: Int): Intent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
 }
 
+private enum class NoteConfigSubPage { MAIN, TEMPLATE }
+
 @Composable
 private fun NoteConfigSheet(
     model: WidgetModel?,
@@ -115,8 +109,10 @@ private fun NoteConfigSheet(
     onSave: (String?) -> Unit,
 ) {
     val kit = Kit.current
+    var subPage by remember { mutableStateOf(NoteConfigSubPage.MAIN) }
     var templateId by remember { mutableStateOf(initialTemplate) }
     val templates = remember(model) { model?.pickableNoteTemplates().orEmpty() }
+    val currentTitle = model?.noteTemplate(templateId)?.title
     val noticeText = when {
         model == null -> stringResource(R.string.widget_open_app)
         model.locked -> stringResource(R.string.note_widget_unlock)
@@ -132,29 +128,70 @@ private fun NoteConfigSheet(
                     .padding(top = 6.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (subPage != NoteConfigSubPage.MAIN) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                            .clickable(
+                                remember { MutableInteractionSource() },
+                                kit.ripple,
+                                role = Role.Button,
+                                onClick = { subPage = NoteConfigSubPage.MAIN },
+                            )
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    ) {
+                        BasicText(
+                            text = "←",
+                            style = kit.text(Tokens.Type.TITLE, "accentText"),
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                }
                 BasicText(
-                    text = stringResource(R.string.widget_note_label),
+                    text = when (subPage) {
+                        NoteConfigSubPage.MAIN -> stringResource(R.string.widget_note_label)
+                        NoteConfigSubPage.TEMPLATE -> stringResource(R.string.note_widget_template)
+                    },
                     modifier = Modifier.weight(1f),
                     style = kit.text(Tokens.Type.TITLE, "textStrong"),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-                        .background(kit.color("accent"))
-                        .clickable(
-                            remember { MutableInteractionSource() },
-                            kit.ripple,
-                            role = Role.Button,
-                            onClick = { onSave(templateId) },
+                if (subPage == NoteConfigSubPage.MAIN) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                            .background(kit.color("accent"))
+                            .clickable(
+                                remember { MutableInteractionSource() },
+                                kit.ripple,
+                                role = Role.Button,
+                                onClick = { onSave(templateId) },
+                            )
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.note_widget_save),
+                            style = kit.text(Tokens.Type.H3, "onAccent"),
                         )
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                ) {
-                    BasicText(
-                        text = stringResource(R.string.quick_add_preset_save),
-                        style = kit.text(Tokens.Type.H3, "onAccent"),
-                    )
+                    }
+                } else {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                            .clickable(
+                                remember { MutableInteractionSource() },
+                                kit.ripple,
+                                role = Role.Button,
+                                onClick = { subPage = NoteConfigSubPage.MAIN },
+                            )
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    ) {
+                        BasicText(
+                            text = stringResource(android.R.string.ok),
+                            style = kit.text(Tokens.Type.H3, "accentText"),
+                        )
+                    }
                 }
             }
         },
@@ -167,84 +204,62 @@ private fun NoteConfigSheet(
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 18.dp),
         ) {
-            if (noticeText != null) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                        .clip(RoundedCornerShape(Tokens.Radius.CARD.dp))
-                        .background(kit.color("sunken"))
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                ) {
-                    BasicText(noticeText, style = kit.text(Tokens.Type.META, "muted"))
+            when (subPage) {
+                NoteConfigSubPage.MAIN -> {
+                    if (noticeText != null) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp)
+                                .clip(RoundedCornerShape(Tokens.Radius.CARD.dp))
+                                .background(kit.color("sunken"))
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
+                            BasicText(noticeText, style = kit.text(Tokens.Type.META, "muted"))
+                        }
+                    }
+                    OptionCard {
+                        PickerRow(
+                            title = stringResource(R.string.note_widget_template),
+                            value = currentTitle ?: stringResource(R.string.note_widget_blank),
+                            mutedValue = currentTitle == null,
+                            onClick = { subPage = NoteConfigSubPage.TEMPLATE },
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    WidgetThemeSelector(selected = widgetTheme, onSelect = onTheme)
                 }
-            }
-            val cardShape = RoundedCornerShape(Tokens.Radius.SURFACE.dp)
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(cardShape)
-                    .background(kit.color("raised"))
-                    .border(1.dp, kit.color("borderSoft"), cardShape),
-            ) {
-                TemplateOptionRow(
-                    label = stringResource(R.string.note_widget_blank),
-                    selected = templateId == null,
-                    onClick = { templateId = null },
-                )
-                for (t in templates) {
-                    Hairline()
-                    TemplateOptionRow(
-                        label = t.title ?: "",
-                        selected = templateId == t.id,
-                        onClick = { templateId = t.id },
-                    )
-                }
-            }
-            Spacer(Modifier.height(14.dp))
-            WidgetThemeSelector(selected = widgetTheme, onSelect = onTheme)
-        }
-    }
-}
 
-@Composable
-private fun Hairline() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(Kit.current.color("borderSoft")),
-    )
-}
-
-@Composable
-private fun TemplateOptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    val kit = Kit.current
-    val accent = kit.color("accent")
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = Tokens.Size.PHONE_ROW.dp)
-            .background(if (selected) kit.color("selectedRow") else Color.Transparent)
-            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BasicText(
-            text = label,
-            modifier = Modifier.weight(1f),
-            style = kit.text(Tokens.Type.PROSE, if (selected) "textStrong" else "text"),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (selected) {
-            Canvas(Modifier.size(18.dp)) {
-                val p = Path().apply {
-                    moveTo(size.width * 0.18f, size.height * 0.52f)
-                    lineTo(size.width * 0.42f, size.height * 0.76f)
-                    lineTo(size.width * 0.84f, size.height * 0.26f)
+                NoteConfigSubPage.TEMPLATE -> {
+                    OptionCard {
+                        SelectOptionRow(
+                            label = stringResource(R.string.note_widget_blank),
+                            selected = templateId == null,
+                            onClick = {
+                                templateId = null
+                                subPage = NoteConfigSubPage.MAIN
+                            },
+                        )
+                        for (t in templates) {
+                            Hairline()
+                            SelectOptionRow(
+                                label = t.title ?: "",
+                                selected = templateId == t.id,
+                                onClick = {
+                                    templateId = t.id
+                                    subPage = NoteConfigSubPage.MAIN
+                                },
+                            )
+                        }
+                    }
+                    if (templates.isEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        BasicText(
+                            text = noticeText ?: stringResource(R.string.widget_open_app),
+                            style = kit.text(Tokens.Type.META, "muted"),
+                        )
+                    }
                 }
-                drawPath(p, accent, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
     }

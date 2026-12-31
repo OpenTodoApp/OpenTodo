@@ -62,6 +62,8 @@
     <string name="widget_note_label">Neue Notiz</string>
     <string name="widget_note_description">Öffnet OpenTodo, um eine neue Notiz zu schreiben</string>
     <string name="note_widget_blank">Leere Notiz</string>
+    <string name="note_widget_template">Vorlage</string>
+    <string name="note_widget_save">Speichern</string>
     <string name="note_widget_unlock">Entsperre OpenTodo, um deine Vorlagen auszuwählen.</string>
     <string name="widget_updated">Aktualisiert %1$s</string>
     <string name="widget_open_app">Öffne OpenTodo einmal, um dieses Widget zu füllen.</string>

@@ -62,6 +62,8 @@
     <string name="widget_note_label">Nieuwe notitie</string>
     <string name="widget_note_description">Opent OpenTodo om een nieuwe notitie te schrijven</string>
     <string name="note_widget_blank">Lege notitie</string>
+    <string name="note_widget_template">Sjabloon</string>
+    <string name="note_widget_save">Opslaan</string>
     <string name="note_widget_unlock">Ontgrendel OpenTodo om je sjablonen te kiezen.</string>
     <string name="widget_updated">Bijgewerkt %1$s</string>
     <string name="widget_open_app">Open OpenTodo één keer om deze widget te vullen.</string>

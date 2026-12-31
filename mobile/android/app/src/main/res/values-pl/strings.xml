@@ -62,6 +62,8 @@
     <string name="widget_note_label">Nowa notatka</string>
     <string name="widget_note_description">Otwiera OpenTodo, aby napisać nową notatkę</string>
     <string name="note_widget_blank">Pusta notatka</string>
+    <string name="note_widget_template">Szablon</string>
+    <string name="note_widget_save">Zapisz</string>
     <string name="note_widget_unlock">Odblokuj OpenTodo, aby wybrać swoje szablony.</string>
     <string name="widget_updated">Zaktualizowano %1$s</string>
     <string name="widget_open_app">Otwórz raz OpenTodo, aby wypełnić ten widżet.</string>
