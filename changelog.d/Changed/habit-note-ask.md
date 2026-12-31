@@ -1,1 +1,0 @@
-- **Habits ask "How did it go?" only when you want.** A check-in no longer opens the note line by default. Tick **Ask how it went after each check-in** on a habit to get it, and put the line away with one tap on **×**. Notes already written stay.

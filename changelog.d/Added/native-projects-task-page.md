@@ -1,1 +1,0 @@
-- **Native Projects and task page on iPhone.** With Native screens on, the Projects tab is drawn natively on iPhone and iPad, with the same cards, pinning and New project, and Open details in the quick sheet opens a native task page with notes, subtasks and the task's main details. Everything else still opens the full web page. Needs the next iPhone app.

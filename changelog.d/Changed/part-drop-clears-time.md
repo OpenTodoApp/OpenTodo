@@ -1,1 +1,0 @@
-- **A task with a time dragged onto Morning, Afternoon or This Evening stays there.** The drop now removes its time; before, it kept the time and could look as if nothing happened (#4123).

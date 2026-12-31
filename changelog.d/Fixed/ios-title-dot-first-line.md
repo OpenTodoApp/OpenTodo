@@ -1,1 +1,0 @@
-- **A project's colour dot stays by the first line of its title on iPhone.** With large text a long project name takes two lines; the dot now sits beside the first one instead of between them.

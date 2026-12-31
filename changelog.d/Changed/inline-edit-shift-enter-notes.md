@@ -1,1 +1,0 @@
-- **Shift+Enter while editing a task's title in a list opens its notes**, as it does in quick add: the title is saved and the caret waits at the end of the notes (#4096).
