@@ -21,7 +21,7 @@ From 768 px, on a page that lists tasks and offers quick add, the quick add SHAL
 
 ### Requirement: The add bar's choices in one place
 
-Every choice the add bar opens SHALL appear just above the bar, at its left edge: the lists the typed `#`, `@`, `&` and `p` open, the lists of the project, label and priority buttons, and the date and reminder cards. They SHALL never open below the bar, flip to the other side while they resize, or make the page scroll, and the bar SHALL not move while one is open. In a list, nothing SHALL be highlighted until the person uses the arrow keys or the pointer; Tab SHALL take the first entry and Enter the highlighted one, and Escape SHALL close the list and keep the text.
+Every choice the add bar opens SHALL appear just above the bar, at its left edge: the lists the typed `#`, `@`, `&` and `p` open, the lists of the project, label and priority buttons, and the date and reminder cards. They SHALL never open below the bar, flip to the other side while they resize, or make the page scroll, and the bar SHALL not move while one is open. The lists SHALL keep their keys: the arrows move, Tab and Enter take the highlighted entry, and Escape closes the list and keeps the text.
 
 #### Scenario: Typing a project
 
