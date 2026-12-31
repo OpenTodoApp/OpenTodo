@@ -74,8 +74,8 @@ export async function workday(): Promise<Pick<GridPrefs, 'startHour' | 'endHour'
   } catch {
     // The defaults.
   }
-  // Only the working day: the server refuses fields it does not know (the Plan's span stays on the device).
-  return { startHour: prefs.startHour, endHour: prefs.endHour, dayLength: prefs.dayLength }
+  // Only the working day: the server refuses fields it does not know and endHour past 24 (the Plan's span stays on the device).
+  return { startHour: prefs.startHour, endHour: Math.min(prefs.endHour, 24), dayLength: prefs.dayLength }
 }
 
 /** A paste becomes untrusted material when it is long or has line breaks (design D3). */

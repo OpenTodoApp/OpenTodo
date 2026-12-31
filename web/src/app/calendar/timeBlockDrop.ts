@@ -31,7 +31,7 @@ export function commitTimeBlockDrop(id: string, target: DropTarget, copy: boolea
   } else if (target.type === 'resize') {
     patch = resizeBlockPatch(task, index, target.start, target.estimate)
   } else if (target.type === 'resize-start') {
-    patch = resizeBlockPatch(task, index, target.start, target.estimate)
+    patch = resizeBlockPatch(task, index, target.start, target.estimate, target.date)
   } else {
     // The lane or a slot of the grid: a listed block has no date-only form; the due block keeps the ordinary rules.
     return !!ref

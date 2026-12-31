@@ -54,11 +54,11 @@ export function moveBlockPatch(task: Blocked, index: number, date: string, start
   return blocksPatch(task, replaced(task, index, { date, time: formatTime(start), minutes: b.minutes }))
 }
 
-/** Give one block a new start and length on its day (its edges). */
-export function resizeBlockPatch(task: Blocked, index: number, start: number, minutes: number) {
+/** Give one block a new start and length (and optionally a new day on cross-midnight resize). */
+export function resizeBlockPatch(task: Blocked, index: number, start: number, minutes: number, date?: string) {
   const b = allBlocks(task).find((x) => x.index === index)
   if (!b) return null
-  return blocksPatch(task, replaced(task, index, { date: b.date, time: formatTime(start), minutes: clampMinutes(minutes) }))
+  return blocksPatch(task, replaced(task, index, { date: date ?? b.date, time: formatTime(start), minutes: clampMinutes(minutes) }))
 }
 
 /** Change one block's day, start or length from the panel's fields. */

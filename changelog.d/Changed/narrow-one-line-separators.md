@@ -1,0 +1,1 @@
+- **One line keeps task separators in narrow desktop lists.** Opening the details panel keeps the faint line between task groups, just as in Detailed. A parent and its visible subtasks stay together.
