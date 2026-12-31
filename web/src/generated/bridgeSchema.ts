@@ -941,6 +941,10 @@ export const DEFS: Record<string, Node> = {
     "properties": {
       "covered": {
         "type": "boolean"
+      },
+      "drawer": {
+        "type": "boolean",
+        "x-since": 6
       }
     },
     "required": [
@@ -3075,7 +3079,8 @@ export const DEFS: Record<string, Node> = {
       "projects-native",
       "day-picker",
       "search",
-      "board-native"
+      "board-native",
+      "frame-drawer"
     ],
     "x-since": 0
   },

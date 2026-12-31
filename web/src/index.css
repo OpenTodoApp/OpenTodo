@@ -2940,3 +2940,9 @@ html:root[data-contrast="high"] .bottom-bar .quick-add-surface { box-shadow: non
 /* The new row the add bar created glows for a moment (bottom-bar D3). */
 [data-just-added] { background-color: color-mix(in oklab, var(--ot-accent) 14%, transparent); }
 [data-just-added="fading"] { background-color: transparent; transition: background-color var(--duration-moment) var(--ease-calm); }
+/* The phone drawer in the native frame (#3642): the page draws only the drawer and its scrim,
+   over a clear background, so the native list stays in view behind them. */
+html[data-frame-drawer], html[data-frame-drawer] body, html[data-frame-drawer] #root,
+html[data-frame-drawer] [data-app-shell] { background: transparent; }
+html[data-frame-drawer] [data-app-shell] > main[data-app-frame],
+html[data-frame-drawer] [data-status-bar-backdrop] { visibility: hidden; }
