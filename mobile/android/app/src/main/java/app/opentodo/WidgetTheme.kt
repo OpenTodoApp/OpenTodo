@@ -312,6 +312,29 @@ enum class WidgetTheme(val wire: String) {
             icon(v, iconId, p) { it.accent }
         }
 
+        /**
+         * Themes the Next task widget (android-next-task-widget D1): its surface, words and buttons, and
+         * the project's dot in [projectColour] on Android 12 and later (a project's colour is the same by
+         * day and night).
+         */
+        fun applyNextTask(v: RemoteViews, look: WidgetLook, projectColour: Int?) {
+            if (projectColour != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val tint = ColorStateList.valueOf(projectColour or (0xFF shl 24))
+                v.setColorStateList(R.id.next_dot, "setBackgroundTintList", tint, tint)
+            }
+            val p = applySurface(v, R.id.widget_root, look) ?: return
+            text(v, R.id.next_label, p) { it.accent }
+            text(v, R.id.next_title, p) { it.text }
+            text(v, R.id.next_detail, p) { it.muted }
+            text(v, R.id.next_done, p) { it.onAccent }
+            text(v, R.id.next_tomorrow, p) { it.text }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val night = p.night ?: p.day
+                v.setColorStateList(R.id.next_done, "setBackgroundTintList", ColorStateList.valueOf(p.day.accent), ColorStateList.valueOf(night.accent))
+                v.setColorStateList(R.id.next_tomorrow, "setBackgroundTintList", ColorStateList.valueOf(p.day.track), ColorStateList.valueOf(night.track))
+            }
+        }
+
         /** Themes a Completed widget. */
         fun applyCompleted(v: RemoteViews, labelIds: IntArray, hasDays: Boolean, look: WidgetLook) {
             val p = applySurface(v, R.id.completed_root, look) ?: return

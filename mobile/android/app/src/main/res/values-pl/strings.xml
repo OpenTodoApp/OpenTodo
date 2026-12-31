@@ -162,4 +162,10 @@
     <string name="quick_add_preset_default">Domyślny</string>
     <string name="quick_add_preset_save">Zapisz</string>
     <string name="quick_add_preset_unlock">Odblokuj OpenTodo, aby wybrać przestrzenie, projekty lub etykiety.</string>
+    <string name="widget_next">Następne zadanie</string>
+    <string name="widget_next_description">Następne dzisiejsze zadanie, z Gotowe i Jutro</string>
+    <string name="widget_next_label">Następne</string>
+    <string name="widget_next_done">Gotowe</string>
+    <string name="widget_next_tomorrow_label">Przenieś na jutro: %1$s</string>
+    <string name="widget_next_empty">Nic więcej na dziś</string>
 </resources>

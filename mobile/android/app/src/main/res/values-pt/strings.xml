@@ -160,4 +160,10 @@
     <string name="quick_add_preset_default">Predefinida</string>
     <string name="quick_add_preset_save">Guardar</string>
     <string name="quick_add_preset_unlock">Desbloqueie o OpenTodo para escolher espaços, projetos ou etiquetas.</string>
+    <string name="widget_next">Próxima tarefa</string>
+    <string name="widget_next_description">A próxima tarefa de hoje, com Feita e Amanhã</string>
+    <string name="widget_next_label">Próxima</string>
+    <string name="widget_next_done">Feita</string>
+    <string name="widget_next_tomorrow_label">Passar para amanhã: %1$s</string>
+    <string name="widget_next_empty">Nada mais para hoje</string>
 </resources>

@@ -160,4 +160,10 @@
     <string name="quick_add_preset_default">Standaard</string>
     <string name="quick_add_preset_save">Opslaan</string>
     <string name="quick_add_preset_unlock">Ontgrendel OpenTodo om werkruimtes, projecten of labels te kiezen.</string>
+    <string name="widget_next">Volgende taak</string>
+    <string name="widget_next_description">De volgende taak van vandaag, met Klaar en Morgen</string>
+    <string name="widget_next_label">Volgende</string>
+    <string name="widget_next_done">Klaar</string>
+    <string name="widget_next_tomorrow_label">Naar morgen: %1$s</string>
+    <string name="widget_next_empty">Niets meer vandaag</string>
 </resources>

@@ -160,4 +160,10 @@
     <string name="quick_add_preset_default">Standard</string>
     <string name="quick_add_preset_save">Speichern</string>
     <string name="quick_add_preset_unlock">Entsperre OpenTodo, um Arbeitsbereiche, Projekte oder Labels auszuwählen.</string>
+    <string name="widget_next">Nächste Aufgabe</string>
+    <string name="widget_next_description">Die nächste Aufgabe von heute, mit Erledigt und Morgen</string>
+    <string name="widget_next_label">Als Nächstes</string>
+    <string name="widget_next_done">Erledigt</string>
+    <string name="widget_next_tomorrow_label">Auf morgen verschieben: %1$s</string>
+    <string name="widget_next_empty">Heute nichts mehr</string>
 </resources>

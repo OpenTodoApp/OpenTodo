@@ -160,4 +160,11 @@
     <string name="quick_add_preset_default">Default</string>
     <string name="quick_add_preset_save">Save</string>
     <string name="quick_add_preset_unlock">Unlock OpenTodo to pick workspaces, projects or labels.</string>
+    <string name="widget_next">Next task</string>
+    <string name="widget_next_description">The next task of today, with Done and Tomorrow</string>
+    <string name="widget_next_label">Next</string>
+    <string name="widget_next_done">Done</string>
+    <string name="widget_next_tomorrow_label">Move to tomorrow: %1$s</string>
+    <string name="widget_next_empty">Nothing left today</string>
+    <string name="widget_next_day" translatable="false">%1$s · %2$d</string>
 </resources>

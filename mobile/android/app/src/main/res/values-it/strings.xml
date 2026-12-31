@@ -160,4 +160,10 @@
     <string name="quick_add_preset_default">Predefinita</string>
     <string name="quick_add_preset_save">Salva</string>
     <string name="quick_add_preset_unlock">Sblocca OpenTodo per scegliere spazi, progetti o etichette.</string>
+    <string name="widget_next">Prossima attività</string>
+    <string name="widget_next_description">La prossima attività di oggi, con Fatta e Domani</string>
+    <string name="widget_next_label">Prossima</string>
+    <string name="widget_next_done">Fatta</string>
+    <string name="widget_next_tomorrow_label">Sposta a domani: %1$s</string>
+    <string name="widget_next_empty">Niente per oggi</string>
 </resources>

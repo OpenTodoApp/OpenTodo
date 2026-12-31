@@ -136,4 +136,10 @@
     <string name="widget_menu_refreshing">Оновлення віджета…</string>
     <string name="widget_menu_configure">Налаштування віджета</string>
     <string name="widget_menu_open">Відкрити в OpenTodo</string>
+    <string name="widget_next">Наступне завдання</string>
+    <string name="widget_next_description">Наступне завдання на сьогодні, з кнопками Готово і Завтра</string>
+    <string name="widget_next_label">Далі</string>
+    <string name="widget_next_done">Готово</string>
+    <string name="widget_next_tomorrow_label">Перенести на завтра: %1$s</string>
+    <string name="widget_next_empty">На сьогодні все</string>
 </resources>

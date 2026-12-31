@@ -159,4 +159,10 @@
     <string name="widget_menu_refreshing">S’està actualitzant el widget…</string>
     <string name="widget_menu_configure">Configuració del widget</string>
     <string name="widget_menu_open">Obre a OpenTodo</string>
+    <string name="widget_next">Propera tasca</string>
+    <string name="widget_next_description">La propera tasca d\'avui, amb Fet i Demà</string>
+    <string name="widget_next_label">Propera</string>
+    <string name="widget_next_done">Fet</string>
+    <string name="widget_next_tomorrow_label">Passa a demà: %1$s</string>
+    <string name="widget_next_empty">Res més per avui</string>
 </resources>

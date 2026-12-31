@@ -160,4 +160,10 @@
     <string name="quick_add_preset_default">Varsayılan</string>
     <string name="quick_add_preset_save">Kaydet</string>
     <string name="quick_add_preset_unlock">Çalışma alanı, proje veya etiket seçmek için OpenTodo\'nun kilidini açın.</string>
+    <string name="widget_next">Sonraki görev</string>
+    <string name="widget_next_description">Bugünün sonraki görevi, Bitti ve Yarın ile</string>
+    <string name="widget_next_label">Sıradaki</string>
+    <string name="widget_next_done">Bitti</string>
+    <string name="widget_next_tomorrow_label">Yarına taşı: %1$s</string>
+    <string name="widget_next_empty">Bugün başka bir şey yok</string>
 </resources>

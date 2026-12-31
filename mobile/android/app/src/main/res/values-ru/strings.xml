@@ -150,4 +150,10 @@
     <string name="widget_menu_refreshing">Обновление виджета…</string>
     <string name="widget_menu_configure">Настройки виджета</string>
     <string name="widget_menu_open">Открыть в OpenTodo</string>
+    <string name="widget_next">Следующая задача</string>
+    <string name="widget_next_description">Следующая задача на сегодня, с кнопками Готово и Завтра</string>
+    <string name="widget_next_label">Далее</string>
+    <string name="widget_next_done">Готово</string>
+    <string name="widget_next_tomorrow_label">Перенести на завтра: %1$s</string>
+    <string name="widget_next_empty">На сегодня всё</string>
 </resources>
