@@ -49,6 +49,7 @@ enum class ShellCapability(val wire: String) {
     DAY_PICKER("day-picker"),
     SEARCH("search"),
     BOARD_NATIVE("board-native"),
+    FRAME_DRAWER("frame-drawer"),
     ;
 
     companion object {

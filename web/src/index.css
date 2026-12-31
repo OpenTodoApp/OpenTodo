@@ -2912,3 +2912,10 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   [data-panel-columns] > [data-panel-main] { grid-column: 1; grid-row: 2; }
   [data-panel-columns] > [data-panel-facts] { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-inline-start: 1rem; border-inline-start: 1px solid var(--ot-border-soft); }
 }
+
+/* The phone drawer in the native frame (#3642): the page draws only the drawer and its scrim,
+   over a clear background, so the native list stays in view behind them. */
+html[data-frame-drawer], html[data-frame-drawer] body, html[data-frame-drawer] #root,
+html[data-frame-drawer] [data-app-shell] { background: transparent; }
+html[data-frame-drawer] [data-app-shell] > main[data-app-frame],
+html[data-frame-drawer] [data-status-bar-backdrop] { visibility: hidden; }
