@@ -13083,85 +13083,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ von %2$@"
+            "value": "%@ von %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ de %2$@"
+            "value": "%@ de %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ sur %2$@"
+            "value": "%@ sur %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ su %2$@"
+            "value": "%@ su %@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ de %2$@"
+            "value": "%@ de %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ hedeften %1$@"
+            "value": "%@/%@"
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@/%2$@"
+            "value": "%@/%@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ van %2$@"
+            "value": "%@ van %@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ z %2$@"
+            "value": "%@ z %@"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ de %2$@"
+            "value": "%@ de %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ из %2$@"
+            "value": "%@ из %@"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ av %2$@"
+            "value": "%@ av %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ з %2$@"
+            "value": "%@ з %@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ من %2$@"
+            "value": "%@ من %@"
           }
         }
       }
