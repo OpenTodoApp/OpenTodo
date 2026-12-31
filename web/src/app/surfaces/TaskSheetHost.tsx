@@ -6,6 +6,7 @@ import type { ShellChannelErrorCode, ShellTaskSheet } from '../../generated/brid
 import { useEncryption } from '../../lib/e2ee'
 import { useLiveTasks } from '../../lib/liveTasks'
 import { useMembershipMap, useProjects } from '../../lib/localData'
+import { has } from '../../lib/shell'
 import { roleOf } from '../../lib/sharing'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useToday, useViewerZone } from '../useViews'
@@ -43,7 +44,7 @@ export default function TaskSheetHost({ feed }: { feed: TaskSheetFeed }): null {
         const task = live.find((x) => x.id === sub.id)
         if (!task || task.deleted_at) { sub.fail('not-found', 'no such task'); continue }
         const project = task.project_id ? projects.find((p) => p.id === task.project_id && !p.deleted_at) : undefined
-        sub.emit(taskSheetView(task, { today, zone, dateTime: resolved, project, readOnly: roleOf(task.project_id, members) === 'viewer', people: persons?.with(task).map((p) => p.name) }))
+        sub.emit(taskSheetView(task, { today, zone, dateTime: resolved, project, readOnly: roleOf(task.project_id, members) === 'viewer', people: persons?.with(task).map((p) => p.name), dayPicker: has('day-picker') }))
       }
     }
     feed.added = send

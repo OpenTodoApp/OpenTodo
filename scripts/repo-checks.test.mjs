@@ -398,6 +398,19 @@ test('the visual comparison leaves stories out only on a pull request, and the s
   for (const [file, want] of [['internal/sync/ops.go', 'true'], ['go.mod', 'true'], ['Makefile', 'true'], ['.github/workflows/ci.yml', 'true'], ['web/src/app/App.tsx', 'false'], ['docs/api.md', 'false']]) assert.equal(changes([file]).go, want, file)
 })
 
+// ci-result-unrun-jobs: a job GitHub never gave a runner ends as "abandoned".
+test('the CI result passes only when every job succeeded or was skipped', () => {
+  const job = jobsOf(read('.github/workflows/ci.yml')).result
+  const script = job.match(/^ {8}run: \|\n((?: {10}.*\n?)+)/m)[1].replace(/^ {10}/gm, '')
+  const passes = (results) => {
+    try { execFileSync('bash', ['-e', '-c', script], { env: { ...process.env, RESULTS: results }, stdio: 'pipe' }); return true } catch { return false }
+  }
+  assert.ok(passes('success skipped success'))
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  for (const g of needsOf(jobs.docker)) assert.ok(g === 'result' || needsOf(jobs.result).includes(g), `publishing waits for ${g}, so the result must too`)
+  for (const bad of ['failure', 'cancelled', 'abandoned', 'timed_out']) assert.ok(!passes(`success ${bad} skipped`), `${bad} fails the result`)
+})
+
 // ci-less-waste: a run by hand with a base runs only what the pull request left out.
 test('a run by hand with a base runs only the heavy jobs and never reports as the required check', () => {
   const jobs = jobsOf(read('.github/workflows/ci.yml'))

@@ -28,6 +28,7 @@ import { useViewerZone } from '../useViews'
 import { useTapOutside } from './tapOutside'
 import { t } from '../../lib/i18n'
 import { composing } from '../../lib/composeKey'
+import { focusNotesNext } from '../task-detail/notesFocus'
 
 // Date opens the row's Schedule popover, loaded on first use like the row's own, so the
 // When editor stays out of the list's first load (when-picker).
@@ -82,8 +83,10 @@ export function InlineEditor({ task, caret, compact = false, projects, labelMap,
   const onKeyDownFirst = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (composing(e)) return false
     if (e.key === 'Enter' && e.shiftKey) {
+      // Saves and opens the task with the caret in its notes, as Shift+Enter in quick add starts them (#4096).
       e.preventDefault()
       details.current = true
+      focusNotesNext(task.id)
       ;(e.target as HTMLElement).blur()
       finish()
       return true
@@ -105,7 +108,7 @@ export function InlineEditor({ task, caret, compact = false, projects, labelMap,
 
   return (
     <div ref={root} className="min-w-0 flex-1" onBlur={onBlur} data-inline-editor={task.id} data-inline-compact={compact || undefined}
-      aria-description={compact ? undefined : t('Editing. Enter saves, Escape cancels, Shift+Enter opens the details.')}>
+      aria-description={compact ? undefined : t('Editing. Enter saves, Escape cancels, Shift+Enter opens the notes.')}>
       <TitleField title={task.title} due={task.due} value={draft} onChange={setDraft} onCommit={commit}
         onCancel={cancel}
         projects={projects} labels={labels} autoFocus initialCaret={caret} onKeyDownFirst={onKeyDownFirst}

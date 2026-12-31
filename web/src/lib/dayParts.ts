@@ -48,6 +48,20 @@ export function doOnPatch(task: Pick<Task, 'due'>, choice: DoOnChoice, zone?: st
   return timed ? { due: { date: view.date }, ...dayPartFields(choice.part) } : dayPartFields(choice.part)
 }
 
+/**
+ * What a drop on a part's heading writes (#4123): the part, and for a task with a time,
+ * its do date without the time, so it stays in the part it was dropped on instead of
+ * going back to its time's. `due` is the date the drop already wrote (a late task planned
+ * today), else the task's. Empty when the task is in that part already and has no time.
+ */
+export function partDropPatch(task: Pick<Task, 'due' | 'evening' | 'day_part'>, part: DayPart | null, due: Task['due'] = task.due): Partial<Task> {
+  const fields = dayPartFields(part)
+  const view = localDueOf(due)
+  const timed = !!view?.time
+  if (!timed && dayPartOf(task) === part && (task.day_part ?? null) === fields.day_part) return {}
+  return timed ? { due: { date: view!.date }, ...fields } : { ...fields }
+}
+
 /** The part of a wall-clock time "HH:MM": before 12:00 Morning, 12:00–17:59 Afternoon, from 18:00 Evening (fixed, D3). */
 export function partOfTime(time: string): DayPart {
   if (time < '12:00') return 'morning'

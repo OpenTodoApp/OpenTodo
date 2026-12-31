@@ -33,7 +33,7 @@ enum ListLook {
     /// The row as the kit draws it, from the view's row.
     static func rowModel(_ row: ShellRowView) -> RowModel {
         RowModel(
-            id: row.id, title: row.title, priority: row.priority, done: row.done, wontDo: row.wontDo == true,
+            id: row.id, title: row.title, priority: row.priority, done: row.done, wontDo: row.wontDo == true, waiting: row.waiting == true,
             facts: row.facts.map { RowFact(id: $0.kind, text: $0.text, tone: $0.tone?.rawValue, mark: nil) },
             accessibleName: row.a11y,
             checkLabel: row.actions.first { $0.id == (row.done ? "reopen" : "complete") }?.label
@@ -137,28 +137,49 @@ private struct NextCard: View {
         let card = ListLook.card(kit)
         GlanceCard(tile: tile, tappable: tile.route != nil,
                    fill: LinearGradient(colors: [kit.color("accentSoft"), card, card], startPoint: .top, endPoint: .bottom), onTap: onTap) {
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Kicker(text: tile.label, role: "accent")
-                    if !tile.value.isEmpty {
-                        Text(tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle)
-                            .foregroundColor(kit.color("textStrong")).lineLimit(1)
-                    } else {
-                        // No time: the web card's sun badge.
-                        Image(systemName: "sun.max.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("onAccent"))
-                            .frame(width: 36, height: 36).background(Circle().fill(kit.color("accent"))).padding(.top, 4)
+            // At the larger text sizes the title goes under the time, so it keeps its words whole
+            // ("Buy paint sampl / es" beside it on a narrow screen).
+            if stacked {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        lead
+                        title.lineLimit(4)
                     }
-                    if let note = tile.note {
-                        Text(note).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
-                    }
+                    if tile.route != nil { Chevron(role: "faint") }
                 }
-                Capsule().fill(kit.color("accent").opacity(0.3)).frame(width: 2).frame(minHeight: 56)
-                Text(tile.detail ?? "").kitFont(Tokens.TypeScale.title).foregroundColor(kit.color("textStrong"))
-                    .lineLimit(stacked ? 4 : 2).frame(maxWidth: .infinity, alignment: .leading)
-                if tile.route != nil { Chevron(role: "faint") }
+            } else {
+                HStack(spacing: 16) {
+                    lead
+                    Capsule().fill(kit.color("accent").opacity(0.3)).frame(width: 2).frame(minHeight: 56)
+                    title.lineLimit(2)
+                    if tile.route != nil { Chevron(role: "faint") }
+                }
+                .frame(minHeight: 56)
             }
-            .frame(minHeight: 56)
         }
+    }
+
+    /// The card's name, the time (or the sun) and how soon.
+    private var lead: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Kicker(text: tile.label, role: "accent")
+            if !tile.value.isEmpty {
+                Text(tile.value).kitFont(Tokens.TypeScale.display, tabular: true, relativeTo: .largeTitle)
+                    .foregroundColor(kit.color("textStrong")).lineLimit(1)
+            } else {
+                // No time: the web card's sun badge.
+                Image(systemName: "sun.max.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("onAccent"))
+                    .frame(width: 36, height: 36).background(Circle().fill(kit.color("accent"))).padding(.top, 4)
+            }
+            if let note = tile.note {
+                Text(note).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(tile.detail ?? "").kitFont(Tokens.TypeScale.title).foregroundColor(kit.color("textStrong"))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -191,6 +212,8 @@ private struct SmallCard: View {
                                 Text("/\(total)").kitFont(Tokens.TypeScale.h2, tabular: true).foregroundColor(kit.color("faint")).lineLimit(1)
                             }
                         }
+                        // A fraction reads left to right in every language ("1/3", never "/31").
+                        .environment(\.layoutDirection, .leftToRight)
                     }
                     Spacer(minLength: 0)
                     if late {
@@ -238,10 +261,12 @@ struct Chevron: View {
     var size: CGFloat = 13
     var down = false
     @Environment(\.kit) private var kit
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        Image(systemName: "chevron.right").font(.system(size: size, weight: .semibold)).foregroundColor(kit.color(role))
-            .rotationEffect(.degrees(down ? 90 : 0))
+        // Forward: it points left in a right-to-left language, and turns down the same way.
+        Image(systemName: "chevron.forward").font(.system(size: size, weight: .semibold)).foregroundColor(kit.color(role))
+            .rotationEffect(.degrees(down ? (direction == .rightToLeft ? -90 : 90) : 0))
             .accessibilityHidden(true)
     }
 }

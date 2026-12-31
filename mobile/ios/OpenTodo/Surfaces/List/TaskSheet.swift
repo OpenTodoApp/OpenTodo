@@ -110,6 +110,14 @@ final class TaskSheetSurface: ObservableObject {
         send(ShellTaskIntent(action: "rename", ids: [s.id], title: t))
     }
 
+    /// A day tapped in the sheet's calendar (native-day-picker D2): the view's `reschedule` with
+    /// that day, YYYY-MM-DD. The sheet stays open, as for the picks.
+    func pick(day: String) {
+        guard let s = sheet, var t = s.dayPicker?.task else { return }
+        t.date = day
+        send(t)
+    }
+
     /// Open details: the task's page, as a tap opened it before.
     func details() {
         guard let s = sheet else { return }
@@ -296,6 +304,8 @@ struct TaskSheetView: View {
     /// The title as typed; nil shows the view's.
     @State private var title: String?
     @FocusState private var focused: Bool
+    /// Choose… opened the calendar in the sheet (native-day-picker D3).
+    @State private var calendar = false
 
     var body: some View {
         if let s = surface.sheet {
@@ -312,7 +322,7 @@ struct TaskSheetView: View {
                     .clipped()
                 }
             }
-            .onChange(of: s.id) { _ in title = nil }
+            .onChange(of: s.id) { _ in title = nil; calendar = false }
             .onChange(of: s.title) { _ in if !focused { title = nil } }
         }
     }
@@ -393,17 +403,28 @@ struct TaskSheetView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(s.picks, id: \.id) { p in chip(p) }
-                        if let c = s.choose { chip(c) }
+                        if let c = s.choose {
+                            if s.dayPicker != nil {
+                                chip(c, on: calendar) { withAnimation(.easeOut(duration: 0.2)) { calendar.toggle() } }
+                            } else {
+                                chip(c)
+                            }
+                        }
                     }
                     .padding(.horizontal, 20)
+                }
+                if calendar, let d = s.dayPicker {
+                    DayCalendar(picker: d, onPick: { playHaptic("tick"); surface.pick(day: $0) }, onMore: { commit(); surface.act(d.more) })
+                        .padding(.horizontal, 12)
+                        .transition(.opacity)
                 }
             }
         }
     }
 
-    private func chip(_ a: ShellRowAction) -> some View {
-        let on = a.selected == true
-        return Button { playHaptic("tick"); surface.act(a) } label: {
+    private func chip(_ a: ShellRowAction, on: Bool? = nil, tap: (() -> Void)? = nil) -> some View {
+        let on = on ?? (a.selected == true)
+        return Button { playHaptic("tick"); if let tap { tap() } else { surface.act(a) } } label: {
             HStack(spacing: 6) {
                 if let symbol = Self.symbols[a.icon ?? ""] {
                     Image(systemName: symbol).font(.system(size: 13)).foregroundColor(kit.color(on ? "onAccent" : "muted"))
@@ -454,6 +475,60 @@ struct TaskSheetView: View {
         "calendar-x": "calendar.badge.minus", "calendar-days": "calendar.badge.plus", "flag": "flag",
     ]
 }
+/// The quick sheet's month calendar (native-day-picker D1 to D3): the task's day marked, the week
+/// from the person's first day, a tapped day handed back as YYYY-MM-DD, and More options for the
+/// web date sheet. It decides no date: the day goes to the web app as the view's `reschedule`.
+struct DayCalendar: View {
+    let picker: ShellDayPicker
+    let onPick: (String) -> Void
+    let onMore: () -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        let cal = Self.calendar(weekStart: picker.weekStart)
+        VStack(alignment: .leading, spacing: 0) {
+            DatePicker(picker.label, selection: Binding(
+                get: { picker.day.flatMap { Self.date($0, in: cal) } ?? Date() },
+                set: { onPick(Self.day($0, in: cal)) }
+            ), displayedComponents: .date)
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .tint(kit.color("accent"))
+            .environment(\.calendar, cal)
+            .accessibilityLabel(picker.label)
+            // As Open details: the accent's text colour, which keeps its contrast in dark.
+            Button(action: onMore) {
+                Text(picker.more.label).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("accentText"))
+                    .frame(minHeight: Tokens.Size.hitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 8)
+        }
+    }
+
+    /// The person's calendar with the web app's first day of the week (0 Sunday to 6 Saturday).
+    static func calendar(weekStart: Int) -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.locale = .current
+        c.timeZone = .current
+        if (0...6).contains(weekStart) { c.firstWeekday = weekStart + 1 }
+        return c
+    }
+
+    /// Noon of the day YYYY-MM-DD, so no time zone moves it to another day.
+    static func date(_ day: String, in cal: Calendar) -> Date? {
+        let p = day.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return cal.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12))
+    }
+
+    static func day(_ date: Date, in cal: Calendar) -> String {
+        let c = cal.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+}
+
 
 /// The native task page (the prototype's "A · Pagina intera"): Back and the menu, the circle and
 /// the title, the notes, When with its picks, Reminders and Repeat, Project, Priority and Labels,

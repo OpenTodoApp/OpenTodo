@@ -1,0 +1,1 @@
+- **Steps that wait in a Sequential project look it on the phone's native screens (#4049).** Steps after the open one are dimmed and say "After …", as in the web app.
