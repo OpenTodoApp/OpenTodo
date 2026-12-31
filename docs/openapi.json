@@ -1024,6 +1024,14 @@
       "Reminder": {
         "description": "reminder: fires relative to its task's due time or at an absolute instant (OpenSpec change reminders, docs/sync.md). fire_at is always the resolved instant, recomputed by the device that changes the task's due; the server scheduler only compares it with the clock. delivered_at is written by the server (device \"server\") when a push went out.",
         "properties": {
+          "at_time": {
+            "description": "A relative reminder typed as a time of day, \"HH:MM\" (OpenSpec change reminder-keeps-time, design D1): when its task's due changes, the device or server that writes the due writes offset_minutes and fire_at again so the reminder stays at that wall time, the same number of days from the due. null for an offset (\"1 hour before\") and on older rows, which keep following the due as before. Ignored on the other kinds. Not content.",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "type": "number"
           },
@@ -1323,6 +1331,10 @@
           },
           "habit_ask": {
             "description": "habit-ask-amount D1: the check button asks how much instead of adding the step, where a field can open. Not content; additive.",
+            "type": "boolean"
+          },
+          "habit_ask_note": {
+            "description": "habit-note-ask D1: a check-in opens \"How did it go?\" only on a habit that asks; false (every habit, old ones too) writes the check-in alone. Not content; additive.",
             "type": "boolean"
           },
           "habit_color": {
@@ -41946,6 +41958,14 @@
               },
               "schema": {
                 "properties": {
+                  "at_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -42169,6 +42189,14 @@
               },
               "schema": {
                 "properties": {
+                  "at_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -52813,6 +52841,9 @@
                   "habit_ask": {
                     "type": "boolean"
                   },
+                  "habit_ask_note": {
+                    "type": "boolean"
+                  },
                   "habit_color": {
                     "type": "string"
                   },
@@ -53512,6 +53543,9 @@
                     "type": "string"
                   },
                   "habit_ask": {
+                    "type": "boolean"
+                  },
+                  "habit_ask_note": {
                     "type": "boolean"
                   },
                   "habit_color": {

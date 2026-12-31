@@ -1084,6 +1084,8 @@ export interface Reminder extends ReminderFields {
   urgent?: boolean
   /** Fires again every that many minutes, 15–1,440, until the task is completed (repeating-reminders); absent on rows from older clients. */
   repeat_minutes?: number | null
+  /** A relative reminder typed as a time of day, HH:MM: it stays at that time when the due changes (reminder-keeps-time); absent on rows from older clients. */
+  at_time?: string | null
   _clock: Clock
 }
 

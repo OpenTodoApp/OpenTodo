@@ -5,8 +5,9 @@ address, the tab's title and the sender from the message header. `mail.test.js`
 runs `recognizeMail` on every file here and compares the result with `expect`
 (`null` means "filled like any page").
 
-Each file holds `about`, `url`, `title`, `header` (`{name, email}` as
-`readMailHeader` returns it, or `null` when it cannot be read) and `expect`. No
+Each file holds `about`, `url`, `title`, `header` (`{name, email, subject}` as
+`readMailHeader` returns it, or `null` when it cannot be read; `subject` is the
+reading pane's, used only when the tab title has none) and `expect`. No
 message body is ever captured. Every address uses an `example` domain (the test
 fails on any other), and ids are made up in the clients' shapes.
 

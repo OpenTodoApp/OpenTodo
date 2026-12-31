@@ -112,9 +112,12 @@ const WITHDRAW_MAX = 500
 /**
  * The reminders whose notifications a completion made out of date (ios-withdraw-reminders
  * D2, D3): each time reminder on a task completed in the last 7 days, or on the series of an
- * occurrence completed then, with the time of that completion; newest first, at most 500.
- * The shell removes a notification only when it showed at or before `before`, so the next
- * occurrence's notification stays. A skipped occurrence is no completion.
+ * occurrence completed then; newest completion first, at most 500. The shell removes a
+ * notification only when it fired at or before `before`. A phone that had not synced may show
+ * a reminder after its task was completed, so `before` is not the completion alone
+ * (android-withdraw-without-push D5): now for a completed task, whose every reminder is over;
+ * for a series, up to the firing its reminder stands on now, so the next occurrence's
+ * notification stays. A skipped occurrence is no completion.
  */
 export function shellWithdrawals(reminders: readonly Reminder[], tasks: readonly Task[], now: number): ShellReminderWithdrawal[] {
   const done = new Map<string, number>()
@@ -126,13 +129,17 @@ export function shellWithdrawals(reminders: readonly Reminder[], tasks: readonly
     }
   }
   if (!done.size) return []
-  const out: ShellReminderWithdrawal[] = []
+  const over = new Set(tasks.filter((task) => task.completed_at != null).map((task) => task.id))
+  const out: { id: string; before: number; at: number }[] = []
   for (const r of reminders) {
-    const before = done.get(r.task_id)
-    if (before === undefined || r.deleted_at || r.kind === 'arrive' || r.kind === 'leave') continue
-    out.push({ id: r.id, before })
+    const at = done.get(r.task_id)
+    if (at === undefined || r.deleted_at || r.kind === 'arrive' || r.kind === 'leave') continue
+    // A minute less: the phone and a push may name the same firing a little differently.
+    const before = over.has(r.task_id) ? now : Math.max(at, Math.min(now, (r.fire_at ?? 0) - 60_000))
+    out.push({ id: r.id, before, at })
   }
-  return out.sort((a, b) => b.before - a.before || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, WITHDRAW_MAX)
+  out.sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return out.slice(0, WITHDRAW_MAX).map(({ id, before }) => ({ id, before }))
 }
 
 const NO_PROGRESS: ReadonlyMap<string, Progress> = new Map()

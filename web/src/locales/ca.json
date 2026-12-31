@@ -714,6 +714,7 @@
   "Ask about your tasks…": "Pregunta sobre les teves tasques…",
   "Ask for your fingerprint or screen lock when the app opens.": "Demana l’empremta digital o el bloqueig de pantalla en obrir l’aplicació.",
   "Ask how much at each check-in": "Pregunta quant a cada registre",
+  "Ask how it went after each check-in": "Pregunta com ha anat després de cada registre",
   "Ask questions and see what other people build.": "Fes preguntes i mira què creen altres persones.",
   "Ask the assistant": "Pregunta a l’assistent",
   "Ask the electrician for a quote": "Demana pressupost a l’electricista",
@@ -1688,7 +1689,8 @@
   "Drafted by AI: check each step, then Save": "Esborrany de la IA: revisa cada pas i després desa",
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "Arrossega <strong>Afegeix a OpenTodo</strong> a la barra d’adreces d’interès i fes-hi clic des de qualsevol pàgina.",
   "Drag a task onto a time, or focus one and press {key}.": "Arrossega una tasca a una hora, o selecciona’n una i prem {key}.",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Arrossega o fes servir el menú d’una fila per reordenar. Les activades se situen al costat d’Entrada i Avui.",
+  "Drag or use a row's menu to reorder.": "Arrossega o fes servir el menú d’una fila per reordenar.",
+  "Show today's schedule at the bottom of the sidebar.": "Mostra l’agenda d’avui a la part inferior de la barra lateral.",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "Arrossega aquí tasques petites, o prem s en una tasca i Maj+Retorn sobre el bloc.",
   "Drag tasks onto a day, or press s on one": "Arrossega tasques a un dia o prem s sobre una",
   "Drag tasks onto a time, or press s on one": "Arrossega tasques a una hora o prem s sobre una",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "Persones: avui has estat en contacte amb la persona enfocada",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Tothom: marca la persona enfocada (Shift+↑ / ↓ amplia, Ctrl+A les marca totes, . tria un cercle, e arxiva, Esc acaba)",
   "In Everyone: end the selection": "Tothom: acaba la selecció",
-  "focused person": "persona enfocada"
+  "focused person": "persona enfocada",
+  "Remind at {time}": "Recorda-m'ho a les {time}"
 }

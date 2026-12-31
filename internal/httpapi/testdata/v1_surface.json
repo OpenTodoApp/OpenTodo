@@ -3215,6 +3215,7 @@
         "workspace_id": "nullable_string"
       },
       "reminders": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -3309,6 +3310,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -4969,6 +4971,7 @@
       "undated": "string"
     },
     "reminder": {
+      "at_time": "nullable_clock",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "delivered_at": "nullable_number",
@@ -5063,6 +5066,7 @@
       "habit_amount": "number",
       "habit_anchor": "string",
       "habit_ask": "bool",
+      "habit_ask_note": "bool",
       "habit_color": "string",
       "habit_graduated_at": "nullable_number",
       "habit_mode": "string",
@@ -8331,6 +8335,7 @@
       "policy": "signed-in",
       "response": {
         "reminders": "array",
+        "reminders[].at_time": "nullable_clock",
         "reminders[].created_at": "number",
         "reminders[].deleted_at": "nullable_number",
         "reminders[].delivered_at": "nullable_number",
@@ -8348,6 +8353,7 @@
     "GET /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -9067,6 +9073,7 @@
         "tasks[].habit_amount": "number",
         "tasks[].habit_anchor": "string",
         "tasks[].habit_ask": "bool",
+        "tasks[].habit_ask_note": "bool",
         "tasks[].habit_color": "string",
         "tasks[].habit_graduated_at": "nullable_number",
         "tasks[].habit_mode": "string",
@@ -9141,6 +9148,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -10554,6 +10562,7 @@
     "PATCH /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -10567,6 +10576,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -10662,6 +10672,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -10732,6 +10743,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -13767,6 +13779,7 @@
     "POST /api/v1/reminders": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -13780,6 +13793,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -14435,6 +14449,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -14505,6 +14520,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",

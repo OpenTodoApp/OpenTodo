@@ -1639,7 +1639,8 @@
   "{n, plural, one {# line was left: at most 100 at once.} other {# lines were left: at most 100 at once.}}": "{n, plural, one {# Zeile wurde ausgelassen: höchstens 100 auf einmal.} other {# Zeilen wurden ausgelassen: höchstens 100 auf einmal.}}",
   "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": "{n, plural, one {# offene Aufgabe bei {name}} other {# offene Aufgaben bei {name}}}",
   "Drag a task onto a time, or focus one and press {key}.": "Ziehe eine Aufgabe auf eine Uhrzeit oder fokussiere eine und drücke {key}.",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Ziehen oder das Menü einer Zeile nutzen. Eingeschaltete stehen neben Eingang und Heute.",
+  "Drag or use a row's menu to reorder.": "Ziehen oder das Menü einer Zeile nutzen.",
+  "Show today's schedule at the bottom of the sidebar.": "Den heutigen Zeitplan unten in der Seitenleiste zeigen.",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "Zieh kleine Aufgaben hierher, oder drück s auf einer Aufgabe und Umschalt+Eingabe über dem Slot.",
   "Drag tasks onto a day, or press s on one": "Aufgaben auf einen Tag ziehen oder bei einer s drücken",
   "Drag tasks onto a time, or press s on one": "Ziehe Aufgaben auf eine Uhrzeit oder drücke s auf einer",
@@ -8409,6 +8410,7 @@
   "App lock": "App-Sperre",
   "Ask for your fingerprint or screen lock when the app opens.": "Beim Öffnen der App nach deinem Fingerabdruck oder der Displaysperre fragen.",
   "Ask how much at each check-in": "Bei jedem Abhaken nach der Menge fragen",
+  "Ask how it went after each check-in": "Nach jedem Abhaken fragen, wie es lief",
   "Copy subtasks to project": "Unteraufgaben in Projekt kopieren",
   "Copied {subtasks} to {target}": "{subtasks} nach {target} kopiert",
   "Share with": "Teilen mit",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "Personen: heute Kontakt mit der fokussierten Person",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Alle: die fokussierte Person ankreuzen (Shift+↑ / ↓ erweitert, Ctrl+A kreuzt alle an, . wählt einen Kreis, e archiviert, Esc beendet)",
   "In Everyone: end the selection": "Alle: die Auswahl beenden",
-  "focused person": "fokussierte Person"
+  "focused person": "fokussierte Person",
+  "Remind at {time}": "Erinnern um {time}"
 }

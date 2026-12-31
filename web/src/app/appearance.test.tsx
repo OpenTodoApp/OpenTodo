@@ -180,14 +180,17 @@ describe('AppearanceProvider', () => {
 })
 
 describe('Appearance → Sidebar', () => {
-  it('one switch per destination of the More group, each written as the synced list', async () => {
+  it('one switch per optional destination (all except Inbox) plus Schedule, written as the synced list', async () => {
     const r = await render(<SidebarSection />)
-    await waitFor(() => document.querySelectorAll('[data-destination-row] [role="switch"]').length === 6, 'the switches')
+    await waitFor(() => document.querySelectorAll('[data-destination-row] [role="switch"]').length === 11, 'all eleven optional destination switches')
     const ids = [...document.querySelectorAll('[data-destination-row]')].map((e) => e.getAttribute('data-destination-row'))
     expect(ids).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views', 'completed', 'feed', 'trash', 'filter', 'focus', 'review'])
-    // The fixed six have no switch (fewer-destinations D7); the promotable ones keep their setting row ids for links.
+    // Inbox stays always visible (no switch); the other five default-primary items start on (#3292).
     expect(document.querySelector('[data-destination-row="inbox"] [role="switch"]')).toBeNull()
-    expect(document.querySelector('[data-destination-row="anytime"] [role="switch"]')).toBeNull()
+    for (const id of ['today', 'upcoming', 'anytime', 'calendar', 'views']) {
+      expect(document.querySelector(`#sidebar-switch-${id}`)?.getAttribute('aria-checked')).toBe('true')
+    }
+    expect(document.querySelector('#sidebar-schedule-switch')?.getAttribute('aria-checked')).toBe('true')
     expect(document.querySelector('[data-setting-row="sidebar-completed"]')?.getAttribute('data-destination-row')).toBe('completed')
     const completed = document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!
     expect(completed.getAttribute('aria-checked')).toBe('false')
@@ -201,6 +204,19 @@ describe('Appearance → Sidebar', () => {
     await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-completed')!)
     await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash', 'completed removed')
     expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('trash')
+    // Turning off Anytime, Views and Schedule hides them via -anytime, -views and -schedule; turning back on restores them.
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-anytime')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-anytime' && document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked') === 'false', 'anytime hidden')
+    expect(document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked')).toBe('false')
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-views')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-anytime,-views' && document.querySelector('#sidebar-switch-views')?.getAttribute('aria-checked') === 'false', 'views hidden')
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-schedule-switch')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-anytime,-views,-schedule' && document.querySelector('#sidebar-schedule-switch')?.getAttribute('aria-checked') === 'false', 'schedule hidden')
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-switch-anytime')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-views,-schedule' && document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked') === 'true', 'anytime restored')
+    await click(document.querySelector<HTMLButtonElement>('#sidebar-schedule-switch')!)
+    await waitFor(async () => (await db.userPrefs.get('me'))?.sidebar_destinations === 'trash,-views' && document.querySelector('#sidebar-schedule-switch')?.getAttribute('aria-checked') === 'true', 'schedule restored')
+    expect(document.querySelector('#sidebar-switch-anytime')?.getAttribute('aria-checked')).toBe('true')
     await r.unmount()
   })
 })

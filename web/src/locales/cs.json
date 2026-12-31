@@ -1609,7 +1609,8 @@
   "Drafted by AI: check each step, then Save": "Navrženo AI: zkontroluj každý krok, pak ulož",
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "Přetáhni <strong>Přidat do OpenTodo</strong> na lištu záložek a pak na libovolné stránce klikni.",
   "Drag a task onto a time, or focus one and press {key}.": "Přetáhni úkol na čas, nebo ho zaměř a stiskni {key}.",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Přetáhni nebo použij nabídku řádku k přeřazení. Zapnuté sedí vedle Doručených a Dnes.",
+  "Drag or use a row's menu to reorder.": "Přetáhni nebo použij nabídku řádku k přeřazení.",
+  "Show today's schedule at the bottom of the sidebar.": "Zobrazit dnešní rozvrh ve spodní části postranního panelu.",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "Sem přetáhni malé úkoly, nebo na úkolu stiskni s a nad slotem Shift+Enter.",
   "Drag tasks onto a day, or press s on one": "Přetáhni úkoly na den, nebo na některém stiskni s",
   "Drag tasks onto a time, or press s on one": "Přetáhni úkoly na čas, nebo na některém stiskni s",
@@ -8405,6 +8406,7 @@
   "App lock": "Zámek aplikace",
   "Ask for your fingerprint or screen lock when the app opens.": "Při otevření aplikace vyžadovat otisk prstu nebo zámek obrazovky.",
   "Ask how much at each check-in": "Při každém odškrtnutí se ptát kolik",
+  "Ask how it went after each check-in": "Po každém odškrtnutí se ptát, jak to šlo",
   "Copy subtasks to project": "Kopírovat podúkoly do projektu",
   "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}",
   "Share with": "Sdílet s",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "Lidé: dnes v kontaktu s vybranou osobou",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Všichni: zaškrtnout vybranou osobu (Shift+↑ / ↓ rozšíří, Ctrl+A zaškrtne všechny, . vybere kruh, e archivuje, Esc ukončí)",
   "In Everyone: end the selection": "Všichni: ukončit výběr",
-  "focused person": "vybraná osoba"
+  "focused person": "vybraná osoba",
+  "Remind at {time}": "Připomenout v {time}"
 }

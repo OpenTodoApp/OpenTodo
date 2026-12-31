@@ -66,6 +66,8 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
       const now = new Date()
       const res = resolveReminder(r, line?.due ?? null, todayISO(now), hhmmOf(now))
       if (res.kind === 'absolute') return t('Remind {date}, {time}', { date: formatDate(res.date, 'long'), time: res.time })
+      // A typed time on a date-only due reads as that time, not as hours after 09:00 (reminder-at-time D1).
+      if (r.kind === 'moment' && line?.due && !line.due.time) return (r.date ?? line.due.date) === line.due.date ? t('Remind at {time}', { time: r.time }) : t('Remind {date}, {time}', { date: formatDate(r.date!, 'long'), time: r.time })
       return line?.due ? describeOffset(res.offsetMinutes) : `${describeOffset(res.offsetMinutes)} · ${t('needs a due date')}`
     }
     case 'due':
@@ -138,7 +140,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
         const source = c.spans.map((s) => s.text).join(' … ')
         const label = c.kind === 'label' ? findLabel(String(c.value), labels) : undefined
         return (
-          <Tooltip key={c.key} label={t('{kind} from “{source}”', { kind: KIND_NAME[c.kind], source })}>
+          <Tooltip key={c.key} side="bottom" /* under the chip, never over the line being typed (reminder-at-time D3) */ label={t('{kind} from “{source}”', { kind: KIND_NAME[c.kind], source })}>
           <span
             data-chip={c.kind}
             data-hue={CHIP_HUE[c.kind]}

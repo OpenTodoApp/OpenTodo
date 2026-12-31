@@ -100,7 +100,7 @@ If nothing happens, the browser blocked the popup: allow pop-ups for the site yo
 
 [`extension/`](../extension/) holds a small Manifest V3 extension for Chromium-based browsers (Chrome, Edge, Brave, Vivaldi) and Firefox 128 or later. The toolbar button and **Alt+Shift+O** (change it at `chrome://extensions/shortcuts` or in Firefox's **Manage Extension Shortcuts**) open a popup: one line with the page's title, the text you selected, a project and a label picker, the page as the task's origin (remove it with its cross), and **Save**. **Enter** saves, **Esc** closes without keeping anything.
 
-Right-click to start from something else with **Add to OpenTodo**: on a link, the link's text is the line and its address the origin; on an image, the file name is the line and the image's address starts the description (the extension never downloads the image). On a message open in Gmail or Outlook on the web, the subject is the line and **From:** with the sender starts the description; the message body is never read.
+Right-click to start from something else with **Add to OpenTodo**: on a link, the link's text is the line and its address the origin; on an image, the file name is the line and the image's address starts the description (the extension never downloads the image). On a message open in Gmail or Outlook on the web (the classic pages and the new one at `outlook.cloud.microsoft`), the subject is the line and **From:** with the sender starts the description; the message body is never read.
 
 **Two modes**, chosen in the extension's options:
 
@@ -118,7 +118,7 @@ To load it without a store, download `opentodo-browser-extension-chrome.zip` or 
 
 **First use**: if no server is set, the extension opens its options page and asks for your server's address (for example `https://todo.example.com`); the capture you started continues once it is saved.
 
-**Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; clip more from the same page and each quote joins that note.
+**Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; on a message open in Gmail or Outlook on the web the subject is the title and **From:** with the sender starts the quote. Clip more from the same page and each quote joins that note.
 
 **Firefox sidebar**: open the sidebar (the sidebar button, or View → Sidebar) and pick OpenTodo: your server's app stays beside the page you are reading, signed in as in a tab, at any sidebar width. Until the server's address is set, the sidebar asks for it. Chrome's side panel cannot show it.
 

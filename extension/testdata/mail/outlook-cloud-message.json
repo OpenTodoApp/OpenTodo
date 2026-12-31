@@ -1,0 +1,21 @@
+{
+  "about": "The new Outlook on the web (outlook.cloud.microsoft), English: a message in the reading pane; the tab keeps the list title.",
+  "url": "https://outlook.cloud.microsoft/mail/inbox/id/AAQkADAwExampleId%3D",
+  "title": "Mail - Anne-Marie Dupont - Outlook",
+  "header": {
+    "name": "Billing Team",
+    "email": "billing@supplier.example",
+    "subject": "Invoice 42"
+  },
+  "expect": {
+    "subject": "Invoice 42",
+    "from": "Billing Team <billing@supplier.example>",
+    "origin": {
+      "kind": "email",
+      "provider": "outlook",
+      "id": "AAQkADAwExampleId=",
+      "url": "https://outlook.cloud.microsoft/mail/inbox/id/AAQkADAwExampleId%3D",
+      "title": "Invoice 42"
+    }
+  }
+}

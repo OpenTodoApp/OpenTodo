@@ -44,7 +44,7 @@ export async function findFreeTime(snap: Snapshot, a: Args, now: number) {
   // The device's own working day when the model names none (the server gets it with the turn).
   const grid = normalizeGridPrefs(await getMeta<unknown>(GRID_PREFS_META_KEY, null).catch(() => null))
   const startH = bounded(a, 'day_start_hour', grid.startHour, 0, 23)
-  const endH = bounded(a, 'day_end_hour', grid.endHour, 1, 24)
+  const endH = bounded(a, 'day_end_hour', Math.min(grid.endHour, 24), 1, 24)
   if (endH <= startH) throw new ArgError('day_end_hour: must be after day_start_hour')
   const at = nowIn(tz, now)
   if (!from) from = at.date
