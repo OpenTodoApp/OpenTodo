@@ -93,16 +93,17 @@ function parseLine(value: string, ctx: Omit<ParseContext, 'dismissed'> | null, d
 }
 
 /** Quick add in a list: the understood chips and the title as it will be saved. */
-function LinePreview({ title, emptyTitle, ...chips }: ParseChipsProps & { title?: string; emptyTitle: boolean }) {
+function LinePreview({ title, emptyTitle, bar, ...chips }: ParseChipsProps & { title?: string; emptyTitle: boolean; bar?: boolean }) {
   return (
-    <div id="quick-add-preview" role="status" aria-live="polite" className="empty:hidden">
+    <div id="quick-add-preview" role="status" aria-live="polite" className={bar ? 'quick-add-bar-chips empty:hidden' : 'empty:hidden'}>
       {(chips.chips.length > 0 || (chips.misses?.length ?? 0) > 0) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 ps-9 text-meta">
+        <div className={`flex flex-wrap items-center gap-1.5 text-meta ${bar ? '' : 'mt-1.5 ps-9'}`}>
           <ParseChips {...chips} />
-          <span className="text-muted" data-testid="quick-add-title">
+          {/* In the bar the chips sit over the field, which shows the title itself (bottom-bar-chips-inside). */}
+          {!bar && <span className="text-muted" data-testid="quick-add-title">
             <span className="sr-only">{t('Title:')}{' '}</span>
             {emptyTitle ? <em>{t('Type a title')}</em> : <span className="inline-flex items-center gap-1"><Icon name="arrow-right" size="xs" />{title}</span>}
-          </span>
+          </span>}
         </div>
       )}
     </div>
@@ -393,10 +394,11 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   const size = layout === 'line' ? '' : 'text-prose'
   // The marks beside the field stay on its first line when the line wraps (quick-add-notes D1).
   const lead = `quick-add-lead ${size || 'text-body'}`
+  const preview = <LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo} bar={bar} onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} title={parsed?.title} emptyTitle={emptyTitle} />
   return (
     <form id={formId} onSubmit={submit} data-quick-add-layout={layout}>
       <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface flex-wrap gap-2'}`} style={barPills.tint}>
-        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
+        {layout === 'line' && bar && preview}{palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
         {/* The recognised spans tinted behind the text (moments-and-onboarding D8, QuickAddTint). The tints are the field's sizer (quick-add-notes D1): in one grid cell with the field, they wrap the same text and set the height, up to five lines. */}
         {/* In a narrow line the field keeps 8 rem and the buttons wrap below it (target size). */}
         <span className={`quick-add-grid flex-1 ${layout === 'line' ? 'min-w-32' : 'min-w-0'}`}>
@@ -480,8 +482,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} reminder={settings.enabled ? lineReminder : undefined} />
         </div>
       )}
-      {layout === 'line' && <LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo}
-        onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} title={parsed?.title} emptyTitle={emptyTitle} />}
+      {layout === 'line' && !bar && preview}
     </form>
   )
 })
