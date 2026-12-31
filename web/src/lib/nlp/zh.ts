@@ -70,6 +70,30 @@ const keep: Phrase = { words: [] }
 // In order: the longest phrases first.
 const RULES: Rule[] = [
   rule(`上个?${WEEK}${DAY}?|上个?月|去年|昨天|前天`, () => keep),
+  // Reminders: "提前1小时提醒", "1小时前提醒我", "提前半小时提醒", "准时提醒",
+  // "明天9点提醒我" (a moment), and a bare "提醒我" before a date or time phrase
+  // the grammar then reads ("提醒我明天9点").
+  rule(`(?:提前)?半个?(?:小时|钟头)(?:前)?提醒(?:我)?`, () => ({ words: ['remind', 'me', '30', 'minutes', 'before'] })),
+  // "提前一刻钟提醒": a quarter of an hour, as people say it.
+  rule(`(?:提前)?(一|两|三)刻(?:钟)?(?:前)?提醒(?:我)?`, (m) => ({ words: ['remind', 'me', String(zhNumber(m[1]) * 15), 'minutes', 'before'] })),
+  rule(`(?:提前)?${N}个?(分钟|小时|钟头|天|周)(?:前)?提醒(?:我)?`, (m) => {
+    const n = zhNumber(m[1])
+    return n >= 1 ? { words: ['remind', 'me', String(n), plural(n, UNITS[m[2]]), 'before'] } : null
+  }),
+  rule(`(?:到期(?:时|的时候)?|准时|到点)提醒(?:我)?`, () => ({ words: ['remind', 'me', 'at', 'due', 'time'] })),
+  rule(`(今天|明天|后天)?(上午|早上|早晨|凌晨|中午|下午|晚上|傍晚)?${N}[点时](半|${N}分?)?提醒我`, (m) => {
+    let h = zhNumber(m[3])
+    const min = m[4] === '半' ? 30 : m[5] ? zhNumber(m[5]) : 0
+    // "晚上12点" and "凌晨12点" are midnight, never noon.
+    if ((m[2] === '晚上' || m[2] === '凌晨') && h === 12) h = 0
+    else if (m[2] && PM.has(m[2]) && h < 12) h += 12
+    else if (!m[2] && h >= 1 && h <= 6) h += 12
+    else if (m[2] === '中午' && h <= 3) h += 12
+    if (h > 23 || min > 59) return null
+    const day = m[1] === '明天' ? ['tomorrow'] : m[1] === '后天' ? ['day', 'after', 'tomorrow'] : m[1] === '今天' ? ['today'] : []
+    return { words: ['remind', 'me', ...day, `${pad(h)}:${pad(min)}`] }
+  }),
+  rule(`提醒我`, () => ({ words: ['remind', 'me'] })),
   // Repeats.
   rule(`每个?工作日|工作日`, () => ({ words: ['every', 'weekday'] })),
   rule(`每${WEEK}(${DAY}(?:[、,，和及与]?${WEEK}?${DAY})*)`, (m) => ({
@@ -120,7 +144,8 @@ const RULES: Rule[] = [
     if (!m[1] && m[2] === '一' && !m[3] && !m[4] && !m[5] && !m[6] && !m[7]) return null
     let h = zhNumber(m[2])
     const min = m[3] ? 30 : m[4] ? 15 : m[5] ? 45 : m[6] ? zhNumber(m[6]) : m[7] ? Number(m[7]) : 0
-    if (m[1] && PM.has(m[1]) && h < 12) h += 12
+    if ((m[1] === '晚上' || m[1] === '凌晨') && h === 12) h = 0
+    else if (m[1] && PM.has(m[1]) && h < 12) h += 12
     // A bare 1 to 6 o'clock is the afternoon, as people say it ("三点开会").
     else if (!m[1] && h >= 1 && h <= 6) h += 12
     else if (m[1] === '中午' && h <= 3) h += 12
@@ -136,9 +161,13 @@ const RULES: Rule[] = [
 ]
 const BEFORE = /(?:之|以)?前/y
 
+/** Traditional forms the rules read as their Simplified twins, one character for one. */
+const TRADITIONAL: Record<string, string> = { 週: '周', 後: '后', 號: '号', 個: '个', 這: '这', 兩: '两', 時: '时', 鐘: '钟', 禮: '礼', 點: '点', 麼: '么', 們: '们', 準: '准' }
+
 /** Full-width digits and colon as ASCII, one character for one, so positions stay the same. */
 function halfWidth(s: string): string {
   return s.replace(/[０-９：]/g, (c) => (c === '：' ? ':' : String.fromCharCode(c.charCodeAt(0) - 0xfee0)))
+    .replace(/[週後號個這兩時鐘禮點麼們準]/g, (c) => TRADITIONAL[c])
 }
 
 /**

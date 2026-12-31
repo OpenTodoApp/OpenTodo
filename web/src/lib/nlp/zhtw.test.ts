@@ -5,8 +5,8 @@
 // script — the chips and the title keep the user's own spans — so the question is
 // only what the segmenter reads. These tests pin the answer: phrases whose
 // characters coincide in both scripts parse as they mean, and everything else
-// stays untouched in the title. A rule that one day covers 週, 後 or 號 turns the
-// no-op cases here into parses; update them then.
+// stays untouched in the title. Traditional-only characters (週, 後, 號, 個, 這, 兩, 時, 鐘, 禮, 點, 準) are read
+// through their Simplified twins, one character for one, so spans stay put.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { parse, type ParseContext } from './parse'
 import { loadChinese } from './segment'
@@ -17,7 +17,7 @@ const TODAY = '2026-10-09'
 const ctx = (over: Partial<ParseContext> = {}): ParseContext => ({ today: TODAY, now: '10:00', languages: ['zh-TW'], projects: [], dayParts: true, ...over })
 const read = (line: string, over: Partial<ParseContext> = {}) => {
   const r = parse(line, ctx(over))
-  return { title: r.title, due: r.due, recurrence: r.recurrence }
+  return { title: r.title, due: r.due, recurrence: r.recurrence, reminders: r.reminders }
 }
 
 beforeEach(() => loadChinese())
@@ -37,10 +37,14 @@ describe('Traditional Chinese quick add', () => {
     expect(read('明天下午三點開會')).toMatchObject({ title: '開會', due: { date: '2026-10-10', time: '15:00' } })
   })
 
-  it('leaves the Traditional forms it does not cover untouched in the title', () => {
-    expect(read('每週一買菜')).toMatchObject({ title: '每週一買菜', due: null })
-    expect(read('下週五交報告')).toMatchObject({ title: '下週五交報告', due: null })
-    expect(read('12月5號繳費')).toMatchObject({ title: '12月5號繳費', due: null })
-    expect(read('後天繳費')).toMatchObject({ title: '後天繳費', due: null })
+  it('reads the Traditional forms through their Simplified twins', () => {
+    expect(read('每週一買菜')).toMatchObject({ title: '買菜', recurrence: 'every monday' })
+    expect(read('下週五交報告')).toMatchObject({ title: '交報告', due: { date: '2026-10-16' } })
+    expect(read('12月5號繳費')).toMatchObject({ title: '繳費', due: { date: '2026-12-05' } })
+    expect(read('後天繳費')).toMatchObject({ title: '繳費', due: { date: '2026-10-11' } })
+    expect(read('兩個小時後開會')).toMatchObject({ title: '開會', due: { date: TODAY, time: '12:00' } })
+    expect(read('明天9點開會準時提醒')).toMatchObject({ title: '開會', reminders: [{ kind: 'offset', minutes: 0 }] })
+    expect(read('開會提前半小時提醒')).toMatchObject({ title: '開會', reminders: [{ kind: 'offset', minutes: -30 }] })
+    expect(read('開會提前一刻鐘提醒')).toMatchObject({ title: '開會', reminders: [{ kind: 'offset', minutes: -15 }] })
   })
 })
