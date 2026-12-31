@@ -57,4 +57,3 @@ export function VoiceConsentDialog({ confirming, host, encrypted, onCancel, onCo
   )
 }
 
-export default VoiceConsentDialog

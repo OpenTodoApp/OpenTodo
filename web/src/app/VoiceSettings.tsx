@@ -13,7 +13,6 @@ import { languageName } from '../locales'
 import { t, preferredLanguages } from '../lib/i18n'
 import { cardCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
 import { VoiceConsentDialog } from './VoiceConsent'
-export { ServerSpeechStatement, VoiceConsentDialog, VoicePrivacyStatement } from './VoiceConsent'
 
 /** What the confirmation dialog is about: switching on, or changing the recogniser. */
 type Confirming = { recognizer: Recognizer; enable: boolean } | null

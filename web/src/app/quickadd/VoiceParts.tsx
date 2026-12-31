@@ -9,7 +9,7 @@ import { Icon, Tooltip } from '../../ui'
 import type { useDictation } from '../useDictation'
 
 // The statement loads with the microphone's first press, not with quick add.
-const VoiceConsentDialog = lazy(() => import('../VoiceConsent'))
+const VoiceConsentDialog = lazy(() => import('../VoiceConsent').then((m) => ({ default: m.VoiceConsentDialog })))
 
 type Voice = ReturnType<typeof useDictation>
 
