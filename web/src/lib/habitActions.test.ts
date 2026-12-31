@@ -384,6 +384,14 @@ describe('checking in an overdue habit (#2798)', () => {
     expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-05')
   })
 
+  it('one day behind: the series still moves past today, not onto today\'s record (#4144)', async () => {
+    const id = await habit('Read', 'every day', '2026-10-13')
+    await checkIn(id, false, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))?.completed_at).not.toBeNull()
+    expect(await db.tasks.get(occurrenceId(id, '2026-10-13'))).toBeUndefined()
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-15')
+  })
+
   it('the tiny version records today as tiny', async () => {
     const id = await habit('Read', 'every day', '2026-10-12')
     await checkIn(id, true, { today: TODAY })
