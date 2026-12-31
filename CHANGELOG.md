@@ -34,6 +34,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 - **Hide sharing if you work alone.** Turn **Sharing** off in Settings → Features and Share, Assign, Assigned to me and publishing pages leave the app. It is on for everyone until you change it. Nothing stops being shared: a project with other people or a public link keeps its Share button.
 - **Hide or show optional sidebar destinations and the Schedule box.** In Settings → Appearance → Layout → Sidebar, every destination except Inbox (Today, Upcoming, Anytime, Calendar, Views, plus the More destinations) now has a switch, and **Schedule** can be switched off to hide the bottom schedule box completely instead of only collapsing it. Hidden default-primary destinations move into **More** so they stay reachable, synced across devices.
 - Obsidian: in a whole vault, a note's `project` property puts all its task lines in that project, so you name it once instead of on every line; a line's own `[project:: …]` still wins. The Folder sync settings now say that the whole vault keeps tasks in the notes where you write them.
+- **OpenTodo Wall is one of your apps.** When you connect it, its icon is at the foot of the sidebar beside OpenTodo Family and OpenTodo Read. You can also add its address by hand in Settings → Integrations → Your apps.
 
 ### Changed
 
