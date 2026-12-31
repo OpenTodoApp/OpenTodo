@@ -3,7 +3,10 @@
 // follows the selection) or open after the ask, so the ask waits until a draw of the notes
 // takes it.
 
+import { resettable } from '../../lib/moduleState'
+
 let wanted: string | null = null
+resettable('notesFocus', () => { wanted = null })
 const listeners = new Set<() => void>()
 
 /** Asks that `id`'s notes take the caret, now if they are drawn, else when they are. */
