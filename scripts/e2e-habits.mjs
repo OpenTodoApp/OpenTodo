@@ -2,7 +2,8 @@
 // with a FRESH data directory: a new account sees nothing about habits; turning on
 // Track as a habit on "Run" turns Habits on with one message, and Today then shows
 // Run in its Habits strip, not as a row; the Habits screen checks it in, and the
-// "How did it go?" line (habit-notes) opens without taking focus and saves a note.
+// "How did it go?" line (habit-notes, on a habit that asks for it) opens without
+// taking focus and saves a note.
 // See scripts/README.md.
 import { launch, loadPlaywright, serverFromEnv } from './lib/harness.mjs'
 import { allFeaturesOn, caller } from './lib/features.mjs'
@@ -52,6 +53,9 @@ try {
   assert(await page.locator(`[data-task-id="${run}"]`).count() === 0, 'Run is not a Today row')
 
   step('the Habits screen checks Run in with Space')
+  // Since habit-note-ask a habit asks "How did it go?" only when it chooses to.
+  r = await api.patch(`${base}/api/v1/tasks/${run}`, { data: { habit_ask_note: true } })
+  assert(r.ok(), 'ask note ' + r.status())
   await page.goto(`${base}/habits`)
   const row = page.locator(`[data-habit-row="${run}"]`)
   await row.waitFor()
