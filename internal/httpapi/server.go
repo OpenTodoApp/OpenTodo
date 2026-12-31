@@ -176,6 +176,8 @@ type Server struct {
 	push *push.Service
 	// tzOffsets caches each user's last reported zone offset (minutes east of UTC).
 	tzOffsets sync.Map
+	// tzNames caches each user's kept zone name ("" when none; server-zone-name).
+	tzNames sync.Map
 	// inbox serves in-app notifications (OpenSpec `task-assignment`).
 	inbox *notify.InApp
 	// oidc is single sign-on (OpenSpec `oidc-login`); oidcLimiter guards its

@@ -407,7 +407,7 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       if (cursor === 0 && !(await getMeta<boolean>(FIRST_COPY_META, false))) await setMeta(FIRST_COPY_META, true)
       const firstCopy = await getMeta<boolean>(FIRST_COPY_META, false)
       alive()
-      const res: unknown = await api.sync(device, cursor, wireOps, -new Date().getTimezoneOffset(), backfillAck, signal, firstCopy)
+      const res: unknown = await api.sync(device, cursor, wireOps, -new Date().getTimezoneOffset(), backfillAck, signal, firstCopy, platform.timeZone.current())
       alive()
       // A proxy or captive portal can answer 200 with a page of its own: nothing
       // was synced, so the outbox stays as it is (client-data-safety).

@@ -219,7 +219,7 @@ Content-Type: application/json
 
 `cursor` is required by the documented request shape and ignored by a push-only exchange; send `0`. Limits are 1,000 ops per request, 64 KB per value and 4 MB per request body ([limits](sync.md#limits)). Split by whole outbox entries, not in the middle of a logical change, so a task never leaves the device without its labels, and send every op of one entity in one request: the server places a new task, section, field, note or routine by the request that first carries it, and checks some of an entity's fields together. The Obsidian plugin sends whole entries up to 500 ops per batch ([`obsidian/src/outbox.ts`](../obsidian/src/outbox.ts)).
 
-`tzOffset` is optional and only matters to the server's REST reminder recalculation; a push-only client can omit it.
+`tzOffset` is optional and only matters to the server's REST reminder recalculation; a push-only client can omit it. Send `tz` (the IANA zone name) with it so dates in another season get that season's offset.
 
 ### 6. Classify what came back
 

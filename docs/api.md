@@ -1222,7 +1222,7 @@ An iPhone registered with the [push relay](push-relay.md) has no subscription of
 
 `gone` means the push service reported the subscription expired and the server removed it; enable notifications again on that device. `failed` without `status` means the push service could not be reached. Errors: 400 `bad_request` without `deviceId`, 401 `unauthorized`, 403 `insufficient_scope` for read and agent tokens, 429 `rate_limited` after 5 tests per account in 10 minutes (counted before anything is sent), 404 `not_found` with `OPENTODO_PUSH=off`, 403 `demo_restricted` on a demo instance.
 
-`POST /api/v1/sync` accepts an optional `tzOffset` (minutes east of UTC, −840…840): the device's zone, used for the REST recomputation above.
+`POST /api/v1/sync` accepts an optional `tzOffset` (minutes east of UTC, −840…840): the device's zone, used for the REST recomputation above. With it, an optional `tz` names the zone (IANA, such as `Europe/Rome`): the server keeps the name while its offset matches `tzOffset`, and then gives each date its own season's offset.
 
 #### Default reminders
 
