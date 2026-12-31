@@ -30,6 +30,7 @@ import { LineTools } from './quickadd/LineTools'
 import { LineReminderPicker, useLineReminder } from './quickadd/LineReminder'
 import { usePasteOffer } from './quickadd/PasteOffer'
 import { addOpenKey, NotesLine, useNotesField } from './quickadd/NotesLine'
+import { touchOnly } from '../lib/keyboardLikely'
 import { VoiceButton, VoiceNotice } from './quickadd/VoiceParts'
 import type { NextChoice } from '../lib/method/rules'
 import type { Due } from '../lib/types'
@@ -372,7 +373,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
       edit(rows[row])
       return true
     }
-    if (e.key === 'Enter' && e.shiftKey && onAddAndOpen) {
+    if (e.key === 'Enter' && e.shiftKey && onAddAndOpen && !touchOnly()) {
       e.preventDefault()
       void add(true)
       return true
@@ -416,8 +417,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             if (palette && fieldKeys(e)) return
             if (e.key === 'Enter') {
               e.preventDefault()
-              // Enter adds, as the one-line field did; Shift+Enter starts the notes.
-              if (e.shiftKey && notesAllowed) notesField.open()
+              // Enter adds; Shift+Enter starts the notes, except on a touch screen, whose Shift is the keyboard's capital (#4149).
+              if (e.shiftKey && notesAllowed && !touchOnly()) notesField.open()
               else e.currentTarget.form?.requestSubmit()
               return
             }
