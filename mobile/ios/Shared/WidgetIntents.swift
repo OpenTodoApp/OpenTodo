@@ -78,3 +78,26 @@ struct ShowTodayListIntent: AppIntent {
         return .result()
     }
 }
+
+/// A tap on a ring of the Habits widget (iphone-habits-widget D2): marks the habit tapped and queues
+/// its check-in beside the ticks, on the same Live Activity intent path, so it is recorded at once.
+@available(iOS 17.0, *)
+struct LogHabitIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Check in a habit"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Habit")
+    var habitID: String
+
+    init() {}
+
+    init(habitID: String) {
+        self.habitID = habitID
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if WidgetPublication.logHabit(id: habitID) { await CompleteTaskIntent.apply() }
+        return .result()
+    }
+}

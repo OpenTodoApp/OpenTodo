@@ -1317,11 +1317,222 @@ struct ProjectWidget: Widget {
 }
 
 @main
+// MARK: Habits (iphone-habits-widget)
+
+/// The Habits widget (iphone-habits-widget D1): today's habits as rings in the medium size, the week as
+/// dots in the large one, the first habit still to do in the small one. A tap on a ring checks the
+/// habit in for today without opening the app (iOS 17). No streak and no failure colour: a day
+/// without a check-in is an empty dot.
+struct HabitsWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let entry: TodayEntry
+
+    private var habits: WidgetPublication.Habits? { entry.publication?.habits }
+    private var canLog: Bool { entry.publication?.canComplete == true }
+
+    var body: some View {
+        content.modifier(WidgetBackground()).tint(WidgetLook.accent)
+            .widgetURL(URL(string: "opentodo://habits"))
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if entry.publication == nil || habits == nil {
+            message(Text("Open OpenTodo to fill this widget."))
+        } else if entry.publication?.locked == true {
+            message(Text("Locked. Open OpenTodo to see your tasks."))
+        } else if let habits, habits.rows.isEmpty {
+            message(Text("No habits for today."))
+        } else if let habits {
+            switch family {
+            case .systemSmall: small(habits)
+            case .systemLarge: week(habits)
+            default: today(habits)
+            }
+        }
+    }
+
+    private func message(_ text: Text) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Habits").font(.subheadline.weight(.bold))
+            text.font(.caption).foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func header(_ habits: WidgetPublication.Habits) -> some View {
+        let kept = min(habits.due, habits.kept + habits.rows.filter { entry.hidden.contains($0.id) && $0.goal == nil && $0.loggable }.count)
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("Habits").font(.subheadline.weight(.bold)).lineLimit(1)
+            if habits.due > 0 {
+                Text("\(kept) of \(habits.due) done today").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// The small size: the first habit still to do today, else the first one.
+    private func small(_ habits: WidgetPublication.Habits) -> some View {
+        let habit = habits.rows.first { $0.loggable && !entry.hidden.contains($0.id) } ?? habits.rows[0]
+        return VStack(spacing: 6) {
+            ring(habit, size: 64, line: 7)
+            Text(habit.title).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center).privacySensitive()
+            state(habit).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The medium size: today's rings, four at most (three with large text).
+    private func today(_ habits: WidgetPublication.Habits) -> some View {
+        let shown = Array(habits.rows.prefix(typeSize >= .xLarge ? 3 : 4))
+        return VStack(alignment: .leading, spacing: 8) {
+            header(habits)
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(shown) { habit in
+                    VStack(spacing: 4) {
+                        ring(habit, size: 44, line: 5)
+                        Text(habit.title).font(.caption.weight(.medium)).lineLimit(1).privacySensitive()
+                        state(habit).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// The large size: each habit with its ring and the seven days of this week.
+    private func week(_ habits: WidgetPublication.Habits) -> some View {
+        let rows = Array(habits.rows.prefix(typeSize >= .xLarge ? 5 : 7))
+        return VStack(alignment: .leading, spacing: 10) {
+            header(habits)
+            ForEach(rows) { habit in
+                HStack(spacing: 10) {
+                    ring(habit, size: 26, line: 4)
+                    Text(habit.title).font(.subheadline.weight(.medium)).lineLimit(1).privacySensitive()
+                    Spacer(minLength: 4)
+                    HStack(spacing: 5) {
+                        ForEach(Array(days(habit).enumerated()), id: \.offset) { _, day in
+                            dot(day, colour: colour(habit))
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// This week with today as tapped, so a check-in shows in the week at once.
+    private func days(_ habit: WidgetPublication.Habit) -> [WidgetPublication.HabitDay] {
+        var week = habit.week
+        if let i = todayIndex, i < week.count { week[i] = habit.shown(tapped: entry.hidden.contains(habit.id)).day }
+        return week
+    }
+
+    private var todayIndex: Int? {
+        guard let start = habits?.weekStart, let today = entry.publication?.logicalToday(now: entry.date) else { return nil }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC") ?? .current
+        func date(_ day: String) -> Date? {
+            let p = day.split(separator: "-").compactMap { Int($0) }
+            return p.count == 3 ? utc.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) : nil
+        }
+        guard let a = date(start), let b = date(today) else { return nil }
+        return utc.dateComponents([.day], from: a, to: b).day
+    }
+
+    private func colour(_ habit: WidgetPublication.Habit) -> Color {
+        habit.color.map(WidgetLook.colour) ?? WidgetLook.accent
+    }
+
+    private func dot(_ day: WidgetPublication.HabitDay, colour: Color) -> some View {
+        Group {
+            switch day {
+            case .done: Circle().fill(colour)
+            case .partial: Circle().fill(colour.opacity(0.45))
+            default: Circle().strokeBorder(colour.opacity(day == .open ? 0.9 : 0.4), lineWidth: 1.5)
+            }
+        }
+        .frame(width: 9, height: 9)
+        .widgetAccentableIfAvailable()
+    }
+
+    /// The words under a ring: done, an amount of its goal, or nothing for a habit still to do.
+    private func state(_ habit: WidgetPublication.Habit) -> Text {
+        let tapped = entry.hidden.contains(habit.id)
+        if let goal = habit.goal {
+            let done = min(goal, (habit.amount ?? 0) + (tapped ? (habit.step ?? 1) : 0))
+            return Text("\(done.formatted()) of \(goal.formatted())")
+        }
+        switch habit.shown(tapped: tapped).day {
+        case .done: return Text("Done")
+        case .rest: return Text("Rest day")
+        default: return Text(verbatim: " ")
+        }
+    }
+
+    @ViewBuilder
+    private func ring(_ habit: WidgetPublication.Habit, size: CGFloat, line: CGFloat) -> some View {
+        let tapped = entry.hidden.contains(habit.id)
+        let shown = habit.shown(tapped: tapped)
+        let drawn = HabitRing(colour: colour(habit), fraction: shown.fraction, done: shown.day == .done, line: line)
+            .frame(width: size, height: size)
+        if #available(iOS 17.0, *), canLog, habit.loggable, !(tapped && habit.goal == nil) {
+            Button(intent: LogHabitIntent(habitID: habit.id)) { drawn.contentShape(Circle()) }
+                .buttonStyle(.plain)
+                .invalidatableContent()
+                .accessibilityLabel(Text("Check in \(habit.title)"))
+        } else {
+            drawn.accessibilityLabel(Text(habit.title)).accessibilityValue(state(habit))
+        }
+    }
+}
+
+/// A habit's ring: its colour faint, the part done drawn over it, filled with a check once done.
+struct HabitRing: View {
+    let colour: Color
+    let fraction: Double
+    let done: Bool
+    let line: CGFloat
+
+    var body: some View {
+        ZStack {
+            if done {
+                Circle().fill(colour).widgetAccentableIfAvailable()
+                Image(systemName: "checkmark").font(.system(size: 100, weight: .bold)).minimumScaleFactor(0.01).padding(line * 2.2)
+                    .foregroundStyle(.white)
+            } else {
+                Circle().stroke(colour.opacity(0.3), lineWidth: line)
+                if fraction > 0 {
+                    Circle().trim(from: 0, to: min(1, fraction)).stroke(colour, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                        .rotationEffect(.degrees(-90)).widgetAccentableIfAvailable()
+                }
+            }
+        }
+        .padding(line / 2)
+    }
+}
+
+struct HabitsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetPublication.habitsKind, provider: TodayProvider()) { entry in
+            HabitsWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Habits")
+        .description("Today's habits: tap a ring to check in")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
 struct OpenTodoWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         TodayListWidget()
         NextTaskWidget()
+        HabitsWidget()
         FocusActivityWidget()
         CompletedWidget()
         InboxWidget()

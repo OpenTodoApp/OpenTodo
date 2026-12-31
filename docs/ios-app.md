@@ -88,6 +88,8 @@ All nine are in the Shortcuts app, ready to use in your own shortcuts, and any o
 
 **Next task** (iOS 17 and later) shows the next task of today, the first with a time still to come or else the first of the list, with **Done** and **Tomorrow**: **Tomorrow** moves the task to tomorrow, keeping its time, in the background as **Done** does. On the Lock Screen it shows the task and the minutes to it.
 
+**Habits** shows today's [habits](habits.md) as rings in the medium size, each in its colour and with how much of an amount is done, and this week as dots in the large size, one per day with a check-in. The small size shows the first habit still to do. On iOS 17 and later, tap a ring to check the habit in for today without opening the app: an amount habit goes up one step. A day without a check-in is an empty dot: the widget counts no streak and shows nothing in red. Tap elsewhere to open Habits.
+
 On iOS 17 and later, the Today widgets come up in a Smart Stack in the half hour before a task with a time.
 
 On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it. Titles there are hidden while the phone is locked if you turned off **Lock Screen Widgets** under **Settings → Face ID & Passcode**.

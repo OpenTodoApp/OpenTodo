@@ -810,6 +810,43 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(WidgetPublication.completePath(["tomorrow:t 1/ü"]), "/?tomorrow=t+1%2F%C3%BC")
     }
 
+    /// The shared fixture widget-habits.json, as the web app publishes it (iphone-habits-widget D1).
+    func testTheHabitsAreReadAsTheFixtureSays() throws {
+        let f = try bridgeFixture("widget-habits")
+        let expect = try XCTUnwrap(f["expect"] as? [String: Any])
+        let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(try XCTUnwrap(f["payload"] as? String).utf8))
+        let habits = try XCTUnwrap(publication.habits)
+        XCTAssertEqual(habits.kept, expect["kept"] as? Int)
+        XCTAssertEqual(habits.due, expect["due"] as? Int)
+        XCTAssertEqual(habits.weekStart, expect["weekStart"] as? String)
+        let rows = try XCTUnwrap(expect["rows"] as? [[String: Any]])
+        XCTAssertEqual(habits.rows.map(\.id), rows.map { $0["id"] as? String ?? "" })
+        for (habit, row) in zip(habits.rows, rows) {
+            XCTAssertEqual(habit.title, row["title"] as? String)
+            XCTAssertEqual(habit.today.rawValue, row["today"] as? String)
+            XCTAssertEqual(habit.week.map(\.rawValue), row["week"] as? [String])
+            XCTAssertEqual(habit.goal, row["goal"] as? Double)
+            XCTAssertEqual(habit.color, WidgetPublication.colour(row["color"] as? String))
+        }
+        // An amount habit's tap shows one step more; a plain one shows done.
+        let water = try XCTUnwrap(habits.rows.first { $0.goal != nil })
+        XCTAssertEqual(water.shown(tapped: true).fraction, ((water.amount ?? 0) + (water.step ?? 1)) / (water.goal ?? 1), accuracy: 0.001)
+        let read = try XCTUnwrap(habits.rows.first { $0.today == .open })
+        XCTAssertEqual(read.shown(tapped: true).day, .done)
+    }
+
+    /// A ring's tap queues the habit's id beside the ticks, once, and only for a habit still to do.
+    func testAHabitTapQueuesItsCheckIn() throws {
+        try publishFixture("widget-habits")
+        let now = Date(timeIntervalSince1970: 1_792_670_400)
+        XCTAssertFalse(WidgetPublication.logHabit(id: "stretch", now: now), "done today")
+        XCTAssertFalse(WidgetPublication.logHabit(id: "nope", now: now))
+        XCTAssertTrue(WidgetPublication.logHabit(id: "read", now: now))
+        XCTAssertTrue(WidgetPublication.logHabit(id: "read", now: now))
+        XCTAssertTrue(WidgetPublication.hidden(now: now).contains("read"))
+        XCTAssertEqual(WidgetPublication.takeCompletePath(now: now), "/?complete=read")
+    }
+
     func testAProjectColourIsSixHexDigits() {
         XCTAssertEqual(WidgetPublication.colour("#1A2B3C"), 0x1A2B3C)
         XCTAssertNil(WidgetPublication.colour("1A2B3C"))

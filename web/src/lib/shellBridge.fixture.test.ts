@@ -33,7 +33,7 @@ import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
 import { CHANNEL, METHODS, validate } from '../generated/bridgeSchema'
 import { shellCounts, tabCountsOf } from '../app/tabCounts'
-import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, ShellQuickAddLine, ShellQuickAddPreview, ShellRoles, ShellTheme, ShellWidgetHabit } from '../generated/bridge'
 import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
@@ -233,6 +233,15 @@ function fixtures(): Record<string, Fixture> {
   const calendarExpect = (c: typeof widget.calendar) => ({ weekStart: c.weekStart, dayView: c.dayView, days: c.days ?? {} })
   const widgetExpect = { updatedAt: NOW, locked: false, count: widget.count, overdue: widget.overdue, canComplete: true, canCompleteOn: true, today: TODAY, dayStart: 240, rows: widget.tasks.map((t) => ({ id: t.id, title: t.title ?? null, time: t.time ?? null, date: t.date ?? null, due: t.due ?? null, project: t.project ?? null, priority: t.priority, overdue: t.overdue, ...details(t) })), more: Math.max(0, widget.count - widget.tasks.length), deadlineDates: false, upcoming: upcomingExpect(widget.upcoming), calendar: calendarExpect(widget.calendar), inbox: inboxExpect(widget.inbox), projects: projectsExpect(widget.projects) }
   const datesWidget = { ...widget, deadlineDates: true as const }
+  // The Habits widget (iphone-habits-widget D1): as shellHabits writes it on Thursday 22 October, the week from Monday.
+  const habitsWidget = { ...widget, habits: {
+    kept: 1, due: 3, weekStart: '2026-10-19',
+    rows: [
+      { id: 'stretch', title: 'Stretching', color: '#F97316', today: 'done', week: ['done', 'done', 'rest', 'done', 'none', 'none', 'none'] },
+      { id: 'read', title: 'Lesen «20 Seiten»', color: '#8B5CF6', today: 'open', week: ['done', 'none', 'done', 'open', 'none', 'none', 'none'] },
+      { id: 'water', title: 'Water', color: '#3B82F6', today: 'partial', amount: 5, goal: 8, step: 1, week: ['done', 'done', 'partial', 'partial', 'none', 'none', 'none'] },
+    ] satisfies ShellWidgetHabit[],
+  } }
   // Upcoming's own options (upcoming-widget-options): Start with Today, and Show repeating occurrences with a series every 2 days.
   const series = task('water', { title: 'Gießen 🌱', due: { date: '2026-10-23' }, recurrence: 'every 2 days', project_id: 'home' } as Partial<Task>)
   const projections = projectedOccurrences([series], [series], TODAY, '2026-10-23', '2026-10-27')
@@ -319,6 +328,11 @@ function fixtures(): Record<string, Fixture> {
       description: "The widgets' lists: Today overdue first, titles, times, the project's name and an overdue task's date while readable, and the completion circle (actions: complete, android-widget-list D3); Upcoming by day, each row with the day it is listed under; the calendar's open tasks per day, the first day of the week and whether a day opens Day (android-upcoming-calendar-widgets D1); the Inbox in its order, each subtask after its parent, with title and priority (inbox-widget D1); the sidebar's projects in its order, each with its name, count and tasks in the project's order with their due date and time (android-project-widget D1). Each row's details, as the app's row: the deadline as stored and the subtasks done of all, when set (widget-rows-like-app D1); deadlineDates absent, so the shells write a deadline as the countdown.",
       method: 'publishWidget', payload: JSON.stringify(widget), now: NOW,
       expect: widgetExpect,
+    },
+    'widget-habits.json': {
+      description: "The Habits widget (iphone-habits-widget D1): today's habits in the Habits screen's order with today's state, an amount habit's amount of its goal and the step a tap adds, and the seven days of this week from weekStart; kept of due counts today's due habits. A tap opens /?complete=<id>, which checks the habit in (one step of an amount). No streak and no failure colour: a missed day is none.",
+      method: 'publishWidget', payload: JSON.stringify(habitsWidget), now: NOW,
+      expect: { kept: 1, due: 3, weekStart: '2026-10-19', rows: habitsWidget.habits.rows.map((h) => ({ id: h.id, title: h.title, color: h.color ?? null, today: h.today, amount: h.amount ?? null, goal: h.goal ?? null, week: h.week ?? [] })) },
     },
     'widget-upcoming-options.json': {
       description: "Upcoming as the person set it up in the app (upcoming-widget-options): Start with Today, so Today's tasks lead under today (Earlier first) and are counted; Show repeating occurrences, so each day's projected dates of a repeating task follow its tasks, marked projected, outside the count and drawn without a completion circle (a tap opens the series' task). A projection's due is its own date, so a shell that ignores projected and ticks it completes nothing.",

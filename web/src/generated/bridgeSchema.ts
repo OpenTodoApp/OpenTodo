@@ -3800,6 +3800,88 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellWidgetHabits": {
+    "type": "object",
+    "properties": {
+      "kept": {
+        "type": "integer"
+      },
+      "due": {
+        "type": "integer"
+      },
+      "weekStart": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabit"
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "kept",
+      "due"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabit": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7
+      },
+      "today": {
+        "$ref": "#/$defs/ShellWidgetHabitDay"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "goal": {
+        "type": "number"
+      },
+      "step": {
+        "type": "number"
+      },
+      "week": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabitDay"
+        },
+        "maxItems": 7
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "today"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabitDay": {
+    "type": "string",
+    "enum": [
+      "done",
+      "partial",
+      "open",
+      "rest",
+      "none"
+    ],
+    "x-since": 6
+  },
   "ShellWidgetAction": {
     "type": "string",
     "enum": [
@@ -3900,6 +3982,10 @@ export const DEFS: Record<string, Node> = {
       },
       "badge": {
         "$ref": "#/$defs/ShellWidgetBadge"
+      },
+      "habits": {
+        "$ref": "#/$defs/ShellWidgetHabits",
+        "x-since": 6
       }
     },
     "required": [

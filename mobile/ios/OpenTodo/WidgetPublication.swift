@@ -21,6 +21,7 @@ enum WidgetPublication {
     static let calendarKind = "CalendarWidget"
     /// The Next task widget (iphone-widgets-glance D2), drawn from the same publication.
     static let nextKind = "NextTaskWidget"
+    static let habitsKind = "HabitsWidget"
 
     struct Task: Decodable, Equatable {
         let id: String
@@ -336,6 +337,90 @@ enum WidgetPublication {
         return components.url
     }
 
+    /// The Habits widget (iphone-habits-widget D1): today's habits in the Habits screen's order, how
+    /// many of today's due ones are kept, and this week from `weekStart`. Locked: the counts, no rows.
+    /// Read leniently: a habit that cannot be read is left out, never the others.
+    struct Habits: Decodable, Equatable {
+        let kept: Int
+        let due: Int
+        let weekStart: String?
+        let rows: [Habit]
+
+        init(kept: Int, due: Int, weekStart: String? = nil, rows: [Habit] = []) {
+            self.kept = kept
+            self.due = due
+            self.weekStart = weekStart
+            self.rows = rows
+        }
+
+        private enum CodingKeys: String, CodingKey { case kept, due, weekStart, rows }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            kept = max(0, (try? c.decode(Int.self, forKey: .kept)) ?? 0)
+            due = max(0, (try? c.decode(Int.self, forKey: .due)) ?? 0)
+            weekStart = (try? c.decodeIfPresent(String.self, forKey: .weekStart)).flatMap { WidgetPublication.isDay($0) ? $0 : nil }
+            rows = Array(((try? c.decodeIfPresent([Tolerant<Habit>].self, forKey: .rows)) ?? []).compactMap(\.value).prefix(20))
+        }
+    }
+
+    /// A habit's day as the widget draws it: no failure state, a missed day is `none`.
+    enum HabitDay: String, Decodable, Equatable {
+        case done, partial, open, rest
+        /// Not scheduled, or still to come (`none`).
+        case empty = "none"
+    }
+
+    struct Habit: Decodable, Equatable, Identifiable {
+        let id: String
+        let title: String
+        var color: UInt32? = nil
+        var today: HabitDay
+        var amount: Double? = nil
+        var goal: Double? = nil
+        var step: Double? = nil
+        var week: [HabitDay] = []
+
+        private enum CodingKeys: String, CodingKey { case id, title, color, today, amount, goal, step, week }
+
+        init(id: String, title: String, color: UInt32? = nil, today: HabitDay, amount: Double? = nil, goal: Double? = nil, step: Double? = nil, week: [HabitDay] = []) {
+            self.id = id
+            self.title = title
+            self.color = color
+            self.today = today
+            self.amount = amount
+            self.goal = goal
+            self.step = step
+            self.week = week
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            title = String(try c.decode(String.self, forKey: .title).prefix(200))
+            // A state a newer web app adds reads as nothing asked.
+            today = (try? c.decode(HabitDay.self, forKey: .today)) ?? HabitDay.empty
+            color = WidgetPublication.colour((try? c.decodeIfPresent(String.self, forKey: .color)) ?? nil)
+            amount = (try? c.decodeIfPresent(Double.self, forKey: .amount)) ?? nil
+            goal = ((try? c.decodeIfPresent(Double.self, forKey: .goal)) ?? nil).flatMap { $0 > 0 ? $0 : nil }
+            step = ((try? c.decodeIfPresent(Double.self, forKey: .step)) ?? nil).flatMap { $0 > 0 ? $0 : nil }
+            week = Array(((try? c.decodeIfPresent([Tolerant<HabitDay>].self, forKey: .week)) ?? []).map { $0.value ?? HabitDay.empty }.prefix(7))
+        }
+
+        /// Today as drawn, with a tap still on its way to the app: a check-in done, or one step more.
+        func shown(tapped: Bool) -> (day: HabitDay, fraction: Double) {
+            if let goal {
+                let done = min(goal, (amount ?? 0) + (tapped ? (step ?? 1) : 0))
+                return (done >= goal ? .done : done > 0 ? .partial : today == .rest ? .rest : .open, done / goal)
+            }
+            if tapped || today == .done { return (.done, 1) }
+            return (today, today == .partial ? 0.5 : 0)
+        }
+
+        /// Whether a tap can still log something today.
+        var loggable: Bool { today == .open || today == .partial }
+    }
+
     /// The app icon badge (ios-app-icon-badge D1): the count of each of the next days, `YYYY-MM-DD`,
     /// for the device's Count setting; no counts for Off or a sign-out. A count only, never task content.
     struct Badge: Decodable, Equatable {
@@ -474,6 +559,8 @@ enum WidgetPublication {
         var calendar: Month? = nil
         /// Upcoming after today, for the List widget (widget-list-choice D2); absent from an older web app.
         var upcoming: Upcoming? = nil
+        /// Today's habits, for the Habits widget (iphone-habits-widget D1); absent with Habits off or from an older web app.
+        var habits: Habits? = nil
 
         /// The list a Project widget chose: a project's id, or a saved view's prefixed with `view:`;
         /// nil when none is chosen or the publication no longer lists it.
@@ -672,6 +759,23 @@ enum WidgetPublication {
             .map { Date(timeIntervalSince1970: $0 / 1000) }
     }
 
+    /// A tap on a habit's ring (iphone-habits-widget D2): marks it tapped now and queues its id beside
+    /// the ticks, which the web app reads as the habit's check-in for today (one step of an amount).
+    /// False, with nothing changed, when the stored publication cannot complete or does not list it.
+    @discardableResult
+    static func logHabit(id: String, now: Date = Date()) -> Bool {
+        guard let publication = load(), publication.canComplete,
+              let habit = publication.habits?.rows.first(where: { $0.id == id }), habit.loggable else { return false }
+        var pending = loadPending()
+        pending[id] = now.timeIntervalSince1970 * 1000
+        savePending(pending)
+        var queue = loadQueue()
+        if !queue.contains(id) && queue.count < maxQueued { queue.append(id) }
+        saveQueue(queue)
+        reload()
+        return true
+    }
+
     /// The circle's tap (Today or Inbox): hide the row now and queue the completion for the web app, which
     /// applies it as its own op the next time the app runs; never written here. False, with
     /// nothing changed, when the stored publication cannot complete or does not list the task.
@@ -839,6 +943,7 @@ enum WidgetPublication {
         WidgetCenter.shared.reloadTimelines(ofKind: projectKind)
         WidgetCenter.shared.reloadTimelines(ofKind: calendarKind)
         WidgetCenter.shared.reloadTimelines(ofKind: nextKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: habitsKind)
         #endif
     }
 }
@@ -847,7 +952,7 @@ enum WidgetPublication {
 /// rows (widget-rows-like-app D2) are read leniently, so a wrong type leaves that one out, never the
 /// whole publication.
 extension WidgetPublication.Publication {
-    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views, calendar, upcoming }
+    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views, calendar, upcoming, habits }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -869,7 +974,9 @@ extension WidgetPublication.Publication {
                   // The Calendar widget's days never cost the publication (calendar-widget-titles D1).
                   calendar: try? c.decodeIfPresent(WidgetPublication.Month.self, forKey: .calendar),
                   // Upcoming never costs the publication (widget-list-choice D2).
-                  upcoming: try? c.decodeIfPresent(WidgetPublication.Upcoming.self, forKey: .upcoming))
+                  upcoming: try? c.decodeIfPresent(WidgetPublication.Upcoming.self, forKey: .upcoming),
+                  // Habits never cost the publication (iphone-habits-widget D1).
+                  habits: try? c.decodeIfPresent(WidgetPublication.Habits.self, forKey: .habits))
     }
 }
 

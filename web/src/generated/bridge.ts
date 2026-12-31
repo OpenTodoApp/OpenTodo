@@ -1186,6 +1186,30 @@ export interface ShellWidgetBadge {
   counts: Record<string, number>
 }
 
+/** The Habits widget (iphone-habits-widget D1): today's habits in the Habits screen's order, how many of those due today are kept, and the first day of the week of `week`. A tap opens `/?complete=<id>`, which checks the habit in for today (one step of an amount). Locked: no `rows`. */
+export interface ShellWidgetHabits {
+  kept: number
+  due: number
+  /** The first day of `week`, `YYYY-MM-DD`. */
+  weekStart?: string
+  rows?: ShellWidgetHabit[]
+}
+
+/** One habit: its title, its colour `#RRGGBB`, today's state as the Habits screen shows it, today's amount of its daily `goal` (an amount habit) with the `step` a tap adds, and the seven days of this week, from `weekStart`. No streak and no failure colour. */
+export interface ShellWidgetHabit {
+  id: string
+  title: string
+  color?: string
+  today: ShellWidgetHabitDay
+  amount?: number
+  goal?: number
+  step?: number
+  week?: ShellWidgetHabitDay[]
+}
+
+/** A habit's day: `done` (the tiny version counts), `partial` (some of an amount), `open` (due, not yet), `rest` (skipped or nothing asked), `none` (not scheduled, or still to come). */
+export type ShellWidgetHabitDay = "done" | "partial" | "open" | "rest" | "none"
+
 /** What a widget may ask of the web app (android-widget-list D3): `complete` opens `/?complete=<id>`; `complete-on` lets a tick name its occurrence, `<id>@<due>`; `tomorrow` opens `/?tomorrow=<id>`, which moves the task to tomorrow (iphone-widgets-glance D3). */
 export type ShellWidgetAction = "complete" | "complete-on" | "tomorrow"
 
@@ -1214,6 +1238,8 @@ export interface ShellWidgetData {
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
+  /** Today's habits for the Habits widget (iphone-habits-widget D1); absent with Habits off or from an older web app. */
+  habits?: ShellWidgetHabits
 }
 
 /** The payload definition of each bridge method that takes JSON. */
@@ -1423,6 +1449,9 @@ export const SINCE = {
   ShellWidgetWorkspace: 5,
   ShellWidgetLabel: 5,
   ShellWidgetBadge: 0,
+  ShellWidgetHabits: 6,
+  ShellWidgetHabit: 6,
+  ShellWidgetHabitDay: 6,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,
 } as const

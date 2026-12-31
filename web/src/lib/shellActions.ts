@@ -204,7 +204,10 @@ export async function applyWidgetComplete(id: string, now = Date.now(), on?: str
   const task = await db.tasks.get(id)
   if (!task || task.deleted_at || task.completed_at) return
   if (on !== undefined && (task.due ? localDueOf(task.due).date : null) !== on) return
-  await completeTask(task.id, { now })
+  // A habit's tick is its check-in, as a reminder's Done (#2459): one step of a daily amount,
+  // or today done (iphone-habits-widget D2).
+  if (task.habit) await (await import('./habitActions')).checkIn(task.id, false, { now })
+  else await completeTask(task.id, { now })
 }
 
 /**
