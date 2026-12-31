@@ -3,7 +3,7 @@
 ## 1. Design
 
 - [x] 1.1 Show the three directions on the real app and ask pixari in Factory (OT-1679: 1 · Isola, built and turned down)
-- [ ] 1.2 Show the header that grows shorter, in motion, in Factory and ask pixari
+- [x] 1.2 Show the header that grows shorter, in motion, in Factory and ask pixari (OT-1711: "La testata è ok")
 
 ## 2. Build
 
