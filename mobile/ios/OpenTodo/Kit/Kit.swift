@@ -69,6 +69,28 @@ struct KitValues {
 
     private static func digits(_ font: Font, _ tabular: Bool) -> Font { tabular ? font.monospacedDigit() : font }
 
+    /// Rendered markdown's strong and emphasised runs in the theme's face at [step]: SwiftUI's
+    /// bold and italic traits do not reach Inter set on its weight axis, so a strong run takes 600
+    /// and an emphasised one a slant (Inter here has no italic).
+    func emphasis(_ text: AttributedString, _ step: TypeStep, scale: CGFloat) -> AttributedString {
+        var out = text
+        for run in text.runs {
+            guard let intent = run.inlinePresentationIntent, !intent.contains(.code) else { continue }
+            let strong = intent.contains(.stronglyEmphasized), slant = intent.contains(.emphasized)
+            guard strong || slant else { continue }
+            let w = strong ? max(600, step.weight) : step.weight
+            if typeface == .inter {
+                var skew = CGAffineTransform(a: 1, b: 0, c: slant ? 0.2 : 0, d: 1, tx: 0, ty: 0)
+                let plain = Self.inter(size: step.size * scale, weight: w)
+                out[run.range].font = Font(CTFontCreateCopyWithAttributes(plain, step.size * scale, &skew, nil))
+            } else {
+                let f = font(step, weight: w, scale: scale)
+                out[run.range].font = slant ? f.italic() : f
+            }
+        }
+        return out
+    }
+
     /// The nearest system weight, for the system faces: SwiftUI has no 650, which draws as semibold.
     static func weight(_ w: Int) -> Font.Weight {
         switch w {

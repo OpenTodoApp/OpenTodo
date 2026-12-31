@@ -175,8 +175,14 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
         val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == d.id } as ListItem.Heading?
         if (heading != null && !heading.open) surface.toggle(heading.section.id, folded = heading.section.folded == true, open = false)
         val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
-        // The heading lands under the strip, which stays at the top (one item's worth above it).
-        if (at >= 0) scope.launch { list.animateScrollToItem(at + 1, scrollOffset = -stripRoom) }
+        // The heading lands under the strip, which stays at the top. The first day's heading follows
+        // the strip itself: the strip goes to the top, the title wholly under the bar. Landing a
+        // fixed height above that heading left the title half under the bar's buttons, with both
+        // strips drawn at once (#4088).
+        val strip = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == stripAt }?.size ?: stripRoom
+        if (at >= 0) scope.launch {
+            if (at == stripAt) list.animateScrollToItem(stripAt) else list.animateScrollToItem(at + 1, scrollOffset = -strip)
+        }
     }
     // A glance card that names a section (Late: Earlier) opens it and scrolls to its heading, as
     // the web card does; tapping it when the section was already open did nothing (#4089).

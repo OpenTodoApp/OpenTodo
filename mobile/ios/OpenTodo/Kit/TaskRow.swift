@@ -109,9 +109,11 @@ struct TaskRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
                         .strikethrough(row.done && !row.wontDo).lineLimit(row.fullTitle ? nil : 2).frame(maxWidth: .infinity, alignment: .leading)
+                        .userTextDirection(row.title)
                     if let notes = row.notes, row.detailed {
                         Text(notes).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
                             .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                            .userTextDirection(notes)
                     }
                     ForEach(Array(RowLook.factLines(row).enumerated()), id: \.offset) { _, facts in
                         HStack(spacing: 8) {

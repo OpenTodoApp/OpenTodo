@@ -290,8 +290,53 @@ final class TaskPageSurface: ObservableObject {
     var editable: Bool { page.map { $0.readOnly != true && !$0.done } ?? false }
 }
 
+/// The direction of text people wrote, from its first letter, as the web app's `.user-text`
+/// (`unicode-bidi: plaintext`): an English title on an Arabic page reads and aligns left to right.
+/// nil when it has no letter yet (an empty field), which keeps the page's direction.
+enum UserText {
+    static func rightToLeft(_ text: String) -> Bool? {
+        for scalar in text.unicodeScalars where scalar.properties.isAlphabetic {
+            switch scalar.value {
+            case 0x0590...0x08FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFF, 0x10800...0x10FFF, 0x1E800...0x1EFFF: return true
+            default: return false
+            }
+        }
+        return nil
+    }
+}
+
+/// The task page's notes as read, out of the editor: inline markdown only (bold, italics, code,
+/// links), with lists and headings left as written. Only http and https links stay links.
+enum NotesText {
+    static func rendered(_ source: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(
+            interpretedSyntax: .inlineOnlyPreservingWhitespace, failurePolicy: .returnPartiallyParsedIfPossible)
+        var text = (try? AttributedString(markdown: source, options: options)) ?? AttributedString(source)
+        let other = text.runs.compactMap { run -> Range<AttributedString.Index>? in
+            guard let link = run.link else { return nil }
+            return ["http", "https"].contains(link.scheme?.lowercased() ?? "") ? nil : run.range
+        }
+        for range in other { text[range].link = nil }
+        return text
+    }
+}
+
 #if canImport(UIKit)
 import SwiftUI
+
+extension View {
+    /// Lays out text people wrote in its own direction (`UserText`), the page's when it has none.
+    func userTextDirection(_ text: String) -> some View { modifier(UserTextDirection(text: text)) }
+}
+
+private struct UserTextDirection: ViewModifier {
+    let text: String
+    @Environment(\.layoutDirection) private var page
+
+    func body(content: Content) -> some View {
+        content.environment(\.layoutDirection, UserText.rightToLeft(text).map { $0 ? .rightToLeft : .leftToRight } ?? page)
+    }
+}
 
 /// The sheet itself (the prototype's "Foglio rapido"): the title to edit, When with its day picks
 /// and Choose…, the project and the priority, and Open details. Every word comes from the view.
@@ -361,6 +406,7 @@ struct TaskSheetView: View {
                     .strikethrough(s.done)
                     .lineLimit(4)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .userTextDirection(s.title)
                     .accessibilityAddTraits(.isHeader)
             } else {
                 SizedField(text: title ?? s.title, step: Tokens.TypeScale.h2, lines: 4) {
@@ -372,6 +418,7 @@ struct TaskSheetView: View {
                         .onSubmit { commit() }
                         .accessibilityLabel(s.words.title)
                 }
+                .userTextDirection(title ?? s.title)
                 if focused {
                     KitTextButton(label: s.words.done) { commit() }
                 }
@@ -540,6 +587,8 @@ struct TaskPageView: View {
     @State private var notes: String?
     @State private var newSubtask = ""
     @FocusState private var field: Field?
+    /// Dynamic Type's factor for the notes as read, as `kitFont` reads it.
+    @ScaledMetric(relativeTo: .body) private var scaled: CGFloat = 100
 
     enum Field: Hashable { case title, notes, subtask }
 
@@ -635,34 +684,71 @@ struct TaskPageView: View {
                         .focused($field, equals: .title)
                         .accessibilityLabel(p.words.title)
                 }
+                .userTextDirection(title ?? p.title)
             } else {
                 Text(p.title).kitFont(Tokens.TypeScale.h1).foregroundColor(kit.color(p.done ? "muted" : "textStrong"))
                     .strikethrough(p.done)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .userTextDirection(p.title)
                     .accessibilityAddTraits(.isHeader)
             }
         }
         .padding(.top, 4)
     }
 
+    private func shownNotes(_ source: String) -> AttributedString {
+        kit.emphasis(NotesText.rendered(source), Tokens.TypeScale.prose, scale: kit.textScale ?? scaled / 100)
+    }
+
     @ViewBuilder
     private func notesPart(_ p: ShellTaskPage) -> some View {
         if surface.editable && p.notesNative {
-            SizedField(text: notes ?? p.notes, step: Tokens.TypeScale.prose, minHeight: 66) {
-                TextField("", text: Binding(get: { notes ?? p.notes }, set: { notes = $0 }),
-                          prompt: Text(p.words.notes).foregroundColor(kit.color("faint")), axis: .vertical)
-                    .kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text"))
-                    .focused($field, equals: .notes)
-                    .accessibilityLabel(p.words.notes)
+            let source = notes ?? p.notes
+            // Out of the editor the notes read rendered; a tap anywhere on them, a link included,
+            // goes into the editor with the source.
+            let reading = field != .notes && !source.isEmpty
+            let shown = shownNotes(source)
+            // Sized by what shows: the notes as read, or the source in the editor.
+            ZStack(alignment: .topLeading) {
+                SizedField(text: reading ? String(shown.characters) : source, step: Tokens.TypeScale.prose, minHeight: 66) {
+                    TextField("", text: Binding(get: { notes ?? p.notes }, set: { notes = $0 }),
+                              prompt: Text(p.words.notes).foregroundColor(kit.color("faint")), axis: .vertical)
+                        .kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text"))
+                        .focused($field, equals: .notes)
+                        .accessibilityLabel(p.words.notes)
+                        .opacity(reading ? 0 : 1)
+                        .allowsHitTesting(!reading)
+                        .accessibilityHidden(reading)
+                }
+                if reading { Text(shown).kitFont(Tokens.TypeScale.prose).hidden() }
             }
+            .overlay(alignment: .topLeading) {
+                if reading {
+                    Text(shown).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text")).tint(kit.color("accentText"))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { field = .notes }
+                        .environment(\.openURL, OpenURLAction { _ in field = .notes; return .handled })
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(p.words.notes)
+                        .accessibilityValue(Text(shown))
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { field = .notes }
+                        .accessibilityIdentifier("task-notes")
+                }
+            }
+            .userTextDirection(source)
             .padding(.vertical, 8)
         } else if !p.notes.isEmpty {
             Button { surface.notesOnWeb() } label: {
-                Text(p.notes).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text"))
+                Text(shownNotes(p.notes)).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text"))
+                    .tint(kit.color("accentText"))
                     .lineLimit(8).multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.plain)
+            .userTextDirection(p.notes)
+            .environment(\.openURL, OpenURLAction { _ in surface.notesOnWeb(); return .handled })
             .accessibilityLabel(p.words.notes)
         }
     }
@@ -784,6 +870,7 @@ struct TaskPageView: View {
                             Text(s.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(s.done ? "muted" : "textStrong"))
                                 .strikethrough(s.done).lineLimit(2)
                                 .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget, alignment: .leading)
+                                .userTextDirection(s.title)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
