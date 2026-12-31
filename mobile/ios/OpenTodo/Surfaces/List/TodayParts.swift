@@ -69,12 +69,59 @@ struct Glance: View {
             if stacked || rest.count < 2 {
                 ForEach(rest, id: \.kind) { t in SmallCard(tile: t) { onTap(t) } }
             } else {
-                HStack(spacing: 10) {
+                // Side by side only while each card fits its half whole; else one under the other (#4199).
+                HalvesOrStack(spacing: 10) {
                     ForEach(rest, id: \.kind) { t in SmallCard(tile: t) { onTap(t) } }
                 }
             }
         }
         .padding(.bottom, 6)
+    }
+}
+
+/// Cards side by side in equal halves when each one's ideal width fits its half, else stacked (#4199):
+/// the choice follows the width the list has, so a narrow window or a Duo's outer display never cuts a count.
+struct HalvesOrStack: Layout {
+    var spacing: CGFloat = 10
+
+    /// Whether `ideals` fit side by side in `width`, each in an equal share.
+    static func fits(_ ideals: [CGFloat], width: CGFloat, spacing: CGFloat) -> Bool {
+        guard ideals.count > 1 else { return true }
+        let half = (width - spacing * CGFloat(ideals.count - 1)) / CGFloat(ideals.count)
+        return ideals.allSatisfy { $0 <= half }
+    }
+
+    private func row(_ proposal: ProposedViewSize, _ subviews: Subviews) -> Bool {
+        guard let width = proposal.width, width.isFinite else { return true }
+        return Self.fits(subviews.map { $0.sizeThatFits(.unspecified).width }, width: width, spacing: spacing)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +)
+        if row(proposal, subviews) {
+            let share = (width - spacing * CGFloat(max(subviews.count - 1, 0))) / CGFloat(max(subviews.count, 1))
+            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: share, height: nil)).height }.max() ?? 0
+            return CGSize(width: width, height: height)
+        }
+        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        return CGSize(width: width, height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        if row(ProposedViewSize(width: bounds.width, height: nil), subviews) {
+            let share = (bounds.width - spacing * CGFloat(max(subviews.count - 1, 0))) / CGFloat(max(subviews.count, 1))
+            let size = ProposedViewSize(width: share, height: bounds.height)
+            for (i, v) in subviews.enumerated() {
+                v.place(at: CGPoint(x: bounds.minX + CGFloat(i) * (share + spacing), y: bounds.minY), proposal: size)
+            }
+        } else {
+            var y = bounds.minY
+            for v in subviews {
+                let h = v.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
+                v.place(at: CGPoint(x: bounds.minX, y: y), proposal: ProposedViewSize(width: bounds.width, height: h))
+                y += h + spacing
+            }
+        }
     }
 }
 
@@ -214,6 +261,8 @@ private struct SmallCard: View {
                         }
                         // A fraction reads left to right in every language ("1/3", never "/31").
                         .environment(\.layoutDirection, .leftToRight)
+                        // The count keeps its room before the note gives up any (#4199).
+                        .layoutPriority(1)
                     }
                     Spacer(minLength: 0)
                     if late {
