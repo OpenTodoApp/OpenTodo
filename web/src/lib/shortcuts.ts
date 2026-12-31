@@ -8,7 +8,7 @@
 // the same keys in one scope, or in a scope and an ancestor scope, without an
 // explicit `overrides`.
 
-export type ShortcutSection = 'everywhere' | 'go' | 'tasks' | 'board' | 'calendar' | 'filter' | 'arrange' | 'trash' | 'triage' | 'focus' | 'notes' | 'habits' | 'routines' | 'review' | 'display' | 'comments' | 'settings' | 'vim'
+export type ShortcutSection = 'everywhere' | 'go' | 'tasks' | 'board' | 'calendar' | 'filter' | 'arrange' | 'trash' | 'triage' | 'focus' | 'notes' | 'habits' | 'people' | 'routines' | 'review' | 'display' | 'comments' | 'settings' | 'vim'
 
 /**
  * Where a shortcut applies. The dispatcher runs the innermost active scope first:
@@ -73,6 +73,7 @@ export const SHORTCUT_SECTIONS: { id: ShortcutSection; title: string }[] = [
   { id: 'focus', title: 'Focus' },
   { id: 'notes', title: 'Notes' },
   { id: 'habits', title: 'Habits' },
+  { id: 'people', title: 'People' },
   { id: 'routines', title: 'Routine editor' },
   { id: 'review', title: 'Reviews' },
   { id: 'display', title: 'Display mode' },
@@ -110,6 +111,8 @@ export const VIEW_SCOPES: Record<string, ShortcutScope[]> = {
   'theme-editor': [],
   // Habits (habits-home D9): the habit rows, not a task list; Space, Shift+Space and Enter are local to a row.
   habits: [],
+  // People (people-in-bulk D4): its own rows, not a task list.
+  people: [],
 }
 
 /** The scopes an entry in `scope` shadows when it binds the same keys (`vim` shadows every scope). @internal */
@@ -426,6 +429,14 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits', 'today'], local: true, when: 'focused habit' },
   { id: 'habits.open', keys: ['Enter'], description: "On the Habits screen: open the focused habit's page", section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
   { id: 'habits.move', keys: ['Alt+↑', 'Alt+↓'], description: 'On the Habits screen: move the focused habit one place up / down within its part of the day', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit', overrides: ['list.move-up', 'list.move-down'] },
+
+  // ---- People (people-in-bulk D4): moving over the rows; the focused row takes the rest itself.
+  { id: 'people.down', keys: ['j', '↓'], description: 'In People: the next person', section: 'people', scope: 'view', views: ['people'] },
+  { id: 'people.up', keys: ['k', '↑'], description: 'In People: the previous person', section: 'people', scope: 'view', views: ['people'] },
+  { id: 'people.open', keys: ['Enter'], description: "In People: open the focused person's page", section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.heard', keys: ['c'], description: 'In People: you were in touch with the focused person today', section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.tick', keys: ['x', 'Space'], description: 'In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)', section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.clear', keys: ['Esc'], description: 'In Everyone: end the selection', section: 'people', scope: 'view', views: ['people'], hidden: true },
   // The routine editor (routines-editor D13): handled by the editor itself, only while it is open.
   { id: 'routines.move-up', keys: ['Alt+↑'], description: 'In the routine editor: move the focused step up (Alt+↓ moves it down)', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step' },
   { id: 'routines.move-down', keys: ['Alt+↓'], description: 'In the routine editor: move the focused step down', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step', hidden: true },
@@ -541,7 +552,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'vim.open-below', keys: ['o'], description: 'Quick add; in project lists and the Inbox the new task lands after the selection', section: 'vim', scope: 'vim', overrides: ['dashboard.open-view'] },
   { id: 'vim.insert', keys: ['i'], description: 'Open the selected task and edit its title (Insert mode)', section: 'vim', scope: 'vim' },
   { id: 'vim.priority', keys: ['1', '2', '3', '4'], description: 'Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)', section: 'vim', scope: 'vim', overrides: ['list.priority', 'panel.priority'] },
-  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'resurface.escape', 'focus.escape', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
+  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'resurface.escape', 'focus.escape', 'people.clear', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
   { id: 'vim.command', keys: [':'], description: 'Open the command line (Tab completes, Enter runs, Esc cancels)', section: 'vim', scope: 'vim' },
 ]
 

@@ -585,6 +585,16 @@ describe('tree defaults and bulk toggles (sidebar-groups 2.2)', () => {
     await r.unmount()
   })
 
+  it('a shared project whose other members all left has no shared mark (#4104)', async () => {
+    const alone = await createProject({ name: 'Garden' })
+    await db.memberships.put({ projectId: alone, role: 'owner', ownerId: 'u1', members: [{ userId: 'u1', name: 'Ada', email: 'ada@example.com', role: 'owner' }] } as unknown as Membership)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !!r.container.querySelector('[data-sidebar-item]') && spokenText(r.container).includes('Garden'), 'the project row')
+    expect(r.container.querySelector('[data-shared-mark]')).toBeNull()
+    expect(spokenText(r.container)).not.toContain('Shared project')
+    await r.unmount()
+  })
+
   it('the shared mark keeps \'Shared project\' in the row\'s name, outside the trail (sidebar-room D4)', async () => {
     const shared = await createProject({ name: 'Home renovation' })
     await db.memberships.put({ projectId: shared, scope: `project:${shared}`, role: 'editor', members: [] } as unknown as Membership)

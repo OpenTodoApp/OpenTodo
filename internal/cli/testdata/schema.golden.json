@@ -2729,7 +2729,7 @@
     },
     {
       "name": "project edit",
-      "summary": "change a project's parent or its reusable-list mode",
+      "summary": "change a project's parent, its reusable-list mode or whether Anytime shows it",
       "args": [
         {
           "name": "ref",
@@ -2762,6 +2762,16 @@
           "name": "no-aisles",
           "type": "bool",
           "description": "stop sorting new items into aisle sections"
+        },
+        {
+          "name": "anytime",
+          "type": "bool",
+          "description": "show its tasks in Anytime again"
+        },
+        {
+          "name": "no-anytime",
+          "type": "bool",
+          "description": "keep its tasks, and its sub-projects', out of Anytime"
         }
       ],
       "writes": true,

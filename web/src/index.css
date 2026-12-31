@@ -1475,6 +1475,8 @@ body[data-span-dragging] [data-span-piece] { pointer-events: none; }
   border: 1px dashed var(--hue-solid);
   color: var(--ot-faint);
 }
+/* Timed, it is nearly opaque, so a frame's name under it never shows through its title (#4065). */
+.ui-block--projected:not(.ui-block--row) { background: color-mix(in oklab, var(--ot-surface) 88%, transparent); }
 .ui-block--projected.ui-block--row { border-color: transparent; }
 @media (hover: hover) { .ui-block--projected:hover { background: var(--ot-sunken); } }
 html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { background: var(--ot-surface); outline: 1px dashed var(--hue-solid); outline-offset: -1px; }

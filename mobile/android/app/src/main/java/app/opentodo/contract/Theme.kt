@@ -90,6 +90,7 @@ data class ShellTheme(
     val listSize: Long? = null,
     val titleWeight: Long? = null,
     val textScale: Double? = null,
+    val priorityOutline: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -102,6 +103,7 @@ data class ShellTheme(
         listSize?.let { put("listSize", it) }
         titleWeight?.let { put("titleWeight", it) }
         textScale?.let { put("textScale", it) }
+        priorityOutline?.let { put("priorityOutline", it) }
     }
 
     companion object {
@@ -117,6 +119,7 @@ data class ShellTheme(
             listSize = o.opt("listSize")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellTheme.listSize") },
             titleWeight = o.opt("titleWeight")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellTheme.titleWeight") },
             textScale = o.opt("textScale")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.double(it, "ShellTheme.textScale") },
+            priorityOutline = o.opt("priorityOutline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellTheme.priorityOutline") },
         )
 
         fun parse(json: String): ShellTheme = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellTheme"))

@@ -3406,6 +3406,9 @@
   "Needs a connection": "Потрібне підключення",
   "Needs a connection.": "Потрібне підключення.",
   "Needs a next action": "Потрібна наступна дія",
+  "Show in Anytime": "Показувати в «Будь-коли»",
+  "{name} is kept out of Anytime": "{name} не показується в «Будь-коли»",
+  "{name} is back in Anytime": "{name} знову показується в «Будь-коли»",
   "Needs a subscription first.": "Спочатку потрібна підписка.",
   "Needs at least three completed tasks with an estimate and tracked time; {n} so far.": "Потрібно щонайменше три виконані завдання з оцінкою та відстежуваним часом; {n} поки що.",
   "Needs attention": "Потребує уваги",
@@ -8951,5 +8954,15 @@
   "Pause…": "Призупинити…",
   "Swipe right after being in touch. Hold for more.": "Проведіть вправо після спілкування. Утримуйте, щоб побачити більше.",
   "A day in touch…": "День на зв’язку…",
-  "No days in touch yet.": "Днів на зв’язку ще немає."
+  "No days in touch yet.": "Днів на зв’язку ще немає.",
+  "Select people": "Обрати людей",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# людину заархівовано} few {# людини заархівовано} many {# людей заархівовано} other {# людини заархівовано}}",
+  "Same as circles|several people": "Як у їхніх колах",
+  "In People: the next person": "Люди: наступна людина",
+  "In People: the previous person": "Люди: попередня людина",
+  "In People: open the focused person's page": "Люди: відкрити сторінку вибраної людини",
+  "In People: you were in touch with the focused person today": "Люди: сьогодні ви були на зв’язку з вибраною людиною",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Усі: позначити вибрану людину (Shift+↑ / ↓ розширює, Ctrl+A позначає всіх, . вибирає коло, e архівує, Esc завершує)",
+  "In Everyone: end the selection": "Усі: завершити вибір",
+  "focused person": "вибрана людина"
 }

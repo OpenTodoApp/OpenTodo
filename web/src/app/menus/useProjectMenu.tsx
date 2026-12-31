@@ -8,6 +8,7 @@ import { type ReactNode, Suspense, useMemo, useState } from 'react'
 import { preloadable } from '../../lib/lazy'
 import { Skeleton, type ActionGroup, type ActionItem } from '../../ui'
 import { useMembership, useProjects, useUserPrefsRow } from '../../lib/localData'
+import { anytimeDecidedBy } from '../../lib/anytimeProjects'
 import { billingOn } from '../../lib/billing'
 import { useProjectPrefsRow } from '../../lib/liveData'
 import { setFavourite } from '../../lib/favourites'
@@ -64,6 +65,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const subCount = useMemo(() => projects.filter((p) => p.parent_id === project.id && !p.deleted_at).length, [projects, project.id])
   // The sub-projects a sort orders: live and not archived (sort-projects-by-name).
   const shownSubs = useMemo(() => projects.filter((p) => p.parent_id === project.id && !p.deleted_at && !p.archived).length, [projects, project.id])
+  const decidedBy = useMemo(() => (active ? anytimeDecidedBy(project, projects) : undefined), [active, projects, project])
   const pinned = useIsFavourite('project', project.id)
   const otherWorkspaces = useOtherWorkspaces()
   const mode = useMethodMode()
@@ -96,7 +98,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
     ...(o.page?.after ?? []),
   ] }
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.
-  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, notifyChanges: !!projectPrefs?.notify_changes, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
+  const groups: ActionGroup[] = projectMenuGroups(project, { role, shared: !!membership, notifyChanges: !!projectPrefs?.notify_changes, targets, subCount, shownSubs, openTasks: o.page?.openTasks, pinned, workspaces: otherWorkspaces, mode, reviewEvery, anytimeDecidedBy: decidedBy, billing: billingOn(prefs), moves: o.moves, groups: [...(o.page?.extra ?? []), panels] },
     { rename: o.rename, duplicate: () => setDialog('duplicate'), saveTemplate: () => setDialog('template'), fields: () => setDialog('fields'), desk: () => setDialog('desk'), pin: () => setFavourite('project', project.id, !pinned), left })
   const dialogs: ReactNode = <PanelBoundary><Suspense fallback={null}>
     {sharing && <ShareDialog project={project} userId={o.userId ?? ''} cached={membership ?? undefined} section={sharing === 'public' ? 'public' : undefined}

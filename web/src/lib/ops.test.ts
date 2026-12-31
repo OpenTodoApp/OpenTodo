@@ -564,6 +564,22 @@ describe('project sharing', () => {
     expect((await db.tasks.get(copyId))?.project_id).toBe(other)
   })
 
+  it('a move across scopes takes the mover\'s comments to the copy (#4111)', async () => {
+    await setCurrentUserId('me')
+    const shared = await sharedProject('editor')
+    const task = await createTask({ title: 'Paint the fence' })
+    const first = await createComment({ taskId: task, body: 'Bought the paint' })
+    await createComment({ taskId: task, body: 'Green', parentId: first })
+    await db.comments.put({ id: 'theirs', task_id: task, parent_id: null, body: 'Not mine', author_id: 'bob', mentions: [], created_at: 1, edited_at: null, deleted_at: null, _clock: {} })
+    const copyId = await updateTask(task, { project_id: shared })
+    expect(copyId).not.toBe(task)
+    const copied = (await db.comments.where('task_id').equals(copyId).toArray()).sort((a, b) => a.created_at - b.created_at)
+    expect(copied.map((c) => [c.body, c.author_id])).toEqual([['Bought the paint', 'me'], ['Green', 'me']])
+    expect(copied[1].parent_id).toBe(copied[0].id)
+    // Someone else's comment cannot be written by the mover: it stays with the original in the Trash.
+    expect((await db.comments.get('theirs'))?.task_id).toBe(task)
+  })
+
   it('delete shared project copies open tasks to Inbox', async () => {
     const shared = await sharedProject('owner')
     const a = await createTask({ title: 'Open A', project_id: shared })

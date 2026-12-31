@@ -54,7 +54,7 @@ import { meetingsByDay, type DayMeetings } from './calendar/meetingCapacity'
 import { useNowMinutes } from './calendar/useNowMinutes'
 import { useReplanPreview, type ReplanPreviewState } from './calendar/useReplanPreview'
 import type { ProjectionHue, ReplanGhosts } from './calendar/DayColumn'
-import { commitProjectionDrop, useCalendarProjections } from './calendar/projections'
+import { commitProjectionDrop, moveHabitOccurrence, projectionAsTask, useCalendarProjections } from './calendar/projections'
 import { commitTimeBlockDrop, timeBlockAsTask } from './calendar/timeBlockDrop'
 import { blockTaskId } from '../lib/timeBlockEdits'
 import { useCalendarTaskMenu } from './calendar/taskMenu'
@@ -194,9 +194,9 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
     if (target.type === 'into-slot') return
     if (target.type === 'slot') {
       const time = toHHMM(target.start)
-      if (task.due?.date !== target.date || task.due?.time !== time) act(setDueWithUndo(taskId, dueFromView(stored, { date: target.date, time })))
+      if ((task.due?.date !== target.date || task.due?.time !== time) && !moveHabitOccurrence(rawMap.get(taskId), target.date, time)) act(setDueWithUndo(taskId, dueFromView(stored, { date: target.date, time })))
     } else if (target.type === 'lane') {
-      if (task.due?.date !== target.date || task.due?.time) act(setDueWithUndo(taskId, dueFromView(stored, { date: target.date })))
+      if ((task.due?.date !== target.date || task.due?.time) && !moveHabitOccurrence(rawMap.get(taskId), target.date, null)) act(setDueWithUndo(taskId, dueFromView(stored, { date: target.date })))
     } else if (target.type === 'resize-start') {
       // The upper edge: a new start and the estimate that keeps the end, one change with Undo (GitHub issue 355).
       const time = toHHMM(target.start)
@@ -271,7 +271,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const title = mode === 'day'
     ? formatDate(anchor, 'heading', resolved)
     : `${formatShort(dates[0])} – ${formatShort(dates[dates.length - 1])}`
-  const dragTask = drag ? taskMap.get(drag.taskId) ?? timeBlockAsTask(drag.taskId, taskMap) : undefined
+  const dragTask = drag ? taskMap.get(drag.taskId) ?? timeBlockAsTask(drag.taskId, taskMap) ?? projectionAsTask(drag.taskId, projections, taskMap) : undefined
   const dragSlot = drag ? slotIndex.get(drag.taskId) : undefined
   // Placing over a slot: Shift+Enter adds the task to it (calendar-slots D7).
   const placingSlot = placing ? slotAt(slotViews.get(placing.date), placing.start) : null

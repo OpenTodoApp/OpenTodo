@@ -8040,6 +8040,9 @@
   "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {إضافة واحد إلى {title}} other {إضافة # إلى {title}}}",
   "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {إضافة واحد إلى {title}} other {إضافة # {unit} إلى {title}}}",
   "Needs a next action": "يحتاج إلى إجراء تالٍ",
+  "Show in Anytime": "الإظهار في «في أي وقت»",
+  "{name} is kept out of Anytime": "{name} مستبعد من «في أي وقت»",
+  "{name} is back in Anytime": "عاد {name} إلى «في أي وقت»",
   "Nothing to do next.": "لا شيء للقيام به بعد.",
   "Open Projects": "فتح المشاريع",
   "Project “{name}”: Doesn’t need a next action": "المشروع «{name}»: لا يحتاج إلى إجراء تالٍ",
@@ -8951,5 +8954,15 @@
   "Pause…": "إيقاف مؤقت…",
   "Swipe right after being in touch. Hold for more.": "اسحب يمينًا بعد أن تتواصلا. اضغط مطولًا للمزيد.",
   "A day in touch…": "يوم من التواصل…",
-  "No days in touch yet.": "لا أيام تواصل بعد."
+  "No days in touch yet.": "لا أيام تواصل بعد.",
+  "Select people": "تحديد أشخاص",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, zero {لم يُؤرشف أحد} one {تمت أرشفة شخص واحد} two {تمت أرشفة شخصين} few {تمت أرشفة # أشخاص} many {تمت أرشفة # شخصًا} other {تمت أرشفة # شخص}}",
+  "Same as circles|several people": "مثل دوائرهم",
+  "In People: the next person": "الأشخاص: الشخص التالي",
+  "In People: the previous person": "الأشخاص: الشخص السابق",
+  "In People: open the focused person's page": "الأشخاص: فتح صفحة الشخص المحدد",
+  "In People: you were in touch with the focused person today": "الأشخاص: تواصلت اليوم مع الشخص المحدد",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "الجميع: وضع علامة على الشخص المحدد (Shift+↑ / ↓ يوسّع, Ctrl+A يحدد الجميع, . يختار دائرة, e يؤرشف, Esc ينهي)",
+  "In Everyone: end the selection": "الجميع: إنهاء التحديد",
+  "focused person": "الشخص المحدد"
 }

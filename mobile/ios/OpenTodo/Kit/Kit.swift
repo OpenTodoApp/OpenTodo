@@ -11,6 +11,8 @@ struct KitValues {
     let typeface: ShellTypeface
     /// The text size this device picked in Settings → Appearance, over Dynamic Type; nil follows Dynamic Type.
     let textScale: CGFloat?
+    /// Priority circles is Filled: the P1 and P2 open rings over a faint fill of their colour (#4109).
+    var priorityFilled = true
 
     init(theme: KitTheme, systemDark: Bool) {
         roles = theme.roles(systemDark: systemDark)
@@ -19,6 +21,7 @@ struct KitValues {
         density = theme.density
         typeface = theme.typeface
         textScale = theme.textScale
+        priorityFilled = theme.priorityFilled
     }
 
     /// The Dynamic Type size nearest [textScale] (by the body's 17 pt), for system type and the

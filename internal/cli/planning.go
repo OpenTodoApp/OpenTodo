@@ -375,8 +375,29 @@ func filterSector(tasks []task, want, today string) []task {
 	return out
 }
 
-// filterPlanning keeps the tasks of one planning filter; available is needed only for "available".
-func filterPlanning(tasks, all []task, which string, available func(task) bool, today string) []task {
+// outOfAnytimeRule reports the projects Anytime leaves out (OpenSpec change
+// keep-project-out-of-anytime); none when the list names a project.
+func outOfAnytimeRule(projects []project, selected *project) func(projectID string) bool {
+	if selected != nil {
+		return func(string) bool { return false }
+	}
+	live := make(map[string]inbox.Project, len(projects))
+	for _, p := range projects {
+		if p.DeletedAt != nil {
+			continue
+		}
+		row := inbox.Project{Out: p.OutOfAnytime}
+		if p.ParentID != nil {
+			row.ParentID = *p.ParentID
+		}
+		live[p.ID] = row
+	}
+	return func(id string) bool { return inbox.OutOfAnytime(id, live) }
+}
+
+// filterPlanning keeps the tasks of one planning filter; available is needed only for
+// "available", outOfAnytime only for "anytime".
+func filterPlanning(tasks, all []task, which string, available func(task) bool, outOfAnytime func(projectID string) bool) []task {
 	blocked := blockedRule(all)
 	byID := make(map[string]task, len(all))
 	for _, t := range all {
@@ -401,7 +422,7 @@ func filterPlanning(tasks, all []task, which string, available func(task) bool, 
 		case "someday":
 			keep = inbox.Someday(plannedOf(t))
 		case "anytime":
-			keep = inbox.Anytime(plannedOf(t)) && (t.ParentID == nil || !inbox.HeldBack(*t.ParentID, above))
+			keep = inbox.Anytime(plannedOf(t)) && (t.ProjectID == nil || !outOfAnytime(*t.ProjectID)) && (t.ParentID == nil || !inbox.HeldBack(*t.ParentID, above))
 		case "blocked":
 			keep = t.CompletedAt == nil && blocked(t)
 		case "available":

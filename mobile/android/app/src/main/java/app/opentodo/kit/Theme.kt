@@ -78,6 +78,10 @@ class KitTheme(private val store: ThemeStore) {
     val textScale: Float?
         get() = current?.textScale?.takeIf { it.isFinite() && it > 0 }?.coerceIn(0.85, 2.0)?.toFloat()
 
+    /** Settings → Appearance → Priority circles (#4109): filled unless the page says Outline. */
+    val priorityFilled: Boolean
+        get() = current?.priorityOutline != true
+
     companion object {
         val DEFAULT_RADIUS = ShellRadius(
             chip = Tokens.Radius.CHIP.toDouble(),

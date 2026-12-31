@@ -28,6 +28,7 @@ import { linkedPlaceId } from './locations'
 import { spanOf } from './span'
 import { locateById, noteChanges, patchOrdered, patchSorted, type TaskChange } from './taskDelta'
 import { heldBack, parentBlockers } from './heldBack'
+import { outOfAnytime } from './anytimeProjects'
 import { liveBlocked } from './dependencies'
 import { taskIndexOf } from './liveTasks'
 import { isAssignedTo } from './people'
@@ -311,7 +312,8 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
       // A subtask follows its parent (anytime-follows-dated-parent): out while a task above it is planned or blocked.
       const byId = taskIndexOf(allTasks)
       const blocked = liveBlocked(allTasks)
-      return all.filter((task) => inAnytime(task, today) && !assignedToSomeoneElse(task, me)
+      const out = outOfAnytime(projects)
+      return all.filter((task) => inAnytime(task, today) && !out.has(task.project_id ?? '') && !assignedToSomeoneElse(task, me)
         && !heldBack(task, (id) => byId.get(id), (id) => blocked.has(id))).sort(compareByPosition)
     }
     case 'completed':
@@ -385,7 +387,8 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
       // A change to a parent, or to what blocks one, moves its subtasks too: worked out in full.
       const { taskOf, blocked, blocksAParent } = ctx
       if (changes.some((c) => ctx.hasChildren(c.id) || blocksAParent(c.id))) return null
-      return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !assignedToSomeoneElse(task, me)
+      const out = outOfAnytime(projects)
+      return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !out.has(task.project_id ?? '') && !assignedToSomeoneElse(task, me)
         && !heldBack(task, taskOf, blocked), compareByPosition)
     }
     case 'completed':
@@ -1362,12 +1365,13 @@ type CompletedArgs = [scope: ListScope, projects: readonly Project[], today: str
 function completedTest(allTasks: readonly Task[], [scope, projects, today, userId, othersShown]: CompletedArgs): (task: Task) => boolean {
   const me = othersShown ? undefined : userId
   const archived = archivedIds(projects)
+  const out = outOfAnytime(projects)
   const parentOf = (id: string) => taskIndexOf(allTasks).get(id)
   const wouldHold = (open: Task): boolean => {
     switch (scope.view) {
       case 'inbox': return isInboxTask(open, parentOf)
       case 'upcoming': return inUpcoming(open, today) && !inToday(open, today) && !assignedToSomeoneElse(open, me)
-      case 'anytime': return inAnytime(open, today) && !assignedToSomeoneElse(open, me)
+      case 'anytime': return inAnytime(open, today) && !out.has(open.project_id ?? '') && !assignedToSomeoneElse(open, me)
       case 'someday': return isSomeday(open) && !assignedToSomeoneElse(open, me)
       case 'assigned': return !!userId && open.assignee_id === userId
       case 'label': return open.labels.includes(scope.id)

@@ -8040,6 +8040,9 @@
   "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {Adicionar um a {title}} other {Adicionar # a {title}}}",
   "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {Adicionar um a {title}} other {Adicionar # {unit} a {title}}}",
   "Needs a next action": "Precisa de uma próxima ação",
+  "Show in Anytime": "Mostrar em A qualquer hora",
+  "{name} is kept out of Anytime": "{name} fica fora de A qualquer hora",
+  "{name} is back in Anytime": "{name} está de volta em A qualquer hora",
   "Nothing to do next.": "Nada para fazer a seguir.",
   "Open Projects": "Abrir Projetos",
   "Project “{name}”: Doesn’t need a next action": "Projeto “{name}”: não precisa de próxima ação",
@@ -8951,5 +8954,15 @@
   "Pause…": "Pausar…",
   "Swipe right after being in touch. Hold for more.": "Deslize para a direita depois de um contato. Segure para ver mais.",
   "A day in touch…": "Um dia em contato…",
-  "No days in touch yet.": "Ainda não há dias em contato."
+  "No days in touch yet.": "Ainda não há dias em contato.",
+  "Select people": "Selecionar pessoas",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# pessoa arquivada} many {# pessoas arquivadas} other {# pessoas arquivadas}}",
+  "Same as circles|several people": "Como os círculos delas",
+  "In People: the next person": "Pessoas: próxima pessoa",
+  "In People: the previous person": "Pessoas: pessoa anterior",
+  "In People: open the focused person's page": "Pessoas: abrir a página da pessoa em foco",
+  "In People: you were in touch with the focused person today": "Pessoas: você esteve em contato hoje com a pessoa em foco",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Todos: marcar a pessoa em foco (Shift+↑ / ↓ estende, Ctrl+A marca todas, . escolhe um círculo, e arquiva, Esc termina)",
+  "In Everyone: end the selection": "Todos: terminar a seleção",
+  "focused person": "pessoa em foco"
 }

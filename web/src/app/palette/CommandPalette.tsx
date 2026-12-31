@@ -31,6 +31,7 @@ import { CatalogueIcon, Icon } from '../../ui'
 import { currentFilter, listState } from '../listActions'
 import { NamePrompt } from '../NamePrompt'
 import { moveTargets } from '../ProjectHeader'
+import { anytimeDecidedBy } from '../../lib/anytimeProjects'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { PersonFace } from '../people/PersonFace'
 import { useRoute } from '../router'
@@ -131,6 +132,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
         pinned: isFavourite(prefs, 'project', project.id),
         keptAway: agentExclusions.has(project.id),
         reviewEvery: reviewEvery.get(project.id),
+        anytimeDecidedBy: anytimeDecidedBy(project, projects),
       } : undefined,
       view: view ? { row: view, peers: sorted, isStart: startView === `view:${view.id}` } : undefined,
       label: label ? { row: label, labels: [...labels].sort((a, b) => a.position - b.position), pinned: isFavourite(prefs, 'label', label.id) } : undefined,

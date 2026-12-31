@@ -8040,6 +8040,9 @@
   "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {Ajouter un à {title}} other {Ajouter # à {title}}}",
   "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {Ajouter un à {title}} other {Ajouter # {unit} à {title}}}",
   "Needs a next action": "A besoin d’une action suivante",
+  "Show in Anytime": "Afficher dans N’importe quand",
+  "{name} is kept out of Anytime": "{name} n’apparaît pas dans N’importe quand",
+  "{name} is back in Anytime": "{name} est de retour dans N’importe quand",
   "Nothing to do next.": "Rien à faire ensuite.",
   "Open Projects": "Ouvrir les projets",
   "Project “{name}”: Doesn’t need a next action": "Projet « {name} » : n’a pas besoin d’action suivante",
@@ -8951,5 +8954,15 @@
   "Pause…": "Pause…",
   "Swipe right after being in touch. Hold for more.": "Balayez vers la droite après un contact. Appuyez longuement pour en voir plus.",
   "A day in touch…": "Un jour en contact…",
-  "No days in touch yet.": "Aucun jour en contact pour l’instant."
+  "No days in touch yet.": "Aucun jour en contact pour l’instant.",
+  "Select people": "Sélectionner des personnes",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# personne archivée} many {# personnes archivées} other {# personnes archivées}}",
+  "Same as circles|several people": "Comme leurs cercles",
+  "In People: the next person": "Personnes: personne suivante",
+  "In People: the previous person": "Personnes: personne précédente",
+  "In People: open the focused person's page": "Personnes: ouvrir la page de la personne ciblée",
+  "In People: you were in touch with the focused person today": "Personnes: vous avez été en contact aujourd’hui avec la personne ciblée",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Tout le monde: cocher la personne ciblée (Shift+↑ / ↓ étend, Ctrl+A coche tout, . choisit un cercle, e archive, Esc termine)",
+  "In Everyone: end the selection": "Tout le monde: terminer la sélection",
+  "focused person": "personne ciblée"
 }

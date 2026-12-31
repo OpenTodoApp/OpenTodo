@@ -965,6 +965,8 @@ export interface ShellTheme {
   titleWeight?: number
   /** The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size. */
   textScale?: number
+  /** Settings → Appearance → Priority circles is Outline: P1 and P2 checks are rings only. Absent: filled, the P1 ring over 55 % of its colour and P2 over 25 %, as the web rows draw them. */
+  priorityOutline?: boolean
 }
 
 /** The side the account forces; absent when the system's appearance decides. */
