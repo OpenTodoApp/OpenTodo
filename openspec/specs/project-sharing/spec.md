@@ -111,7 +111,7 @@ The owner SHALL be able to transfer ownership to an existing member. After the t
 - **THEN** the request is refused with a 400 `invalid_input` error and ownership is unchanged
 
 ### Requirement: Task scope is fixed by its project
-A task SHALL belong to the sharing scope of its project: members see it in a shared project, only its owner sees it in the Inbox or an unshared project. Moving a task into another scope SHALL be a copy plus a soft delete of the original, so no operation changes who can see an existing task. Only the owner SHALL delete a shared project, which soft-deletes it and its tasks for every member and copies open tasks into the owner's Inbox. All of this works offline and converges by last-writer-wins.
+A task SHALL belong to the sharing scope of its project: members see it in a shared project, only its owner sees it in the Inbox or an unshared project. Moving a task into another scope SHALL be a copy plus a soft delete of the original, so no operation changes who can see an existing task; the mover's own live comments SHALL be written again on the copy in the same batch, replies under their copied parent, and other people's comments, which only their authors may write, SHALL stay with the original. Only the owner SHALL delete a shared project, which soft-deletes it and its tasks for every member and copies open tasks into the owner's Inbox. All of this works offline and converges by last-writer-wins.
 
 #### Scenario: Move a task out of a shared project
 - **WHEN** an editor moves a task from a shared project to their personal Inbox
@@ -124,6 +124,10 @@ A task SHALL belong to the sharing scope of its project: members see it in a sha
 #### Scenario: Owner deletes a shared project
 - **WHEN** the owner deletes a shared project that has three open tasks
 - **THEN** the project and its tasks are hidden on every member's devices after sync and the owner's Inbox lists copies of the three open tasks
+
+#### Scenario: Comments follow the move
+- **WHEN** a person who commented twice on a task in their Inbox moves it into a shared project
+- **THEN** the moved task shows both comments, the reply still under the first, on every member's device after sync
 
 ### Requirement: Membership routes
 The API SHALL expose list, add, change-role, remove and transfer routes under `/api/v1/projects/{id}/members` and `/api/v1/projects/{id}/transfer`, the cancel route `DELETE /api/v1/projects/{id}/member-invitations/{invitationId}`, and group grant routes `POST /api/v1/projects/{id}/grants` (`{groupId, role}`), `PATCH` and `DELETE /api/v1/projects/{id}/grants/{groupId}`, which follow the same role rules as adding, changing and removing a member. All of them SHALL require a valid session or API token, SHALL apply the role rules above, and SHALL return the JSON error envelope on failure. The add route SHALL answer 201 with the membership for an immediate add and 202 `{pending: true}` for an invitation (see "Membership invitations for strangers"). The member list SHALL carry, for each member, their effective role and `via`: an empty list for a direct grant alone, otherwise the ids and names of the groups the role comes from, and SHALL list the project's group grants with their roles; for owners and admins it SHALL also carry `pending`, the open invitations with their address, role and expiry, and cancelling one SHALL need the same role. Collection and export routes SHALL include the shared projects and tasks the caller is a member of, with the caller's effective role on each shared project.
@@ -532,3 +536,10 @@ When the project has sub-projects the actor may share, the share dialog SHALL of
 #### Scenario: Keyboard
 - **WHEN** the owner of "Home", which has two sub-projects, tabs through the add row of the share dialog
 - **THEN** focus reaches "Include sub-projects (2)", Space toggles it, and Enter on Add shares Home with or without x and y accordingly
+
+### Requirement: A project shared with no one else
+A shared project whose member list holds only one person, with no group and no open invitation, SHALL read as not shared: no shared mark in the sidebar and no members count in its header. It stays its own sharing scope, so sharing it again needs no move. This is read from the device's memberships, offline too.
+
+#### Scenario: The last other member leaves
+- **WHEN** the owner removes the only other member of "Garden"
+- **THEN** the sidebar shows "Garden" without the shared mark and its header without "1 member"

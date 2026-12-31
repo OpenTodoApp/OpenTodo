@@ -8040,6 +8040,9 @@
   "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {{title} için bir ekle} other {{title} için # ekle}}",
   "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {{title} için bir ekle} other {{title} için # {unit} ekle}}",
   "Needs a next action": "Sonraki eylem gerekir",
+  "Show in Anytime": "Her Zaman’da göster",
+  "{name} is kept out of Anytime": "{name}, Her Zaman’da gösterilmiyor",
+  "{name} is back in Anytime": "{name} yeniden Her Zaman’da gösteriliyor",
   "Nothing to do next.": "Sırada yapılacak bir şey yok.",
   "Open Projects": "Projeleri aç",
   "Project “{name}”: Doesn’t need a next action": "“{name}” projesi: Sonraki eylem gerekmez",
@@ -8951,5 +8954,15 @@
   "Pause…": "Duraklat…",
   "Swipe right after being in touch. Hold for more.": "Görüştükten sonra sağa kaydırın. Diğerleri için basılı tutun.",
   "A day in touch…": "İletişim günü…",
-  "No days in touch yet.": "Henüz iletişim günü yok."
+  "No days in touch yet.": "Henüz iletişim günü yok.",
+  "Select people": "Kişileri seç",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# kişi arşivlendi} other {# kişi arşivlendi}}",
+  "Same as circles|several people": "Kendi çevrelerindeki gibi",
+  "In People: the next person": "Kişiler: sonraki kişi",
+  "In People: the previous person": "Kişiler: önceki kişi",
+  "In People: open the focused person's page": "Kişiler: odaktaki kişinin sayfasını aç",
+  "In People: you were in touch with the focused person today": "Kişiler: bugün odaktaki kişiyle iletişim kurdunuz",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Herkes: odaktaki kişiyi işaretle (Shift+↑ / ↓ genişletir, Ctrl+A tümünü işaretler, . çevre seçer, e arşivler, Esc bitirir)",
+  "In Everyone: end the selection": "Herkes: seçimi bitir",
+  "focused person": "odaktaki kişi"
 }

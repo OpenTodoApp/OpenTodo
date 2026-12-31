@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { currentDateTime } from './dates'
 import { isDeferred } from './views'
 import { buildProjectTree } from './projects'
-import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, hideEmptySections, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
+import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, hideEmptySections, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, completedForView, tasksForView, type GroupInput, type ListGroup } from './listGroups'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { setPriorityNames } from './priority'
 import { buildTaskTree } from './subtasks'
@@ -105,6 +105,22 @@ describe('tasksForView', () => {
     const grand = task({ title: 'Grand sub', parent_id: subs[0].id })
     const titles = tasksForView({ view: 'anytime' }, [blocker, ...Object.values(parents), ...subs, grand], [], TODAY).map((t) => t.title).sort()
     expect(titles).toEqual(['Blocked', 'Free', 'Free sub'])
+  })
+
+  // keep-project-out-of-anytime: a project kept out takes its sub-projects with it, open and completed.
+  it('Anytime leaves out the tasks of a project kept out and of its sub-projects; the project keeps them', () => {
+    const projects = [{ ...project('shop', 1), out_of_anytime: true }, { ...project('bakery', 2), parent_id: 'shop' }, project('home', 3)]
+    const milk = task({ title: 'Milk', project_id: 'shop' })
+    const all = [milk, task({ title: 'Bread', project_id: 'bakery' }), task({ title: 'Shelf', project_id: 'home' }), task({ title: 'Call' }), task({ title: 'Eggs', project_id: 'shop', completed_at: 5 }), task({ title: 'Paint', project_id: 'home', completed_at: 5 })]
+    const before = tasksForView({ view: 'anytime' }, all, projects, TODAY)
+    expect(before.map((t) => t.title).sort()).toEqual(['Call', 'Shelf'])
+    expect(completedForView(all, { view: 'anytime' }, projects, TODAY, undefined, false).map((t) => t.title)).toEqual(['Paint'])
+    expect(tasksForView({ view: 'project', id: 'shop' }, all, projects, TODAY).map((t) => t.title)).toEqual(['Milk'])
+    expect(tasksForView({ view: 'today' }, [{ ...milk, due: { date: TODAY } }], projects, TODAY).map((t) => t.title)).toEqual(['Milk'])
+    // A new item of the project stays out without working the list out in full.
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
+    const eggs = task({ title: 'More eggs', project_id: 'bakery' })
+    expect(patchViewTasks(before, [{ id: eggs.id, before: undefined, after: eggs }], { view: 'anytime' }, projects, TODAY, ctx)?.map((t) => t.title).sort()).toEqual(['Call', 'Shelf'])
   })
 
   it('Anytime follows a parent change in full, and a blocker of a parent too', () => {

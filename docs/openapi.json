@@ -987,6 +987,10 @@
             "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
             "type": "string"
           },
+          "out_of_anytime": {
+            "description": "The project is kept out of Anytime, its sub-projects too (OpenSpec change keep-project-out-of-anytime, design D1, D2): shown as \"Show in Anytime\", on while false. Shared, and written by those who may change the project's other fields. A flag, not user text, so not content; additive.",
+            "type": "boolean"
+          },
           "parent_id": {
             "type": [
               "string",
@@ -36278,6 +36282,7 @@
                       "id": "00000000-0000-4000-8000-000000000002",
                       "name": "Home and garden",
                       "no_next_action": false,
+                      "out_of_anytime": false,
                       "position": 1794906000006,
                       "reusable": false,
                       "status": "active"
@@ -36388,6 +36393,9 @@
                     "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
                     "type": "string"
                   },
+                  "out_of_anytime": {
+                    "type": "boolean"
+                  },
                   "parent_id": {
                     "type": [
                       "string",
@@ -36429,6 +36437,7 @@
                   "id": "00000000-0000-4000-8000-000000000002",
                   "name": "Home",
                   "no_next_action": false,
+                  "out_of_anytime": false,
                   "position": 1794906000006,
                   "reusable": false,
                   "status": "active"
@@ -36529,6 +36538,7 @@
                   "id": "00000000-0000-4000-8000-000000000002",
                   "name": "Home",
                   "no_next_action": false,
+                  "out_of_anytime": false,
                   "position": 1794906000006,
                   "reusable": false,
                   "status": "active"
@@ -36635,6 +36645,9 @@
                     "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
                     "type": "string"
                   },
+                  "out_of_anytime": {
+                    "type": "boolean"
+                  },
                   "parent_id": {
                     "type": [
                       "string",
@@ -36676,6 +36689,7 @@
                   "id": "00000000-0000-4000-8000-000000000002",
                   "name": "Home and garden",
                   "no_next_action": false,
+                  "out_of_anytime": false,
                   "position": 1794906000006,
                   "reusable": false,
                   "status": "active"

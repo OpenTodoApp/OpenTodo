@@ -7,6 +7,11 @@ name: Security scans
 # baseline. The main ruleset's code scanning rule refuses a pull request that adds
 # a high or critical CodeQL alert or a gosec error, so old findings never block and
 # new ones cannot merge. Weekly runs pick up new queries for unchanged code.
+#
+# CodeQL and gosec run on every pull request, also one without Go: the rule holds a pull
+# request that lacks a result `main` has (tried on pull request 4128). govulncheck is no
+# part of the rule: there the server job of ci.yml fails on the same findings
+# (ci-less-waste D3).
 on:
   push:
     branches: [main]
@@ -86,6 +91,7 @@ jobs:
 
   govulncheck:
     name: govulncheck
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

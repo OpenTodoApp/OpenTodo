@@ -1,0 +1,1 @@
+- **The iPhone's quick sheet scrolls at the largest text sizes.** Its rows were squeezed over each other when the sheet was taller than the screen, on iPhone Duo's outer display for one.

@@ -1,0 +1,1 @@
+- **No blank band under the title of the iPhone's quick sheet.** A task's title no longer takes four lines when the sheet is pulled up; it keeps the lines it has.

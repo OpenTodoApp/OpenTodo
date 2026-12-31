@@ -1,0 +1,10 @@
+[
+  { "name": "a project shows in Anytime by default", "projects": [{ "id": "home" }], "out": [] },
+  { "name": "a project kept out", "projects": [{ "id": "home" }, { "id": "shopping", "out_of_anytime": true }], "out": ["shopping"] },
+  { "name": "sub-projects follow at any depth", "projects": [{ "id": "shopping", "out_of_anytime": true }, { "id": "bakery", "parent_id": "shopping" }, { "id": "bread", "parent_id": "bakery" }, { "id": "home" }], "out": ["bakery", "bread", "shopping"] },
+  { "name": "a sub-project kept out does not decide for its parent", "projects": [{ "id": "home" }, { "id": "shopping", "parent_id": "home", "out_of_anytime": true }, { "id": "garden", "parent_id": "home" }], "out": ["shopping"] },
+  { "name": "a deleted parent does not decide", "projects": [{ "id": "shopping", "out_of_anytime": true, "deleted": true }, { "id": "bakery", "parent_id": "shopping" }], "out": [] },
+  { "name": "a missing parent ends the path", "projects": [{ "id": "bakery", "parent_id": "gone" }], "out": [] },
+  { "name": "a cycle without a project kept out", "projects": [{ "id": "a", "parent_id": "b" }, { "id": "b", "parent_id": "a" }], "out": [] },
+  { "name": "a cycle with a project kept out", "projects": [{ "id": "a", "parent_id": "b", "out_of_anytime": true }, { "id": "b", "parent_id": "a" }], "out": ["a", "b"] }
+]

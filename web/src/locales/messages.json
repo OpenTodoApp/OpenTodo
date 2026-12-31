@@ -105,7 +105,9 @@
     "web/src/app/focus/FocusView.tsx"
   ],
   "+{n} more": [
-    "web/src/app/editor/NoteOutline.tsx"
+    "web/src/app/editor/NoteOutline.tsx",
+    "web/src/app/people/Circles.tsx",
+    "web/src/app/people/Orbit.tsx"
   ],
   ", {n} repeating": [
     "web/src/app/TemplateDialogs.tsx"
@@ -1101,6 +1103,7 @@
     "web/src/app/WorkspaceControl.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/menus/useProjectMenu.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/assistantBlocks.ts"
   ],
@@ -1200,6 +1203,7 @@
     "web/src/app/task-detail/Facets.tsx"
   ],
   "Add a reminder": [
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Add a remote MCP server (streamable HTTP) with the endpoint and send the token as the Authorization header. Clients that take a JSON entry accept this.": [
@@ -1213,6 +1217,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a subtask": [
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/Subtasks.tsx",
     "web/src/app/task-list/SubtaskInput.tsx",
     "web/src/app/task-list/TaskListRow.tsx"
@@ -1385,6 +1390,7 @@
     "web/src/app/quickadd/LineTools.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Add details, or send as it is…": [
@@ -1420,6 +1426,7 @@
   "Add labels": [
     "web/src/app/RuleEditor.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/phone/screens/PhoneTaskPage.tsx"
@@ -1450,6 +1457,7 @@
     "web/src/app/NotesEditor.tsx",
     "web/src/app/notes/DailyNote.tsx",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskNotes.tsx"
   ],
   "Add or fold projects": [
@@ -2451,9 +2459,11 @@
   "Archive": [
     "web/src/app/ArchivePrompt.tsx",
     "web/src/app/menus/projectMenu.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/projectBulk.tsx",
-    "web/src/app/review/ProjectWalk.tsx"
+    "web/src/app/review/ProjectWalk.tsx",
+    "web/src/app/surfaces/projectsView.ts"
   ],
   "Archive <strong>{name}</strong>? {kbd}": [
     "web/src/app/ArchivePrompt.tsx"
@@ -2505,6 +2515,7 @@
   ],
   "Archived projects": [
     "web/src/app/ArchivedProjects.tsx",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/phone/screens/PhoneProjects.tsx"
@@ -2516,7 +2527,8 @@
     "web/src/app/ArchivePrompt.tsx"
   ],
   "Archived {name}.": [
-    "web/src/app/review/ProjectWalk.tsx"
+    "web/src/app/review/ProjectWalk.tsx",
+    "web/src/app/surfaces/projectIntent.ts"
   ],
   "Archived {projects}": [
     "web/src/lib/undoActions.ts"
@@ -2838,6 +2850,7 @@
   ],
   "Attachments": [
     "web/src/app/settingsSections.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/settingsCopy.ts",
     "web/src/page/TaskPageScreen.tsx"
@@ -2923,6 +2936,7 @@
     "web/src/app/help/HelpView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/people/AddressBooks.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/review/StepCard.tsx",
@@ -2968,6 +2982,7 @@
     "web/src/app/templates/TemplateLibrary.tsx"
   ],
   "Back to the list": [
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskPageView.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx",
     "web/src/phone/screens/PhoneTaskView.tsx"
@@ -3367,6 +3382,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
+    "web/src/app/surfaces/ListViewHost.tsx",
     "web/src/app/surfaces/listView.ts",
     "web/src/app/tabBarPlaces.ts",
     "web/src/app/task-list/ListChrome.tsx",
@@ -3576,6 +3592,7 @@
     "web/src/app/routines/RoutineAddress.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Composer.tsx",
     "web/src/app/task-detail/TimeBlocksLine.tsx",
@@ -4126,9 +4143,11 @@
   ],
   "Circle": [
     "web/src/app/people/Orbit.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
   "Circles": [
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
@@ -4571,6 +4590,7 @@
   ],
   "Complete task": [
     "web/src/app/CompleteLinkConfirm.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskHead.tsx",
     "web/src/phone/components/PhoneRow.tsx",
     "web/src/phone/screens/PhoneTaskView.tsx"
@@ -5107,6 +5127,7 @@
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/WorkspaceGroups.tsx",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/app/templates/TemplateLibrary.tsx",
     "web/src/phone/screens/PhoneProjects.tsx"
   ],
@@ -5416,6 +5437,7 @@
     "web/src/app/PlanView.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/quickadd/reminderChoices.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Cut at the limit": [
@@ -5818,6 +5840,7 @@
     "web/src/app/people/Circles.tsx",
     "web/src/app/people/LineForm.tsx",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/swipeSettings.ts",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
@@ -6134,6 +6157,7 @@
     "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/desk.ts",
@@ -6275,7 +6299,6 @@
   ],
   "Dismiss": [
     "web/src/app/ArchivePrompt.tsx",
-    "web/src/app/DemoBanner.tsx",
     "web/src/app/RefusedBanner.tsx",
     "web/src/app/ReminderToasts.tsx",
     "web/src/app/RemindersField.tsx",
@@ -6320,6 +6343,7 @@
   ],
   "Do": [
     "web/src/app/TaskFieldsSettings.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Do date": [
@@ -6351,6 +6375,7 @@
   ],
   "Doesn’t repeat": [
     "web/src/app/RemindersField.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Doing": [
@@ -6395,6 +6420,7 @@
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/routines/pickers.tsx",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/themes/previewData.ts",
     "web/src/lib/assistant.ts",
@@ -6618,6 +6644,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/StepCard.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/swipeSettings.ts",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
@@ -7364,9 +7391,9 @@
   "Every day": [
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/habitRule.ts",
-    "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/frames.ts",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every day at {time}": [
     "web/src/lib/backups.ts"
@@ -7413,8 +7440,8 @@
     "web/src/lib/reviewCadence.ts"
   ],
   "Every month on day {day}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every month on days {days}": [
     "web/src/lib/recurrenceWords.ts"
@@ -7494,15 +7521,15 @@
     "web/src/lib/backups.ts"
   ],
   "Every week on {weekday}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every week or two": [
     "web/src/app/people/words.ts"
   ],
   "Every weekday": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every workspace": [
     "web/src/app/routines/StepCard.tsx"
@@ -7515,7 +7542,7 @@
     "web/src/lib/recurrenceWords.ts"
   ],
   "Every year on {date}": [
-    "web/src/app/task-detail/WhenControl.tsx"
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every {h} hours": [
     "web/src/app/IssueEditor.tsx",
@@ -8501,6 +8528,7 @@
     "web/src/app/ImportScreen.tsx",
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/phone/screens/PhoneProjects.tsx"
   ],
   "From address": [
@@ -9161,6 +9189,7 @@
     "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/app/review/ReviewHabits.tsx",
+    "web/src/app/surfaces/ListViewHost.tsx",
     "web/src/app/surfaces/todayView.ts",
     "web/src/app/tabBarPlaces.ts",
     "web/src/lib/features.ts",
@@ -9254,7 +9283,8 @@
   ],
   "Hear from them": [
     "web/src/app/people/CircleForm.tsx",
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleSelection.tsx"
   ],
   "Hear from them: {how}": [
     "web/src/app/people/InTouch.tsx"
@@ -9695,6 +9725,12 @@
   "In Day and Week: add a task due on the focused day (the selected task's day, else today)": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In Everyone: end the selection": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In Google Cloud, create an OAuth client of type “Web application”, enable the CalDAV API, and add this authorized redirect address:": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
@@ -9738,6 +9774,18 @@
     "web/src/lib/shortcuts.ts"
   ],
   "In New view: jump from the query to the first result / back to the query": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: open the focused person's page": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: the next person": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: the previous person": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: you were in touch with the focused person today": [
     "web/src/lib/shortcuts.ts"
   ],
   "In Plan: add a task due on the focused day": [
@@ -10662,6 +10710,7 @@
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/surfaces/sidebarView.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/swipeSettings.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
@@ -12082,6 +12131,7 @@
   "More": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TriageBar.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
@@ -12096,6 +12146,7 @@
   "More actions": [
     "web/src/app/TaskRow.tsx",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/ui/patterns/PageHeader.tsx"
   ],
@@ -12682,8 +12733,10 @@
   "New circle": [
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/Circles.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/people/Orbit.tsx",
     "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
   "New conversation": [
@@ -12789,6 +12842,7 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/palette/registry.ts",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/phone/screens/PhoneProjects.tsx"
   ],
   "New project from a template": [
@@ -12887,6 +12941,7 @@
   "Next": [
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/NewBoardDialog.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/review/CloseDay.tsx"
   ],
   "Next action": [
@@ -13425,6 +13480,7 @@
   ],
   "No projects yet": [
     "web/src/app/ProjectsView.tsx",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/phone/screens/PhoneProjects.tsx"
   ],
   "No projects yet.": [
@@ -14004,6 +14060,7 @@
     "web/src/app/quickadd/NotesLine.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/settingsSections.ts",
+    "web/src/app/surfaces/ListViewHost.tsx",
     "web/src/app/tabBarPlaces.ts",
     "web/src/app/task-detail/TaskNotes.tsx",
     "web/src/app/themes/EditorSections.tsx",
@@ -15793,6 +15850,7 @@
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts"
   ],
@@ -15983,7 +16041,8 @@
     "web/src/app/palette/registry.ts"
   ],
   "Pin to sidebar": [
-    "web/src/app/menus/pinItem.ts"
+    "web/src/app/menus/pinItem.ts",
+    "web/src/app/surfaces/projectsView.ts"
   ],
   "Pin tracker to Today": [
     "web/src/app/goals/GoalForm.tsx"
@@ -16468,6 +16527,7 @@
     "web/src/app/RelayConfirm.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/palette/registry.ts",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/phone/screens/PhoneProjects.tsx"
   ],
   "Project note": [
@@ -16573,6 +16633,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/app/surfaces/sidebarView.ts",
     "web/src/app/tabBarPlaces.ts",
     "web/src/lib/review.ts",
@@ -16585,6 +16646,7 @@
   ],
   "Projects hold tasks; labels describe them. Create a project to group work in the sidebar.": [
     "web/src/app/ProjectsView.tsx",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/phone/screens/PhoneProjects.tsx"
   ],
   "Projects in this workspace can be shared with these people and their groups only.": [
@@ -17129,6 +17191,7 @@
     "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/quickadd/LineReminderPanel.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/facets.ts",
@@ -17424,6 +17487,7 @@
     "web/src/app/RecurrenceField.tsx"
   ],
   "Reopen task": [
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskHead.tsx",
     "web/src/phone/components/PhoneRow.tsx",
     "web/src/phone/screens/PhoneTaskView.tsx"
@@ -17466,6 +17530,7 @@
     "web/src/app/RemindersField.tsx",
     "web/src/app/TaskFieldsSettings.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -18233,6 +18298,9 @@
   "Same as circles": [
     "web/src/app/people/InTouch.tsx"
   ],
+  "Same as circles|several people": [
+    "web/src/app/people/PeopleSelection.tsx"
+  ],
   "Same day": [
     "web/src/app/task-detail/EventLine.tsx"
   ],
@@ -18455,6 +18523,7 @@
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/ScheduleSheet.tsx",
     "web/src/app/TriageView.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/swipeSettings.ts",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
@@ -18727,6 +18796,9 @@
   ],
   "Select notes": [
     "web/src/app/notes/NoteBulkActions.tsx"
+  ],
+  "Select people": [
+    "web/src/app/people/PeopleSelection.tsx"
   ],
   "Select projects": [
     "web/src/app/projectBulk.tsx"
@@ -19384,6 +19456,9 @@
   "Show in All workspaces": [
     "web/src/app/WorkspaceGeneral.tsx"
   ],
+  "Show in Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
+  ],
   "Show in Assigned to me": [
     "web/src/app/task-detail/AssigneeEditor.tsx",
     "web/src/app/task-detail/Facets.tsx"
@@ -19787,6 +19862,7 @@
   "Skip": [
     "web/src/app/TriageView.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -20568,6 +20644,7 @@
   "Subtasks": [
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/focus/FocusParts.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Subtasks follow their parent task’s section.": [
@@ -20856,6 +20933,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Task actions": [
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
   "Task completed": [
@@ -20943,6 +21021,7 @@
   ],
   "Task updated": [
     "web/src/lib/completedAtUndo.ts",
+    "web/src/lib/intents/tasks.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
@@ -23573,6 +23652,7 @@
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/task-detail/TaskHead.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
@@ -24329,6 +24409,7 @@
     "web/src/app/routines/RoutinesInboxCard.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -24504,7 +24585,8 @@
     "web/src/app/people/PersonPage.tsx"
   ],
   "Unpin from sidebar": [
-    "web/src/app/menus/pinItem.ts"
+    "web/src/app/menus/pinItem.ts",
+    "web/src/app/surfaces/projectsView.ts"
   ],
   "Unpin note": [
     "web/src/app/palette/registry.ts"
@@ -24615,6 +24697,8 @@
     "web/src/app/review/SectorReview.tsx",
     "web/src/app/review/StatsDetail.tsx",
     "web/src/app/review/StatsView.tsx",
+    "web/src/app/surfaces/projectIntent.ts",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx",
     "web/src/app/task-detail/Subtasks.tsx",
@@ -27230,6 +27314,9 @@
   "focused note you may edit": [
     "web/src/lib/shortcuts.ts"
   ],
+  "focused person": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "focused section heading": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -29128,6 +29215,8 @@
     "web/src/app/assistant/blocks/StatsBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
+    "web/src/app/surfaces/projectsView.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-detail/Subtasks.tsx",
     "web/src/phone/components/TodayHabitsRow.tsx",
@@ -29451,6 +29540,7 @@
   ],
   "{n, plural, one {# comment} other {# comments}}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
@@ -29684,6 +29774,7 @@
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/people/words.ts",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/surfaces/projectsView.ts",
     "web/src/app/useSidebarCounts.ts",
     "web/src/phone/screens/PhoneProjects.tsx",
     "web/src/ui/patterns/ListGroupHeader.tsx"
@@ -29713,8 +29804,12 @@
     "web/src/lib/peopleFile.ts",
     "web/src/lib/personActions.ts"
   ],
+  "{n, plural, one {# person archived} other {# people archived}}": [
+    "web/src/lib/personBulk.ts"
+  ],
   "{n, plural, one {# person updated} other {# people updated}}": [
-    "web/src/lib/personActions.ts"
+    "web/src/lib/personActions.ts",
+    "web/src/lib/personBulk.ts"
   ],
   "{n, plural, one {# person uses their own provider and key.} other {# people use their own provider and key.}}": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -30310,6 +30405,9 @@
   "{name} is at most {value}": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "{name} is back in Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
+  ],
   "{name} is deactivated.": [
     "web/src/app/UsersPanel.tsx"
   ],
@@ -30322,6 +30420,9 @@
   "{name} is in maintenance": [
     "web/src/app/menus/reviewMenu.ts",
     "web/src/app/review/ProjectWalk.tsx"
+  ],
+  "{name} is kept out of Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
   ],
   "{name} is less than {value}": [
     "web/src/app/filter/conditionText.ts"
@@ -30606,6 +30707,7 @@
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/notes/ResurfaceView.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
@@ -30730,6 +30832,7 @@
     "web/src/app/Shell.tsx"
   ],
   "{reminders, plural, one {# reminder} other {# reminders}}": [
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/lib/facets.ts"
   ],
   "{reopened, plural, one {# back on the list} other {# back on the list}}, {open, plural, one {# already there} other {# already there}}, {added, plural, one {# added} other {# added}}": [

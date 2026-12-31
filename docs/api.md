@@ -959,6 +959,8 @@ curl -X PATCH -H "Authorization: Bearer $T" -d '{"status":"paused"}' $BASE/api/v
 
 `no_next_action` (boolean) is `true` for a project that needs no next action (OpenSpec change `loop-next-structure`, guide: [Place](method/place.md#projects-that-never-have-a-next-step)): it is never stalled or without a next action, in the app and in the weekly digest, while its tasks and health are unchanged. It is shared with the project's members and written by the owner and admins (`403` for editors and viewers). Every representation carries it, `false` when it was never set; a value that is not a boolean is refused with `400 invalid_input`. The agent tools' `update_project` accepts it and their project output carries it.
 
+`out_of_anytime` (boolean) is `true` for a project kept out of Anytime (OpenSpec change `keep-project-out-of-anytime`, guide: [Keep a list out of Anytime](lists-out-of-anytime.md)): the app's Anytime, `list_tasks` with `view: "anytime"` and `ot list --anytime` leave out its tasks and those of its sub-projects, which are otherwise unchanged. It is the project's own value: a sub-project that follows its parent reads `false`. Roles, default and errors are those of `no_next_action`.
+
 `reusable` and `aisles` (booleans) are the reusable-list mode (OpenSpec change `reusable-lists`, guide: [Reusable lists](reusable-lists.md)). Every representation carries both, `false` when never set; `aisles` reads `false` while `reusable` is `false`. Editors, admins and the owner may write them (`403` for viewers); anything but `true` or `false` is `400 invalid_input`.
 
 #### Reusable lists

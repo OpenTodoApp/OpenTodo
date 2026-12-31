@@ -28,6 +28,9 @@ export function howWords(how: string): string {
   return ''
 }
 
+/** What fits under a small face. */
+export const firstName = (p: { name: string }): string => p.name.trim().split(/\s+/)[0]
+
 export const openTasksWords = (n: number): string => t('{n, plural, one {# open task} other {# open tasks}}', { n })
 
 /** The rhythms a circle can have, in days; 0 is none. */

@@ -739,6 +739,13 @@ export async function noNextActionUndoable(projectId: string, noNext: boolean, l
   return { entry, label }
 }
 
+/** Show a project in Anytime or keep it out (keep-project-out-of-anytime D1): one op on the shared project, with Undo. */
+export async function outOfAnytimeUndoable(projectId: string, out: boolean, label: string): Promise<UndoableResult> {
+  await getDeviceId()
+  const entry = await applyBatch([{ entity: 'project', entityId: projectId, patch: { out_of_anytime: out }, base: { out_of_anytime: false } }], { source: 'action', label })
+  return { entry, label }
+}
+
 /**
  * Apply a re-plan (replan-the-day D4): every move, and with "Move to tomorrow" every
  * unfit task, as one batch of `due` edits with one Undo. Each task is checked again

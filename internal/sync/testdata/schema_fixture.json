@@ -250,6 +250,7 @@
       "name",
       "no_next_action",
       "notes_doc",
+      "out_of_anytime",
       "parent_id",
       "position",
       "reusable",

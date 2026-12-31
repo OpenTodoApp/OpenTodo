@@ -139,7 +139,10 @@ object ListModel {
         val next = items.subList(start, end + 1).toMutableList()
         next.add(to - start, next.removeAt(from - start))
         val at = to - start
-        val section = next.subList(0, at).lastOrNull { it.section != null }?.section ?: return null
+        // The section above it; at the top of a run that opens with rows (no heading, like Today's
+        // first part under the Overdue card), the section of the row it now stands above (#4116).
+        val section = next.subList(0, at).lastOrNull { it.section != null }?.section
+            ?: (next.getOrNull(at + 1) as? ListItem.Row)?.section ?: return null
         val ids = next.withIndex().mapNotNull { (i, x) -> (x as? ListItem.Row)?.takeIf { i == at || (it.section == section && it.row.id != moved.row.id) }?.row?.id }
         return section to ids
     }

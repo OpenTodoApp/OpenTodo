@@ -348,6 +348,16 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Enter</kbd> | Focused habit: on the Habits screen: open the focused habit's page |
 | <kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd> | Focused habit: on the Habits screen: move the focused habit one place up / down within its part of the day |
 
+### People
+
+| Keys | What it does |
+| --- | --- |
+| <kbd>j</kbd> / <kbd>↓</kbd> | In People: the next person |
+| <kbd>k</kbd> / <kbd>↑</kbd> | In People: the previous person |
+| <kbd>Enter</kbd> | Focused person: in People: open the focused person's page |
+| <kbd>c</kbd> | Focused person: in People: you were in touch with the focused person today |
+| <kbd>x</kbd> / <kbd>Space</kbd> | Focused person: in Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends) |
+
 ### Routine editor
 
 | Keys | What it does |

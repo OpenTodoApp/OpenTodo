@@ -3138,6 +3138,9 @@ export const DEFS: Record<string, Node> = {
       },
       "textScale": {
         "type": "number"
+      },
+      "priorityOutline": {
+        "type": "boolean"
       }
     },
     "required": [

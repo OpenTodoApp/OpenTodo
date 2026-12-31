@@ -8040,6 +8040,9 @@
   "{step, plural, =1 {Add one to {title}} other {Add # to {title}}}": "{step, plural, =1 {给{title}加 1} other {给{title}加 #}}",
   "{step, plural, =1 {Add one to {title}} other {Add # {unit} to {title}}}": "{step, plural, =1 {给{title}加 1} other {给{title}加 # {unit}}}",
   "Needs a next action": "需要下一步行动",
+  "Show in Anytime": "在“随时”中显示",
+  "{name} is kept out of Anytime": "{name}不会出现在“随时”中",
+  "{name} is back in Anytime": "{name}重新出现在“随时”中",
   "Nothing to do next.": "没有接下来要做的事。",
   "Open Projects": "打开项目",
   "Project “{name}”: Doesn’t need a next action": "项目“{name}”：不需要下一步行动",
@@ -8951,5 +8954,15 @@
   "Pause…": "暂停…",
   "Swipe right after being in touch. Hold for more.": "联系后向右滑动。长按可查看更多。",
   "A day in touch…": "联系的日子…",
-  "No days in touch yet.": "还没有联系的日子。"
+  "No days in touch yet.": "还没有联系的日子。",
+  "Select people": "选择人员",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, other {已归档 # 人}}",
+  "Same as circles|several people": "按各自所在圈子",
+  "In People: the next person": "人员: 下一个人",
+  "In People: the previous person": "人员: 上一个人",
+  "In People: open the focused person's page": "人员: 打开焦点人员的页面",
+  "In People: you were in touch with the focused person today": "人员: 今天与焦点人员联系过",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "所有人: 勾选焦点人员 (Shift+↑ / ↓ 扩展, Ctrl+A 全部勾选, . 选择圈子, e 归档, Esc 结束)",
+  "In Everyone: end the selection": "所有人: 结束选择",
+  "focused person": "焦点人员"
 }

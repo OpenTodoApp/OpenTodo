@@ -41,6 +41,14 @@ class CheckTest {
     }
 
     @Test
+    fun filledCirclesFillP1AndP2LikeTheWebRow() {
+        assertEquals(0.55f, Check.ringFill(1)!!, 0f)
+        assertEquals(0.25f, Check.ringFill(2)!!, 0f)
+        assertNull(Check.ringFill(3))
+        assertNull(Check.ringFill(4))
+    }
+
+    @Test
     fun theRolesExistInTheFallbackTable() {
         for (role in listOf(Check.ring(1), Check.ring(2), Check.ring(3), Check.ring(4), Check.FILL, Check.MARK)) {
             assertTrue(role, app.opentodo.kit.FallbackRoles.LIGHT.containsKey(role))
