@@ -12,7 +12,8 @@ import { AddSection, SectionHeader, SectionMark, SectionQuickAdd } from './Secti
 import { t } from '../lib/i18n'
 import { isGhost } from './motion'
 import { panBoard } from './boardPan'
-import { announceOnBoard, boardNote, columnName, sectionTarget, subscribeNote, type BoardColumn } from './boardShared'
+import { announceOnBoard, boardNote, sectionTarget, subscribeNote, type BoardColumn } from './boardShared'
+import { columnName } from './boardColumnName'
 // The board's helpers live in boardShared, so the lists can use them without loading the board; the column type stays importable from here.
 export type { BoardColumn } from './boardShared'
 

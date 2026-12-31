@@ -6,7 +6,7 @@ import type { ShellListButton, ShellListCard, ShellListSection, ShellListStripDa
 import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { flatRow, type ListColumn, type ListGroup } from '../../lib/listGroups'
-import { columnName } from '../boardShared'
+import { columnName } from '../boardColumnName'
 import type { Task } from '../../lib/types'
 import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionOf, selectOf, type SectionInput, headingA11y } from './listParts'
 
