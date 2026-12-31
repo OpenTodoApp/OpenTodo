@@ -19,7 +19,7 @@ const field = () => document.querySelector<HTMLTextAreaElement>('textarea[aria-l
 
 describe('the chips in the add bar', () => {
   it('shows them inside the bar, before the field, without repeating the title', async () => {
-    await render(<QuickAdd placeholder="Add a task" bar />)
+    await render(<QuickAdd placeholder="Add a task" bar onAdd={() => {}} />)
     await type(field(), 'Call the plumber tomorrow')
     await waitFor(() => !!document.querySelector('#quick-add-preview [data-chip]') || !!document.querySelector('#quick-add-preview button'), 'chip shown')
     const preview = document.getElementById('quick-add-preview')!
@@ -30,7 +30,7 @@ describe('the chips in the add bar', () => {
   })
 
   it('keeps them under the field with the title in a list', async () => {
-    await render(<QuickAdd placeholder="Add a task" />)
+    await render(<QuickAdd placeholder="Add a task" onAdd={() => {}} />)
     await type(field(), 'Call the plumber tomorrow')
     await waitFor(() => !!document.querySelector('[data-testid="quick-add-title"]'), 'title shown')
     expect(document.querySelector('.quick-add-surface')!.contains(document.getElementById('quick-add-preview'))).toBe(false)
