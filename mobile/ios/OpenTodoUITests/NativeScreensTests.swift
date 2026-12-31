@@ -15,6 +15,9 @@ final class NativeScreensTests: XCTestCase {
         continueAfterFailure = false
         let env = ProcessInfo.processInfo.environment
         guard let url = env["OPENTODO_WALKTHROUGH_URL"] else { throw XCTSkip("needs a seeded server (scripts/ios-walkthrough.sh)") }
+        // Native search, the native board and the native task page are the iPhone's; an iPad shows
+        // the web app's own, so a walkthrough run on an iPad alone skips these checks.
+        if UIDevice.current.userInterfaceIdiom == .pad { throw XCTSkip("the native screens checked here are the iPhone's") }
         server = url
         email = env["OPENTODO_WALKTHROUGH_EMAIL"] ?? "ada@example.com"
         password = env["OPENTODO_WALKTHROUGH_PASSWORD"] ?? "correct horse battery staple"
