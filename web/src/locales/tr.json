@@ -8998,7 +8998,7 @@
   "Only see everything in these workspaces": "Only see everything in these workspaces",
   "Only see everything in your account": "Only see everything in your account",
   "See and change everything in these workspaces": "See and change everything in these workspaces",
-  "See and change everything in your account, except your sign-in settings": "See and change everything in your account, except your sign-in settings",
+  "See and change everything in your account and sign out your other apps, devices and API tokens, but not your password or passkeys": "Hesabındaki her şeyi görme ve değiştirme, diğer uygulamalarının, cihazlarının ve API belirteçlerinin oturumunu kapatma; ancak parolan veya geçiş anahtarların değil",
   "Sign in a device": "Sign in a device",
   "The device can’t read the content: your account is end-to-end encrypted.": "The device can’t read the content: your account is end-to-end encrypted.",
   "This device asks for a workspace you are not in, so you can’t approve it.": "This device asks for a workspace you are not in, so you can’t approve it.",

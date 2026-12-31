@@ -18868,7 +18868,7 @@
   "See and change everything in these workspaces": [
     "web/src/app/DeviceSignIn.tsx"
   ],
-  "See and change everything in your account, except your sign-in settings": [
+  "See and change everything in your account and sign out your other apps, devices and API tokens, but not your password or passkeys": [
     "web/src/app/DeviceSignIn.tsx"
   ],
   "See statistics": [

@@ -47,7 +47,7 @@ function Access({ request, scope, onScope, limited }: { request: DeviceRequest; 
   return (
     <RadioGroup label={t('Access')} variant="list" value={scope} onChange={onScope} dataKey="device-scope"
       options={[
-        { value: 'full', label: limited ? t('See and change everything in these workspaces') : t('See and change everything in your account, except your sign-in settings') },
+        { value: 'full', label: limited ? t('See and change everything in these workspaces') : t('See and change everything in your account and sign out your other apps, devices and API tokens, but not your password or passkeys') },
         { value: 'read', label: limited ? t('Only see everything in these workspaces') : t('Only see everything in your account') },
       ]} />
   )

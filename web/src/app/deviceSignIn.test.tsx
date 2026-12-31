@@ -59,7 +59,7 @@ describe('DeviceSignIn', () => {
     expect(text).toContain('Does the device show this code?')
     expect(text.indexOf('WDJB-MJHT')).toBeLessThan(text.indexOf('Kitchen'))
     expect(text).toContain('Named by the device')
-    expect(text).toContain('See and change everything in your account, except your sign-in settings')
+    expect(text).toContain('See and change everything in your account and sign out your other apps, devices and API tokens, but not your password or passkeys')
     expect(text).toContain('Only approve a device you are signing in now and have in front of you.')
     expect(sent.map((s) => s.path)).toEqual(['/lookup'])
     await click(button('Approve')!)
