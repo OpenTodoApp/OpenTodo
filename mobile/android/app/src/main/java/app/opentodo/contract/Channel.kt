@@ -509,6 +509,9 @@ data class ShellTaskIntent(
     val title: String? = null,
     val notes: String? = null,
     val rule: String? = null,
+    val offset: Long? = null,
+    val from: String? = null,
+    val reminder: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("action", action)
@@ -526,6 +529,9 @@ data class ShellTaskIntent(
         title?.let { put("title", it) }
         notes?.let { put("notes", it) }
         rule?.let { put("rule", it) }
+        offset?.let { put("offset", it) }
+        from?.let { put("from", it) }
+        reminder?.let { put("reminder", it) }
     }
 
     companion object {
@@ -546,6 +552,9 @@ data class ShellTaskIntent(
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.title", 1, 2000) },
             notes = o.opt("notes")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.notes", 0, 100000) },
             rule = o.opt("rule")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.rule", 0, 500) },
+            offset = o.opt("offset")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellTaskIntent.offset") },
+            from = o.opt("from")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.from", 0, 20) },
+            reminder = o.opt("reminder")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellTaskIntent.reminder", 0, 200) },
         )
 
         fun parse(json: String): ShellTaskIntent = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellTaskIntent"))

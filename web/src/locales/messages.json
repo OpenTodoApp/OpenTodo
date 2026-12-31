@@ -5437,6 +5437,7 @@
     "web/src/app/PlanView.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/quickadd/reminderChoices.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Cut at the limit": [
@@ -7390,9 +7391,9 @@
   "Every day": [
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/habitRule.ts",
-    "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/frames.ts",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every day at {time}": [
     "web/src/lib/backups.ts"
@@ -7439,8 +7440,8 @@
     "web/src/lib/reviewCadence.ts"
   ],
   "Every month on day {day}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every month on days {days}": [
     "web/src/lib/recurrenceWords.ts"
@@ -7520,15 +7521,15 @@
     "web/src/lib/backups.ts"
   ],
   "Every week on {weekday}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every week or two": [
     "web/src/app/people/words.ts"
   ],
   "Every weekday": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every workspace": [
     "web/src/app/routines/StepCard.tsx"
@@ -7541,7 +7542,7 @@
     "web/src/lib/recurrenceWords.ts"
   ],
   "Every year on {date}": [
-    "web/src/app/task-detail/WhenControl.tsx"
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every {h} hours": [
     "web/src/app/IssueEditor.tsx",
