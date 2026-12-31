@@ -31,13 +31,13 @@ const side = (p: Placement, rtl: boolean) => (rtl ? p.replace(/^(left|right)/, (
  * The panel's viewport position while `open` is truthy (null until the first placement).
  * A new `open` value (another anchor, a new caret) places it afresh.
  */
-/** Room between the add bar and a panel opened from it, in px (bottom-bar D2). */
+/** Room between the add bar and a panel opened from it, in px (add-bar-on-top). */
 const BAR_GAP = 8
 
-/** The add bar's surface when the anchor sits inside the add bar at the bottom (bottom-bar D2), else null. */
+/** The add bar's surface when the anchor sits inside the add bar (add-bar-on-top), else null. */
 export function barOf(anchor: ReferenceElement): Element | null {
   const host = anchor instanceof Element ? anchor : anchor.contextElement
-  const bar = host?.closest('[data-bottom-bar]')
+  const bar = host?.closest('[data-add-bar]')
   return bar ? bar.querySelector('.quick-add-surface') ?? bar : null
 }
 
@@ -61,14 +61,14 @@ export function useAnchored(open: unknown, anchor: RefObject<ReferenceElement | 
       const bounds = { padding, rootBoundary: 'layoutViewport' as const }
       // Measure the natural size: drop the previous caps first, and keep the panel's own scroll.
       const scrolled = el.scrollTop
-      // A panel opened from the add bar at the bottom opens in one place: above the bar, at its
-      // start edge, capped to the room above, and never flips, so it cannot jump while it resizes (bottom-bar D2).
+      // A panel opened from the add bar opens in one place: under the bar, at its start edge,
+      // capped to the room below, and never flips, so it cannot jump while it resizes (add-bar-on-top).
       const bar = opts.current.barAware === false ? null : barOf(a)
       el.toggleAttribute('data-from-bar', !!bar)
       if (fit || bar) Object.assign(el.style, { maxWidth: '', maxHeight: '' })
       void computePosition(bar ?? a, el, {
         strategy: 'fixed',
-        placement: side(bar ? 'top-start' : opts.current.placement, rtl),
+        placement: side(bar ? 'bottom-start' : opts.current.placement, rtl),
         platform: { ...platform, isRTL: () => rtl },
         middleware: [
           offset(bar ? BAR_GAP : gap),

@@ -183,8 +183,8 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
   }
 
   const shown = open && items.length > 0
-  // In the add bar at the bottom the list opens above the bar, where every bar choice shows (bottom-bar D2).
-  const inBar = shown && !!input.current?.closest('[data-bottom-bar]')
+  // In the add bar the list opens under the bar, where every bar choice shows (add-bar-on-top).
+  const inBar = shown && !!input.current?.closest('[data-add-bar]')
   const placed = shown && anchoredEnd !== null && tokenAtCaret(value, anchoredEnd, { energy, members: people.length > 0 || persons.length > 0 })?.start === at!.start
   const pos = useAnchored(placed ? at!.kind : null, anchor, listRef, { placement: 'bottom-end', gap: 4, padding: 8, logical: true, follow: true })
   const activeId = shown && active >= 0 ? `${listId}-${active}` : undefined
@@ -208,7 +208,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
   const list = shown ? (
     <ul ref={listRef} id={listId} role="listbox" aria-label={at!.kind === 'project' ? t('Projects') : at!.kind === 'energy' ? t('Energy') : at!.kind === 'priority' ? t('Priority') : at!.kind === 'member' ? t('Members') : t('Labels')} data-token-suggestions={at!.kind}
       data-anchored={placed ? '' : undefined}
-      className={`surface-overlay max-h-64 overflow-y-auto overscroll-contain p-1 ${placed ? `fixed z-overlay w-60 max-w-[calc(100vw-1rem)] ${pos ? 'overlay-fade-in' : ''}` : (inBar ? 'absolute inset-s-0 bottom-full z-panel mb-2 w-72 max-w-full' : 'absolute inset-s-0 inset-e-0 top-full z-panel mt-1 sm:inset-e-auto sm:w-72')}`}
+      className={`surface-overlay max-h-64 overflow-y-auto overscroll-contain p-1 ${placed ? `fixed z-overlay w-60 max-w-[calc(100vw-1rem)] ${pos ? 'overlay-fade-in' : ''}` : (inBar ? 'absolute inset-s-0 top-full z-panel mt-2 w-72 max-w-full' : 'absolute inset-s-0 inset-e-0 top-full z-panel mt-1 sm:inset-e-auto sm:w-72')}`}
       style={placed ? { /* physical: useAnchored returns viewport coordinates */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 } : undefined}>
       {items.map((item, i) => (
         <li key={item.key} id={`${listId}-${i}`} role="option" aria-selected={i === active}

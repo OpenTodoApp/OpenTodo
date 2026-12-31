@@ -67,11 +67,11 @@ export function pinnedBottom(scroller: HTMLElement, row: HTMLElement): number {
 
 /**
  * Where what floats over the bottom of the content begins (viewport y), else `bottom`: the
- * selection bar (no-layout-jump) and the add bar at the bottom (bottom-bar D1). Rows stay above it.
+ * selection bar (no-layout-jump). Rows stay above it.
  */
 export function floatingTop(bottom: number): number {
   let top = bottom
-  for (const el of document.querySelectorAll('[data-selection-bar], [data-bottom-bar] .bottom-bar-inner')) {
+  for (const el of document.querySelectorAll('[data-selection-bar]')) {
     const r = el.getBoundingClientRect()
     if (r.height > 0 && r.top < top) top = r.top
   }
