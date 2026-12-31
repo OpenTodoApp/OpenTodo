@@ -13,7 +13,7 @@
 // Every page shares one rhythm (page-rhythm-tokens): the `page-gutter` at the sides,
 // `page-top` above the header row and `page-gap` between the header and the content,
 // spacing tokens in index.css that PageBody and this header apply, so no view sets its own.
-import { createContext, use, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createContext, use, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react'
 import { openHelp } from '../../lib/helpRequest'
 import { takePageMenuRequest, usePageMenuRequest } from '../../lib/surfaceRequests'
 import { Menu } from '../overlay/Menu'
@@ -153,10 +153,13 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // that holds only the menu button and the actions (precision-phone D1).
   const phoneDay = day && !ownRow
   // The header's own width decides how much its row holds (tablet-header-room D1).
-  const [room, measuredNarrow] = useNarrow<HTMLElement>()
+  const self = useRef<HTMLElement | null>(null)
+  const [room, measuredNarrow] = useNarrow<HTMLElement>(self)
   const narrow = ownRow && measuredNarrow
   // From 768 px a page's own header is plain: no rule under it, quieter actions (plain-header D1).
   const plain = ownRow && level === 1 && !titleInBody
+  // A plain sticky header stays in view and only grows shorter once the content scrolls under it (plain-header D3).
+  const scrolled = useScrolledUnder(plain && sticky ? self : null)
   // From 768 px a day page has the tool page's row (calm-precise-desktop D2); only the phone keeps the day head.
   const toolTitle = phoneDay ? '' : ` ${TOOL_TITLE}`
   // The bar takes the title, Back, the overflow menu, the page menu and Help; the
@@ -188,7 +191,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // menus in German or French at 768 px) wrap inside it instead of pushing the page sideways.
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
-    <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-page-plain={plain || undefined} data-testid={testId}
+    <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-page-plain={plain ? (scrolled ? 'scrolled' : 'rest') : undefined} data-testid={testId}
       className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (phoneDay ? 'mb-page-gap pb-1' : plain ? 'mb-page-gap' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
@@ -213,6 +216,25 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
       {children && <div className={`flex flex-wrap items-center gap-2 ${phoneDay ? 'mt-2' : 'py-2'}`} data-page-secondary>{children}</div>}
     </header>
   )
+}
+
+/** The header grows shorter past this many pixels of scrolled content, and back under the second (plain-header D3). */
+const SCROLLED_PX = 24
+const REST_PX = 4
+
+/** True once the scroller that holds the header has moved its content under it. Two thresholds, so the
+ *  header's own change of height never flips it back and forth. */
+function useScrolledUnder(header: RefObject<HTMLElement | null> | null) {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const scroller = header?.current?.closest<HTMLElement>('[data-main-scroller]')
+    if (!scroller) { setScrolled(false); return }
+    const update = () => setScrolled((was) => was ? scroller.scrollTop > REST_PX : scroller.scrollTop > SCROLLED_PX)
+    update()
+    scroller.addEventListener('scroll', update, { passive: true })
+    return () => scroller.removeEventListener('scroll', update)
+  }, [header])
+  return scrolled
 }
 
 /**
