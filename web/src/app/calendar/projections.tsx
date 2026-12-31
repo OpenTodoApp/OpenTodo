@@ -66,6 +66,16 @@ export function useCalendarProjections(args: Omit<Parameters<typeof useProjectio
   return { projections, hue }
 }
 
+/**
+ * A projection being dragged, as a task for the drag's label and ghost (#4024): its series with
+ * the occurrence's id, day, time and length. Undefined for any other id.
+ */
+export function projectionAsTask(id: string, projections: readonly Projection[], tasks: ReadonlyMap<string, Task>): Task | undefined {
+  const p = projections.find((x) => x.id === id)
+  const series = p && tasks.get(p.seriesId)
+  return p && series ? { ...series, id: p.id, title: p.title, due: { ...series.due, date: p.date, time: p.time ?? null }, estimate_minutes: p.estimate_minutes } as Task : undefined
+}
+
 /** "Study, repeating, projected, Thursday, October 15 18:00": a projection's accessible name (design D3). */
 export function projectionLabel(p: Projection): string {
   const when = [formatDate(p.date, 'full'), p.time ? formatWallTime(p.time) : ''].filter(Boolean).join(' ')
