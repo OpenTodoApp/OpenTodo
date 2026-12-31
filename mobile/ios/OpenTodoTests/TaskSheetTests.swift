@@ -266,4 +266,17 @@ final class TaskSheetTests: XCTestCase {
         let source = "Line one\n\n  indented * not bold"
         XCTAssertEqual(String(NotesText.rendered(source).characters), source)
     }
+
+    // MARK: - Text people wrote, in its own direction
+
+    func testUserTextTakesItsDirectionFromItsFirstLetter() {
+        XCTAssertEqual(UserText.rightToLeft("Get three quotes"), false)
+        XCTAssertEqual(UserText.rightToLeft("اشترِ الحليب"), true)
+        XCTAssertEqual(UserText.rightToLeft("12:30 اجتماع with Sam"), true, "figures and punctuation are skipped")
+        XCTAssertEqual(UserText.rightToLeft("– מרים called"), true)
+        XCTAssertEqual(UserText.rightToLeft("**Ask** عن الأسعار"), false, "the first letter decides, as plaintext does")
+        XCTAssertNil(UserText.rightToLeft(""))
+        XCTAssertNil(UserText.rightToLeft("  123 — 45 "))
+    }
 }
+

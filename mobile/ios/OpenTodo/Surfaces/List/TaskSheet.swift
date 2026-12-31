@@ -290,6 +290,21 @@ final class TaskPageSurface: ObservableObject {
     var editable: Bool { page.map { $0.readOnly != true && !$0.done } ?? false }
 }
 
+/// The direction of text people wrote, from its first letter, as the web app's `.user-text`
+/// (`unicode-bidi: plaintext`): an English title on an Arabic page reads and aligns left to right.
+/// nil when it has no letter yet (an empty field), which keeps the page's direction.
+enum UserText {
+    static func rightToLeft(_ text: String) -> Bool? {
+        for scalar in text.unicodeScalars where scalar.properties.isAlphabetic {
+            switch scalar.value {
+            case 0x0590...0x08FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFF, 0x10800...0x10FFF, 0x1E800...0x1EFFF: return true
+            default: return false
+            }
+        }
+        return nil
+    }
+}
+
 /// The task page's notes as read, out of the editor: inline markdown only (bold, italics, code,
 /// links), with lists and headings left as written. Only http and https links stay links.
 enum NotesText {
@@ -308,6 +323,20 @@ enum NotesText {
 
 #if canImport(UIKit)
 import SwiftUI
+
+extension View {
+    /// Lays out text people wrote in its own direction (`UserText`), the page's when it has none.
+    func userTextDirection(_ text: String) -> some View { modifier(UserTextDirection(text: text)) }
+}
+
+private struct UserTextDirection: ViewModifier {
+    let text: String
+    @Environment(\.layoutDirection) private var page
+
+    func body(content: Content) -> some View {
+        content.environment(\.layoutDirection, UserText.rightToLeft(text).map { $0 ? .rightToLeft : .leftToRight } ?? page)
+    }
+}
 
 /// The sheet itself (the prototype's "Foglio rapido"): the title to edit, When with its day picks
 /// and Choose…, the project and the priority, and Open details. Every word comes from the view.
@@ -377,6 +406,7 @@ struct TaskSheetView: View {
                     .strikethrough(s.done)
                     .lineLimit(4)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .userTextDirection(s.title)
                     .accessibilityAddTraits(.isHeader)
             } else {
                 SizedField(text: title ?? s.title, step: Tokens.TypeScale.h2, lines: 4) {
@@ -388,6 +418,7 @@ struct TaskSheetView: View {
                         .onSubmit { commit() }
                         .accessibilityLabel(s.words.title)
                 }
+                .userTextDirection(title ?? s.title)
                 if focused {
                     KitTextButton(label: s.words.done) { commit() }
                 }
@@ -653,10 +684,12 @@ struct TaskPageView: View {
                         .focused($field, equals: .title)
                         .accessibilityLabel(p.words.title)
                 }
+                .userTextDirection(title ?? p.title)
             } else {
                 Text(p.title).kitFont(Tokens.TypeScale.h1).foregroundColor(kit.color(p.done ? "muted" : "textStrong"))
                     .strikethrough(p.done)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .userTextDirection(p.title)
                     .accessibilityAddTraits(.isHeader)
             }
         }
@@ -704,6 +737,7 @@ struct TaskPageView: View {
                         .accessibilityIdentifier("task-notes")
                 }
             }
+            .userTextDirection(source)
             .padding(.vertical, 8)
         } else if !p.notes.isEmpty {
             Button { surface.notesOnWeb() } label: {
@@ -713,6 +747,7 @@ struct TaskPageView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.plain)
+            .userTextDirection(p.notes)
             .environment(\.openURL, OpenURLAction { _ in surface.notesOnWeb(); return .handled })
             .accessibilityLabel(p.words.notes)
         }
