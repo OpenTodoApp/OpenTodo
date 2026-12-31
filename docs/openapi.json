@@ -23225,7 +23225,7 @@
     },
     "/api/v1/me/agent-access": {
       "get": {
-        "description": "`{allow_writes, allow_people, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" and \"Let AI apps see my people\" switches; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes, allow_people, instructions, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" and \"Let AI apps see my people\" switches and your [instructions for AI apps](https://open-todo.app/docs/mcp/#your-own-instructions); `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -23237,6 +23237,7 @@
                 "example": {
                   "allow_people": false,
                   "allow_writes": false,
+                  "instructions": "example",
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
@@ -23248,6 +23249,9 @@
                     "allow_writes": {
                       "type": "boolean"
                     },
+                    "instructions": {
+                      "type": "string"
+                    },
                     "mcp_enabled": {
                       "type": "boolean"
                     },
@@ -23258,6 +23262,7 @@
                   "required": [
                     "allow_people",
                     "allow_writes",
+                    "instructions",
                     "mcp_enabled",
                     "owner_allows_writes"
                   ],
@@ -23281,7 +23286,7 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "put": {
-        "description": "`{allow_writes?: boolean, allow_people?: boolean}`, at least one → same shape; a switch not given stays, and each change is recorded as `settings.changed` (`agent.writes`, `agent.people`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes?: boolean, allow_people?: boolean, instructions?: string}`, at least one → same shape; what is not given stays; `instructions` holds at most 1,000 characters after trimming, `\"\"` clears it; each change is recorded as `settings.changed` (`agent.writes`, `agent.people`, `agent.instructions` without the text); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -23293,6 +23298,7 @@
                 "example": {
                   "allow_people": false,
                   "allow_writes": false,
+                  "instructions": "example",
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
@@ -23304,6 +23310,9 @@
                     "allow_writes": {
                       "type": "boolean"
                     },
+                    "instructions": {
+                      "type": "string"
+                    },
                     "mcp_enabled": {
                       "type": "boolean"
                     },
@@ -23314,6 +23323,7 @@
                   "required": [
                     "allow_people",
                     "allow_writes",
+                    "instructions",
                     "mcp_enabled",
                     "owner_allows_writes"
                   ],

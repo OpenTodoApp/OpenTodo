@@ -8966,5 +8966,10 @@
   "In People: you were in touch with the focused person today": "Personer: du har haft kontakt med den fokuserade personen i dag",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Alla: markera den fokuserade personen (Shift+↑ / ↓ utökar, Ctrl+A markerar alla, . väljer en krets, e arkiverar, Esc avslutar)",
   "In Everyone: end the selection": "Alla: avsluta markeringen",
-  "focused person": "fokuserad person"
+  "focused person": "fokuserad person",
+  "Instructions for AI apps": "Instruktioner för AI-appar",
+  "Sent to every AI app and agent when it connects.": "Skickas till varje AI-app och agent när den ansluter.",
+  "Not end-to-end encrypted: the server stores this text as you write it.": "Inte totalsträckskrypterad: servern sparar texten som du skriver den.",
+  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {# tecken för långt} other {# tecken för långt}}",
+  "For example: start task titles with a verb, and use only labels that already exist.": "Till exempel: börja uppgiftstitlar med ett verb och använd bara etiketter som redan finns."
 }

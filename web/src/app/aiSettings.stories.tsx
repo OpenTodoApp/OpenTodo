@@ -73,6 +73,10 @@ export const AssistantMemory: StoryObj = {
 }
 export const AssistantMemoryEmpty: StoryObj = { render: () => memory([], true) }
 export const AssistantsMcp: StoryObj = { render: () => assistants() }
+/** The person's conventions for every AI app (mcp-custom-instructions), on an encrypted account. */
+export const AssistantsMcpInstructions: StoryObj = {
+  render: () => assistants({ encrypted: true, access: { allow_writes: true, owner_allows_writes: true, instructions: 'Start task titles with a verb.\nUse only labels that already exist.\nSearch for the same task before you create one.' } }),
+}
 export const AssistantsMcpOff: StoryObj = { render: () => assistants({ status: { enabled: false, endpoint } }) }
 export const AssistantsMcpMember: StoryObj = { render: () => assistants({ isOwner: false, status: { enabled: true, endpoint }, access: { allow_writes: false, owner_allows_writes: false } }) }
 export const AssistantsMcpOffline: StoryObj = { render: () => assistants({ connected: false }) }

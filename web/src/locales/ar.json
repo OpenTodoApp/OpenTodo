@@ -8966,5 +8966,10 @@
   "In People: you were in touch with the focused person today": "الأشخاص: تواصلت اليوم مع الشخص المحدد",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "الجميع: وضع علامة على الشخص المحدد (Shift+↑ / ↓ يوسّع, Ctrl+A يحدد الجميع, . يختار دائرة, e يؤرشف, Esc ينهي)",
   "In Everyone: end the selection": "الجميع: إنهاء التحديد",
-  "focused person": "الشخص المحدد"
+  "focused person": "الشخص المحدد",
+  "Instructions for AI apps": "تعليمات لتطبيقات الذكاء الاصطناعي",
+  "Sent to every AI app and agent when it connects.": "تُرسل إلى كل تطبيق ذكاء اصطناعي وكل وكيل عند الاتصال.",
+  "Not end-to-end encrypted: the server stores this text as you write it.": "ليس مشفّرًا تشفيرًا تامًا بين الطرفين: يخزّن الخادم هذا النص كما تكتبه.",
+  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {أطول من الحد بحرف واحد} two {أطول من الحد بحرفين} few {أطول من الحد بـ # أحرف} other {أطول من الحد بـ # حرفًا}}",
+  "For example: start task titles with a verb, and use only labels that already exist.": "مثلًا: ابدأ عناوين المهام بفعل، ولا تستخدم إلا الوسوم الموجودة."
 }

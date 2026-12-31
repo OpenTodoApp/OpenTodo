@@ -980,6 +980,14 @@ export const SETTINGS_COPY = {
     },
     notices: { offline: msg('Offline: these settings live on the server; this is the last state fetched.') },
   },
+  // What the person tells every AI app that connects (mcp-custom-instructions).
+  'ai-instructions': {
+    title: msg('Instructions for AI apps'),
+    icon: 'bot',
+    description: msg('Sent to every AI app and agent when it connects.'),
+    learnMore: 'settings/assistants',
+    notices: { encrypted: msg('Not end-to-end encrypted: the server stores this text as you write it.') },
+  },
 
   // Settings → Data
   data: {

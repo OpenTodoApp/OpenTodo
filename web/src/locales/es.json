@@ -8966,5 +8966,10 @@
   "In People: you were in touch with the focused person today": "Personas: hoy estuviste en contacto con la persona enfocada",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Todos: marcar la persona enfocada (Shift+↑ / ↓ amplía, Ctrl+A marca todas, . elige un círculo, e archiva, Esc termina)",
   "In Everyone: end the selection": "Todos: terminar la selección",
-  "focused person": "persona enfocada"
+  "focused person": "persona enfocada",
+  "Instructions for AI apps": "Instrucciones para las apps de IA",
+  "Sent to every AI app and agent when it connects.": "Se envían a cada app de IA y a cada agente al conectarse.",
+  "Not end-to-end encrypted: the server stores this text as you write it.": "Sin cifrado de extremo a extremo: el servidor guarda este texto tal como lo escribes.",
+  "{n, plural, one {# character too long} other {# characters too long}}": "{n, plural, one {# carácter de más} other {# caracteres de más}}",
+  "For example: start task titles with a verb, and use only labels that already exist.": "Por ejemplo: empieza los títulos de las tareas con un verbo y usa solo etiquetas que ya existan."
 }

@@ -3558,7 +3558,7 @@
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UnlockScreen.tsx",
     "web/src/app/UsersPanel.tsx",
-    "web/src/app/VoiceSettings.tsx",
+    "web/src/app/VoiceConsent.tsx",
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
@@ -3721,7 +3721,7 @@
     "web/src/app/people/PersonTies.tsx"
   ],
   "Change who recognises speech?": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Change who takes turns…": [
     "web/src/app/task-detail/AssigneeEditor.tsx"
@@ -6078,7 +6078,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Depending on the browser, your audio may be sent to the browser vendor’s speech service (for example Google for Chrome, Apple for Safari) and handled under their privacy policy.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Depth": [
     "web/src/app/notes-graph/GraphView.tsx"
@@ -6702,7 +6702,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Each phrase is recorded in this browser while the microphone is on, then sent once to your OpenTodo server.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Each request to read your text shows here before this device sends it.": [
     "web/src/lib/settingsCopy.ts"
@@ -8389,6 +8389,9 @@
   ],
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
     "web/src/app/routines/DescribeIt.tsx"
+  ],
+  "For example: start task titles with a verb, and use only labels that already exist.": [
+    "web/src/app/AiInstructions.tsx"
   ],
   "For phones that hold reminders back. Android lists them as alarms.": [
     "web/src/lib/settingsCopy.ts"
@@ -10206,6 +10209,11 @@
   ],
   "Instruction": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Instructions for AI apps": [
+    "web/src/app/AiInstructions.tsx",
+    "web/src/app/auditFormat.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Integrations": [
     "web/src/app/settingsSections.ts"
@@ -12695,7 +12703,7 @@
     "web/src/lib/boardTemplates.ts"
   ],
   "Neither the server nor the app keeps the audio or the text. Only the task you save with Enter is stored and synced.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Nest subtasks": [
     "web/src/app/views/DisplayOptionsBody.tsx"
@@ -13868,6 +13876,9 @@
   "Not encrypted": [
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/ServerArchivePanel.tsx"
+  ],
+  "Not end-to-end encrypted: the server stores this text as you write it.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Not enough free disk space on the server: {detail}": [
     "web/src/lib/restore.ts"
@@ -15269,7 +15280,7 @@
     "web/src/app/AppSessions.tsx"
   ],
   "OpenTodo asks the browser to recognise speech on this device when it offers that choice.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "OpenTodo can't reach the server.": [
     "web/src/app/App.tsx"
@@ -17380,6 +17391,7 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/quickadd/BarSuggestions.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
@@ -18950,6 +18962,9 @@
   "Sending ping…": [
     "web/src/app/WebhooksPanel.tsx"
   ],
+  "Sent to every AI app and agent when it connects.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Sent to the requester": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
@@ -20202,7 +20217,7 @@
     "web/src/app/habits/HabitForm.tsx"
   ],
   "Speech is recognised by your browser, not by OpenTodo.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Speech to text": [
     "web/src/app/settingsSections.ts",
@@ -20707,6 +20722,7 @@
   ],
   "Suggestions": [
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/quickadd/BarSuggestions.tsx",
     "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Suggests projects or labels; Enter or Tab picks, #Home/Docs picks a sub-project": [
@@ -21809,7 +21825,7 @@
     "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "The microphone is used only while you dictate; the browser asks for permission the first time.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "The model on this device does not read photos. Remove them and send the message without them.": [
     "web/src/lib/assistantImages.ts"
@@ -22233,7 +22249,7 @@
     "web/src/app/SyncStatus.tsx"
   ],
   "The server passes it to the speech service the owner connected, {host}, and returns the text.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "The server paused this routine because it ran too often. Turn it on again first.": [
     "web/src/lib/i18n/errors.ts"
@@ -24175,7 +24191,7 @@
     "web/src/app/FeatureOff.tsx",
     "web/src/app/TrySomethingNew.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Turn on Daily notes to use this": [
     "web/src/lib/rules/catalogue.ts"
@@ -24208,7 +24224,7 @@
     "web/src/lib/rules/catalogue.ts"
   ],
   "Turn on voice capture?": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Turn on what you need.": [
     "web/src/app/Setup.tsx"
@@ -25004,7 +25020,7 @@
     "web/src/app/IssueEditor.tsx"
   ],
   "Use it": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Use it with your email ({email}) in the calendar app.": [
     "web/src/app/CaldavPanel.tsx"
@@ -25315,6 +25331,7 @@
     "web/src/app/task-detail/Facets.tsx"
   ],
   "Waiting on {name}": [
+    "web/src/app/quickadd/BarSuggestions.tsx",
     "web/src/lib/undoActions.ts"
   ],
   "Waiting on {name} since today": [
@@ -25739,7 +25756,8 @@
   ],
   "With {name}": [
     "web/src/app/habits/partners/PartnerPage.tsx",
-    "web/src/app/habits/partners/PartnerSections.tsx"
+    "web/src/app/habits/partners/PartnerSections.tsx",
+    "web/src/app/quickadd/BarSuggestions.tsx"
   ],
   "Withdraw consent": [
     "web/src/app/assistant/AssistantDevice.tsx",
@@ -26211,7 +26229,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Your OpenTodo server never receives audio or transcripts. Only the task you save with Enter is stored and synced, like a typed one.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Your UnifiedPush app needs attention. Open it, then try again.": [
     "web/src/app/ShellNotifications.tsx"
@@ -26223,7 +26241,7 @@
     "web/src/app/import/SwitchFromPicker.tsx"
   ],
   "Your account is end-to-end encrypted: while the request runs, the phrase and its text are readable by this server and the speech service.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Your account uses end-to-end encryption, so a remote assistant sees your text as “Encrypted item” and can change only colours, icons, order and dates. To let an assistant on your computer read and write your text, run {unlock} once, then connect it with {bridge}. Your AI provider then receives that text in plain form; the server still receives only ciphertext.": [
     "web/src/app/AssistantsPanel.tsx"
@@ -29547,6 +29565,9 @@
   ],
   "{n, plural, one {# character left} other {# characters left}}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
+  ],
+  "{n, plural, one {# character too long} other {# characters too long}}": [
+    "web/src/app/AiInstructions.tsx"
   ],
   "{n, plural, one {# check-in with a note} other {# check-ins with a note}}": [
     "web/src/app/habits/CheckIns.tsx"
