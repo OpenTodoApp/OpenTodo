@@ -283,16 +283,7 @@ export default function ShellChannelHost() {
       else { quickAdd.waiting.push(answer); setQuickAddWanted(true) }
       return () => { live = false }
     })
-    ch.view('task-sheet', (emit, args, fail) => {
-      const sub = { id: typeof args?.id === 'string' ? args.id : '', emit: emit as unknown as (view: ShellTaskSheet) => void, fail: fail ?? (() => {}) }
-      taskSheets.subs.add(sub)
-      setTaskSheetWanted(true)
-      taskSheets.added()
-      return () => {
-        taskSheets.subs.delete(sub)
-        if (taskSheets.subs.size === 0) setTaskSheetWanted(false)
-      }
-    })
+    serveTaskSheets(ch, taskSheets, setTaskSheetWanted)
     serveTaskPages(ch, taskPages, setTaskPageWanted)
     serveSearch(ch, searches, setSearchWanted)
     // The native Projects tab's actions (native-projects D2, D3).
@@ -456,6 +447,20 @@ export default function ShellChannelHost() {
 }
 
 /** The `task-page` view (native-task-page D1): one subscriber per open page, a TaskPageHost while any is. */
+/** The iPhone's quick task sheets (native-task-sheet D1), and whether a TaskSheetHost answers them. */
+function serveTaskSheets(ch: ShellChannel, feed: TaskSheetFeed, wanted: (on: boolean) => void): void {
+  ch.view('task-sheet', (emit, args, fail) => {
+    const sub = { id: typeof args?.id === 'string' ? args.id : '', emit: emit as unknown as (view: ShellTaskSheet) => void, fail: fail ?? (() => {}) }
+    feed.subs.add(sub)
+    wanted(true)
+    feed.added()
+    return () => {
+      feed.subs.delete(sub)
+      if (feed.subs.size === 0) wanted(false)
+    }
+  })
+}
+
 function serveTaskPages(ch: ShellChannel, feed: TaskPageFeed, wanted: (on: boolean) => void): void {
   ch.view('task-page', (emit, args, fail) => {
     const sub = { id: typeof args?.id === 'string' ? args.id : '', emit: emit as unknown as (view: ShellTaskPage) => void, fail: fail ?? (() => {}) }
