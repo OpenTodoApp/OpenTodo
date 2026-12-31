@@ -113,6 +113,7 @@ fun PriorityCircle(
                     drawPath(path, mark, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 } else {
                     val w = Check.RING_WIDTH.dp.toPx()
+                    if (kit.priorityFilled) Check.ringFill(priority)?.let { a -> drawCircle(ring.copy(alpha = a), r) }
                     drawCircle(ring, r - w / 2, Offset(r, r), style = Stroke(width = w))
                 }
             }

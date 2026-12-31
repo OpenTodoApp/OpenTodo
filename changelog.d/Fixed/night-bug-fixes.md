@@ -10,3 +10,4 @@
 - **Android: a task dragged to the very top of Today stays there** instead of bouncing back (#4116).
 - **Android: tapping the Late card on Today opens Earlier and scrolls to it**, also when Earlier was already open (#4089).
 - **Android: a task closed as Won't do shows a dash, not a tick** (#4069).
+- **Android: P1 and P2 checks are filled in the native lists** when Settings → Appearance → Priority circles is Filled, as on the web (#4109).

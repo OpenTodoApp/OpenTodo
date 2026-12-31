@@ -42,6 +42,8 @@ class KitValues(
     val radius: ShellRadius,
     val density: ShellDensity,
     val fontFamily: FontFamily,
+    /** Priority circles (#4109): P1 and P2 checks filled with their colour, unless Settings says Outline. */
+    val priorityFilled: Boolean = true,
 ) {
     /** The colour of a role (`canvas`, `textStrong`, `accent`, ...). */
     fun color(role: String): Color = Color(roles[role])
@@ -104,7 +106,7 @@ fun ProvideKit(theme: KitTheme, systemDark: Boolean = isSystemInDarkTheme(), con
         onDispose(off)
     }
     val values = remember(current, systemDark) {
-        KitValues(theme.roles(systemDark), theme.isDark(systemDark), theme.radius, theme.density, fontFamily(theme.typeface))
+        KitValues(theme.roles(systemDark), theme.isDark(systemDark), theme.radius, theme.density, fontFamily(theme.typeface), theme.priorityFilled)
     }
     // The app's own text size overrides the system's font scale, like the web app's root font size.
     val system = LocalDensity.current
