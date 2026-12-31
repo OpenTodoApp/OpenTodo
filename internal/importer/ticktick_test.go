@@ -18,7 +18,7 @@ func TestTickTickMultipleReminders(t *testing.T) {
 		{"comma", "false", "-PT30M,PT0S", -30, 0, 0},
 		{"carriage return", "false", "-PT30M\rPT0S", -30, 0, 0},
 		{"all day", "true", "-PT14H\r\nPT9H", -1380, 0, 0},
-		{"mixed", "false", "-PT30M, invalid\n\n PT0S", -30, 0, 1},
+		{"mixed", "false", "-PT30M, invalid\n \n PT0S", -30, 0, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := header + ",Inbox,Demo,TEXT,2030-01-02T10:00:00+0000," + tc.allDay + ",\"" + tc.triggers + "\",t1\n"
