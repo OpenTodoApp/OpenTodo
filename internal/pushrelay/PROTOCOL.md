@@ -9,7 +9,7 @@ HTTPS only. Request bodies are JSON objects of at most 4,096 bytes, and a body w
 | Route | Body | Answer |
 | --- | --- | --- |
 | `POST /v1/register` | `{"token": hex, "environment": "production" or "development", "wakeKey": base64url of 32 bytes}` | `200 {"handle": string, "expiresAt": seconds}` |
-| `POST /v1/wake` | `{"handle": string, "kind": "refresh" or "due", "ts": seconds, "sig": base64url}` | `202` with no body |
+| `POST /v1/wake` | `{"handle": string, "kind": "refresh", "due" or "notice", "ts": seconds, "sig": base64url}` | `202` with no body |
 | `GET /v1/health` | none | `200 {"protocol": 1}`, or `502 apns` while Apple takes no push |
 
 The relay reports itself unhealthy after 5 pushes in a row that Apple refused for a reason of the relay's own (such as its key) or that did not reach Apple, until a push gets through or 15 minutes pass without another failure. Device tokens Apple does not know never count.
@@ -48,8 +48,11 @@ The relay builds every payload from the kind alone. Nothing a caller sends reach
 | --- | --- | --- |
 | `refresh` | `apns-push-type: background`, `apns-priority: 5`, `apns-collapse-id: refresh`, expires in 1 hour | `{"aps":{"content-available":1},"v":1}` |
 | `due` | `apns-push-type: alert`, `apns-priority: 10`, expires in 10 minutes | `{"aps":{"alert":{"title-loc-key":"PUSH_DUE_TITLE","loc-key":"PUSH_DUE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.reminder"},"v":1}` |
+| `notice` | `apns-push-type: alert`, `apns-priority: 10`, expires in 1 hour | `{"aps":{"alert":{"title-loc-key":"PUSH_NOTICE_TITLE","loc-key":"PUSH_NOTICE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.notice"},"v":1}` |
 
-Both carry `apns-topic: app.open-todo.ios` and a provider token (ES256, signed again every 40 minutes). The interruption level is Apple's default. `v` is the payload version.
+A `notice` stands for something other than a reminder (a task assigned, a mention, a task ready to start, activity on a shared task): the relay is told only that it is a notice, never which one or about what, and the notification extension asks the user's own server what happened. Notices are counted apart from `due` wakes, so they never take a reminder's room.
+
+All three carry `apns-topic: app.open-todo.ios` and a provider token (ES256, signed again every 40 minutes). The interruption level is Apple's default. `v` is the payload version.
 
 ## Errors
 
@@ -84,6 +87,8 @@ A wake counts against the device when Apple took the push, may have taken it (it
 | refresh per device per hour | 3 |
 | due per device per hour | 4 |
 | due per device per day | 24 |
+| notice per device per hour | 12 |
+| notice per device per day | 60 |
 | wakes per address per hour | 3000 |
 | wakes per address per second | 10 |
 | registrations per address per hour | 30 |

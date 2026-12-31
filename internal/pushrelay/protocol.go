@@ -51,7 +51,15 @@ func ErrorCodes() map[string]int {
 const (
 	KindRefresh = "refresh" // a background push: the app refreshes its schedule
 	KindDue     = "due"     // a generic alert the notification extension fills in
+	// KindNotice is a generic alert for something other than a reminder (an
+	// assignment, a mention...), which the extension fills in from the user's
+	// server (OpenSpec change iphone-notices). Counted apart from due wakes, so
+	// notices never take a reminder's room.
+	KindNotice = "notice"
 )
+
+// IsKind reports whether kind is one the relay sends.
+func IsKind(kind string) bool { return kind == KindRefresh || kind == KindDue || kind == KindNotice }
 
 // Limits and sizes.
 const (
@@ -72,6 +80,8 @@ const (
 	RefreshPerDeviceHour = 3
 	DuePerDeviceHour     = 4
 	DuePerDeviceDay      = 24
+	NoticePerDeviceHour  = 12
+	NoticePerDeviceDay   = 60
 	WakesPerAddressHour  = 3000
 	// WakesPerAddressSecond keeps one address from using up WakesPerSecond.
 	WakesPerAddressSecond = 10
@@ -107,6 +117,8 @@ func Limits() []Limit {
 		{"refresh per device per hour", RefreshPerDeviceHour},
 		{"due per device per hour", DuePerDeviceHour},
 		{"due per device per day", DuePerDeviceDay},
+		{"notice per device per hour", NoticePerDeviceHour},
+		{"notice per device per day", NoticePerDeviceDay},
 		{"wakes per address per hour", WakesPerAddressHour},
 		{"wakes per address per second", WakesPerAddressSecond},
 		{"registrations per address per hour", RegistersPerAddrHour},

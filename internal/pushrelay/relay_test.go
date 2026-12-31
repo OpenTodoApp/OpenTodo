@@ -226,13 +226,17 @@ func TestRelayPayloadsAreFixed(t *testing.T) {
 	if s, c, _ := wake(t, e, d, "due"); s != 202 {
 		t.Fatalf("due: %d %s", s, c)
 	}
+	if s, c, _ := wake(t, e, d, "notice"); s != 202 {
+		t.Fatalf("notice: %d %s", s, c)
+	}
 	ps := e.APNs.Pushes()
-	if len(ps) != 2 {
+	if len(ps) != 3 {
 		t.Fatalf("%d pushes", len(ps))
 	}
 	want := []struct{ body, pushType, priority, collapse, expires string }{
 		{`{"aps":{"content-available":1},"v":1}`, "background", "5", "refresh", "3600"},
 		{`{"aps":{"alert":{"title-loc-key":"PUSH_DUE_TITLE","loc-key":"PUSH_DUE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.reminder"},"v":1}`, "alert", "10", "", "600"},
+		{`{"aps":{"alert":{"title-loc-key":"PUSH_NOTICE_TITLE","loc-key":"PUSH_NOTICE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.notice"},"v":1}`, "alert", "10", "", "3600"},
 	}
 	for i, w := range want {
 		p := ps[i]

@@ -52,6 +52,7 @@ const (
 var (
 	refreshPayload = []byte(`{"aps":{"content-available":1},"v":1}`)
 	duePayload     = []byte(`{"aps":{"alert":{"title-loc-key":"PUSH_DUE_TITLE","loc-key":"PUSH_DUE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.reminder"},"v":1}`)
+	noticePayload  = []byte(`{"aps":{"alert":{"title-loc-key":"PUSH_NOTICE_TITLE","loc-key":"PUSH_NOTICE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.notice"},"v":1}`)
 )
 
 // Outcome is what Apple made of a push.
@@ -227,8 +228,11 @@ func (a *APNs) Send(ctx context.Context, d Device, kind string) (Outcome, string
 	}
 	now := a.cfg.Now()
 	body, pushType, priority, expires := duePayload, "alert", "10", now.Add(10*time.Minute)
-	if kind == KindRefresh {
+	switch kind {
+	case KindRefresh:
 		body, pushType, priority, expires = refreshPayload, "background", "5", now.Add(time.Hour)
+	case KindNotice:
+		body, expires = noticePayload, now.Add(time.Hour)
 	}
 	ctx, cancel := context.WithTimeout(ctx, apnsTimeout)
 	defer cancel()

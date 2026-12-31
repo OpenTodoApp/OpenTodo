@@ -238,6 +238,10 @@ var (
 		{key: "h", span: 3600, limit: DuePerDeviceHour, name: "device.due.hour"},
 		{key: "d", span: 86400, limit: DuePerDeviceDay, name: "device.due.day"},
 	}
+	noticeWindows = []window{
+		{key: "h", span: 3600, limit: NoticePerDeviceHour, name: "device.notice.hour"},
+		{key: "d", span: 86400, limit: NoticePerDeviceDay, name: "device.notice.day"},
+	}
 	wakeAddrWindows = []window{
 		{key: "s", span: 1, limit: WakesPerAddressSecond, name: "address.wake.second"},
 		{key: "h", span: 3600, limit: WakesPerAddressHour, name: "address.wake"},

@@ -265,7 +265,7 @@ func (r *Relay) handleWake(w http.ResponseWriter, req *http.Request) {
 	}
 	var in wakeIn
 	if !readStrict(w, req, &in, "handle", "kind", "ts", "sig") || in.Handle == nil || in.Kind == nil || in.TS == nil || in.Sig == nil ||
-		(*in.Kind != KindRefresh && *in.Kind != KindDue) {
+		!IsKind(*in.Kind) {
 		r.stats.Add("wake.invalid")
 		writeErr(w, http.StatusBadRequest, CodeInvalid)
 		return
@@ -294,8 +294,11 @@ func (r *Relay) handleWake(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	ws := refreshWindows
-	if kind == KindDue {
+	switch kind {
+	case KindDue:
 		ws = dueWindows
+	case KindNotice:
+		ws = noticeWindows
 	}
 	// Keyed by the token, not the handle: the caps follow the phone across
 	// registrations by anyone (design D6). Before the instance's limit, which
