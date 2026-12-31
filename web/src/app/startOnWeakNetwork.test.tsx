@@ -24,6 +24,7 @@ afterEach(() => {
   vi.doUnmock('../lib/relay')
   vi.unstubAllGlobals()
   localStorage.clear()
+  sessionStorage.clear()
   history.pushState(null, '', '/')
 })
 
@@ -314,6 +315,32 @@ describe('start on a weak connection', { timeout: 30000 }, () => {
     fail()
     await waitFor(() => startSync.mock.calls.length > 0, 'sync started as offline')
     expect(shows('Buy oat milk')).toBe(true)
+    await r.unmount()
+  })
+
+  // The server sends a browser without a session to /?oauth=<address>. Following it from
+  // the local copy alone would only lead back here, over and over.
+  it.each(['hangs', 'fails'])('returns to a sign-in address only once the server confirms the session, not while the status read %s', async (outcome) => {
+    const address = `${location.origin}/app/sign-in?state=s1`
+    const assign = vi.spyOn(window.location, 'assign').mockImplementation(() => undefined)
+    const first = held()
+    let later: unknown = signedOut
+    const status = vi.fn().mockImplementationOnce(first.status).mockImplementation(async () => new Response(JSON.stringify(later)))
+    const { r, shows, signInShown, startSync } = await openWith(status, { path: `/inbox?oauth=${encodeURIComponent(address)}` })
+    if (outcome === 'fails') first.fail()
+    await waitFor(() => shows('Buy oat milk'), 'the cached task', 5_000)
+    if (outcome === 'fails') await waitFor(() => startSync.mock.calls.length > 0, 'opened as offline')
+    expect(assign).not.toHaveBeenCalled()
+
+    const { ACCOUNT_CHANGED_EVENT } = await import('./accountChanged')
+    window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
+    await waitFor(signInShown, 'the sign-in screen')
+    expect(assign).not.toHaveBeenCalled()
+
+    later = signedIn(me)
+    window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
+    await waitFor(() => assign.mock.calls.length > 0, 'the return')
+    expect(assign.mock.calls).toEqual([[address]])
     await r.unmount()
   })
 

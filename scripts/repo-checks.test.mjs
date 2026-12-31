@@ -544,6 +544,14 @@ test('browser end-to-end checks run in CI and the race detector nightly', () => 
   assert.match(ciJobs['web-build'] ?? '', /run: \.\/scripts\/ci-web-build\.sh/, 'the web-build job runs the CI web build')
   // ci-pr-server-builds-web: on a pull request the server job builds the web app itself.
   assert.match(ciJobs['web-build'] ?? '', /^ {4}if: .*github\.event_name != 'pull_request'/m, 'web-build is skipped on pull requests')
+  // A job that needs web-build is skipped with it, so web-build runs for every filter that starts one:
+  // a change to the layout check alone once came back green without running it.
+  const readers = Object.entries(ciJobs).filter(([id, job]) => id !== 'result' && needsOf(job).includes('web-build') && !/!cancelled\(\)/.test(job))
+  const filters = new Set(readers.flatMap(([, job]) => [...(job.match(/^ {4}if: (.*)$/m)?.[1] ?? '').matchAll(/needs\.changes\.outputs\.(\w+) == 'true'/g)].map((m) => m[1])))
+  assert.ok(filters.has('layout') && filters.has('a11y'), 'the layout and accessibility jobs read web-build')
+  const buildIf = ciJobs['web-build'].match(/^ {4}if: (.*)$/m)[1]
+  assert.equal(buildIf.split(' && ').length, 2, 'any one of those filters is enough to start web-build')
+  for (const f of ['code', ...filters]) assert.ok(buildIf.includes(`needs.changes.outputs.${f} == 'true'`), `web-build runs for a change that starts a job with ${f}`)
   assert.match(ciJobs.server ?? '', /if: github\.event_name == 'pull_request'\n\s+run: \|\n\s+\(cd web && npm ci --no-audit --no-fund\)\n\s+\.\/scripts\/ci-web-build\.sh\n\s+rm -rf web\/node_modules\n/, 'on a pull request the server job runs the CI web build, then removes node_modules before the Go steps')
   assert.match(ciJobs.server ?? '', /if: github\.event_name != 'pull_request'\n\s+with:\n\s+name: web-dist/, 'elsewhere it downloads web-dist')
   assert.match(ciJobs.server ?? '', /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && needs\.web-build\.result != 'cancelled' && /m, 'the server job runs when web-build was skipped, not when it was cancelled')
