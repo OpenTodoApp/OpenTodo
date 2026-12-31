@@ -58,6 +58,11 @@
     <string name="shortcut_voice_note">Голосовая заметка</string>
     <string name="shortcut_voice_note_long">Новая голосовая заметка</string>
     <string name="widget_quick_add_description">Открывает OpenTodo, чтобы добавить задачу</string>
+    <string name="widget_note">Новая заметка</string>
+    <string name="widget_note_label">Новая заметка</string>
+    <string name="widget_note_description">Открывает OpenTodo, чтобы написать новую заметку</string>
+    <string name="note_widget_blank">Пустая заметка</string>
+    <string name="note_widget_unlock">Разблокируйте OpenTodo, чтобы выбрать свои шаблоны.</string>
     <string name="widget_updated">Обновлено %1$s</string>
     <string name="widget_open_app">Откройте OpenTodo один раз, чтобы заполнить виджет.</string>
     <string name="widget_locked">Заблокировано. Задач: %1$d, просрочено: %2$d</string>

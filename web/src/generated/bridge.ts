@@ -1177,6 +1177,12 @@ export interface ShellWidgetLabel {
   workspaceId?: string
 }
 
+/** A note template the Android New note widget may choose (android-note-widget D2): `id` is the note's id, or `builtin:<slug>` for a library template. Locked: a user template has an id only, no title; a built-in keeps its title. */
+export interface ShellWidgetNoteTemplate {
+  id: string
+  title?: string
+}
+
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
 export interface ShellWidgetBadge {
   counts: Record<string, number>
@@ -1207,6 +1213,8 @@ export interface ShellWidgetData {
   workspaceLists?: ShellWorkspaceLists[]
   workspaces?: ShellWidgetWorkspace[]
   labels?: ShellWidgetLabel[]
+  /** The note templates the New note widget may choose (android-note-widget D2): the user's by title, then the built-in ones; absent from an older web app. */
+  noteTemplates?: ShellWidgetNoteTemplate[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
@@ -1418,6 +1426,7 @@ export const SINCE = {
   ShellWorkspaceLists: 4,
   ShellWidgetWorkspace: 5,
   ShellWidgetLabel: 5,
+  ShellWidgetNoteTemplate: 6,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,

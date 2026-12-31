@@ -37,6 +37,8 @@ data class WidgetModel(
     val workspaces: List<Workspace>? = null,
     /** Labels across workspaces for Quick add presets (android-quick-add-presets D1); null when the web app publishes none. */
     val labels: List<Label>? = null,
+    /** Note templates for the New note widget (android-note-widget D2); null when the web app publishes none. */
+    val noteTemplates: List<NoteTemplate>? = null,
 ) {
     data class Row(
         val id: String,
@@ -78,6 +80,9 @@ data class WidgetModel(
 
     /** A label for Quick add presets (android-quick-add-presets D1): [name] null while locked. */
     data class Label(val id: String, val name: String?, val workspaceId: String? = null)
+
+    /** A note template for the New note widget (android-note-widget D2): [title] null for a user template while locked. */
+    data class NoteTemplate(val id: String, val title: String? = null)
 
     /** One line of a list: a group heading, a day heading (Upcoming) or a task (android-widget-list D1). */
     sealed interface Item {
@@ -182,6 +187,12 @@ data class WidgetModel(
     fun pickableLabels(workspaceId: String?): List<Label> =
         if (locked) emptyList() else labels.orEmpty().filter { it.name != null && (workspaceId == null || it.workspaceId == null || it.workspaceId == workspaceId) }
 
+    /** The published template with [id]; null when none or not published. */
+    fun noteTemplate(id: String?): NoteTemplate? = id?.let { tid -> noteTemplates?.firstOrNull { it.id == tid } }
+
+    /** Templates the New note widget may be configured with: every one with a title (built-ins stay while locked, user templates do not). */
+    fun pickableNoteTemplates(): List<NoteTemplate> = noteTemplates.orEmpty().filter { it.title != null }
+
     /** A project's header count once the [pending] completions are hidden. */
     fun projectCount(project: Project, pending: Set<String>): Int {
         val ids = WidgetPending.ids(pending)
@@ -226,6 +237,7 @@ data class WidgetModel(
         const val MAX_PROJECT_ROWS = 20
         const val MAX_WORKSPACES = 50
         const val MAX_LABELS = 200
+        const val MAX_NOTE_TEMPLATES = 200
         private val TIME = Regex("""\d\d:\d\d""")
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
@@ -368,6 +380,17 @@ data class WidgetModel(
                 }
                 out
             }
+            val noteTemplates = o.optJSONArray("noteTemplates")?.let { list ->
+                val out = ArrayList<NoteTemplate>()
+                for (n in 0 until list.length()) {
+                    val t = list.optJSONObject(n) ?: continue
+                    val id = t.optString("id").takeIf { it.isNotEmpty() } ?: continue
+                    val title = if (locked && !NoteWidget.isBuiltin(id)) null else text(t, "title", 200)
+                    out += NoteTemplate(id, title)
+                    if (out.size == MAX_NOTE_TEMPLATES) break
+                }
+                out
+            }
             return WidgetModel(
                 updatedAt = o.optLong("updatedAt", 0),
                 locked = locked,
@@ -387,6 +410,7 @@ data class WidgetModel(
                 workspaceLists = workspaceLists,
                 workspaces = workspaces,
                 labels = labels,
+                noteTemplates = noteTemplates,
             )
         }
 

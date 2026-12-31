@@ -58,6 +58,11 @@
     <string name="shortcut_voice_note">Nota de veu</string>
     <string name="shortcut_voice_note_long">Nota de veu nova</string>
     <string name="widget_quick_add_description">Obre OpenTodo per afegir una tasca</string>
+    <string name="widget_note">Nota nova</string>
+    <string name="widget_note_label">Nota nova</string>
+    <string name="widget_note_description">Obre OpenTodo per escriure una nota nova</string>
+    <string name="note_widget_blank">Nota en blanc</string>
+    <string name="note_widget_unlock">Desbloqueja OpenTodo per triar les teves plantilles.</string>
     <string name="quick_add_preset_title">Preajust d’afegiment ràpid</string>
     <string name="quick_add_preset_workspace">Espai de treball</string>
     <string name="quick_add_preset_project">Projecte</string>

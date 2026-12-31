@@ -1,0 +1,1 @@
+- **Android New note widget.** Place a **New note** widget on the home screen to start a note from the blank page, one of your note templates or a built-in one, with the template's placeholders filled.

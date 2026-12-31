@@ -114,6 +114,37 @@ describe('the list', () => {
     await waitFor(() => location.pathname === `/notes/${note.id}`, 'the new note opened')
     expect(location.search).toBe('')
   })
+
+  it('/notes?new=1&template=<id> makes a note from that template, opens it and drops the parameters (android-note-widget D3)', async () => {
+    const tpl = await createNote({ title: 'Meeting {{date}}', description: '## Notes' })
+    await mutate('note', tpl, { template: true })
+    history.replaceState(null, '', `/notes?new=1&template=${tpl}`)
+    await page()
+    await waitFor(async () => (await db.notes.count()) === 2, 'a note from the template')
+    const made = (await db.notes.toArray()).find((n: { id: string }) => n.id !== tpl)!
+    expect(made.template ?? false).toBe(false)
+    expect(made.title).toMatch(/^Meeting /)
+    expect(made.description).toContain('## Notes')
+    await waitFor(() => location.pathname === `/notes/${made.id}`, 'the new note opened')
+    expect(location.search).toBe('')
+  })
+
+  it('/notes?new=1&template=builtin:<slug> makes a note from the built-in; an unknown template starts a blank note', async () => {
+    history.replaceState(null, '', '/notes?new=1&template=builtin:weekly-review')
+    await page()
+    await waitFor(async () => (await db.notes.count()) === 1, 'a note from the built-in')
+    const made = (await db.notes.toArray())[0]
+    expect(made.title).toBe('Weekly review')
+    await waitFor(() => location.pathname === `/notes/${made.id}`, 'the new note opened')
+
+    document.body.innerHTML = ''
+    history.replaceState(null, '', '/notes?new=1&template=builtin:nothing')
+    await page()
+    await waitFor(async () => (await db.notes.count()) === 2, 'a blank note')
+    const blank = (await db.notes.toArray()).find((n: { id: string }) => n.id !== made.id)!
+    expect(blank.title ?? '').toBe('')
+    await waitFor(() => location.pathname === `/notes/${blank.id}`, 'the blank note opened')
+  })
 })
 
 describe('filters', () => {

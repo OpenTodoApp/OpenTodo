@@ -36,7 +36,8 @@ import { syncQuickAddReply } from './shellQuickAdd'
 import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
-import type { Label, Membership, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
+import type { Label, Membership, Note, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
+import { t } from './i18n'
 import { buildTaskTree, progressMap, withoutKept, withoutWaiting, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { pickedForToday } from './todayViewPref'
@@ -365,6 +366,7 @@ const PROJECT_MAX = 50
 const PROJECT_ROWS = 20
 const WORKSPACE_MAX = 50
 const LABEL_MAX = 200
+const NOTE_TEMPLATE_MAX = 200
 
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
@@ -479,6 +481,22 @@ export function shellLabels(labels: readonly Label[], locked: boolean, workspace
       const workspaceId = partition ? partition.own(l.workspace_id) : undefined
       return { id: l.id, name: l.name, ...(workspaceId ? { workspaceId } : {}) }
     })
+}
+
+/**
+ * The note templates the Android New note widget may choose (android-note-widget D2):
+ * the user's templates by title, then the library's built-ins with their titles in the
+ * interface language; at most 200 in all. Locked: a user template carries its id only.
+ */
+export function shellNoteTemplates(notes: readonly Note[], builtins: readonly { slug: string; title: string }[], locked: boolean): NonNullable<ShellWidgetData['noteTemplates']> {
+  const lib = builtins.map((b) => ({ id: `builtin:${b.slug}`, title: b.title }))
+  const mine = notes
+    .filter((n) => n.template === true && !n.deleted_at)
+    .slice()
+    .sort((a, b) => (a.title || '').localeCompare(b.title || '') || a.id.localeCompare(b.id))
+    .slice(0, Math.max(0, NOTE_TEMPLATE_MAX - lib.length))
+    .map((n) => locked ? { id: n.id } : { id: n.id, title: (n.title || '').trim() || t('Untitled note') })
+  return [...mine, ...lib]
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -739,7 +757,7 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 export async function publishToday(now = Date.now()): Promise<void> {
   const account = db
-  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray()])
+  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels, templates] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray(), db.notes.filter((n: Note) => n.template === true && !n.deleted_at).toArray()])
   if (account !== db) return
   const enc = encryptionSnapshot()
   const today = logicalToday(undefined, now)
@@ -777,6 +795,9 @@ export async function publishToday(now = Date.now()): Promise<void> {
     })
   }
   const scopedLists = has('workspace-lists')
+  // The note templates' built-ins load only in a shell with widgets (android-note-widget D2).
+  const { builtinNoteTemplates, builtinText } = await import('./noteTemplates')
+  const builtinTitles = (await builtinNoteTemplates()).map((b) => ({ slug: b.slug, title: builtinText(b).title }))
   publishWidget({
     ...shellWidget(due, today, now, locked, me, projects, progress, picked),
     ...(!locked && scopedLists && workspaces.list.length ? { workspaceLists: workspaceLists() } : {}),
@@ -797,6 +818,8 @@ export async function publishToday(now = Date.now()): Promise<void> {
     // Quick add presets (android-quick-add-presets D1): workspaces and labels across workspaces.
     workspaces: shellWorkspaces(workspaces.list, locked),
     labels: shellLabels(labels, locked, workspaces),
+    // The New note widget's templates (android-note-widget D2): the user's, then the built-ins.
+    noteTemplates: shellNoteTemplates(templates, builtinTitles, locked),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
@@ -830,7 +853,7 @@ export function startShellPublishers(): () => void {
     }, DEBOUNCE_MS)
   }
   // Any change to tasks, reminders, projects (trashed or archived), places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
-  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray(), db.views.toArray(), db.labels.toArray()])).subscribe({ next: run, error: () => undefined })
+  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray(), db.views.toArray(), db.labels.toArray(), db.notes.filter((n: Note) => n.template === true && !n.deleted_at).toArray()])).subscribe({ next: run, error: () => undefined })
   const offEnc = onEncryptionChange(run)
   // A new time zone changes the times written in the notifications and the widgets (reminders-follow-zone).
   const offZone = onViewerZoneChange(run)

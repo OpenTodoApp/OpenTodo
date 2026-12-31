@@ -457,6 +457,25 @@ public struct ShellWidgetLabel: Codable, Equatable, Sendable, ContractValidating
     }
 }
 
+/// A note template the Android New note widget may choose (android-note-widget D2): `id` is the note's id, or `builtin:<slug>` for a library template. Locked: a user template has an id only, no title; a built-in keeps its title.
+public struct ShellWidgetNoteTemplate: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String?
+
+    public init(id: String, title: String? = nil) {
+        self.id = id
+        self.title = title
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetNoteTemplate.id") }
+        if let v = title {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetNoteTemplate.title") }
+        }
+    }
+}
+
 /// The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.
 public struct ShellWidgetBadge: Codable, Equatable, Sendable, ContractValidating {
     public var counts: [String: Int]
@@ -498,11 +517,13 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
     public var workspaceLists: [ShellWorkspaceLists]?
     public var workspaces: [ShellWidgetWorkspace]?
     public var labels: [ShellWidgetLabel]?
+    /// The note templates the New note widget may choose (android-note-widget D2): the user's by title, then the built-in ones; absent from an older web app.
+    public var noteTemplates: [ShellWidgetNoteTemplate]?
     /// The account shows deadlines as dates (deadline-dates D1); absent when off.
     public var deadlineDates: Bool?
     public var badge: ShellWidgetBadge?
 
-    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, views: [ShellWidgetProject]? = nil, workspaceLists: [ShellWorkspaceLists]? = nil, workspaces: [ShellWidgetWorkspace]? = nil, labels: [ShellWidgetLabel]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
+    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, views: [ShellWidgetProject]? = nil, workspaceLists: [ShellWorkspaceLists]? = nil, workspaces: [ShellWidgetWorkspace]? = nil, labels: [ShellWidgetLabel]? = nil, noteTemplates: [ShellWidgetNoteTemplate]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil) {
         self.updatedAt = updatedAt
         self.locked = locked
         self.count = count
@@ -520,6 +541,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         self.workspaceLists = workspaceLists
         self.workspaces = workspaces
         self.labels = labels
+        self.noteTemplates = noteTemplates
         self.deadlineDates = deadlineDates
         self.badge = badge
     }
@@ -542,6 +564,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         case workspaceLists
         case workspaces
         case labels
+        case noteTemplates
         case deadlineDates
         case badge
     }
@@ -565,6 +588,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         workspaceLists = try values.decodeIfPresent([ShellWorkspaceLists].self, forKey: .workspaceLists)
         workspaces = try values.decodeIfPresent([ShellWidgetWorkspace].self, forKey: .workspaces)
         labels = try values.decodeIfPresent([ShellWidgetLabel].self, forKey: .labels)
+        noteTemplates = try values.decodeIfPresent([ShellWidgetNoteTemplate].self, forKey: .noteTemplates)
         deadlineDates = (try? values.decodeIfPresent(Bool.self, forKey: .deadlineDates)) == true ? true : nil
         badge = try values.decodeIfPresent(ShellWidgetBadge.self, forKey: .badge)
     }
@@ -619,6 +643,12 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         }
         if let v = labels {
             guard v.count <= 200 else { throw ContractError.invalid("ShellWidgetData.labels") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = noteTemplates {
+            guard v.count <= 200 else { throw ContractError.invalid("ShellWidgetData.noteTemplates") }
             for item in v {
                 try item.validate()
             }

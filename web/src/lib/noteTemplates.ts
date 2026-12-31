@@ -6,6 +6,7 @@
 // come from the template library (D4), loaded only when a template list opens.
 import { currentDateTime } from './dates'
 import { hhmmOf, logicalToday } from './dates'
+import { db } from './db'
 import { currentLanguage } from './i18n'
 import { createNoteUndoable, type Converted } from './noteOps'
 import { membershipMap, roleOf } from './sharing'
@@ -46,6 +47,21 @@ export function builtinText(b: BuiltinNoteTemplate, lang = currentLanguage()): {
 
 /** What a note is made from: one of the user's templates, or a built-in one. */
 export type TemplateSource = { kind: 'note'; note: Pick<Note, 'title' | 'description' | 'project_id' | 'labels'> } | { kind: 'builtin'; template: BuiltinNoteTemplate }
+
+/**
+ * The template an address names (android-note-widget D3): `builtin:<slug>` is a
+ * library template, anything else the id of one of the user's note templates;
+ * undefined when it names no template (unknown, in the Trash or not a template).
+ */
+export async function widgetTemplate(id: string): Promise<TemplateSource | undefined> {
+  if (id.startsWith('builtin:')) {
+    const slug = id.slice('builtin:'.length)
+    const builtin = (await builtinNoteTemplates()).find((b) => b.slug === slug)
+    return builtin ? { kind: 'builtin', template: builtin } : undefined
+  }
+  const note = id ? await db.notes.get(id) : undefined
+  return note && note.template === true && !note.deleted_at ? { kind: 'note', note } : undefined
+}
 
 /**
  * Creates a note from a template in one undoable batch (D2): its title, text,

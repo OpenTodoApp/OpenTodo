@@ -58,6 +58,11 @@
     <string name="shortcut_voice_note">Notatka głosowa</string>
     <string name="shortcut_voice_note_long">Nowa notatka głosowa</string>
     <string name="widget_quick_add_description">Otwiera OpenTodo, aby dodać zadanie</string>
+    <string name="widget_note">Nowa notatka</string>
+    <string name="widget_note_label">Nowa notatka</string>
+    <string name="widget_note_description">Otwiera OpenTodo, aby napisać nową notatkę</string>
+    <string name="note_widget_blank">Pusta notatka</string>
+    <string name="note_widget_unlock">Odblokuj OpenTodo, aby wybrać swoje szablony.</string>
     <string name="widget_updated">Zaktualizowano %1$s</string>
     <string name="widget_open_app">Otwórz raz OpenTodo, aby wypełnić ten widżet.</string>
     <string name="widget_locked">Zablokowane. Zadania: %1$d, po terminie: %2$d</string>

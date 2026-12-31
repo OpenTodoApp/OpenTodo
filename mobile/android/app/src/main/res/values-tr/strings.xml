@@ -58,6 +58,11 @@
     <string name="shortcut_voice_note">Sesli not</string>
     <string name="shortcut_voice_note_long">Yeni sesli not</string>
     <string name="widget_quick_add_description">Görev eklemek için OpenTodo’yu açar</string>
+    <string name="widget_note">Yeni not</string>
+    <string name="widget_note_label">Yeni not</string>
+    <string name="widget_note_description">Yeni bir not yazmak için OpenTodo’yu açar</string>
+    <string name="note_widget_blank">Boş not</string>
+    <string name="note_widget_unlock">Şablonlarını seçmek için OpenTodo’nun kilidini açın.</string>
     <string name="widget_updated">Güncellendi: %1$s</string>
     <string name="widget_open_app">Bu widget’ı doldurmak için OpenTodo’yu bir kez açın.</string>
     <string name="widget_locked">Kilitli. Görevler: %1$d, geciken: %2$d</string>

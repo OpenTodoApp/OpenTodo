@@ -58,6 +58,11 @@
     <string name="shortcut_voice_note">Nota de voz</string>
     <string name="shortcut_voice_note_long">Nueva nota de voz</string>
     <string name="widget_quick_add_description">Abre OpenTodo para añadir una tarea</string>
+    <string name="widget_note">Nueva nota</string>
+    <string name="widget_note_label">Nueva nota</string>
+    <string name="widget_note_description">Abre OpenTodo para escribir una nota nueva</string>
+    <string name="note_widget_blank">Nota en blanco</string>
+    <string name="note_widget_unlock">Desbloquea OpenTodo para elegir tus plantillas.</string>
     <string name="widget_updated">Actualizado %1$s</string>
     <string name="widget_open_app">Abre OpenTodo una vez para llenar este widget.</string>
     <string name="widget_locked">Bloqueado. Tareas: %1$d, vencidas: %2$d</string>
