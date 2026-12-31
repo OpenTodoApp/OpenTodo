@@ -1963,6 +1963,36 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 3
   },
+  "ShellDayPicker": {
+    "type": "object",
+    "properties": {
+      "day": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "weekStart": {
+        "type": "integer"
+      },
+      "task": {
+        "$ref": "#/$defs/ShellTaskIntent"
+      },
+      "more": {
+        "$ref": "#/$defs/ShellRowAction"
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "weekStart",
+      "task",
+      "more",
+      "label"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
   "ShellTaskSheet": {
     "type": "object",
     "properties": {
@@ -2008,6 +2038,10 @@ export const DEFS: Record<string, Node> = {
       },
       "words": {
         "$ref": "#/$defs/ShellTaskSheetWords"
+      },
+      "dayPicker": {
+        "$ref": "#/$defs/ShellDayPicker",
+        "x-since": 6
       }
     },
     "required": [
@@ -2909,7 +2943,8 @@ export const DEFS: Record<string, Node> = {
       "add-tile",
       "add-widget",
       "apple-push",
-      "projects-native"
+      "projects-native",
+      "day-picker"
     ],
     "x-since": 0
   },

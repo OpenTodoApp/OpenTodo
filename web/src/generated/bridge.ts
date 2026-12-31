@@ -608,6 +608,19 @@ export interface ShellTaskSheetWords {
   done: string
 }
 
+/** The quick sheet's month calendar (native-day-picker D1): the task's `day` marked, the week from `weekStart`; a tapped day sends `task` with its `date` set, More options sends `more` (the web date sheet). */
+export interface ShellDayPicker {
+  /** The task's day, YYYY-MM-DD; absent without one. */
+  day?: string
+  /** The first day of the week, 0 Sunday to 6 Saturday, from the person's date settings. */
+  weekStart: number
+  /** The `reschedule` intent for the task, without `date`: the shell sets it to the tapped day. */
+  task: ShellTaskIntent
+  more: ShellRowAction
+  /** The calendar's name, read out. */
+  label: string
+}
+
 /** The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming. */
 export interface ShellTaskSheet {
   id: string
@@ -620,6 +633,8 @@ export interface ShellTaskSheet {
   choose?: ShellRowAction
   rows: ShellTaskSheetRow[]
   words: ShellTaskSheetWords
+  /** Choose… as a month calendar in the sheet (native-day-picker D1), only for a shell that lists `day-picker` and a task that can change. */
+  dayPicker?: ShellDayPicker
 }
 
 /** The `project` intent's arguments (native-projects D2): `create` a project named `name`, `favourite` it (`on`) or `archive` it (`id`), or open a web part of the Projects page over the native screen: `template` (From a template…), `archived` (Archived projects). A string, not a closed list: the web app answers `invalid` to one it does not know. */
@@ -888,7 +903,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "day-picker"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -1289,6 +1304,7 @@ export const SINCE = {
   ShellTaskRef: 3,
   ShellTaskSheetRow: 3,
   ShellTaskSheetWords: 3,
+  ShellDayPicker: 6,
   ShellTaskSheet: 3,
   ShellProjectIntent: 6,
   ShellProjectAction: 6,

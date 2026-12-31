@@ -2060,6 +2060,37 @@ public struct ShellTaskSheetWords: Codable, Equatable, Sendable, ContractValidat
     }
 }
 
+/// The quick sheet's month calendar (native-day-picker D1): the task's `day` marked, the week from `weekStart`; a tapped day sends `task` with its `date` set, More options sends `more` (the web date sheet).
+public struct ShellDayPicker: Codable, Equatable, Sendable, ContractValidating {
+    /// The task's day, YYYY-MM-DD; absent without one.
+    public var day: String?
+    /// The first day of the week, 0 Sunday to 6 Saturday, from the person's date settings.
+    public var weekStart: Int
+    /// The `reschedule` intent for the task, without `date`: the shell sets it to the tapped day.
+    public var task: ShellTaskIntent
+    public var more: ShellRowAction
+    /// The calendar's name, read out.
+    public var label: String
+
+    public init(day: String? = nil, weekStart: Int, task: ShellTaskIntent, more: ShellRowAction, label: String) {
+        self.day = day
+        self.weekStart = weekStart
+        self.task = task
+        self.more = more
+        self.label = label
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        if let v = day {
+            guard v.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellDayPicker.day") }
+        }
+        try task.validate()
+        try more.validate()
+        guard label.utf16.count <= 200 else { throw ContractError.invalid("ShellDayPicker.label") }
+    }
+}
+
 /// The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming.
 public struct ShellTaskSheet: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
@@ -2072,8 +2103,10 @@ public struct ShellTaskSheet: Codable, Equatable, Sendable, ContractValidating {
     public var choose: ShellRowAction?
     public var rows: [ShellTaskSheetRow]
     public var words: ShellTaskSheetWords
+    /// Choose… as a month calendar in the sheet (native-day-picker D1), only for a shell that lists `day-picker` and a task that can change.
+    public var dayPicker: ShellDayPicker?
 
-    public init(id: String, title: String, done: Bool, readOnly: Bool? = nil, route: String, when: String, picks: [ShellRowAction], choose: ShellRowAction? = nil, rows: [ShellTaskSheetRow], words: ShellTaskSheetWords) {
+    public init(id: String, title: String, done: Bool, readOnly: Bool? = nil, route: String, when: String, picks: [ShellRowAction], choose: ShellRowAction? = nil, rows: [ShellTaskSheetRow], words: ShellTaskSheetWords, dayPicker: ShellDayPicker? = nil) {
         self.id = id
         self.title = title
         self.done = done
@@ -2084,6 +2117,7 @@ public struct ShellTaskSheet: Codable, Equatable, Sendable, ContractValidating {
         self.choose = choose
         self.rows = rows
         self.words = words
+        self.dayPicker = dayPicker
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -2105,6 +2139,9 @@ public struct ShellTaskSheet: Codable, Equatable, Sendable, ContractValidating {
             try item.validate()
         }
         try words.validate()
+        if let v = dayPicker {
+            try v.validate()
+        }
     }
 }
 
