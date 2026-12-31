@@ -10,7 +10,7 @@ import type { PersonRef, ProjectRef } from '../../lib/nlp/attributes'
 import type { LabelRef, QuickAddInput } from '../../lib/nlp/quickadd'
 import { VOCABULARIES } from '../../lib/nlp/vocab'
 import { Icon, Kbd } from '../../ui'
-import { barSuggestions, type BarSuggestion } from './barSuggest'
+import type { BarSuggestion } from './barSuggest'
 
 /** The pause in typing before the pills change, in ms: they do not dance at each key. */
 const PAUSE_MS = 380
@@ -43,7 +43,10 @@ export function useBarSuggestions(opts: {
   useEffect(() => {
     // Only a change: an empty list set again would render again, and the open tasks' list is new on every render.
     if (!on || !value.trim()) { setShown((x) => (x.length ? [] : x)); if (!value.trim()) setTaken((x) => (x.length ? [] : x)); return }
-    const timer = setTimeout(() => {
+    let live = true
+    // The suggestions load with the first pause in the bar, not with the page (web/bundle-budget.json).
+    const timer = setTimeout(() => void import('./barSuggest').then(({ barSuggestions }) => {
+      if (!live) return
       const language = currentLanguage().split('-')[0]
       const vocab = VOCABULARIES[language] ?? VOCABULARIES.en
       const kinds = new Set(chipKinds.split(' '))
@@ -54,8 +57,8 @@ export function useBarSuggestions(opts: {
         today: { weekday: (new Date(`${logicalToday()}T12:00:00Z`).getUTCDay() + 6) % 7, word: Object.keys(vocab.dayWords).find((w) => vocab.dayWords[w] === 0) ?? 'today' },
         taken: taken.flatMap((x) => (x.person ? [x.person.id] : [])),
       }).filter((s) => !taken.some((x) => x.key === s.key)))
-    }, PAUSE_MS)
-    return () => clearTimeout(timer)
+    }).catch(() => {}), PAUSE_MS) // offline before the chunk was cached: no pills
+    return () => { live = false; clearTimeout(timer) }
   }, [on, value, chipKinds, projects, labels, persons, taken, tasks])
 
   function take(s: BarSuggestion) {

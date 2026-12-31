@@ -7,6 +7,7 @@ import { foldName, type PersonRef, type ProjectRef } from '../../lib/nlp/attribu
 import { normalize } from '../../lib/nlp/vocab'
 import type { LabelRef } from '../../lib/nlp/quickadd'
 import { labelToken, projectToken } from '../../lib/nlp/suggest'
+import { WAITING_NAME_MAX } from '../../lib/people'
 
 /** The words that bring someone along, and those for waiting on someone, by language (bottom-bar D4). */
 export const BAR_WORDS: Record<string, { with: string[]; waiting: string[] }> = {
@@ -93,7 +94,7 @@ function peopleAfter(line: string, kind: 'with' | 'waiting', ctx: BarContext): B
       const person = live.find((p) => keys(p).includes(q)) ?? live.find((p) => keys(p).some((k) => k.startsWith(q))) ?? null
       // Waiting on someone outside the app needs a capitalised name of three letters or more.
       if (!person && (kind === 'with' || typed.length < 3 || typed[0] === typed[0].toLocaleLowerCase())) continue
-      const name = person?.name ?? typed
+      const name = (person?.name ?? typed).slice(0, WAITING_NAME_MAX)
       return { kind, key: `${kind}:${person?.id ?? foldName(typed)}`, label: name, person, name }
     }
   }

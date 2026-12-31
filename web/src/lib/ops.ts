@@ -4,7 +4,6 @@ import { blocksLeftAtCompletion } from './timeBlocks'
 import { OP_DEFAULTS } from '../generated/opSchema'
 import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
 import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
-import { WAITING_NAME_MAX } from './people'
 import { resolveReminder, type ReminderPhrase } from './nlp/reminders'
 import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcSeedOffset, wins } from './hlc'
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
@@ -1009,8 +1008,8 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   // Only captured, mailed or imported tasks carry the field (task-origin).
   if (input.origin) extra.origin = input.origin
   if (input.location) extra.location = input.location
-  // Waiting on someone from the add bar (bottom-bar D4), as waitingOnUndoable writes it.
-  if (input.waiting_on?.trim()) Object.assign(extra, { waiting_on: input.waiting_on.trim().slice(0, WAITING_NAME_MAX), waiting_since: logicalToday() })
+  // Waiting on someone from the add bar (bottom-bar D4), as waitingOnUndoable writes it; the bar cuts the name to WAITING_NAME_MAX.
+  if (input.waiting_on?.trim()) Object.assign(extra, { waiting_on: input.waiting_on.trim(), waiting_since: logicalToday() })
   if (input.event_link && input.event_at) Object.assign(extra, { event_link: input.event_link, event_at: input.event_at })
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())
