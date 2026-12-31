@@ -550,6 +550,7 @@ test('browser end-to-end checks run in CI and the race detector nightly', () => 
   const filters = new Set(readers.flatMap(([, job]) => [...(job.match(/^ {4}if: (.*)$/m)?.[1] ?? '').matchAll(/needs\.changes\.outputs\.(\w+) == 'true'/g)].map((m) => m[1])))
   assert.ok(filters.has('layout') && filters.has('a11y'), 'the layout and accessibility jobs read web-build')
   const buildIf = ciJobs['web-build'].match(/^ {4}if: (.*)$/m)[1]
+  assert.equal(buildIf.split(' && ').length, 2, 'any one of those filters is enough to start web-build')
   for (const f of ['code', ...filters]) assert.ok(buildIf.includes(`needs.changes.outputs.${f} == 'true'`), `web-build runs for a change that starts a job with ${f}`)
   assert.match(ciJobs.server ?? '', /if: github\.event_name == 'pull_request'\n\s+run: \|\n\s+\(cd web && npm ci --no-audit --no-fund\)\n\s+\.\/scripts\/ci-web-build\.sh\n\s+rm -rf web\/node_modules\n/, 'on a pull request the server job runs the CI web build, then removes node_modules before the Go steps')
   assert.match(ciJobs.server ?? '', /if: github\.event_name != 'pull_request'\n\s+with:\n\s+name: web-dist/, 'elsewhere it downloads web-dist')
