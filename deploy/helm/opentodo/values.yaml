@@ -73,6 +73,9 @@ ingress:
 httpRoute:
   enabled: false
   annotations: {}
+  # Added to the chart's own labels, for example for external-dns with a label filter:
+  # dns.example.com/public: "true"
+  labels: {}
   # The Gateway the route attaches to, for example:
   # - name: my-gateway
   #   namespace: gateway-system
