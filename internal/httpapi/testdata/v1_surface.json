@@ -7225,6 +7225,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },
@@ -15327,6 +15328,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },

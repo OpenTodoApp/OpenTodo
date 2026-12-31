@@ -472,6 +472,8 @@ export const api = {
   setAgentAccess: (allowWrites: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_writes: allowWrites }),
   /** The user's own "Let AI apps see my people" switch (people D8). */
   setAgentPeople: (allowPeople: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_people: allowPeople }),
+  /** The user's text for every AI app that connects (mcp-custom-instructions). */
+  setAgentInstructions: (instructions: string) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { instructions }),
   listAgents: () => request<{ agents: import('./types').AgentAccount[] }>('GET', '/api/v1/agents'),
   createAgent: (name: string) => request<import('./types').AgentAccount>('POST', '/api/v1/agents', { name }),
   renameAgent: (id: string, name: string) => request<import('./types').AgentAccount>('PATCH', `/api/v1/agents/${encodeURIComponent(id)}`, { name }),

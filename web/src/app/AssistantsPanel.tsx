@@ -19,6 +19,7 @@ import { t } from '../lib/i18n'
 import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 import { resumable, useResume } from './reauthResume'
 import { AiAccessLine } from './AiAccessLine'
+import { AiInstructions } from './AiInstructions'
 import { navigate } from './router'
 import { publishAiAccess, useAiAccess } from '../lib/aiAccess'
 
@@ -193,6 +194,9 @@ export function AssistantsView(p: AssistantsViewProps) {
 
       {p.encrypted && p.status?.enabled && <RelaySettings />}
     </SettingsSection>
+      {p.status?.enabled && p.access?.instructions !== undefined && (
+        <AiInstructions saved={p.access.instructions} connected={p.connected} encrypted={!!p.encrypted} />
+      )}
       {p.isOwner && p.status && (
         <SettingsSection title={t('For everyone on this server')} testId="assistants-server-section">
           <OwnerSwitches p={p} disabled={disabled} guard={guard} />
