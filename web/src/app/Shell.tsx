@@ -48,6 +48,7 @@ import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
 import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAddSheet'
+import { QuickAddPanel } from './QuickAddPanel'
 import { PanelHost, preloadTaskDetail } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
 import { useTabletUi } from './tablet'
@@ -486,7 +487,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:mt-[max(0.5rem,var(--safe-top))] md:mb-2 md:me-2 md:overflow-hidden md:rounded-surface md:border md:border-default md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} style={framed.insetStart || framed.insetEnd ? { marginInlineStart: framed.insetStart, marginInlineEnd: framed.insetEnd } : undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
-        <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} />
+        <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} /><QuickAddPanel />
         {/* relative: the containing block of absolutely positioned content (every
             .sr-only label), which would otherwise be the page and stretch the
             document below the frame (issue #95). */}

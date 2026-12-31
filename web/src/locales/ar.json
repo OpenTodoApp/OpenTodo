@@ -8976,5 +8976,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "الجميع: وضع علامة على الشخص المحدد (Shift+↑ / ↓ يوسّع, Ctrl+A يحدد الجميع, . يختار دائرة, e يؤرشف, Esc ينهي)",
   "In Everyone: end the selection": "الجميع: إنهاء التحديد",
   "focused person": "الشخص المحدد",
-  "Remind at {time}": "تذكير الساعة {time}"
+  "Remind at {time}": "تذكير الساعة {time}",
+  "Add a task about this person…": "أضف مهمة عن هذا الشخص…",
+  "Add a task for {day}…": "أضف مهمة ليوم {day}…",
+  "More details": "مزيد من التفاصيل",
+  "Task added": "أُضيفت المهمة",
+  "tomorrow 10:00 · #project · @label · !1": "غدًا 10:00 · #مشروع · @تسمية · !1"
 }
