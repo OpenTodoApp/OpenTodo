@@ -211,6 +211,8 @@ export function recordFields(series: Task, date: string, now: number, today: str
     ...dates, occurrence_date: date, completed_at: null, skipped: false,
     // Whoever created the series created its records (task-created-by D5), never the writer.
     created_by: series.created_by ?? null,
+    // A re-check can revive the same record after a move. Clear its old workspace too (#4011).
+    workspace_id: series.project_id || series.parent_id ? null : series.workspace_id || null,
     // Same project, same column (board-view); only sent when set.
     ...(series.section_id ? { section_id: series.section_id } : {}),
     ...(series.start === 'someday' ? { start: series.start } : {}),

@@ -5,6 +5,9 @@ import { completeTask, createTask, resetDeviceId } from './ops'
 import { habitRule, habitStats, monthGrid, recordsByDate, scheduled, type DayState, type HabitOptions, type HabitStats } from './habits'
 import rawVectors from './habits.vectors.json'
 import { ownForExact } from './habitAmounts'
+import { planUncheck } from './habitLog'
+import { planActOn } from './seriesPlan'
+import { Partition } from './workspaces'
 import { occurrenceId } from './ids'
 import { parseRule, type Rule } from './recurrence'
 import type { HabitTally, Task } from './types'
@@ -71,6 +74,26 @@ function mustRule(text: string): Rule {
   if (!p.ok) throw new Error(p.error)
   return p.rule
 }
+
+it('keeps a check-in without a daily goal in a non-default workspace (#4011)', () => {
+  const today = '2026-10-14'
+  const [series] = rows('every day', today, {}, undefined, { workspace_id: 'work' })
+  const plan = planActOn(series, null, { kind: 'complete' }, [series], 100, today)!
+  const record = task({ id: plan.recordId, ...plan.changes[0].patch })
+  const advanced = { ...series, ...plan.changes[1].patch }
+  const partition = new Partition('home', ['home', 'work'])
+  const visible = [advanced, record].filter((row) => partition.taskRow(row) === 'work')
+  expect(monthGrid(advanced, visible, 2026, 10, today).find((day) => day.date === today)?.state).toBe('done')
+
+  // Taking the check-in back leaves its row in storage. Check in again after moving home.
+  const [remove, rewind] = planUncheck(advanced, visible, today, 200)!
+  const deleted = { ...record, ...remove.patch }
+  const moved = { ...advanced, ...rewind.patch, workspace_id: null }
+  const again = planActOn(moved, null, { kind: 'complete' }, [moved, deleted], 300, today)!
+  expect(again.recordId).toBe(record.id)
+  const revived = { ...deleted, ...again.changes[0].patch }
+  expect(partition.taskRow(revived)).toBe('home')
+})
 
 describe('habit vectors', () => {
   for (const v of vectors.cases) {

@@ -153,3 +153,23 @@ func TestHabitCompletionRecordIsNotTiny(t *testing.T) {
 		t.Fatalf("PlanActOn record tiny = %s, want false", plan.Record["tiny"])
 	}
 }
+
+func TestHabitRecordWorkspace(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		row  Entity
+		want string
+	}{
+		{"standalone", Entity{"workspace_id": JSONOf("work")}, `"work"`},
+		{"default", Entity{}, "null"},
+		{"moved home", Entity{"workspace_id": JSONOf(nil)}, "null"},
+		{"project", Entity{"workspace_id": JSONOf("work"), "project_id": JSONOf("p")}, "null"},
+		{"subtask", Entity{"workspace_id": JSONOf("work"), "parent_id": JSONOf("t")}, "null"},
+	} {
+		tc.row["habit"] = JSONOf(true)
+		rec := occurrenceRecord(tc.row, "series", "2026-10-14", "2026-10-14", 100)
+		if got := string(rec["workspace_id"]); got != tc.want {
+			t.Errorf("%s: check-in workspace = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
