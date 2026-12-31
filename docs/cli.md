@@ -155,7 +155,7 @@ ot list --project Home --completed   # that project's, most recent first (--all:
 ot list --all --limit 20       # open and completed
 ot list --completed-after 2026-10-05 --completed-before 2026-10-12   # completed that week
 ot list --someday              # parked in Someday
-ot list --anytime              # no due date, deadline or start, nor a task above with one
+ot list --anytime              # no due date, deadline or start, nor a task above with one; not the projects kept out of Anytime
 ot list --blocked --project Home   # waiting for an open task
 ot list --available                # what can be done now: not blocked, not waiting for an earlier step
 ot list --sector this-week         # planned for this week without a date; carried: periods that ended
@@ -313,6 +313,7 @@ ot project add "Garden" [--color "#22c55e"] [--parent Home] [--idempotency-key <
 ot project rename Garden "Back garden"
 ot project edit Garden --parent Outdoors  # move it under another project; --parent none to the top level
 ot project edit Groceries --reusable --aisles  # a reusable list; --no-reusable, --no-aisles turn it off
+ot project edit Groceries --no-anytime  # keep it and its sub-projects out of Anytime; --anytime shows it again
 ot project move Garden --workspace Family  # only the project's owner
 ot project archive Garden [--undo]
 ot project rm Garden [--yes]

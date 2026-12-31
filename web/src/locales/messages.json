@@ -1758,6 +1758,7 @@
   ],
   "After {title}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Afternoon": [
@@ -3593,6 +3594,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/surfaces/projectsView.ts",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Composer.tsx",
     "web/src/app/task-detail/TimeBlocksLine.tsx",
@@ -3952,7 +3954,8 @@
     "web/src/app/CalendarSyncPanel.tsx"
   ],
   "Choose a date": [
-    "web/src/app/datetime/DateField.tsx"
+    "web/src/app/datetime/DateField.tsx",
+    "web/src/app/surfaces/taskSheetView.ts"
   ],
   "Choose a day": [
     "web/src/app/notes/DailyNote.tsx"
@@ -5437,6 +5440,7 @@
     "web/src/app/PlanView.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/quickadd/reminderChoices.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Cut at the limit": [
@@ -7390,9 +7394,9 @@
   "Every day": [
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/habitRule.ts",
-    "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/frames.ts",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every day at {time}": [
     "web/src/lib/backups.ts"
@@ -7439,8 +7443,8 @@
     "web/src/lib/reviewCadence.ts"
   ],
   "Every month on day {day}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every month on days {days}": [
     "web/src/lib/recurrenceWords.ts"
@@ -7520,15 +7524,15 @@
     "web/src/lib/backups.ts"
   ],
   "Every week on {weekday}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every week or two": [
     "web/src/app/people/words.ts"
   ],
   "Every weekday": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every workspace": [
     "web/src/app/routines/StepCard.tsx"
@@ -7541,7 +7545,7 @@
     "web/src/lib/recurrenceWords.ts"
   ],
   "Every year on {date}": [
-    "web/src/app/task-detail/WhenControl.tsx"
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every {h} hours": [
     "web/src/app/IssueEditor.tsx",
@@ -11718,7 +11722,8 @@
   ],
   "Manage workspaces": [
     "web/src/app/AllWorkspacesEmpty.tsx",
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Manager": [
     "web/src/app/people/words.ts"
@@ -12173,6 +12178,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "More than 30 days ago": [
@@ -13306,6 +13312,7 @@
     "web/src/app/menus/stylePickers.tsx",
     "web/src/app/quickadd/TickedSuggest.tsx",
     "web/src/app/routines/pickers.tsx",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/ui/Combobox/Combobox.tsx",
     "web/src/ui/Combobox/useCombobox.ts",
     "web/src/ui/IconPicker.tsx"
@@ -18603,7 +18610,8 @@
   "Search and commands": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/palette/BarParts.tsx",
-    "web/src/app/palette/CommandPalette.tsx"
+    "web/src/app/palette/CommandPalette.tsx",
+    "web/src/app/surfaces/searchView.ts"
   ],
   "Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes)": [
     "web/src/lib/shortcuts.ts"
@@ -18669,6 +18677,9 @@
   ],
   "Search tasks, projects and commands": [
     "web/src/app/palette/CommandPalette.tsx"
+  ],
+  "Search tasks, projects and labels": [
+    "web/src/app/surfaces/searchView.ts"
   ],
   "Search templates": [
     "web/src/app/templates/TemplateLibrary.tsx"
@@ -19455,6 +19466,9 @@
   ],
   "Show in All workspaces": [
     "web/src/app/WorkspaceGeneral.tsx"
+  ],
+  "Show in Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
   ],
   "Show in Assigned to me": [
     "web/src/app/task-detail/AssigneeEditor.tsx",
@@ -24406,6 +24420,7 @@
     "web/src/app/routines/RoutinesInboxCard.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
@@ -25323,6 +25338,7 @@
   ],
   "Waits for the previous step: {title}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Waits for {tasks}": [
@@ -30402,6 +30418,9 @@
   "{name} is at most {value}": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "{name} is back in Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
+  ],
   "{name} is deactivated.": [
     "web/src/app/UsersPanel.tsx"
   ],
@@ -30414,6 +30433,9 @@
   "{name} is in maintenance": [
     "web/src/app/menus/reviewMenu.ts",
     "web/src/app/review/ProjectWalk.tsx"
+  ],
+  "{name} is kept out of Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
   ],
   "{name} is less than {value}": [
     "web/src/app/filter/conditionText.ts"

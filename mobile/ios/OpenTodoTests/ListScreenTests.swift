@@ -137,6 +137,7 @@ final class ListScreenTests: XCTestCase {
             ("list-project", "list-project.json", []),
             ("list-detailed", "list-detailed.json", []),
             ("list-board", "list-board-native.json", []),
+            ("list-projects", "list-projects.json", []),
         ]
         var written = 0
         for (name, fixture, opened) in states {

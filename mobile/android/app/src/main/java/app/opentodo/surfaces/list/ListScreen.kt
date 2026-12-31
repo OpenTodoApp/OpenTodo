@@ -178,6 +178,14 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
         // The heading lands under the strip, which stays at the top (one item's worth above it).
         if (at >= 0) scope.launch { list.animateScrollToItem(at + 1, scrollOffset = -stripRoom) }
     }
+    // A glance card that names a section (Late: Earlier) opens it and scrolls to its heading, as
+    // the web card does; tapping it when the section was already open did nothing (#4089).
+    val goToSection: (String) -> Unit = { id ->
+        val heading = items.firstOrNull { it is ListItem.Heading && it.section.id == id } as ListItem.Heading?
+        if (heading != null && !heading.open) surface.toggle(id, folded = heading.section.folded == true, open = false)
+        val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
+        if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
+    }
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
@@ -188,7 +196,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                     when (item) {
                         is ListItem.Strip -> WeekStrip(item.days, m, picked, view?.words?.nothing, onDay = pickDay)
                         is ListItem.Events -> DayEvents(item.events, m)
-                        is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let { s -> surface.toggle(s, folded = true, open = false) } })
+                        is ListItem.Tiles -> Glance(item.tiles, m, onTap = { t -> t.route?.let(surface::open) ?: t.section?.let(goToSection) })
                         is ListItem.Card -> if (item.card.kind == ListModel.BRIEFING) {
                             // On the phone the briefing is the header's line, under the date (ListHeader).
                             BasicText(item.card.title, m.padding(start = 4.dp, bottom = 16.dp), style = kit.text(Tokens.Type.PROSE, "muted"))
@@ -348,6 +356,7 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     priority = row.priority.toInt(),
     done = row.done,
     wontDo = row.wontDo == true,
+    waiting = row.waiting == true,
     facts = row.facts.map { f -> RowFact(f.kind, f.text, f.tone?.wire, f.color) },
     accessibleName = row.a11y,
     checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",

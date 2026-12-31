@@ -54,6 +54,8 @@ data class RowModel(
     val done: Boolean = false,
     /** Closed as Won't do (wont-do D4): faint like done, without the strike. */
     val wontDo: Boolean = false,
+    /** A step waiting in sequence (project-flow-modes D6): the title muted, its first fact "After <step>". */
+    val waiting: Boolean = false,
     val facts: List<RowFact> = emptyList(),
     /** The name a screen reader reads for the row, as the web app words it. */
     val accessibleName: String = title,
@@ -88,7 +90,7 @@ object RowLook {
         if (row.detailed) row.facts.chunked(MAX_FACTS) else facts(row).let { if (it.isEmpty()) emptyList() else listOf(it) }
 
     /** The title's role: faint when done (struck through unless Won't do), strong otherwise. */
-    fun titleRole(row: RowModel): String = if (row.done) "faint" else "textStrong"
+    fun titleRole(row: RowModel): String = if (row.done) "faint" else if (row.waiting) "muted" else "textStrong"
 
     /** A fact's role by its tone. */
     fun factRole(fact: RowFact): String = when (fact.tone) {
@@ -144,7 +146,7 @@ fun TaskRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (ticked != null) SelectMark(ticked, Modifier.heightIn(min = minHeight))
-        else PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly)
+        else PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly, wontDo = row.wontDo)
         Column(
             Modifier
                 .weight(1f)

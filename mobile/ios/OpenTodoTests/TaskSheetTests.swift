@@ -75,6 +75,39 @@ final class TaskSheetTests: XCTestCase {
         XCTAssertEqual(out().last?["kind"] as? String, "unsubscribe")
     }
 
+    /// native-day-picker 2.1: a tapped day goes back as the view's `reschedule` with that day, the
+    /// sheet stays open; More options closes it and opens the web date sheet.
+    func testADayFromTheCalendar() throws {
+        let (ch, _) = channel()
+        let s = surface(ch)
+        open(s)
+        ch.receive(#"{"v":2,"id":"m1","kind":"answer","name":"task-sheet","seq":0,"data":"# + (try data("task-sheet-day-picker.json")) + "}")
+        let d = try XCTUnwrap(s.sheet?.dayPicker)
+        XCTAssertEqual(d.day, "2026-10-23")
+        XCTAssertEqual(d.weekStart, 1)
+        s.pick(day: "2026-10-29")
+        XCTAssertEqual(sent.last, ShellTaskIntent(action: "reschedule", ids: ["t-dentist"], date: "2026-10-29"))
+        XCTAssertTrue(s.shown)
+        s.act(d.more)
+        XCTAssertFalse(s.shown)
+        XCTAssertEqual(sent.last?.sheet, .date)
+        // Without the calendar in the view, nothing is sent.
+        s.pick(day: "2026-10-30")
+        XCTAssertEqual(sent.count, 2)
+    }
+
+    /// The calendar's days: noon of the day in the person's zone, back to the same YYYY-MM-DD, and
+    /// the week from the web app's first day.
+    func testCalendarDays() {
+        let cal = DayCalendar.calendar(weekStart: 0)
+        XCTAssertEqual(cal.firstWeekday, 1)
+        XCTAssertEqual(DayCalendar.calendar(weekStart: 1).firstWeekday, 2)
+        for day in ["2026-10-29", "2026-03-29", "2027-01-01", "2028-02-29"] {
+            XCTAssertEqual(DayCalendar.date(day, in: cal).map { DayCalendar.day($0, in: cal) }, day)
+        }
+        XCTAssertNil(DayCalendar.date("soon", in: cal))
+    }
+
     func testRenamesOnlyAChangedTitle() throws {
         let (ch, _) = channel()
         let s = surface(ch)
@@ -129,5 +162,82 @@ final class TaskSheetTests: XCTestCase {
         timers[0]()
         XCTAssertEqual(opened, ["/task/t-dentist"])
         XCTAssertEqual(out().last?["kind"] as? String, "unsubscribe")
+    }
+
+    // MARK: - The native task page (native-projects-task-page 2.2)
+
+    private func page(_ ch: SurfaceChannel) -> TaskPageSurface {
+        let p = TaskPageSurface(later: { [unowned self] _, fn in self.timers.append(fn) })
+        p.attach(ch)
+        return p
+    }
+
+    func testOpenDetailsOpensTheNativePageWhenTheFrameHasOne() throws {
+        let (ch, out) = channel()
+        let s = surface(ch)
+        let p = page(ch)
+        s.pageWanted = { id, route, open in p.open(id: id, route: route, open: open) }
+        XCTAssertTrue(open(s))
+        ch.receive(#"{"v":2,"id":"m1","kind":"answer","name":"task-sheet","seq":0,"data":"# + (try data("task-sheet.json")) + "}")
+        s.details()
+        XCTAssertFalse(s.shown)
+        XCTAssertEqual(opened, [], "the web page waits for the native one")
+        let sub = try XCTUnwrap(out().last)
+        XCTAssertEqual(sub["name"] as? String, "task-page")
+        let id = try XCTUnwrap(sub["id"] as? String)
+        ch.receive(#"{"v":2,"id":""# + id + #"","kind":"answer","name":"task-page","seq":0,"data":"# + (try data("task-page.json")) + "}")
+        let shown = try XCTUnwrap(p.page)
+        XCTAssertEqual(shown.id, "t-quotes")
+        XCTAssertEqual(shown.subtasks.count, 2)
+        XCTAssertTrue(p.editable)
+    }
+
+    func testThePageSendsItsChangesAndOpensItsWebParts() throws {
+        let (ch, out) = channel()
+        let p = page(ch)
+        XCTAssertTrue(p.open(id: "t-quotes", route: "/task/t-quotes", open: { [unowned self] in self.opened.append($0) }))
+        ch.receive(#"{"v":2,"id":"m1","kind":"answer","name":"task-page","seq":0,"data":"# + (try data("task-page.json")) + "}")
+        let shown = try XCTUnwrap(p.page)
+        func last() -> [String: Any] { (out().last?["args"] as? [String: Any]) ?? [:] }
+        p.notes("Ask Ada.")
+        XCTAssertEqual(last()["action"] as? String, "notes")
+        XCTAssertEqual(last()["notes"] as? String, "Ask Ada.")
+        p.addSubtask("  Pay  ")
+        XCTAssertEqual(last()["action"] as? String, "add-subtask")
+        XCTAssertEqual(last()["title"] as? String, "Pay")
+        let open = try XCTUnwrap(shown.subtasks.first { !$0.done }?.toggle)
+        p.send(open)
+        XCTAssertEqual(last()["action"] as? String, "complete")
+        XCTAssertTrue(p.shown)
+        // A row the page does not draw natively opens the web page (Reminder; Repeat becomes a menu in native-repeat).
+        let reminders = try XCTUnwrap(shown.schedule.first { $0.id == "reminders" }?.action)
+        p.act(reminders)
+        XCTAssertEqual(last()["action"] as? String, "page")
+        XCTAssertEqual(last()["route"] as? String, "/task/t-quotes")
+        XCTAssertFalse(p.shown, "a web part closes the native page")
+    }
+
+    func testAReadOnlyPageChangesNothing() throws {
+        let (ch, out) = channel()
+        let p = page(ch)
+        p.open(id: "t-quotes", route: "/task/t-quotes", open: { _ in })
+        ch.receive(#"{"v":2,"id":"m1","kind":"answer","name":"task-page","seq":0,"data":"# + (try data("task-page-read-only.json")) + "}")
+        XCTAssertFalse(p.editable)
+        let before = out().count
+        p.notes("x")
+        p.addSubtask("x")
+        p.rename("x")
+        p.toggleDone()
+        XCTAssertEqual(out().count, before)
+        XCTAssertTrue(try XCTUnwrap(p.page).subtasks.allSatisfy { $0.toggle == nil })
+    }
+
+    func testAWebAppWithoutThePageOpensTheWebPage() {
+        let (ch, _) = channel()
+        let p = page(ch)
+        XCTAssertTrue(p.open(id: "t-quotes", route: "/task/t-quotes", open: { [unowned self] in self.opened.append($0) }))
+        ch.receive(#"{"v":2,"id":"m1","kind":"answer","name":"task-page","error":{"code":"invalid"}}"#)
+        XCTAssertEqual(opened, ["/task/t-quotes"])
+        XCTAssertFalse(p.open(id: "t-quotes", route: "/task/t-quotes", open: { _ in }), "no more asking in this run")
     }
 }

@@ -140,6 +140,9 @@ struct Sheet<Header: View, Content: View>: View {
                 kit.color("scrim").ignoresSafeArea()
                     .onTapGesture { if dismissible { onDismiss() } }
                     .accessibilityAddTraits(.isButton)
+                    // A tap on the scrim closes: VoiceOver reads it as Dismiss, and hides it when it does not close.
+                    .accessibilityLabel(Text(String(localized: "Dismiss")))
+                    .accessibilityHidden(!dismissible)
                 VStack(spacing: 0) {
                     header().padding(.horizontal, 16)
                     content()
@@ -161,6 +164,9 @@ struct Sheet<Header: View, Content: View>: View {
             kit.color("scrim").ignoresSafeArea()
                 .onTapGesture { if dismissible { onDismiss() } }
                 .accessibilityAddTraits(.isButton)
+                // A tap on the scrim closes: VoiceOver reads it as Dismiss, and hides it when it does not close.
+                .accessibilityLabel(Text(String(localized: "Dismiss")))
+                .accessibilityHidden(!dismissible)
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     if dismissible {

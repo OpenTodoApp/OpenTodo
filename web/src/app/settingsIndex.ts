@@ -238,8 +238,9 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
 function firstCopyText(text: CopyText | undefined): string {
   if (!text) return ''
   if (typeof text === 'string') return text
-  const first = Object.values(text)[0]
-  return first ?? ''
+  // A variant with a placeholder ("OpenTodo {version} · …") has nothing to fill it here: the plain one reads right (#4106).
+  const all = Object.values(text)
+  return all.find((v) => !v.includes('{')) ?? all[0] ?? ''
 }
 
 function joinKeywords(...parts: (string | readonly string[] | undefined)[]): string | undefined {

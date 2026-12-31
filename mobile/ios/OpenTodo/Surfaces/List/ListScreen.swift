@@ -40,6 +40,9 @@ struct ListScreen: View {
     /// scrolled away, when it stays under the header.
     @State private var picked: String?
     @State private var stripGone = false
+    /// New project's name dialog (native-projects D1): shown, and the name as typed.
+    @State private var creating = false
+    @State private var newName = ""
 
     /// The lists whose header has Search: the three lists of the tab bar, as the web phone's bar.
     static let headerSearch: Set<ShellTab?> = [.inbox, .today, .upcoming]
@@ -67,6 +70,21 @@ struct ListScreen: View {
                     .onDisappear { titleShown = false }
                     .plainRow(insets: EdgeInsets())
                     .id("title")
+                // The Projects tab (native-projects D1): its cards and places, before any section.
+                // As the web cards draw it (phone-steady-places D2): the places first, as tiles, so they
+                // keep their place whatever the number of projects; then the cards; then New project.
+                if let cards = view?.projects {
+                    if let places = view?.places, !places.isEmpty {
+                        PlaceTiles(places: places) { surface.open($0.route) }.plainRow().padding(.bottom, 7)
+                    }
+                    ForEach(cards, id: \.id) { c in
+                        ProjectCardView(card: c, onOpen: { surface.open(c.route) }, onPick: { surface.project($0.project) })
+                            .plainRow().padding(.vertical, 5)
+                    }
+                    if let create = view?.create {
+                        NewProjectRow(label: create.label) { creating = true }.plainRow().padding(.top, 7)
+                    }
+                }
                 let apart = Self.apart(blocks)
                 ForEach(blocks) { block in
                     switch block {
@@ -110,6 +128,15 @@ struct ListScreen: View {
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) { header(view) }
+            .alert(view?.create?.title ?? "", isPresented: $creating) {
+                TextField(view?.create?.field ?? "", text: $newName)
+                Button(view?.create?.confirm ?? "") {
+                    let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    newName = ""
+                    if !name.isEmpty { surface.project(ShellProjectIntent(action: "create", name: name)) }
+                }
+                Button(view?.create?.cancel ?? "", role: .cancel) { newName = "" }
+            }
         }
         }
         }
@@ -182,6 +209,20 @@ struct ListScreen: View {
         }, trailing: {
             // The header's own action before its menu: the Inbox's Process.
             if let b = view?.primary { PrimaryButton(label: b.label) { surface.open(b.route) } }
+            // The Projects tab's New project and its menu (native-projects D1).
+            if let create = view?.create {
+                HeaderButton(icon: "plus", label: create.label) { creating = true }
+                    .accessibilityIdentifier("projects-new")
+            }
+            if let view, let more = view.projectMenu, !more.isEmpty {
+                Menu {
+                    ForEach(more, id: \.id) { a in Button { surface.project(a.project) } label: { Text(a.label) } }
+                } label: {
+                    Image(systemName: "ellipsis").font(.system(size: 17)).foregroundColor(kit.color("muted"))
+                        .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget).contentShape(Rectangle())
+                }
+                .accessibilityLabel(view.words.menu)
+            }
             if let view, !view.menu.isEmpty {
                 ActionsMenu(actions: view.menu, onPick: { surface.act($0) }) {
                     Image(systemName: "ellipsis").font(.system(size: 17)).foregroundColor(kit.color("muted"))
@@ -440,5 +481,177 @@ private extension View {
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
     }
+}
+/// A project's card on the native Projects tab (native-projects D1, "A · Carte, come oggi"), drawn
+/// as the web card (`PhoneProjects.tsx`): the colour mark, the name and "2 of 7" on one line, the
+/// progress in segments in the project's colour, and the next task. A pin when it is in the
+/// sidebar; a hold offers the card's menu. Every word comes from the view.
+struct ProjectCardView: View {
+    let card: ShellProjectCard
+    let onOpen: () -> Void
+    let onPick: (ShellProjectAction) -> Void
+    @Environment(\.kit) private var kit
+    @Environment(\.dynamicTypeSize) private var size
+
+    /// More tasks than this draw the bar as this many segments, filled by share (as the web card).
+    static let segments = 10
+
+    var body: some View {
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 12) {
+                // At the accessibility text sizes the name takes the line and the count goes under it,
+                // where side by side both were cut ("Groceri… 5 open tas…").
+                if size.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 10) { name.lineLimit(3) }
+                        count
+                    }
+                } else {
+                    HStack(spacing: 10) {
+                        name.lineLimit(1)
+                        Spacer(minLength: 0)
+                        count
+                    }
+                }
+                if let done = card.done, let total = card.total, total > 0 {
+                    bar(done: done, total: total)
+                }
+                if let next = card.next {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.forward").font(.system(size: 10, weight: .semibold)).foregroundColor(kit.color("faint"))
+                        Text(next).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).fill(kit.color(kit.dark ? "raised" : "surface")))
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).stroke(kit.color("border"), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard))
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            ForEach(card.menu, id: \.id) { a in
+                Button(role: a.destructive == true ? .destructive : nil) { onPick(a) } label: { Text(a.label) }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(card.a11y)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityActions {
+            ForEach(card.menu, id: \.id) { a in Button(a.label) { onPick(a) } }
+        }
+    }
+
+    @ViewBuilder private var name: some View {
+        Circle().fill(ListLook.hue(card.mark) ?? kit.color("faint")).frame(width: 10, height: 10)
+        Text(card.name).kitFont(Tokens.TypeScale.prose, weight: 600).foregroundColor(kit.color("textStrong"))
+        if card.favourite == true {
+            Image(systemName: "pin.fill").font(.system(size: 11)).foregroundColor(kit.color("muted"))
+        }
+    }
+
+    @ViewBuilder private var count: some View {
+        if let count = card.count {
+            Text(count).kitFont(Tokens.TypeScale.meta, tabular: true).foregroundColor(kit.color("faint")).lineLimit(1)
+        }
+    }
+
+    private func bar(done: Int, total: Int) -> some View {
+        let n = min(total, Self.segments)
+        let filled = total > Self.segments ? Int((Double(done) / Double(total) * Double(Self.segments)).rounded()) : done
+        let hue = ListLook.hue(card.mark) ?? kit.color("accent")
+        return HStack(spacing: 4) {
+            ForEach(0..<n, id: \.self) { i in
+                Capsule().fill(i < filled ? hue : kit.color("sunken")).frame(height: 6)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The places above the project cards (Notes, Habits, Calendar), as the web's tiles: three across,
+/// each its icon over its name, only those whose feature is on.
+struct PlaceTiles: View {
+    let places: [ShellListPlace]
+    let onOpen: (ShellListPlace) -> Void
+    @Environment(\.kit) private var kit
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        // At the accessibility text sizes a third of the width cuts the names ("Calen…"): one a line.
+        if size.isAccessibilitySize {
+            VStack(spacing: 12) { ForEach(places, id: \.id) { tile($0) } }
+        } else {
+            HStack(spacing: 12) {
+                ForEach(places, id: \.id) { tile($0) }
+                // Fewer than three keep a third of the width each, as the web's grid.
+                ForEach(places.count..<max(places.count, 3), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+            }
+        }
+    }
+
+    private func tile(_ p: ShellListPlace) -> some View {
+        Button { onOpen(p) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: PlaceRow.symbols[p.icon ?? ""] ?? "square.grid.2x2").font(.system(size: 16)).foregroundColor(kit.color("muted"))
+                Text(p.label).kitFont(Tokens.TypeScale.prose, weight: 500).foregroundColor(kit.color("textStrong")).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).fill(kit.color(kit.dark ? "raised" : "surface")))
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).stroke(kit.color("border"), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(p.label)
+    }
+}
+
+/// New project under the cards: a dashed outline the width of a card, as on the web.
+struct NewProjectRow: View {
+    let label: String
+    let onCreate: () -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        Button(action: onCreate) {
+            HStack(spacing: 8) {
+                Image(systemName: "plus").font(.system(size: 14, weight: .medium))
+                Text(label).kitFont(Tokens.TypeScale.prose)
+            }
+            .foregroundColor(kit.color("muted"))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard).stroke(kit.color("border"), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
+            .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.phoneCard))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("projects-new-row")
+    }
+}
+
+/// A place under the project cards (Notes, Habits, Calendar): its icon, its name and a chevron.
+struct PlaceRow: View {
+    let place: ShellListPlace
+    let onOpen: () -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: 12) {
+                Image(systemName: Self.symbols[place.icon ?? ""] ?? "square.grid.2x2").font(.system(size: 15)).foregroundColor(kit.color("muted"))
+                    .frame(width: 24)
+                Text(place.label).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("textStrong"))
+                Spacer(minLength: 0)
+                Chevron(role: "faint")
+            }
+            .frame(minHeight: Tokens.Size.hitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The SF Symbols for the view's Lucide icon names.
+    static let symbols: [String: String] = ["notebook-pen": "note.text", "leaf": "leaf", "calendar-days": "calendar"]
 }
 #endif

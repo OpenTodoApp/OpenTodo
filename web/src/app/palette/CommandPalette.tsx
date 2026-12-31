@@ -31,6 +31,7 @@ import { CatalogueIcon, Icon } from '../../ui'
 import { currentFilter, listState } from '../listActions'
 import { NamePrompt } from '../NamePrompt'
 import { moveTargets } from '../ProjectHeader'
+import { anytimeDecidedBy } from '../../lib/anytimeProjects'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { PersonFace } from '../people/PersonFace'
 import { useRoute } from '../router'
@@ -131,6 +132,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
         pinned: isFavourite(prefs, 'project', project.id),
         keptAway: agentExclusions.has(project.id),
         reviewEvery: reviewEvery.get(project.id),
+        anytimeDecidedBy: anytimeDecidedBy(project, projects),
       } : undefined,
       view: view ? { row: view, peers: sorted, isStart: startView === `view:${view.id}` } : undefined,
       label: label ? { row: label, labels: [...labels].sort((a, b) => a.position - b.position), pinned: isFavourite(prefs, 'label', label.id) } : undefined,
@@ -198,6 +200,9 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })
   useResetOnChange([state.query], () => setTyped(state.query))
+  // Opened with native search's text (native-search D3): it is the field's to start with.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the bar opens
+  useEffect(() => { if (initialMode === 'search' && initialText) state.setQuery(initialText) }, [])
   // The results for the text typed so far are on screen (performance-10k D4): once per typed
   // text, so the notes and filter results the debounced query adds later are outside the number.
   useEffect(() => { if (state.query.trim()) perfMark(SEARCH_RESULTS) }, [state.query])

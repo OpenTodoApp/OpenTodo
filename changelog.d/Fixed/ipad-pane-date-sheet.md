@@ -1,0 +1,1 @@
+- **On an iPad, a task's date opens its picker again beside a native list (#3881).** Tapping Do in the task pane opened the sheet and closed it at once; the pane now keeps its width while the sheet is open.
