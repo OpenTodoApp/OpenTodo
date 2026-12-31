@@ -5,7 +5,7 @@
 
 ## 2. Shells
 
-- [ ] 2.1 iOS: the list stays behind the drawer, the page over it, the bar on top; the shell lists `frame-drawer` — `FrameTests`, `NativeScreensTests`, shots on a Mac
+- [x] 2.1 iOS: the list stays behind the drawer, the page over it, the bar on top; the shell lists `frame-drawer` — `FrameTests`, `NativeScreensTests`, shots on a Mac
 - [ ] 2.2 Android: the same in `Frame.kt`; the shell lists `frame-drawer` — `BridgeFixtureTest`, CI emulator
 
 ## 3. Records
