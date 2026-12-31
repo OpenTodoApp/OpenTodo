@@ -92,18 +92,14 @@ function parseLine(value: string, ctx: Omit<ParseContext, 'dismissed'> | null, d
   return { parsed: parse(value, { ...ctx, dismissed: refuse.reduce(dismissChip, dismissed) }), refused: true }
 }
 
-/** Quick add in a list: the understood chips and the title as it will be saved. */
-function LinePreview({ title, emptyTitle, bar, ...chips }: ParseChipsProps & { title?: string; emptyTitle: boolean; bar?: boolean }) {
+/** Quick add in a list: the understood chips; the field shows the title (list-line-no-title-echo). */
+function LinePreview({ emptyTitle, ...chips }: ParseChipsProps & { emptyTitle: boolean }) {
   return (
-    <div id="quick-add-preview" role="status" aria-live="polite" className={bar ? 'quick-add-bar-chips empty:hidden' : 'empty:hidden'}>
+    <div id="quick-add-preview" role="status" aria-live="polite" className="empty:hidden">
       {(chips.chips.length > 0 || (chips.misses?.length ?? 0) > 0) && (
-        <div className={`flex flex-wrap items-center gap-1.5 text-meta ${bar ? '' : 'mt-1.5 ps-9'}`}>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 ps-9 text-meta">
           <ParseChips {...chips} />
-          {/* In the bar the chips sit over the field, which shows the title itself (bottom-bar-chips-inside). */}
-          {!bar && <span className="text-muted" data-testid="quick-add-title">
-            <span className="sr-only">{t('Title:')}{' '}</span>
-            {emptyTitle ? <em>{t('Type a title')}</em> : <span className="inline-flex items-center gap-1"><Icon name="arrow-right" size="xs" />{title}</span>}
-          </span>}
+          {emptyTitle && <em className="text-muted">{t('Type a title')}</em>}
         </div>
       )}
     </div>
@@ -210,8 +206,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   label?: string
   /** Shift+V outside text fields dictates into this quick add (the view's main one only). */
   voiceShortcut?: boolean
-  /** The add bar at the bottom of a list (bottom-bar D4): suggestions over it, from the open tasks. */
-  bar?: boolean
+  /** A list's own add row from 768 px: suggestions under it, from the open tasks (add-row-as-before D2). */
+  suggestions?: boolean
   layout?: 'line' | 'palette' | 'sheet'
   /** Shift+Enter in the palette: add, then open the new task. */
   onAddAndOpen?: (input: QuickAddInput) => Promise<void> | void
@@ -236,7 +232,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   day?: string
   /** The sheet: the list's day for a task (Today's today, Upcoming's tomorrow), shown as a set date chip until the line names a date or a start; its × calls `drop`. */
   impliedDue?: { due: Due; drop: () => void } | null
-}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, bar = false, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
+}>(function QuickAdd({ placeholder, projects = [], labels = [], onAdd, reuseProjectId, projectId = null, initialValue, initialDismissed, formId, hideHint, autoFocus, label, voiceShortcut, suggestions = false, layout = 'line', onAddAndOpen, escape, onAddMany, logDone, notes: notesOn = true, choices, pasteFiles = true, draftKey, day, impliedDue }, ref) {
   // The `q` badge is printed only while "Show shortcut hints" is on (keyboard-shortcuts).
   const hints = useShortcutHints()
   const initialDraft = useInitialQuickAddDraft(draftKey, initialValue)
@@ -288,7 +284,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     choices: choices && { items: choices.items, onPick: (choice) => { change(''); setDismissed([]); choices.onPick(choice) } } })
   // Unmatched #tokens are explained once the caret has left them (natural-language-capture "Unmatched tokens are explained").
   const misses = (parsed?.unmatched ?? []).filter((m) => !suggest.open || caretOutside(inputRef.current, m.span))
-  const barPills = useBarSuggestions({ on: bar && settings.enabled, value, chipKinds: chips.map((c) => c.kind).join(' '), projectId: bar ? String(chips.find((c) => c.kind === 'project')?.value ?? '') : '', projects, labels, persons, input: inputRef, line: valueRef, setLine: change })
+  const barPills = useBarSuggestions({ on: suggestions && settings.enabled, value, chipKinds: chips.map((c) => c.kind).join(' '), projects, labels, persons, input: inputRef, line: valueRef, setLine: change })
   const lineDate = useLineDate({ input: inputRef, value, chips, context, change }) // the date picker (phone-quickadd-date-picker, quick-add-calendar)
   const webCalendar = layout !== 'sheet' && settings.enabled // on the web: the When row and the line's calendar button
   const lineReminder = useLineReminder({ input: inputRef, value, chips, context, change }) // the bell's presets (quick-add-reminder)
@@ -394,11 +390,10 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   const size = layout === 'line' ? '' : 'text-prose'
   // The marks beside the field stay on its first line when the line wraps (quick-add-notes D1).
   const lead = `quick-add-lead ${size || 'text-body'}`
-  const preview = <LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo} bar={bar} onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} title={parsed?.title} emptyTitle={emptyTitle} />
   return (
     <form id={formId} onSubmit={submit} data-quick-add-layout={layout}>
-      <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface flex-wrap gap-2'}`} style={barPills.tint}>
-        {layout === 'line' && bar && preview}{palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
+      <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface flex-wrap gap-2'}`}>
+        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
         {/* The recognised spans tinted behind the text (moments-and-onboarding D8, QuickAddTint). The tints are the field's sizer (quick-add-notes D1): in one grid cell with the field, they wrap the same text and set the height, up to five lines. */}
         {/* In a narrow line the field keeps 8 rem and the buttons wrap below it (target size). */}
         <span className={`quick-add-grid flex-1 ${layout === 'line' ? 'min-w-32' : 'min-w-0'}`}>
@@ -456,7 +451,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} reminder={lineReminder} onEdit={edit} /></span>}
         {(voice.enabled || voice.offer) && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
         {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
-        {layout !== 'sheet' && suggest.list}{!suggest.list && barPills.pills}{suggest.live}{paste.offer}
+        {layout !== 'sheet' && suggest.list}{suggest.live}{paste.offer}
       </div>
       {layout === 'line' && webCalendar && <><LineDatePopover date={lineDate} field={inputRef} /><LineReminderPicker reminder={lineReminder} floating /></>}
       {layout === 'sheet' && suggest.list && <div className="px-3 pb-2 [&>ul]:static [&>ul]:mt-0 [&>ul]:w-full" data-sheet-suggestions>{suggest.list}</div>}
@@ -482,7 +477,8 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
             notes={notesAllowed ? { open: notesField.notes !== null, start: notesField.open } : undefined} date={settings.enabled ? lineDate : undefined} reminder={settings.enabled ? lineReminder : undefined} />
         </div>
       )}
-      {layout === 'line' && !bar && preview}
+      {layout === 'line' && /* the chips, then the suggestions at the line's end (add-row-as-before D2, D3) */ <div className="quick-add-below" data-quick-add-below><LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo}
+        onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} emptyTitle={emptyTitle} />{!suggest.list && barPills.pills}</div>}
     </form>
   )
 })

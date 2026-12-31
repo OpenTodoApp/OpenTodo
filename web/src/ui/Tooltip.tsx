@@ -89,7 +89,7 @@ export function Tooltip({ label, shortcut, side = 'bottom', children, delay = 40
   // before the web font arrived grows with it, and against the viewport's edge its
   // first place would leave it running past that edge. Beside the control (the collapsed
   // sidebar's icon rail; to its left right to left, arabic-rtl D3), it goes below it at the viewport's edge.
-  const pos = useAnchored(open, anchor, tip, { barAware: false,
+  const pos = useAnchored(open, anchor, tip, {
     placement: side, gap: 6, padding: 8, logical: true,
     fallback: side === 'right' ? ['bottom-start'] : undefined,
   })
