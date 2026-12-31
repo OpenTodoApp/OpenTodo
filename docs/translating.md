@@ -9,7 +9,7 @@ order: 32
 ---
 # Translating OpenTodo
 
-The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish, Polish and Catalan, and in Russian, Japanese, Arabic, Czech, Swedish, Traditional Chinese (Taiwan), Danish and Ukrainian as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
+The web app ships in English, German, French, Spanish, Italian, Portuguese, Simplified Chinese, Dutch, Turkish, Polish and Catalan, and in Russian, Japanese, Arabic, Czech, Swedish, Traditional Chinese (Taiwan), Danish, Ukrainian and Korean as community translations. People pick the language in **Settings → Account → Language and region → Language** (see [The app in your language](language.md)); the choice syncs to every device of the account. This page is for contributors who write text in the app or translate it. The documentation and the in-app Help guide stay in English.
 
 ## How text is written
 
@@ -109,6 +109,7 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | 繁體中文（台灣） | `zh-TW` | community, machine draft | [jwcsdy2001](https://github.com/jwcsdy2001) |
 | Dansk | `da` | community, AI-assisted draft reviewed line by line by its native Danish maintainer | simzdk |
 | Українська | `uk` | community, AI-assisted draft reviewed and corrected by a native speaker | [kryvets](https://github.com/kryvets) |
+| 한국어 | `ko` | community, AI-assisted draft reviewed by a native Korean speaker | [GOODJINC](https://github.com/GOODJINC) |
 
 ## Writing a quick-add vocabulary
 
@@ -204,3 +205,36 @@ Danish addresses the user with *du*, capitalizes headings and button labels sent
 | Weekly review | Тижневий огляд |
 
 Use the formal second person in sentences, concise infinitives on buttons, typographic apostrophes, and Ukrainian plural categories one, few, many and other. Native reviewer: Oleksandr Kryvets (@kryvets).
+
+### Korean glossary
+
+| English | 한국어 |
+| --- | --- |
+| Task | 작업 |
+| Subtask | 하위 작업 |
+| Project | 프로젝트 |
+| Sub-project | 하위 프로젝트 |
+| Section | 섹션 |
+| Label | 라벨 |
+| Inbox | 받은 편지함 |
+| Today | 오늘 |
+| Upcoming | 예정 |
+| Anytime | 언제든 |
+| Someday | 언젠가 |
+| This Evening | 오늘 저녁 |
+| Completed | 완료됨 |
+| Trash | 휴지통 |
+| Due date | 마감일 |
+| Deadline | 기한 |
+| Reminder | 알림 |
+| Quick add | 빠른 추가 |
+| Settings | 설정 |
+| Owner, admin, editor, viewer | 소유자, 관리자, 편집자, 뷰어 |
+| Member, workspace | 멤버, 워크스페이스 |
+| Passkey, passphrase, password | 패스키, 암호 문구, 비밀번호 |
+| Recovery key, ciphertext | 복구 키, 암호문 |
+| End-to-end encryption | 종단 간 암호화 |
+| Two-factor authentication | 2단계 인증 |
+| Weekly review | 주간 회고 |
+
+Buttons, headings and tabs use concise nominal or action forms; descriptions and status messages use polite *합니다체* and instructions use natural *해요체*. Korean uses the `other` plural category (preserving exact `=0`, `=1`, `=2`, `=3` branches where appropriate) and typographic apostrophes (`’`). Prepared as an AI-assisted draft and reviewed by a native Korean speaker: [GOODJINC](https://github.com/GOODJINC).

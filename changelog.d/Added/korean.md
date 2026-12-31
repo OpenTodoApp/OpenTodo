@@ -1,0 +1,1 @@
+- **Korean interface.** Choose 한국어 in Settings → Account → Language and region to use the community translation.
