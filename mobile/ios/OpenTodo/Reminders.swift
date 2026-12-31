@@ -244,11 +244,17 @@ final class Reminders {
     /// The app icon badge (ios-app-icon-badge D2): the count the stored publication gives for the
     /// app's today, set when it is published, when the app becomes active and once notifications
     /// are allowed. Never asks: iOS shows it only once notifications (with `.badge`, which every
-    /// request here includes) are allowed, and refuses quietly before that.
-    nonisolated static func showBadge(_ publication: WidgetPublication.Publication? = WidgetPublication.load(), now: Date = Date()) {
+    /// request here includes) are allowed, and refuses quietly before that. The count is set on
+    /// `badgeQueue`: the center waits there for a removal in progress (`NotificationRemoval`),
+    /// which held the main thread for 30 s after Connect on a fresh install.
+    nonisolated static func showBadge(_ publication: WidgetPublication.Publication? = WidgetPublication.load(), now: Date = Date(),
+                                      set: @escaping @Sendable (Int) -> Void = { UNUserNotificationCenter.current().setBadgeCount($0) { _ in } }) {
         guard let count = publication?.badgeCount(now: now) else { return }
-        UNUserNotificationCenter.current().setBadgeCount(count) { _ in }
+        badgeQueue.async { set(count) }
     }
+
+    /// Serial, so the counts are set in the order they were published.
+    nonisolated static let badgeQueue = DispatchQueue(label: "app.open-todo.badge", qos: .utility)
 
     /// Deletes the schedule: sign-out, a locked encrypted account, a changed server.
     func clear() async {
