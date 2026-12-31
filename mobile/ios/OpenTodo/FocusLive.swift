@@ -68,7 +68,7 @@ final class FocusLive {
     /// was handed over (D3, D5). Never asks for the permission: reminders ask for it.
     private func scheduleEnd(_ p: FocusPublication) async {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
+        await NotificationRemoval.pending([Self.notificationId])
         guard let at = p.notifyAt else { return }
         let status = await center.notificationSettings().authorizationStatus
         guard status == .authorized || status == .provisional || status == .ephemeral else { return }
