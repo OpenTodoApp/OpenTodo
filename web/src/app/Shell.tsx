@@ -1,6 +1,7 @@
 import { useFeatures } from '../lib/features'
 import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
+import { reportFrameDrawer } from '../lib/surfaceRequests'
 import { ROUTE_FEATURES } from './screens'
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { isOpenHabit } from '../lib/habits'
@@ -587,6 +588,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 /** The open phone drawer as an overlay: its scrim (a swipe on it does not scroll the page behind, sidebar-drawer-scroll), Escape and Back through the stack, focus moved in and back to the menu button on close, and the tab bar and add button out of the page (they hide while an overlay is open). */
 function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject<HTMLElement | null>; onClose: () => void; backToClose: boolean }) {
   useOverlay({ panel, onClose, backToClose })
+  // In the native frame the native list may stay in view behind the phone's drawer (#3642).
+  const hosted = useFrameState().hosted
+  useEffect(() => { reportFrameDrawer(hosted); return () => reportFrameDrawer(false) }, [hosted])
   // Drawn only while the drawer is open: the phone's, and the touch tablet's (calm-mobile).
   return <div className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
 }

@@ -182,6 +182,9 @@ final class FrameBarTests: XCTestCase {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("row-details"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("board-native"))
+        // #3642: the phone drawer drawn by a see-through page over the native list.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("frame-drawer"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame-drawer"))
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("day-picker"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("day-picker"))
         // native-projects-task-page: the Projects tab drawn natively comes with the frame.
@@ -961,5 +964,25 @@ final class FrameSideTests: XCTestCase {
         XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: false, portrait: true), .left, "an iPad upright")
         XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: false), .left, "a large iPhone sideways")
         XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: true), .bottom, "the inner display upright")
+    }
+
+    /// The phone's drawer over a native list (#3642): the see-through page goes over the list while
+    /// the drawer is open, and under it again after.
+    @MainActor
+    func testThePhonesDrawerDrawsThePageOverTheList() {
+        XCTAssertEqual(FrameHostView.phoneOrder(pageOverList: false), [.under, .page, .list, .over])
+        XCTAssertEqual(FrameHostView.phoneOrder(pageOverList: true), [.under, .list, .page, .over])
+        let page = UIView(), list = UIView()
+        let host = FrameHostView(page: page)
+        host.list = list
+        host.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        host.layoutIfNeeded()
+        XCTAssertLessThan(host.subviews.firstIndex(of: page)!, host.subviews.firstIndex(of: list)!, "the list over the page")
+        host.pageOverList = true
+        host.layoutIfNeeded()
+        XCTAssertGreaterThan(host.subviews.firstIndex(of: page)!, host.subviews.firstIndex(of: list)!, "the page and its drawer over the list")
+        host.pageOverList = false
+        host.layoutIfNeeded()
+        XCTAssertLessThan(host.subviews.firstIndex(of: page)!, host.subviews.firstIndex(of: list)!, "the list back over the page")
     }
 }
