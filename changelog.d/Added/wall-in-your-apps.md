@@ -1,0 +1,1 @@
+- **OpenTodo Wall is one of your apps.** When you connect it, its icon is at the foot of the sidebar beside OpenTodo Family and OpenTodo Read. You can also add its address by hand in Settings → Integrations → Your apps.
