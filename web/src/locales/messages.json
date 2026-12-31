@@ -3593,6 +3593,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/surfaces/projectsView.ts",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Composer.tsx",
     "web/src/app/task-detail/TimeBlocksLine.tsx",
@@ -13306,6 +13307,7 @@
     "web/src/app/menus/stylePickers.tsx",
     "web/src/app/quickadd/TickedSuggest.tsx",
     "web/src/app/routines/pickers.tsx",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/ui/Combobox/Combobox.tsx",
     "web/src/ui/Combobox/useCombobox.ts",
     "web/src/ui/IconPicker.tsx"
@@ -18603,7 +18605,8 @@
   "Search and commands": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/palette/BarParts.tsx",
-    "web/src/app/palette/CommandPalette.tsx"
+    "web/src/app/palette/CommandPalette.tsx",
+    "web/src/app/surfaces/searchView.ts"
   ],
   "Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes)": [
     "web/src/lib/shortcuts.ts"
@@ -18669,6 +18672,9 @@
   ],
   "Search tasks, projects and commands": [
     "web/src/app/palette/CommandPalette.tsx"
+  ],
+  "Search tasks, projects and labels": [
+    "web/src/app/surfaces/searchView.ts"
   ],
   "Search templates": [
     "web/src/app/templates/TemplateLibrary.tsx"
@@ -24409,6 +24415,7 @@
     "web/src/app/routines/RoutinesInboxCard.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],

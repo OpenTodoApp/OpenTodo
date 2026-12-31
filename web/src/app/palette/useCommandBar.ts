@@ -21,7 +21,9 @@ export function useCommandBar() {
   const [loaded, setLoaded] = useState(false)
   const [mode, setMode] = useState<'search' | 'add'>('search')
   const [win, setWin] = useState(false)
-  const show = (m: 'search' | 'add', asWin = false) => { setMode(m); setWin(asWin); setLoaded(true); setOpen(true) }
+  // The text the bar opens with: native search's, for its Search and commands (native-search D3).
+  const [text, setText] = useState<string | undefined>()
+  const show = (m: 'search' | 'add', asWin = false, with_?: string) => { setMode(m); setWin(asWin); setText(with_); setLoaded(true); setOpen(true) }
   // `q` and the sidebar's Add task (add-task-button D1): the list's own quick add, with its view's defaults, else the bar in Add mode.
   const quickAdd = () => { if (!listState()?.focusQuickAdd(null)) show('add') }
   useEffect(() => logWinRequest.subscribe(() => { logWinRequest.take(); show('add', true) }), [])
@@ -60,7 +62,7 @@ export function useCommandBar() {
     },
   })
   return {
-    open, loaded, mode, win, openSearch: () => show('search'), quickAdd, close: () => setOpen(false),
+    open, loaded, mode, win, text, openSearch: () => show('search'), searchFor: (t: string) => show('search', false, t), quickAdd, close: () => setOpen(false),
     /** Prepare the search index now (PaletteWarmer); false again once it is done. */
     warm: warm && !open, warmed: () => setWarm(false),
   }

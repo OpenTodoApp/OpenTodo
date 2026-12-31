@@ -200,6 +200,9 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })
   useResetOnChange([state.query], () => setTyped(state.query))
+  // Opened with native search's text (native-search D3): it is the field's to start with.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the bar opens
+  useEffect(() => { if (initialMode === 'search' && initialText) state.setQuery(initialText) }, [])
   // The results for the text typed so far are on screen (performance-10k D4): once per typed
   // text, so the notes and filter results the debounced query adds later are outside the number.
   useEffect(() => { if (state.query.trim()) perfMark(SEARCH_RESULTS) }, [state.query])

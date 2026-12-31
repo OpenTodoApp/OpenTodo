@@ -290,14 +290,20 @@ public enum ShellTab: String, Codable, CaseIterable, Sendable {
 public struct ShellTabPress: Codable, Equatable, Sendable, ContractValidating {
     public var tab: ShellTab
     public var hold: Bool?
+    /// Search: the text typed in native search, which the web command bar opens with (native-search D3).
+    public var text: String?
 
-    public init(tab: ShellTab, hold: Bool? = nil) {
+    public init(tab: ShellTab, hold: Bool? = nil, text: String? = nil) {
         self.tab = tab
         self.hold = hold
+        self.text = text
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
+        if let v = text {
+            guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellTabPress.text") }
+        }
     }
 }
 
@@ -1574,6 +1580,122 @@ public struct ShellFound: Codable, Equatable, Sendable, ContractValidating {
         }
         if let v = locked {
             guard v == true else { throw ContractError.invalid("ShellFound.locked") }
+        }
+    }
+}
+
+/// The `search` view's question (native-search D1): the text the person typed in the native search field.
+public struct ShellSearchQuery: Codable, Equatable, Sendable, ContractValidating {
+    public var text: String
+
+    public init(text: String) {
+        self.text = text
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard text.utf16.count <= 500 else { throw ContractError.invalid("ShellSearchQuery.text") }
+    }
+}
+
+/// What a place native search found is (native-search D1).
+public enum ShellSearchPlaceKind: String, Codable, CaseIterable, Sendable {
+    case project
+    case label
+}
+
+/// A project or a label native search found (native-search D1): its name, its list's route and its colour.
+public struct ShellSearchPlace: Codable, Equatable, Sendable, ContractValidating {
+    public var kind: ShellSearchPlaceKind
+    public var name: String
+    public var route: String
+    public var color: String?
+
+    public init(kind: ShellSearchPlaceKind, name: String, route: String, color: String? = nil) {
+        self.kind = kind
+        self.name = name
+        self.route = route
+        self.color = color
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard name.utf16.count <= 200 else { throw ContractError.invalid("ShellSearchPlace.name") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellSearchPlace.route") }
+        if let v = color {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellSearchPlace.color") }
+        }
+    }
+}
+
+/// Native search's words (native-search D1): the field's placeholder, Cancel, the line when nothing matches, the row that opens the web command bar and the toast's Undo.
+public struct ShellSearchWords: Codable, Equatable, Sendable, ContractValidating {
+    public var field: String
+    public var cancel: String
+    public var none: String
+    public var more: String
+    public var undo: String
+
+    public init(field: String, cancel: String, none: String, more: String, undo: String) {
+        self.field = field
+        self.cancel = cancel
+        self.none = none
+        self.more = more
+        self.undo = undo
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard field.utf16.count <= 200 else { throw ContractError.invalid("ShellSearchWords.field") }
+        guard cancel.utf16.count <= 200 else { throw ContractError.invalid("ShellSearchWords.cancel") }
+        guard none.utf16.count <= 200 else { throw ContractError.invalid("ShellSearchWords.none") }
+        guard more.utf16.count <= 200 else { throw ContractError.invalid("ShellSearchWords.more") }
+        guard undo.utf16.count <= 200 else { throw ContractError.invalid("ShellSearchWords.undo") }
+    }
+}
+
+/// The `search` view's answer (native-search D1, D2): the matching tasks as native rows, open ones first, then the matching projects and labels. An empty text matches nothing. `locked`: the account is locked, so nothing was read.
+public struct ShellSearchResults: Codable, Equatable, Sendable, ContractValidating {
+    public var tasks: [ShellRowView]
+    public var places: [ShellSearchPlace]
+    public var words: ShellSearchWords
+    public var locked: Bool?
+
+    public init(tasks: [ShellRowView], places: [ShellSearchPlace], words: ShellSearchWords, locked: Bool? = nil) {
+        self.tasks = tasks
+        self.places = places
+        self.words = words
+        self.locked = locked
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case tasks
+        case places
+        case words
+        case locked
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        tasks = try values.decode([ShellRowView].self, forKey: .tasks)
+        places = try values.decode([ShellSearchPlace].self, forKey: .places)
+        words = try values.decode(ShellSearchWords.self, forKey: .words)
+        locked = (try? values.decodeIfPresent(Bool.self, forKey: .locked)) == true ? true : nil
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard tasks.count <= 30 else { throw ContractError.invalid("ShellSearchResults.tasks") }
+        for item in tasks {
+            try item.validate()
+        }
+        guard places.count <= 8 else { throw ContractError.invalid("ShellSearchResults.places") }
+        for item in places {
+            try item.validate()
+        }
+        try words.validate()
+        if let v = locked {
+            guard v == true else { throw ContractError.invalid("ShellSearchResults.locked") }
         }
     }
 }

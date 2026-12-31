@@ -45,6 +45,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case applePush = "apple-push"
     case projectsNative = "projects-native"
     case dayPicker = "day-picker"
+    case search
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.

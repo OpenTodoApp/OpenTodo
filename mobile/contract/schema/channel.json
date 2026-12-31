@@ -248,7 +248,8 @@
       "type": "object",
       "properties": {
         "tab": { "$ref": "#/$defs/ShellTab" },
-        "hold": { "type": "boolean" }
+        "hold": { "type": "boolean" },
+        "text": { "description": "Search: the text typed in native search, which the web command bar opens with (native-search D3).", "type": "string", "maxLength": 500, "x-since": 6 }
       },
       "required": ["tab"],
       "additionalProperties": false,
@@ -747,6 +748,62 @@
       "additionalProperties": false,
       "x-since": 1
     },
+    "ShellSearchQuery": {
+      "description": "The `search` view's question (native-search D1): the text the person typed in the native search field.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["text"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellSearchPlaceKind": {
+      "description": "What a place native search found is (native-search D1).",
+      "type": "string",
+      "enum": ["project", "label"],
+      "x-since": 6
+    },
+    "ShellSearchPlace": {
+      "description": "A project or a label native search found (native-search D1): its name, its list's route and its colour.",
+      "type": "object",
+      "properties": {
+        "kind": { "$ref": "#/$defs/ShellSearchPlaceKind" },
+        "name": { "type": "string", "maxLength": 200 },
+        "route": { "type": "string", "maxLength": 2000 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "required": ["kind", "name", "route"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellSearchWords": {
+      "description": "Native search's words (native-search D1): the field's placeholder, Cancel, the line when nothing matches, the row that opens the web command bar and the toast's Undo.",
+      "type": "object",
+      "properties": {
+        "field": { "type": "string", "maxLength": 200 },
+        "cancel": { "type": "string", "maxLength": 200 },
+        "none": { "type": "string", "maxLength": 200 },
+        "more": { "type": "string", "maxLength": 200 },
+        "undo": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["field", "cancel", "none", "more", "undo"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
+    "ShellSearchResults": {
+      "description": "The `search` view's answer (native-search D1, D2): the matching tasks as native rows, open ones first, then the matching projects and labels. An empty text matches nothing. `locked`: the account is locked, so nothing was read.",
+      "type": "object",
+      "properties": {
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/ShellRowView" }, "maxItems": 30 },
+        "places": { "type": "array", "items": { "$ref": "#/$defs/ShellSearchPlace" }, "maxItems": 8 },
+        "words": { "$ref": "#/$defs/ShellSearchWords" },
+        "locked": { "type": "boolean", "const": true }
+      },
+      "required": ["tasks", "places", "words"],
+      "additionalProperties": false,
+      "x-since": 6
+    },
     "ShellListRef": {
       "description": "Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`).",
       "type": "object",
@@ -1186,7 +1243,8 @@
       "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" },
       "task-sheet": { "since": 3, "args": "ShellTaskRef", "data": "ShellTaskSheet" },
       "task-page": { "since": 6, "args": "ShellTaskRef", "data": "ShellTaskPage" },
-      "find": { "since": 1, "args": "ShellFindQuery", "data": "ShellFound" }
+      "find": { "since": 1, "args": "ShellFindQuery", "data": "ShellFound" },
+      "search": { "since": 6, "args": "ShellSearchQuery", "data": "ShellSearchResults" }
     },
     "intents": {
       "navigate": { "since": 1, "args": "ShellNavigate", "data": "ShellIntentResult" },
