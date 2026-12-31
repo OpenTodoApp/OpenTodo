@@ -8974,5 +8974,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Все: отметить выбранного человека (Shift+↑ / ↓ расширяет, Ctrl+A отмечает всех, . выбирает круг, e отправляет в архив, Esc завершает)",
   "In Everyone: end the selection": "Все: завершить выбор",
   "focused person": "выбранный человек",
-  "Remind at {time}": "Напомнить в {time}"
+  "Remind at {time}": "Напомнить в {time}",
+  "Add a task about this person…": "Добавить задачу об этом человеке…",
+  "Add a task for {day}…": "Добавить задачу на {day}…",
+  "More details": "Подробнее",
+  "Task added": "Задача добавлена",
+  "tomorrow 10:00 · #project · @label · !1": "завтра 10:00 · #проект · @метка · !1"
 }

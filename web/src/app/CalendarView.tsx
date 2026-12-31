@@ -4,6 +4,7 @@
 // by pointer or keyboard, is one `updateTask` call (an ordinary field op). Since
 // web-component-structure the days come from lib/calendarDays, the live reads from
 // lib/liveData, and the columns, agenda, planning list and keys live in ./calendar.
+import { openQuickAddPanel } from './QuickAddPanel'
 import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from '../ui'
 import { CalendarLoading } from './calendar/calendarLoading'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -275,7 +276,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
     placing, setPlacing, expanded, setExpanded, commit, startPlacing, goTo, follow, slots: slotIndex, events, commitEvent,
     replan: previewing ? { apply: rp.apply, cancel: rp.cancel } : null,
     // `q` adds on the focused day without a time (calendar-clarity D2).
-    onQuickAdd: (d) => chrome.add.add({ date: d }),
+    onQuickAdd: (d) => { if (!openQuickAddPanel(d)) chrome.add.add({ date: d }) },
   })
 
   // Keep the selection (or the placement ghost) on screen.

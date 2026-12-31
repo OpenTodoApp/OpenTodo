@@ -8974,5 +8974,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Všichni: zaškrtnout vybranou osobu (Shift+↑ / ↓ rozšíří, Ctrl+A zaškrtne všechny, . vybere kruh, e archivuje, Esc ukončí)",
   "In Everyone: end the selection": "Všichni: ukončit výběr",
   "focused person": "vybraná osoba",
-  "Remind at {time}": "Připomenout v {time}"
+  "Remind at {time}": "Připomenout v {time}",
+  "Add a task about this person…": "Přidat úkol o této osobě…",
+  "Add a task for {day}…": "Přidat úkol na {day}…",
+  "More details": "Další podrobnosti",
+  "Task added": "Úkol přidán",
+  "tomorrow 10:00 · #project · @label · !1": "zítra 10:00 · #projekt · @štítek · !1"
 }

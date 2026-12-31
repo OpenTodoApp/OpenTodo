@@ -8974,5 +8974,10 @@
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Herkes: odaktaki kişiyi işaretle (Shift+↑ / ↓ genişletir, Ctrl+A tümünü işaretler, . çevre seçer, e arşivler, Esc bitirir)",
   "In Everyone: end the selection": "Herkes: seçimi bitir",
   "focused person": "odaktaki kişi",
-  "Remind at {time}": "{time} saatinde hatırlat"
+  "Remind at {time}": "{time} saatinde hatırlat",
+  "Add a task about this person…": "Bu kişi hakkında görev ekle…",
+  "Add a task for {day}…": "{day} için görev ekle…",
+  "More details": "Daha fazla ayrıntı",
+  "Task added": "Görev eklendi",
+  "tomorrow 10:00 · #project · @label · !1": "yarın 10:00 · #proje · @etiket · !1"
 }
