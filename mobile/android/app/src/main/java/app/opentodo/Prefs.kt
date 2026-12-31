@@ -101,6 +101,16 @@ class Prefs(context: Context) {
         get() = p.getString("widget", null)
         set(v) = p.edit().putString("widget", v).apply()
 
+    /** A picker left open must lose its list names as soon as the publication locks or clears. */
+    fun observeWidget(onChange: (String?) -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "widget" || key == null) onChange(widget)
+        }
+        p.registerOnSharedPreferenceChangeListener(listener)
+        onChange(widget)
+        return { p.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     /** Completions ticked on the Today widget and not yet confirmed by a publication (WidgetPending): `{taskId: ms}`. */
     var widgetPending: String?
         get() = p.getString("widgetPending", null)

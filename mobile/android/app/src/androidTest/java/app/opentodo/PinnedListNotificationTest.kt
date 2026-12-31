@@ -8,10 +8,12 @@ import android.os.Build
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -26,6 +28,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PinnedListNotificationTest {
+    @get:Rule val compose = createEmptyComposeRule()
     @get:Rule val permission: GrantPermissionRule =
         if (Build.VERSION.SDK_INT >= 33) GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS) else GrantPermissionRule.grant()
 
@@ -135,14 +138,62 @@ class PinnedListNotificationTest {
     @Test fun chooserRecoversFromAMissingViewAndLetsTheUserTurnItOff() {
         val missing = PinnedNotificationActivity.intent(context, "view:gone")
         ActivityScenario.launch<PinnedNotificationActivity>(missing).use {
-            onView(withText(R.string.widget_upcoming)).perform(click())
+            compose.onNodeWithText(context.getString(R.string.pinned_unpin)).assertDoesNotExist()
+            compose.onNodeWithText(context.getString(R.string.widget_upcoming)).performClick()
         }
         assertEquals("upcoming", PinnedNotification.selected(context))
         awaitNotification()
         ActivityScenario.launch<PinnedNotificationActivity>(PinnedNotificationActivity.intent(context)).use {
-            onView(withText(R.string.quick_add_preset_none)).perform(click())
+            compose.onNodeWithText(context.getString(R.string.widget_upcoming)).assertIsSelected()
+            compose.onNodeWithText(context.getString(R.string.pinned_unpin)).performClick()
         }
         waitUntil("unpin") { shown() == null }
+        assertNull(PinnedNotification.selected(context))
+    }
+
+    @Test fun listMenuRequiresConfirmationAndCancelKeepsThePreviousPin() {
+        assertTrue(PinnedNotification.pin(context, "today"))
+        val before = prefs.pinnedList
+        val intent = PinnedNotificationActivity.intent(context, "view:v")
+        ActivityScenario.launch<PinnedNotificationActivity>(intent).use {
+            compose.onNodeWithText("Secret").assertIsDisplayed()
+            compose.onNodeWithText(context.getString(android.R.string.cancel)).performClick()
+        }
+        assertEquals(before, prefs.pinnedList)
+        ActivityScenario.launch<PinnedNotificationActivity>(intent).use {
+            compose.onNodeWithText(context.getString(R.string.pinned_pin)).performClick()
+        }
+        assertEquals("view:v", PinnedNotification.selected(context))
+        ActivityScenario.launch<PinnedNotificationActivity>(intent).use {
+            compose.onNodeWithText(context.getString(R.string.pinned_unpin)).performClick()
+        }
+        assertNull(PinnedNotification.selected(context))
+    }
+
+    @Test fun groupsUseWorkspaceNamesAndSwitchById() {
+        WidgetStore.publish(context, """{"updatedAt":${++revision},"locked":false,
+            "workspaces":[{"id":"h","name":"Home"},{"id":"w","name":"Work"}],
+            "projects":[{"id":"a","name":"Books","workspaceId":"h"},{"id":"b","name":"Books","workspaceId":"w"}],
+            "views":[{"id":"v","name":"Reading"}]}""")
+        assertTrue(PinnedNotification.pin(context, "project:a"))
+        ActivityScenario.launch<PinnedNotificationActivity>(PinnedNotificationActivity.intent(context)).use {
+            compose.onNodeWithText(context.getString(R.string.frame_projects)).assertExists()
+            compose.onNodeWithText(context.getString(R.string.widget_project_views)).assertExists()
+            compose.onNodeWithText("Books · Home").assertIsSelected()
+            compose.onNodeWithText("Books · Work").performClick()
+        }
+        assertEquals("project:b", PinnedNotification.selected(context))
+    }
+
+    @Test fun lockWhileOpenHidesNamesAndStillAllowsUnpin() {
+        assertTrue(PinnedNotification.pin(context, "view:v"))
+        ActivityScenario.launch<PinnedNotificationActivity>(PinnedNotificationActivity.intent(context)).use { picker ->
+            compose.onNodeWithText("Secret").assertIsSelected()
+            picker.onActivity { publish(locked = true) }
+            compose.onNodeWithText("Secret").assertDoesNotExist()
+            compose.onNodeWithText(context.getString(R.string.widget_project_unlock)).assertIsDisplayed()
+            compose.onNodeWithText(context.getString(R.string.pinned_unpin)).performClick()
+        }
         assertNull(PinnedNotification.selected(context))
     }
 

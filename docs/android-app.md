@@ -269,7 +269,7 @@ In the menu of **Today**, **Upcoming**, **Inbox**, a project or a saved list vie
 
 Expand the silent notification to see up to five tasks in widget order. Tap a circle to complete a task, a title to open it, **+** to add a task or the header to open the full list. Checks work offline, just as on the widget. Future projections of a repeating task only open it.
 
-Use the sliders in the notification to switch lists or choose **None**. The choice stays on this phone through restarts and updates. A locked publication hides the list. Signing out or changing server removes the pin.
+Tap the sliders in the notification. A check mark shows the pinned list. Tap another list to switch, or **Unpin notification** to remove it. The choice stays on this phone through restarts and updates. A locked publication hides the list. Signing out or changing server removes the pin.
 
 ## Quick add in the notifications
 
