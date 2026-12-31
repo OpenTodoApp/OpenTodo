@@ -1024,6 +1024,14 @@
       "Reminder": {
         "description": "reminder: fires relative to its task's due time or at an absolute instant (OpenSpec change reminders, docs/sync.md). fire_at is always the resolved instant, recomputed by the device that changes the task's due; the server scheduler only compares it with the clock. delivered_at is written by the server (device \"server\") when a push went out.",
         "properties": {
+          "at_time": {
+            "description": "A relative reminder typed as a time of day, \"HH:MM\" (OpenSpec change reminder-keeps-time, design D1): when its task's due changes, the device or server that writes the due writes offset_minutes and fire_at again so the reminder stays at that wall time, the same number of days from the due. null for an offset (\"1 hour before\") and on older rows, which keep following the due as before. Ignored on the other kinds. Not content.",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "type": "number"
           },
@@ -1323,6 +1331,10 @@
           },
           "habit_ask": {
             "description": "habit-ask-amount D1: the check button asks how much instead of adding the step, where a field can open. Not content; additive.",
+            "type": "boolean"
+          },
+          "habit_ask_note": {
+            "description": "habit-note-ask D1: a check-in opens \"How did it go?\" only on a habit that asks; false (every habit, old ones too) writes the check-in alone. Not content; additive.",
             "type": "boolean"
           },
           "habit_color": {
@@ -23225,7 +23237,7 @@
     },
     "/api/v1/me/agent-access": {
       "get": {
-        "description": "`{allow_writes, allow_people, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" and \"Let AI apps see my people\" switches; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes, allow_people, instructions, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" and \"Let AI apps see my people\" switches and your [instructions for AI apps](https://open-todo.app/docs/mcp/#your-own-instructions); `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -23237,6 +23249,7 @@
                 "example": {
                   "allow_people": false,
                   "allow_writes": false,
+                  "instructions": "example",
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
@@ -23248,6 +23261,9 @@
                     "allow_writes": {
                       "type": "boolean"
                     },
+                    "instructions": {
+                      "type": "string"
+                    },
                     "mcp_enabled": {
                       "type": "boolean"
                     },
@@ -23258,6 +23274,7 @@
                   "required": [
                     "allow_people",
                     "allow_writes",
+                    "instructions",
                     "mcp_enabled",
                     "owner_allows_writes"
                   ],
@@ -23281,7 +23298,7 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "put": {
-        "description": "`{allow_writes?: boolean, allow_people?: boolean}`, at least one → same shape; a switch not given stays, and each change is recorded as `settings.changed` (`agent.writes`, `agent.people`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes?: boolean, allow_people?: boolean, instructions?: string}`, at least one → same shape; what is not given stays; `instructions` holds at most 1,000 characters after trimming, `\"\"` clears it; each change is recorded as `settings.changed` (`agent.writes`, `agent.people`, `agent.instructions` without the text); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -23293,6 +23310,7 @@
                 "example": {
                   "allow_people": false,
                   "allow_writes": false,
+                  "instructions": "example",
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
@@ -23304,6 +23322,9 @@
                     "allow_writes": {
                       "type": "boolean"
                     },
+                    "instructions": {
+                      "type": "string"
+                    },
                     "mcp_enabled": {
                       "type": "boolean"
                     },
@@ -23314,6 +23335,7 @@
                   "required": [
                     "allow_people",
                     "allow_writes",
+                    "instructions",
                     "mcp_enabled",
                     "owner_allows_writes"
                   ],
@@ -41946,6 +41968,14 @@
               },
               "schema": {
                 "properties": {
+                  "at_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -42169,6 +42199,14 @@
               },
               "schema": {
                 "properties": {
+                  "at_time": {
+                    "description": "A wall-clock time, HH:MM, or null.",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "created_at": {
                     "type": "number"
                   },
@@ -52813,6 +52851,9 @@
                   "habit_ask": {
                     "type": "boolean"
                   },
+                  "habit_ask_note": {
+                    "type": "boolean"
+                  },
                   "habit_color": {
                     "type": "string"
                   },
@@ -53512,6 +53553,9 @@
                     "type": "string"
                   },
                   "habit_ask": {
+                    "type": "boolean"
+                  },
+                  "habit_ask_note": {
                     "type": "boolean"
                   },
                   "habit_color": {

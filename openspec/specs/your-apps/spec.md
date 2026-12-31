@@ -70,7 +70,7 @@ Errors:
 - **THEN** Read's icon leaves the sidebar on their devices after sync
 
 ### Requirement: Your apps at the foot of the sidebar
-The sidebar's footer SHALL show the person's other apps as a row of icons above the account row, each the app's own mark, without its name beside it. Each icon SHALL be a link to the app's address, in the same tab, with the app's full name as its tooltip and accessible name; when two entries are the same app, both SHALL add the host. The icons SHALL form a navigation landmark named "Your apps", SHALL be reachable with the keyboard, and SHALL be at least 32 px high with a fine pointer and 44 by 44 CSS pixels with a coarse one. Their order SHALL be OpenTodo, Family, Read, then later apps, then by address. The app the person is in SHALL NOT be in the row. With no other app there SHALL be no row, no gap and no hint. On the icon rail the icons SHALL stack above the avatar; below 768 px the row SHALL be in the drawer's footer. The row SHALL be drawn from local data and stay in place offline. A link SHALL send no referrer.
+The sidebar's footer SHALL show the person's other apps as a row of icons above the account row, each the app's own mark, without its name beside it. Each icon SHALL be a link to the app's address, in the same tab, with the app's full name as its tooltip and accessible name; when two entries are the same app, both SHALL add the host. The icons SHALL form a navigation landmark named "Your apps", SHALL be reachable with the keyboard, and SHALL be at least 32 px high with a fine pointer and 44 by 44 CSS pixels with a coarse one. Their order SHALL be OpenTodo, Family, Read, Wall, then later apps, then by address. The app the person is in SHALL NOT be in the row. With no other app there SHALL be no row, no gap and no hint. On the icon rail the icons SHALL stack above the avatar; below 768 px the row SHALL be in the drawer's footer. The row SHALL be drawn from local data and stay in place offline. A link SHALL send no referrer.
 
 #### Scenario: One click on a computer
 - **WHEN** a person with Family and Read opens OpenTodo at 1280 px
@@ -91,6 +91,10 @@ The sidebar's footer SHALL show the person's other apps as a row of icons above 
 #### Scenario: Two homes
 - **WHEN** the list holds two Family addresses
 - **THEN** two icons show, named "OpenTodo Family, home.example.com" and "OpenTodo Family, lake.example.com"
+
+#### Scenario: Wall
+- **WHEN** a person connects OpenTodo Wall to their OpenTodo
+- **THEN** its mark comes after those of Family and Read, and its link is named "OpenTodo Wall"
 
 ### Requirement: Your apps in Settings
 Settings → Integrations → Your apps SHALL list the person's apps, each with its mark, name and whole address, and a Remove action with Undo. Add an app SHALL ask for the app, among those this version knows, and its address, and SHALL say beside the field what is wrong with an address that breaks the rules. An app that the person removed SHALL leave the list and the row, and SHALL stay out when it puts the same address again; adding that address by hand SHALL bring it back. The page SHALL work offline like other preferences.

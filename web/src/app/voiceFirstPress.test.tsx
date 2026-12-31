@@ -25,7 +25,7 @@ const statement = () => document.querySelector('[data-testid="voice-statement"]'
 
 describe('the microphone before voice capture is on', () => {
   it('asks first, and listens only after Turn on', async () => {
-    await render(<QuickAdd placeholder="Add a task" bar onAdd={vi.fn()} />)
+    await render(<QuickAdd placeholder="Add a task" onAdd={vi.fn()} />)
     expect(mic()).not.toBeNull()
     await click(mic()!)
     await waitFor(() => !!statement(), 'statement shown')
@@ -37,7 +37,7 @@ describe('the microphone before voice capture is on', () => {
   })
 
   it('stays off after Cancel', async () => {
-    await render(<QuickAdd placeholder="Add a task" bar onAdd={vi.fn()} />)
+    await render(<QuickAdd placeholder="Add a task" onAdd={vi.fn()} />)
     await click(mic()!)
     await waitFor(() => !!statement(), 'statement shown')
     await click([...document.querySelectorAll<HTMLButtonElement>('[data-testid="voice-statement"] button')].find((b) => b.textContent === 'Cancel')!)

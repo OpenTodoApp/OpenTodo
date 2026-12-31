@@ -269,7 +269,7 @@ function fixtures(): Record<string, Fixture> {
   // ios-withdraw-reminders D2: a completed task, and an occurrence of a series completed three hours ago.
   const withdrawals = shellWithdrawals([
     ...reminders,
-    reminder('r-water', 'water', NOW + 21 * HOUR),
+    reminder('r-water', 'water', NOW - 2 * HOUR),
     reminder('r-water-early', 'water', NOW + 20 * HOUR),
   ], [...tasks, series, task('water-1', { series_id: 'water', completed_at: NOW - 3 * HOUR } as Partial<Task>)], NOW)
   const shown = (id: string, at: number, removed: boolean) => ({ identifier: `opentodo.reminder.${id}`, at, removed })
@@ -322,9 +322,9 @@ function fixtures(): Record<string, Fixture> {
       expect: urgent.map((r) => ({ id: r.id, taskId: r.taskId, fireAt: r.fireAt, title: r.title ?? null, due: r.due ?? null, urgent: r.urgent === true })),
     },
     'reminders-withdraw.json': {
-      description: 'Withdrawals (ios-withdraw-reminders): the reminders of tasks completed in the last 7 days, each with the time of the completion, newest first; for an occurrence of a repeating task, its series\' reminders. A shell removes a delivered reminder notification of a listed reminder only when it showed at or before `before`: delivered lists what a phone shows and whether it goes. The next occurrence\'s notification, shown after the completion, stays.',
+      description: 'Withdrawals (ios-withdraw-reminders): the reminders of tasks completed in the last 7 days, newest completion first; for an occurrence of a repeating task, its series\' reminders. `before` is now for a completed task, so a reminder that fired after the completion on a phone that had not synced goes too, and up to the firing the reminder stands on for a series. A shell removes a delivered reminder notification of a listed reminder only when it showed at or before `before`: delivered lists what a phone shows and whether it goes. The next occurrence\'s notification stays.',
       method: 'withdrawReminders', payload: JSON.stringify(withdrawals), now: NOW,
-      expect: { delivered: [shown('r-done', NOW - 2 * HOUR, true), shown('r-water-early', NOW - 4 * HOUR, true), shown('r-water', NOW - 2 * HOUR, false), shown('r-soon', NOW - 60_000, false), shown('test', NOW - 2 * HOUR, false)] },
+      expect: { delivered: [shown('r-done', NOW - 2 * HOUR, true), shown('r-done', NOW - 60_000, true), shown('r-water-early', NOW - 4 * HOUR, true), shown('r-water', NOW - 2 * HOUR, false), shown('r-soon', NOW - 60_000, false), shown('test', NOW - 2 * HOUR, false)] },
     },
     'reminders-signed-out.json': {
       description: 'Sign-out: the schedule is emptied.',

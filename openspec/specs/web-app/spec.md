@@ -1773,71 +1773,14 @@ The origin part of a task whose origin is a `note`, in the task panel and on the
 - **WHEN** the user activates the origin part of a task whose note is in the Trash
 - **THEN** the app says "This note is no longer here." and stays where it was
 
-### Requirement: The add bar
+### Requirement: Suggestions under the add row
 
-From 768 px, on a page that lists tasks and offers quick add, the quick add SHALL be a bar at the top of the list, under the page header, sticky under it while the list scrolls, as the list's add field was before the bar, on a raised surface of its own, which takes the colour of the project the line names (its edge, a faint wash and the focus edge) unless that colour reads as grey or high contrast is on. The bar SHALL stay in place while the page header grows smaller on scroll. The chips the line understood SHALL show inside the bar, on a row over the field, and the bar SHALL NOT repeat the title as a line of its own, since the field shows it. The bar SHALL keep everything quick add does today: parsing, chips, dictation, paste to tasks, its draft and its shortcuts (`q` focuses it). Below 768 px the add sheet of the phone SHALL be unchanged. The bar is device interface state: it writes no op and behaves the same offline.
-
-#### Scenario: Adding at the end of a long list
-
-- **WHEN** a person scrolls Today on a computer to its last row
-- **THEN** the bar stays under the page header, and the rows scroll under it without showing through
-
-#### Scenario: The chips over the field
-
-- **WHEN** a person types "Call the plumber tomorrow 15:00 #Work" in the bar
-- **THEN** the date and project chips show inside the bar over the field, and no line repeats "Call the plumber"
-
-#### Scenario: Selecting tasks
-
-- **WHEN** the person selects two tasks
-- **THEN** the selection bar shows at the bottom of the window and the add bar stays at the top of the list
-
-#### Scenario: The phone is unchanged
-
-- **WHEN** the same page is open below 768 px
-- **THEN** the add sheet behaves as before
-
-#### Scenario: The bar takes the project's colour
-
-- **WHEN** a person types a line that names a project with a green colour in the add bar
-- **THEN** the bar's edge and wash turn green while the chip is there, and turn back when it goes; a grey project leaves the bar as it was
-
-### Requirement: The add bar's choices in one place
-
-Every choice the add bar opens SHALL appear just under the bar, at its left edge: the lists the typed `#`, `@`, `&` and `p` open, the lists of the project, label and priority buttons, and the date and reminder cards. They SHALL never cover the field, open above the bar, flip to the other side while they resize, leave the window or make the page scroll, and the bar SHALL not move while one is open; a card taller than the room under the bar SHALL scroll inside itself. The lists SHALL keep their keys: the arrows move, Tab and Enter take the highlighted entry, and Escape closes the list and keeps the text.
-
-#### Scenario: Typing a project
-
-- **WHEN** the person types `#Wo` in the bar
-- **THEN** the matching projects show just under the bar at its left edge, and Tab takes the first
-
-#### Scenario: The date card near the bottom of the window
-
-- **WHEN** the person opens the date card from the bar in a short window
-- **THEN** it opens under the bar, at the same place as the lists, scrolls inside itself where the window ends, and stays there while it changes size
-
-### Requirement: Where a new task went
-
-After the add bar creates a task, the page SHALL show where it went. When the new task's row is on the page, the page SHALL bring it into sight if needed and the row SHALL glow briefly, instead of the "Added to the bottom of …" toast. When it is not, the toast that says where it went ("Added to {place}" with Open) SHALL show. With reduced motion the glow SHALL appear and leave without motion.
-
-#### Scenario: Added to the list in view
-
-- **WHEN** the person adds "Call the bank" on Today without a date
-- **THEN** its row appears in Today and glows briefly
-
-#### Scenario: Added somewhere else
-
-- **WHEN** the person adds "Send the invoice #Work friday" on Today
-- **THEN** the toast that says where it went shows, with Open
-
-### Requirement: Suggestions under the add bar
-
-While a person types in the add bar, it SHALL offer at most three suggestions just under the bar, after a short pause in typing, each one a pill that a click or Tab applies and that is never applied on its own: a project and a label, when the line names none and the open tasks of this device whose titles share words with it point at one (a label only when two words or two tasks point at it); a day, when the line names none and most of the similar open tasks with a date fall on the same weekday (today's word when it is today); and, when the line has the words for it in the language of the app, "with {person}" to link the person and "waiting for {person}" to wait on them, both as chips that write nothing until the task is added. The words for "with" and "waiting for" SHALL be known in every language the quick add parser reads, and the app's language picks them; in another language the bar offers neither. Waiting on someone outside People SHALL need a capitalised name. A suggestion SHALL leave the text as typed. Suggestions SHALL be announced politely and SHALL be computed on the device: no request leaves it.
+While a person types in a list's quick add on a computer, it SHALL offer at most three suggestions at the end of the line under the field, after a short pause in typing, each one a pill that a click or Tab applies and that is never applied on its own: a project and a label, when the line names none and the open tasks of this device whose titles share words with it point at one (a label only when two words or two tasks point at it); a day, when the line names none and most of the similar open tasks with a date fall on the same weekday (today's word when it is today); and, when the line has the words for it in the language of the app, "with {person}" to link the person and "waiting for {person}" to wait on them, both as chips that write nothing until the task is added. The words for "with" and "waiting for" SHALL be known in every language the quick add parser reads, and the app's language picks them; in another language the row offers neither. Waiting on someone outside People SHALL need a capitalised name. A suggestion SHALL leave the text as typed. Suggestions SHALL be announced politely and SHALL be computed on the device: no request leaves it. While the row has focus or text, the line under it SHALL keep its room, so the list under it does not move as chips and suggestions come and go; new chips SHALL NOT move the suggestions sideways, and the suggestions SHALL fade in only when they first appear, without motion when reduced motion is on.
 
 #### Scenario: A project from similar tasks
 
 - **WHEN** the person types "Book the workshop" and two open tasks of Work share those words
-- **THEN** a "Work" pill shows under the bar, and Tab sets the project
+- **THEN** a "Work" pill shows at the end of the line under the field, and Tab sets the project
 
 #### Scenario: Waiting for someone in Italian
 
@@ -1848,3 +1791,46 @@ While a person types in the add bar, it SHALL offer at most three suggestions ju
 
 - **WHEN** the line shares no words with any open task and names no day word or person
 - **THEN** no pill shows
+
+#### Scenario: The list stays still while typing
+
+- **WHEN** the person types "Call the plumber tomorrow #Work" in Today's add row
+- **THEN** the date and project chips appear under the field and the first row of the list does not move
+
+### Requirement: The add row in use
+A list's add row on a computer SHALL show the date and reminder buttons and one `⋯` button; the other tools (project, label, priority and the rest) SHALL be in a small card under `⋯`, each with its name. A tool whose field the line sets SHALL be drawn in the accent, and `⋯` SHALL be too when a tool in its card is set. The card SHALL close on Escape, on a press outside it and when a tool is chosen; Escape with the card closed SHALL behave as before. No button in sight SHALL move or appear while typing, except that the `+` SHALL become a Send button in the same place and size while the field has text; Enter SHALL still add. The words of a chip SHALL open that chip's field to change it, as its tool does. Until this device has added three tasks with at least one chip from a line row, the room under a focused, empty row SHALL show a quiet example of what the row understands; the count is device state and writes no op. When an added task lands in sight, its row SHALL be tinted for a moment (a still tint with reduced motion) and a toast "Task added" SHALL offer Undo, which deletes the task through an op; a task out of sight keeps the "Added to …" note. Everything here SHALL work offline, and an Undo converges like any delete.
+
+#### Scenario: Send in place of +
+- **WHEN** the person types "Call the plumber" in Today's row
+- **THEN** the `+` becomes a filled Send button in the same place, no other button moves, and Enter or a click adds the task
+
+#### Scenario: A tool in the card
+- **WHEN** the person types "#Home" and opens `⋯`
+- **THEN** `⋯` is in the accent, the card lists Project in the accent with its name, and Escape closes the card while the row keeps focus
+
+#### Scenario: Editing a chip
+- **WHEN** the person clicks the words of the "Tomorrow 10:00" chip
+- **THEN** the date picker opens for that date, as the date button does
+
+#### Scenario: Undo
+- **WHEN** the person adds "Water the plants" in Today and it lands in sight
+- **THEN** its row is tinted for a moment and "Task added · Undo" shows; Undo removes it
+
+#### Scenario: The example goes away
+- **WHEN** the person has added three tasks with chips on this device
+- **THEN** the focused, empty row no longer shows the example
+
+### Requirement: Quick add panel
+On a computer, a page without a list of its own (the calendar, habits, people, notes and the others except Settings) SHALL offer the quick add in a small panel near the top of the page, opened by `q` (`keyboard-shortcuts`) and the sidebar's Add task. The panel SHALL hold the same row as a list's, with the same look, tools, chips and suggestions, and SHALL take the page's context: the calendar's day (or today) as the due date when the line names none, and the person of a person's page. It SHALL close on Escape, on a press outside it and on leaving the page, and SHALL stay open after an add with an empty field. Adding SHALL go through the same local-first path as the list's row, offline included, with the same "Added to …" note.
+
+#### Scenario: On a person's page
+- **WHEN** the person opens Mara's page, presses `q`, types "Send the photos" and presses Enter
+- **THEN** a task "Send the photos" linked to Mara is added to the Inbox, and the panel stays open with an empty field
+
+#### Scenario: Closing
+- **WHEN** the panel is open and the person presses Escape with the row empty
+- **THEN** the panel closes and focus returns to the page
+
+#### Scenario: Offline
+- **WHEN** the device is offline and a task is added from the panel
+- **THEN** it is saved on the device and syncs when the connection returns

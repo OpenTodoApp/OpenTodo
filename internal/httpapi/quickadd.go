@@ -62,6 +62,9 @@ type parseReminder struct {
 	OffsetMinutes *int   `json:"offset_minutes,omitempty"`
 	Date          string `json:"date,omitempty"`
 	Time          string `json:"time,omitempty"`
+	// AtTime is the time of day a relative reminder was typed with: it stays
+	// that time when the due changes (reminder-keeps-time D1).
+	AtTime string `json:"at_time,omitempty"`
 }
 
 // parseChip is one preview chip: its kind, its text in the account's language and
@@ -228,7 +231,11 @@ func parseLine(line string, a parseAccountData, today, now string) parseResponse
 			res := quickadd.Resolve(rem, dueDate, dueTime, today, now)
 			if res.Relative {
 				off := res.OffsetMinutes
-				rs = append(rs, parseReminder{Kind: "relative", OffsetMinutes: &off})
+				pr := parseReminder{Kind: "relative", OffsetMinutes: &off}
+				if rem.Kind == "moment" {
+					pr.AtTime = rem.Time
+				}
+				rs = append(rs, pr)
 			} else {
 				rs = append(rs, parseReminder{Kind: "absolute", Date: res.Date, Time: res.Time})
 			}

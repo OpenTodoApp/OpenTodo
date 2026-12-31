@@ -143,7 +143,7 @@ describe('TitleField', () => {
       const field = r.container.querySelector('input')!
       await edit(field, line)
       await waitFor(() => !!r.container.querySelector(`[data-chip="${kind}"]`), `the ${kind} chip`)
-      await press(r.container.querySelector(`[data-chip="${kind}"] button`)!)
+      await press(r.container.querySelector(`[data-chip="${kind}"] button[data-chip-dismiss]`)!)
       return { r, plans, field }
     }
 
@@ -191,7 +191,7 @@ describe('TitleField', () => {
       const r = await render(<Harness title="Pay" onCommit={(p) => plans.push(p)} />)
       const field = r.container.querySelector('input')!
       await edit(field, 'Pay tomorrow')
-      const x = r.container.querySelector<HTMLButtonElement>('[data-chip="due"] button')!
+      const x = r.container.querySelector<HTMLButtonElement>('[data-chip="due"] button[data-chip-dismiss]')!
       await act(async () => { x.focus() })
       expect(plans).toEqual([])
       await act(async () => { x.click() })

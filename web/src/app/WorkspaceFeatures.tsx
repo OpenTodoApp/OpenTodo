@@ -22,6 +22,7 @@ export const FEATURE_ICON: Partial<Record<FeatureId, IconName>> = {
   reviews: 'list-checks',
   routines: 'rotate-ccw',
   'time-tracking': 'clock',
+  sharing: 'users',
 }
 
 /**
