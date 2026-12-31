@@ -452,7 +452,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         </span>
         {/* The line's field buttons (add-task-button D2): the calendar while recognition is on, then Priority, Project and Label. */}
         {layout === 'line' && settings.enabled && <span className={lead}><LineTools chips={chips} date={lineDate} reminder={lineReminder} onEdit={edit} /></span>}
-        {voice.enabled && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
+        {(voice.enabled || voice.offer) && <span className={lead}><VoiceButton voice={voice} shortcut={voiceShortcut} /></span>}
         {!hideHint && hints && <span className={`${lead} max-sm:hidden`} data-kbd-hint><Kbd k={keysOf('list.quick-add')} only data-quick-add-hint /></span>}
         {layout !== 'sheet' && suggest.list}{!suggest.list && barPills.pills}{suggest.live}{paste.offer}
       </div>

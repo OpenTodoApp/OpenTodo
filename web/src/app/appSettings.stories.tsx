@@ -12,7 +12,8 @@ import { AutoArchiveView } from './ProjectsSettings'
 import { PrioritiesView } from './PrioritiesSettings'
 import { resolveDateTime } from '../lib/dates'
 import { QuickAddSettingsSection } from './QuickAddSettings'
-import { VoiceConsentDialog, VoiceSettingsSection } from './VoiceSettings'
+import { VoiceConsentDialog } from './VoiceConsent'
+import { VoiceSettingsSection } from './VoiceSettings'
 
 const noop = () => {}
 const now = 1_760_000_060_000

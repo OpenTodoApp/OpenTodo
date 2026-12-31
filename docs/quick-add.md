@@ -247,7 +247,7 @@ The [usual limits](attachments.md#limits) apply: a file over the server's size l
 
 ## Voice
 
-Quick add can also be dictated. Voice capture is **off by default** and is switched on per device in **Settings → Capture → Voice capture**; it is not synced, so turning it on for your phone leaves your laptop as it is. Browsers without speech recognition (Firefox, for example) show the switch disabled with an explanation, and quick add has no microphone button there.
+Quick add can also be dictated. Voice capture is **off by default**, but where the browser can recognise speech quick add shows its microphone: the first press says where your speech goes and asks before anything is heard, and **Turn on** starts listening. You can also switch it on, or off to hide the microphone, per device in **Settings → Capture → Voice capture**; it is not synced, so turning it on for your phone leaves your laptop as it is. Browsers without speech recognition (Firefox, for example) show the switch disabled with an explanation, and quick add has no microphone button there unless you chose your server's speech service.
 
 **Who recognises speech.** By default your browser does, and some browsers send the audio to their vendor. If the server owner connected a [speech service](self-hosting/speech-to-text.md), **Recognition** offers **This server's speech service** too. Each phrase is then recorded in the browser and sent once through your server to that service, which returns the text. Neither keeps the audio or the text. The statement you confirm names the service's host.
 

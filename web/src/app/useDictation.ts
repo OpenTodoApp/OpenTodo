@@ -1,7 +1,7 @@
 import { type RefObject, useLayoutEffect, useRef } from 'react'
 import { type LabelRef, type ProjectRef, resolveLanguages, type QuickAddSettings } from '../lib/nlp'
 import type { DictationView } from '../lib/voice/dictation'
-import { recognitionLanguage, recognitionTag } from '../lib/voice/settings'
+import { recognitionLanguage, recognitionTag, saveVoiceSettings } from '../lib/voice/settings'
 import { useVoiceEngine, useVoiceRecognizer } from '../lib/voice/useVoice'
 import { useShortcutScope } from './shortcuts'
 import { preferredLanguages } from '../lib/i18n'
@@ -32,7 +32,7 @@ export function useDictation(opts: {
   /** Listen for the global Shift+V shortcut (only the main quick add of a view). */
   shortcut?: boolean
 }) {
-  const { voice, server, enabled } = useVoiceRecognizer()
+  const { voice, server, enabled, offer, host } = useVoiceRecognizer()
   const latest = useRef(opts)
   latest.current = opts
   const voiceRef = useRef(voice)
@@ -91,8 +91,22 @@ export function useDictation(opts: {
     dictation.current?.start()
   }
 
+  // After the statement on the microphone's first press: start as soon as the engine chunk is loaded.
+  function startSoon(tries = 60) {
+    if (dictation.current) start()
+    else if (tries > 0) setTimeout(() => startSoon(tries - 1), 50)
+  }
+
   return {
     enabled,
+    /** Before the person answered on this device: the recogniser the microphone offers, after its statement. */
+    offer,
+    host,
+    accept: () => {
+      if (!offer) return
+      saveVoiceSettings({ ...voiceRef.current, enabled: true, decided: true, recognizer: offer })
+      startSoon()
+    },
     view,
     listening: active,
     toggle: () => (active ? dictation.current?.stop() : start()),
