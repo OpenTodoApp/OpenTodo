@@ -42,8 +42,8 @@ export const ACCOUNT_KEYS = [
   'ot.quickAddDraft.palette',
 ] as const
 
-/** Session storage prefixes of the account's text: comment drafts per task. */
-const ACCOUNT_SESSION_PREFIXES = ['ot.draft.']
+/** Session storage prefixes of the account's data: comment drafts per task, the workspaces chosen for a device. */
+const ACCOUNT_SESSION_PREFIXES = ['ot.draft.', 'opentodo:device-choice']
 
 function forgetAccountStorage(): void {
   try {

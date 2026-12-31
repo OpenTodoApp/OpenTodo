@@ -139,6 +139,9 @@ func (s *Server) handleReactivate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u, err := s.auth.Reactivate(r.Context(), actor.ID, r.PathValue("id"))
+	if err == nil {
+		s.dropEndedApps(r.Context(), u.ID)
+	}
 	s.writeAdminUser(w, u, err)
 }
 
@@ -297,7 +300,9 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 	if sess := sessionFrom(r.Context()); sess != nil {
 		keep = sess.TokenHash
 	}
-	if err := s.auth.ChangePassword(r.Context(), u.ID, in.CurrentPassword, in.NewPassword, keep); err != nil {
+	if err := s.endingDevices(r.Context(), u.ID, func() error {
+		return s.auth.ChangePassword(r.Context(), u.ID, in.CurrentPassword, in.NewPassword, keep)
+	}); err != nil {
 		s.userError(w, err)
 		return
 	}
@@ -309,7 +314,7 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 // passwords, then closes its open event streams so devices learn it at once.
 func (s *Server) handleSignOutEverywhere(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r.Context())
-	if err := s.auth.SignOutEverywhere(r.Context(), u.ID); err != nil {
+	if err := s.endingDevices(r.Context(), u.ID, func() error { return s.auth.SignOutEverywhere(r.Context(), u.ID) }); err != nil {
 		s.internal(w, err)
 		return
 	}
@@ -349,7 +354,14 @@ func (s *Server) handleUseReset(w http.ResponseWriter, r *http.Request) {
 		badBody(w, err)
 		return
 	}
-	if err := s.auth.ResetPassword(r.Context(), r.PathValue("token"), in.Password); err != nil {
+	// Whose link it is, for the devices it ends; ResetPassword checks the link.
+	uid := ""
+	if p, err := s.auth.PreviewPasswordReset(r.Context(), r.PathValue("token")); err == nil {
+		uid = p.UserID
+	}
+	if err := s.endingDevices(r.Context(), uid, func() error {
+		return s.auth.ResetPassword(r.Context(), r.PathValue("token"), in.Password)
+	}); err != nil {
 		s.userError(w, err)
 		return
 	}
