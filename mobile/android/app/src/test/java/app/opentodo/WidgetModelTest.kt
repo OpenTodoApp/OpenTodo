@@ -515,6 +515,10 @@ class WidgetModelTest {
         assertEquals(WidgetAction.Open("/project/p%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN_PROJECT, "p/1"))
         assertNull(WidgetAction.route(WidgetAction.KIND_OPEN_PROJECT, null))
         assertNull(WidgetAction.route(WidgetAction.KIND_COMPLETE, ""))
+        assertEquals(WidgetAction.Open("/habits/h%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN_HABIT, "h/1"))
+        assertEquals(WidgetAction.ToggleHabit("h1"), WidgetAction.route(WidgetAction.KIND_HABIT_TOGGLE, "h1"))
+        assertNull(WidgetAction.route(WidgetAction.KIND_HABIT_TOGGLE, ""))
+        assertEquals("/habits?new=1", HabitsListWidget.NEW_HABIT)
         assertNull(WidgetAction.route("delete", "a"))
         assertNull(WidgetAction.route(null, "a"))
     }

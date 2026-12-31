@@ -52,6 +52,9 @@
     <string name="biometric_unlock_title">Lås upp OpenTodo</string>
     <string name="biometric_use_passphrase">Använd lösenfras</string>
     <string name="widget_today">Idag</string>
+    <string name="widget_habits">Vanor</string>
+    <string name="widget_habits_description">Se och bocka av dina vanor i en lista</string>
+    <string name="widget_habit_new">Ny vana</string>
     <string name="widget_today_description">Dina uppgifter för idag</string>
     <string name="widget_quick_add">Snabbinmatning</string>
     <string name="widget_quick_add_label">Lägg till uppgift</string>

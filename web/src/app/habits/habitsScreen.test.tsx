@@ -300,6 +300,29 @@ describe('habits-polish', () => {
 })
 
 describe('the New habit form', () => {
+  it('opens the Habits widget plus once and keeps Cancel free of writes', async () => {
+    await setHabitsOn(true)
+    navigate({ view: 'habits' })
+    history.replaceState(null, '', '/habits?new=1')
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-habit-title]'), 'new habit')
+    expect(location.pathname + location.search).toBe('/habits')
+    await click([...document.querySelectorAll('button')].find((b) => b.textContent === 'Cancel')!)
+    await waitFor(() => !document.querySelector('[data-habit-title]'), 'form closed')
+    expect(await db.tasks.count()).toBe(0)
+    await r.unmount()
+  })
+
+  it('keeps the widget link from opening a form when Habits is off', async () => {
+    await setHabitsOn(false)
+    navigate({ view: 'habits' })
+    history.replaceState(null, '', '/habits?new=1')
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-habits-off]'), 'habits off')
+    expect(document.querySelector('[data-habit-title]')).toBeNull()
+    await r.unmount()
+  })
+
   it('Create in one step', async () => {
     const r = await render(<HabitFormDialog req={{}} task={null} />)
     await type(document.querySelector<HTMLInputElement>('[data-habit-title]')!, 'Read')

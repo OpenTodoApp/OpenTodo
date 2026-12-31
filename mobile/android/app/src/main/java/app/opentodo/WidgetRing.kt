@@ -6,12 +6,36 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.text.format.DateFormat
+import android.view.View
+import android.widget.RemoteViews
 
 /**
- * The Today widget's ring (widget-ring-dial D1): what is done today out of what is done plus
+ * The Today and Habits widgets’ ring (widget-ring-dial D1): what is done today out of what is done plus
  * what is still open, drawn once per update as a bitmap, since a RemoteViews has no arc.
  */
 object WidgetRing {
+    /** Use a plain count until a publication supplies both parts of the ring. */
+    fun header(context: Context, v: RemoteViews, updatedAt: Long?, open: Int?, done: Int?) {
+        val updated = updatedAt?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it)) }.orEmpty()
+        if (open == null || done == null) {
+            v.setViewVisibility(R.id.ring_box, View.GONE)
+            v.setTextViewText(R.id.ring_count, "")
+            v.setContentDescription(R.id.ring_box, null)
+            v.setTextViewText(R.id.count, open?.toString().orEmpty())
+            v.setTextViewText(R.id.updated, updated)
+            return
+        }
+        val progress = context.getString(R.string.widget_ring_done, done, done + open)
+        v.setViewVisibility(R.id.ring_box, View.VISIBLE)
+        v.setImageViewBitmap(R.id.ring_track, bitmap(context, 1f))
+        v.setImageViewBitmap(R.id.ring, bitmap(context, fraction(done, open)))
+        v.setTextViewText(R.id.ring_count, open.toString())
+        v.setContentDescription(R.id.ring_box, progress)
+        v.setTextViewText(R.id.count, "")
+        v.setTextViewText(R.id.updated, "$progress · $updated")
+    }
+
     /** The share done; a day with nothing done and nothing open is a closed ring. */
     fun fraction(done: Int, open: Int): Float {
         val d = done.coerceAtLeast(0)

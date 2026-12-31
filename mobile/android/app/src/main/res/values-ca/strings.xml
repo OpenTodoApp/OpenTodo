@@ -62,6 +62,9 @@
     <string name="biometric_unlock_title">Desbloqueja OpenTodo</string>
     <string name="biometric_use_passphrase">Fes servir la frase de pas</string>
     <string name="widget_today">Avui</string>
+    <string name="widget_habits">Hàbits</string>
+    <string name="widget_habits_description">Consulta i marca els hàbits en una llista</string>
+    <string name="widget_habit_new">Hàbit nou</string>
     <string name="widget_today_description">Les teves tasques d’avui</string>
     <string name="widget_quick_add">Afegiment ràpid</string>
     <string name="widget_quick_add_label">Afegeix una tasca</string>

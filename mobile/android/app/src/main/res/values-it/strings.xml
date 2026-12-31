@@ -52,6 +52,9 @@
     <string name="biometric_unlock_title">Sblocca OpenTodo</string>
     <string name="biometric_use_passphrase">Usa la passphrase</string>
     <string name="widget_today">Oggi</string>
+    <string name="widget_habits">Abitudini</string>
+    <string name="widget_habits_description">Visualizza e spunta le abitudini in un elenco</string>
+    <string name="widget_habit_new">Nuova abitudine</string>
     <string name="widget_today_description">Le tue attività di oggi</string>
     <string name="widget_quick_add">Aggiunta rapida</string>
     <string name="widget_quick_add_label">Aggiungi attività</string>

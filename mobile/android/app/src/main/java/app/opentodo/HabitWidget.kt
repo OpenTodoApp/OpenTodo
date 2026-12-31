@@ -236,7 +236,7 @@ class HabitWidget : AppWidgetProvider() {
             }
         }
 
-        private fun checkLabel(context: Context, habit: HabitModel.Habit?, title: String, separateTinyButton: Boolean = false): String = when {
+        internal fun checkLabel(context: Context, habit: HabitModel.Habit?, title: String, separateTinyButton: Boolean = false): String = when {
             habit == null -> context.getString(R.string.widget_habit_pick)
             habit.checked && !(separateTinyButton && habit.isTiny) -> context.getString(R.string.widget_habit_uncheck, title)
             else -> context.getString(R.string.widget_habit_check, title)
