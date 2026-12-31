@@ -1622,7 +1622,8 @@
   "Drafted by AI: check each step, then Save": "Szkic utworzony przez AI: sprawdź każdy krok, a potem zapisz",
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "Przeciągnij <strong>Dodaj do OpenTodo</strong> na pasek zakładek, a potem kliknij go na dowolnej stronie.",
   "Drag a task onto a time, or focus one and press {key}.": "Przeciągnij zadanie na godzinę albo wyróżnij je i naciśnij {key}.",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Przeciągnij albo użyj menu wiersza, aby zmienić kolejność. Włączone są obok Skrzynki i Dziś.",
+  "Drag or use a row's menu to reorder.": "Przeciągnij albo użyj menu wiersza, aby zmienić kolejność.",
+  "Show today's schedule at the bottom of the sidebar.": "Pokaż dzisiejszy plan na dole paska bocznego.",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "Przeciągnij tu małe zadania albo naciśnij s na zadaniu i Shift+Enter nad slotem.",
   "Drag tasks onto a day, or press s on one": "Przeciągnij zadania na dzień albo naciśnij s na jednym z nich",
   "Drag tasks onto a time, or press s on one": "Przeciągnij zadania na godzinę albo naciśnij s na jednym z nich",
@@ -8409,6 +8410,7 @@
   "App lock": "Blokada aplikacji",
   "Ask for your fingerprint or screen lock when the app opens.": "Pytaj o odcisk palca lub blokadę ekranu przy otwieraniu aplikacji.",
   "Ask how much at each check-in": "Pytaj o ilość przy każdym odhaczeniu",
+  "Ask how it went after each check-in": "Pytaj, jak poszło, po każdym odhaczeniu",
   "Copy subtasks to project": "Kopiuj podzadania do projektu",
   "Copied {subtasks} to {target}": "Skopiowano {subtasks} do: {target}",
   "Share with": "Udostępnij dla",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "Osoby: dzisiejszy kontakt z wybraną osobą",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Wszyscy: zaznacz wybraną osobę (Shift+↑ / ↓ rozszerza, Ctrl+A zaznacza wszystkie, . wybiera krąg, e archiwizuje, Esc kończy)",
   "In Everyone: end the selection": "Wszyscy: zakończ zaznaczanie",
-  "focused person": "wybrana osoba"
+  "focused person": "wybrana osoba",
+  "Remind at {time}": "Przypomnij o {time}"
 }

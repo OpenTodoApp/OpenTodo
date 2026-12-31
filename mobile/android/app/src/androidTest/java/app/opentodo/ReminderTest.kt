@@ -147,6 +147,21 @@ class ReminderTest {
         assertTrue("another task's stays", shown("other") != null)
     }
 
+    /** android-withdraw-without-push D6: armed by a reminder that shows, gone with it, and not armed while UnifiedPush delivers. */
+    @Test fun aShowingReminderArmsTheNextSync() {
+        assertTrue("nothing shows", !Scheduler.checkShown(context))
+        val now = System.currentTimeMillis()
+        Scheduler.replace(context, JSONArray().put(JSONObject().put("id", "r12").put("taskId", "task-12").put("fireAt", now)).toString())
+        waitForNotification("r12")
+        assertTrue(Scheduler.checkShown(context))
+        Prefs(context).push = UnifiedPush.State("token", "org.example.push", "vapid", "https://push.example.org/x", WebPush.newKeys()).toJson()
+        assertTrue("the push closes it", !Scheduler.checkShown(context))
+        Prefs(context).push = null
+        Notifier.withdraw(context, setOf("task-12"))
+        waitUntil("the reminder to close") { shown("r12") == null }
+        assertTrue("nothing shows any more", !Scheduler.checkShown(context))
+    }
+
     @Test fun doneAppliesInTheBackgroundAtTheActionAddress() {
         Scheduler.replace(context, schedule("r9", 60 * 60_000))
         val r = Scheduler.find(context, "r9")!!

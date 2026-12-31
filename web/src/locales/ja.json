@@ -1581,7 +1581,8 @@
   "{n, plural, one {# line was left: at most 100 at once.} other {# lines were left: at most 100 at once.}}": "{n, plural, other {#行が残りました：一度に最大100行です。}}",
   "{n, plural, one {# open task at {name}} other {# open tasks at {name}}}": "{n, plural, other {#件の未完了タスク（{name}）}}",
   "Drag a task onto a time, or focus one and press {key}.": "タスクを時刻にドラッグするか、タスクにフォーカスして {key} を押します。",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "ドラッグするか、行のメニューで並べ替えます。オンにしたものはインボックスと今日の横に並びます。",
+  "Drag or use a row's menu to reorder.": "ドラッグするか、行のメニューで並べ替えます。",
+  "Show today's schedule at the bottom of the sidebar.": "今日の予定をサイドバーの下に表示します。",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "小さなタスクをここにドラッグするか、タスクで s を押してスロット上で Shift+Enter を押します。",
   "Drag tasks onto a day, or press s on one": "タスクを日にドラッグするか、タスクで s を押します",
   "Drag tasks onto a time, or press s on one": "タスクを時刻にドラッグするか、タスクで s を押します",
@@ -8409,6 +8410,7 @@
   "App lock": "アプリのロック",
   "Ask for your fingerprint or screen lock when the app opens.": "アプリを開くときに指紋または画面ロックを求めます。",
   "Ask how much at each check-in": "チェックインのたびに量を尋ねる",
+  "Ask how it went after each check-in": "チェックインのたびにどうだったか尋ねる",
   "Copy subtasks to project": "サブタスクをプロジェクトにコピー",
   "Copied {subtasks} to {target}": "{subtasks}を {target} にコピーしました",
   "Share with": "共有先",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "メンバー: フォーカス中の人と今日連絡した",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "全員: フォーカス中の人にチェックを付ける (Shift+↑ / ↓ 範囲を広げる, Ctrl+A 全員にチェック, . サークルを選ぶ, e アーカイブ, Esc 終了)",
   "In Everyone: end the selection": "全員: 選択を終了",
-  "focused person": "フォーカス中の人"
+  "focused person": "フォーカス中の人",
+  "Remind at {time}": "{time}にリマインド"
 }

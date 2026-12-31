@@ -186,35 +186,3 @@ export const PasteOffer: StoryObj = {
     )
   },
 }
-
-/** From 768 px the list's add field is the add bar at the top of the list (add-bar-on-top): its raised surface. */
-function BarFrame({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex h-72 max-w-3xl flex-col rounded-card border border-default bg-surface px-6 pt-6">
-      <div className="add-bar" data-quick-add-row data-add-bar>{children}</div>
-    </div>
-  )
-}
-export const InTheBar: StoryObj = {
-  render: () => <BarFrame><QuickAdd placeholder="Add a task for today…" projects={projects} labels={labels} onAdd={noop} hideHint /></BarFrame>,
-}
-
-/** The bar with a typed line: the chips sit above the field inside the bar's surface. */
-export const InTheBarWithChips: StoryObj = {
-  render: () => (
-    <BarFrame>
-      <QuickAdd placeholder="Add a task for today…" projects={projects} labels={labels} onAdd={noop} hideHint
-        initialValue="Send the invoice friday #Work @errand p1" />
-    </BarFrame>
-  ),
-}
-
-/** The bar takes the tint of the project the line names (bottom-bar-tint). */
-export const InTheBarWithProjectTint: StoryObj = {
-  render: () => (
-    <BarFrame>
-      <QuickAdd placeholder="Add a task for today…" bar projects={[{ id: 'p-garden', name: 'Garden', parent_id: null, color: HEX.green }]} labels={labels} onAdd={noop} hideHint
-        initialValue="Plant the tulips saturday #Garden" />
-    </BarFrame>
-  ),
-}

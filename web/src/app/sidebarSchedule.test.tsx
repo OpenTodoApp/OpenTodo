@@ -57,6 +57,11 @@ describe('scheduleAhead', () => {
     const items = scheduleAhead([task('done', '08:00'), task('now', '10:00'), task('nap', '13:00')], [{ id: 'event:a', start: 13 * 60, end: 14 * 60, event: ev('a', 'A', '13:00', '14:00') }], 10 * 60 + 5)
     expect(items.map((i) => i.id)).toEqual(['now', 'nap', 'event:a'])
   })
+
+  it('keeps an in-progress late-night task past midnight when extendPastMidnight is true', () => {
+    const items = scheduleAhead([task('late', '23:00', 180)], [], 24 * 60 + 30, true)
+    expect(items.map((i) => [i.id, i.end])).toEqual([['late', 26 * 60]])
+  })
 })
 
 describe('the schedule', () => {

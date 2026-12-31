@@ -1624,7 +1624,8 @@
   "Drafted by AI: check each step, then Save": "Yapay zeka tarafından taslak oluşturuldu: her adımı kontrol edin, ardından Kaydet’e basın",
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "<strong>OpenTodo’ya Ekle</strong> bağlantısını yer imi çubuğunuza sürükleyin, ardından herhangi bir sayfada tıklayın.",
   "Drag a task onto a time, or focus one and press {key}.": "Bir görevi bir saate sürükleyin veya birine odaklanıp {key} tuşuna basın.",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Sıralamak için sürükleyin veya satırın menüsünü kullanın. Açık olanlar Gelen Kutusu ve Bugün’ün yanında yer alır.",
+  "Drag or use a row's menu to reorder.": "Sıralamak için sürükleyin veya satırın menüsünü kullanın.",
+  "Show today's schedule at the bottom of the sidebar.": "Bugünün programını kenar çubuğunun altında göster.",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "Küçük görevleri buraya sürükleyin veya bir görevdeyken s tuşuna basıp aralığın üzerinde Shift+Enter yapın.",
   "Drag tasks onto a day, or press s on one": "Görevleri bir güne sürükleyin veya birinde s tuşuna basın",
   "Drag tasks onto a time, or press s on one": "Görevleri bir saate sürükleyin veya birinde s tuşuna basın",
@@ -8409,6 +8410,7 @@
   "App lock": "Uygulama kilidi",
   "Ask for your fingerprint or screen lock when the app opens.": "Uygulama açılırken parmak izini veya ekran kilidini iste.",
   "Ask how much at each check-in": "Her işaretlemede miktarı sor",
+  "Ask how it went after each check-in": "Her işaretlemeden sonra nasıl geçtiğini sor",
   "Copy subtasks to project": "Alt görevleri projeye kopyala",
   "Copied {subtasks} to {target}": "{subtasks} {target} hedefine kopyalandı",
   "Share with": "Şununla paylaş",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "Kişiler: bugün odaktaki kişiyle iletişim kurdunuz",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Herkes: odaktaki kişiyi işaretle (Shift+↑ / ↓ genişletir, Ctrl+A tümünü işaretler, . çevre seçer, e arşivler, Esc bitirir)",
   "In Everyone: end the selection": "Herkes: seçimi bitir",
-  "focused person": "odaktaki kişi"
+  "focused person": "odaktaki kişi",
+  "Remind at {time}": "{time} saatinde hatırlat"
 }

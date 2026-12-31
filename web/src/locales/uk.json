@@ -733,6 +733,7 @@
   "Ask about your tasks…": "Запитати про ваші завдання…",
   "Ask for your fingerprint or screen lock when the app opens.": "Запитувати відбиток пальця або розблокування екрана під час відкриття програми.",
   "Ask how much at each check-in": "Запитувати кількість під час кожної відмітки",
+  "Ask how it went after each check-in": "Запитувати, як минуло, після кожної відмітки",
   "Ask questions and see what other people build.": "Ставте запитання та дивіться, що будують інші люди.",
   "Ask the assistant": "Запитайте помічника.",
   "Ask the electrician for a quote": "Запитайте цінову пропозицію у електрика.",
@@ -1734,7 +1735,8 @@
   "Drafted by AI: check each step, then Save": "Розроблено штучним інтелектом: перевірте кожен крок, а потім збережіть",
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "Перетягніть <strong>Додати до OpenTodo</strong> на панель закладок, а потім клацніть його на будь-якій сторінці.",
   "Drag a task onto a time, or focus one and press {key}.": "Перетягніть завдання на час або виділіть його та натисніть {key}.",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Перетягніть або змініть порядок через меню рядка. Увімкнені стоять поруч із «Вхідними» та «Сьогодні».",
+  "Drag or use a row's menu to reorder.": "Перетягніть або змініть порядок через меню рядка.",
+  "Show today's schedule at the bottom of the sidebar.": "Показувати розклад на сьогодні внизу бічної панелі.",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "Перетягніть невеликі завдання сюди або натисніть s на завданні та Shift+Enter над слотом.",
   "Drag tasks onto a day, or press s on one": "Перетягніть завдання на день або натисніть s на одному з них",
   "Drag tasks onto a time, or press s on one": "Перетягніть завдання на час або натисніть s на одному з них",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "Люди: сьогодні ви були на зв’язку з вибраною людиною",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Усі: позначити вибрану людину (Shift+↑ / ↓ розширює, Ctrl+A позначає всіх, . вибирає коло, e архівує, Esc завершує)",
   "In Everyone: end the selection": "Усі: завершити вибір",
-  "focused person": "вибрана людина"
+  "focused person": "вибрана людина",
+  "Remind at {time}": "Нагадати о {time}"
 }

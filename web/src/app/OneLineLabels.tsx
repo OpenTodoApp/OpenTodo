@@ -26,6 +26,14 @@ function fitChips(widths: number[], available: number, gap: number, plus: number
   return fit
 }
 
+/**
+ * The count to show: [measured], unless it grows back while the row is no wider than when the
+ * count last shrank (#4091), which keeps [last].
+ */
+export function settleFit(last: number | null, measured: number, rowWidth: number, shrunkAt: number): number {
+  return last !== null && measured > last && rowWidth <= shrunkAt ? last : measured
+}
+
 export default function OneLineLabels({ labels, omit, projectColumn }: { labels: Label[]; omit?: string; projectColumn: boolean }) {
   const shown = omit ? labels.filter((label) => label.id !== omit) : labels
   const ref = useRef<HTMLSpanElement>(null)
@@ -37,6 +45,12 @@ export default function OneLineLabels({ labels, omit, projectColumn }: { labels:
     const row = slot?.closest<HTMLElement>('[data-row-open]')
     const probe = gauge.current
     if (!group || !slot || !row || !probe) return
+    // The labels column's width can follow the chips the rows show (the rows share it), so
+    // showing one more chip can take back the room it was measured in: the count then flipped
+    // every frame (#4091). A count only grows again once the row itself is wider than when the
+    // count last shrank; while the row keeps its width it can only shrink, so it settles.
+    let last: number | null = null
+    let shrunkAt = -1
     const read = () => {
       const style = getComputedStyle(slot)
       if (style.gridColumnStart !== 'labels' || !slot.clientWidth) return () => setFit(null)
@@ -44,7 +58,10 @@ export default function OneLineLabels({ labels, omit, projectColumn }: { labels:
       const gap = parseFloat(getComputedStyle(group).columnGap) || 0
       const widths = Array.from(group.querySelectorAll<HTMLElement>('[data-label-chip]'), chipWidth)
       const [plus, digit] = Array.from(probe.children, (part) => (part as HTMLElement).offsetWidth)
-      const next = fitChips(widths, available, gap, plus, digit)
+      const width = row.clientWidth
+      const next = settleFit(last, fitChips(widths, available, gap, plus, digit), width, shrunkAt)
+      if (last !== null && next < last) shrunkAt = width
+      last = next
       return () => setFit(next)
     }
     // The labels slot is hidden at some widths. The row stays observable.

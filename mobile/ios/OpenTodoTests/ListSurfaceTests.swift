@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import OpenTodo
 
@@ -34,6 +35,19 @@ final class ListSurfaceTests: XCTestCase {
     }
 
     // MARK: - The items
+
+    func testGlanceCardsStackWhenEitherDoesNotFitItsHalf() {
+        // #4199: side by side only while each card's whole count fits its half of the width.
+        XCTAssertTrue(HalvesOrStack.fits([100, 120], width: 300, spacing: 10))
+        XCTAssertFalse(HalvesOrStack.fits([100, 150], width: 300, spacing: 10), "one wide card stacks both")
+        let cards = HalvesOrStack(spacing: 10) {
+            Color.red.frame(idealWidth: 150, idealHeight: 40)
+            Color.blue.frame(idealWidth: 90, idealHeight: 40)
+        }
+        let host = UIHostingController(rootView: cards)
+        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 400, height: 1000)).height, 40, accuracy: 0.5)
+        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 300, height: 1000)).height, 90, accuracy: 0.5)
+    }
 
     func testTheSeededDayInThePhonesOrder() throws {
         let v = try view("today-seeded.json")

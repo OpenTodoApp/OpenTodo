@@ -714,6 +714,7 @@
   "Ask about your tasks…": "Spørg om dine opgaver…",
   "Ask for your fingerprint or screen lock when the app opens.": "Bed om fingeraftryk eller skærmoplåsning, når appen åbnes.",
   "Ask how much at each check-in": "Spørg, hvor meget ved hver indtjekning",
+  "Ask how it went after each check-in": "Spørg, hvordan det gik, efter hver indtjekning",
   "Ask questions and see what other people build.": "Stil spørgsmål, og se, hvad andre bygger.",
   "Ask the assistant": "Spørg assistenten",
   "Ask the electrician for a quote": "Spørg elektrikeren om et tilbud",
@@ -1688,7 +1689,8 @@
   "Drafted by AI: check each step, then Save": "Udarbejdet af AI: tjek hvert trin, og derefter Gem",
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": "Træk <strong>Tilføj til OpenTodo</strong> til bogmærkelinjen. Klik derefter på bogmærket på en hvilken som helst side.",
   "Drag a task onto a time, or focus one and press {key}.": "Træk en opgave til et tidspunkt, eller fokuser en opgave, og tryk på {key}.",
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": "Træk eller brug en rækkes menu til at ændre rækkefølgen. De tændte sidder ved siden af Indbakke og I dag.",
+  "Drag or use a row's menu to reorder.": "Træk eller brug en rækkes menu til at ændre rækkefølgen.",
+  "Show today's schedule at the bottom of the sidebar.": "Vis dagens skema nederst i sidepanelet.",
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": "Træk små opgaver her, eller tryk på s på en opgave og Skift+Enter over tidsblokken.",
   "Drag tasks onto a day, or press s on one": "Træk opgaver til en dag, eller tryk på s på en",
   "Drag tasks onto a time, or press s on one": "Træk opgaver til et tidspunkt, eller tryk på s på et",
@@ -8966,5 +8968,6 @@
   "In People: you were in touch with the focused person today": "Personer: du har været i kontakt med den fokuserede person i dag",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Alle: markér den fokuserede person (Shift+↑ / ↓ udvider, Ctrl+A markerer alle, . vælger en kreds, e arkiverer, Esc afslutter)",
   "In Everyone: end the selection": "Alle: afslut valget",
-  "focused person": "fokuseret person"
+  "focused person": "fokuseret person",
+  "Remind at {time}": "Påmind kl. {time}"
 }
