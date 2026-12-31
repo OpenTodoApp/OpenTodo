@@ -55,7 +55,12 @@ final class StoreShotsTests: XCTestCase {
         app.terminate()
         app.launchArguments = []
         app.launch()
-        if tab("Today", timeout: 40), tapFirst(labelPrefix: "Get three quotes for the kitchen") { shot("06-task") }
+        if tab("Today", timeout: 40), tapFirst(labelPrefix: "Get three quotes for the kitchen") {
+            // On a phone the row opens the quick sheet first: its Open details is the task page.
+            let details = app.buttons["Open details"]
+            if details.waitForExistence(timeout: 3) { details.tap() }
+            shot("06-task")
+        }
     }
 
     // MARK: - Helpers
