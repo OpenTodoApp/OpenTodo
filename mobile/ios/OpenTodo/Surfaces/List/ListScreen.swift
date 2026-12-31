@@ -506,7 +506,7 @@ struct ProjectCardView: View {
                 }
                 if let next = card.next {
                     HStack(spacing: 6) {
-                        Image(systemName: "arrow.right").font(.system(size: 10, weight: .semibold)).foregroundColor(kit.color("faint"))
+                        Image(systemName: "arrow.forward").font(.system(size: 10, weight: .semibold)).foregroundColor(kit.color("faint"))
                         Text(next).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
                     }
                 }
