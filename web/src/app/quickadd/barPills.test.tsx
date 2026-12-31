@@ -41,4 +41,15 @@ describe('the pills over the add bar', () => {
     await waitFor(() => !pills(), 'pills cleared after adding')
   })
 
+  it('takes the tint of the project the line names, and none for a grey one', async () => {
+    const projects = [{ id: 'garden', name: 'Garden', parent_id: null, color: '#16a34a' }, { id: 'misc', name: 'Misc', parent_id: null, color: '#808080' }]
+    await render(<QuickAdd placeholder="Add a task" bar projects={projects} onAdd={vi.fn()} />)
+    const surface = () => field().closest<HTMLElement>('.quick-add-surface')!
+    expect(surface().style.getPropertyValue('--bar-tint')).toBe('')
+    await type(field(), 'Plant tulips #Garden')
+    await waitFor(() => !!document.querySelector('[data-chip="project"]'), 'project chip')
+    expect(surface().style.getPropertyValue('--bar-tint')).toBe('var(--ot-hue-green-solid)')
+    await type(field(), 'Sort the shed #Misc')
+    await waitFor(() => surface().style.getPropertyValue('--bar-tint') === '', 'no tint for a grey project')
+  })
 })

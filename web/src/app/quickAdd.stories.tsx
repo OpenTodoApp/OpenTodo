@@ -208,3 +208,13 @@ export const InTheBarWithChips: StoryObj = {
     </BarFrame>
   ),
 }
+
+/** The bar takes the tint of the project the line names (bottom-bar-tint). */
+export const InTheBarWithProjectTint: StoryObj = {
+  render: () => (
+    <BarFrame>
+      <QuickAdd placeholder="Add a task for today…" bar projects={[{ id: 'p-garden', name: 'Garden', parent_id: null, color: HEX.green }]} labels={labels} onAdd={noop} hideHint
+        initialValue="Plant the tulips saturday #Garden" />
+    </BarFrame>
+  ),
+}
