@@ -29,7 +29,7 @@ function ProjectDot({ color }: { color?: string }) {
 export function projectAppearanceItem(project: Project): ActionItem {
   return appearanceItem({
     colour: { value: project.color, pick: (hex) => { if (hex) setProjectColour(project, hex) } },
-    icon: { value: project.icon, noneMark: <ProjectDot color={project.color} />, pick: (icon) => act(projectEditUndoable(project.id, { icon }, t('Project updated'))) },
+    icon: { value: project.icon, noneMark: (colour) => <ProjectDot color={colour} />, pick: (icon) => act(projectEditUndoable(project.id, { icon }, t('Project updated'))) },
   })
 }
 

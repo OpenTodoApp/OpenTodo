@@ -297,6 +297,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// The quick sheet of a task over a native list on a phone (native-task-sheet).
     let taskSheet = TaskSheetSurface()
     let search = SearchSurface()
+    /// The native task page behind the quick sheet's Open details (native-task-page).
+    let taskPage = TaskPageSurface()
     /// The tablet's sidebar (native-tablet-ios D2).
     let sidebar = SidebarSurface()
     private let tabletUi = TabletUi()
@@ -420,9 +422,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         list.view.isHidden = true
         listHost = list
         view.list = list.view
-        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet, search] in
+        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet, taskPage, search] in
             ZStack {
                 SearchScreen(surface: search)
+                TaskPageView(surface: taskPage)
                 QuickAddSheet(surface: quickAdd)
                 TaskSheetView(surface: taskSheet)
             }
@@ -469,6 +472,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             return self.taskSheet.open(id: r.id, route: r.route, send: { [weak self] in self?.search.send($0) }, open: { [weak self] in self?.search.open($0) })
         }
         search.commandsWanted = { [weak self] text in self?.tab(.search, hold: false, text: text) }
+        taskPage.attach(channel)
+        taskPage.changed = { [weak self] in self?.sheetChanged() }
+        // Open details: the native page on a phone, opening its web parts through the web app.
+        taskSheet.pageWanted = { [weak self] id, route, open in
+            guard let self, !self.tablet, self.channel.connected else { return false }
+            return self.taskPage.open(id: id, route: route, open: open)
+        }
         quickAdd.fallback = { [weak self] in self?.intent("open-quick-add") }
         wire(today)
         listen()
@@ -520,6 +530,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.quickAdd.forget()
                 self.taskSheet.close()
                 self.search.close()
+                self.taskPage.close()
                 self.showToday()
             }
         }
@@ -527,7 +538,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A sheet opened or closed: its layer shows while one is open, and the bar hides under it.
     private func sheetChanged() {
-        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown || search.shown)
+        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown || taskPage.shown || search.shown)
         // Native search covers the screen: VoiceOver reads it alone (native-search D3).
         sheetHost?.view.accessibilityViewIsModal = search.shown
         webView.accessibilityElementsHidden = listCoversPage || search.shown
@@ -648,7 +659,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             _ = later(Double(Tokens.Duration.emphasis) / 1000) { [weak self] in self?.captureSoon() }
         }
         follow(now)
-        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close(); search.close() }
+        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close(); taskPage.close(); search.close() }
         showChrome()
         showToday()
         sendFrame(force: changed || force)
@@ -800,7 +811,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown && !search.shown
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown && !search.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -1108,7 +1119,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown && !search.shown
+        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown && !search.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {

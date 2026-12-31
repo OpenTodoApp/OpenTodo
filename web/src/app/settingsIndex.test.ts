@@ -64,6 +64,11 @@ describe('generated settings index', () => {
 })
 
 describe('settings search ranking', () => {
+  it('reads About OpenTodo without the unfilled {version} (#4106)', () => {
+    const about = visibleEntries(owner).find((e) => e.cardId === 'about' && !e.rowKey)!
+    expect(about.description).toBe('Free and open source · no tracking, no telemetry.')
+  })
+
   it('ranks "week" with "Week starts on" first', () => {
     const hits = searchSettingsRanked('week', member)
     expect(hits[0].entry.label).toBe('Week starts on')

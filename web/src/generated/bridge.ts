@@ -148,7 +148,7 @@ export type ShellSheet = "date" | "move" | "display" | "select" | "win" | "edit-
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, and `page` opens the task's web page at `route`. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, `page` opens the task's web page at `route`, `repeat` writes the repeat `rule` of one task (native-repeat D2), `remind` adds a reminder `offset` minutes from the due time or the deadline and `unremind` deletes the `reminder` (native-reminders D2). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
   /** The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection. */
   ids: string[]
@@ -175,6 +175,14 @@ export interface ShellTaskIntent {
   title?: string
   /** `notes`: the task's notes as plain text, written as the task page's plain field writes them (native-task-page D2). */
   notes?: string
+  /** `repeat`: the repeat rule to write, as the task panel's presets write it (native-repeat D2); absent stops the task repeating. */
+  rule?: string
+  /** `remind`: the new reminder's minutes from the due time, or from the deadline with `from` `deadline`; negative is before (native-reminders D2). */
+  offset?: number
+  /** `remind`: `deadline` counts `offset` from the deadline; absent, from the due time. */
+  from?: string
+  /** `unremind`: the reminder to delete (native-reminders D2). */
+  reminder?: string
 }
 
 /** The `undo` intent: the token an intent's answer gave. */
@@ -635,6 +643,19 @@ export interface ShellTaskSheetWords {
   done: string
 }
 
+/** The quick sheet's month calendar (native-day-picker D1): the task's `day` marked, the week from `weekStart`; a tapped day sends `task` with its `date` set, More options sends `more` (the web date sheet). */
+export interface ShellDayPicker {
+  /** The task's day, YYYY-MM-DD; absent without one. */
+  day?: string
+  /** The first day of the week, 0 Sunday to 6 Saturday, from the person's date settings. */
+  weekStart: number
+  /** The `reschedule` intent for the task, without `date`: the shell sets it to the tapped day. */
+  task: ShellTaskIntent
+  more: ShellRowAction
+  /** The calendar's name, read out. */
+  label: string
+}
+
 /** The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming. */
 export interface ShellTaskSheet {
   id: string
@@ -647,6 +668,8 @@ export interface ShellTaskSheet {
   choose?: ShellRowAction
   rows: ShellTaskSheetRow[]
   words: ShellTaskSheetWords
+  /** Choose… as a month calendar in the sheet (native-day-picker D1), only for a shell that lists `day-picker` and a task that can change. */
+  dayPicker?: ShellDayPicker
 }
 
 /** The `project` intent's arguments (native-projects D2): `create` a project named `name`, `favourite` it (`on`) or `archive` it (`id`), or open a web part of the Projects page over the native screen: `template` (From a template…), `archived` (Archived projects). A string, not a closed list: the web app answers `invalid` to one it does not know. */
@@ -915,7 +938,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "search"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native" | "day-picker" | "search"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -1000,6 +1023,8 @@ export interface ShellTheme {
   titleWeight?: number
   /** The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size. */
   textScale?: number
+  /** Settings → Appearance → Priority circles is Outline: P1 and P2 checks are rings only. Absent: filled, the P1 ring over 55 % of its colour and P2 over 25 %, as the web rows draw them. */
+  priorityOutline?: boolean
 }
 
 /** The side the account forces; absent when the system's appearance decides. */
@@ -1320,6 +1345,7 @@ export const SINCE = {
   ShellTaskRef: 3,
   ShellTaskSheetRow: 3,
   ShellTaskSheetWords: 3,
+  ShellDayPicker: 6,
   ShellTaskSheet: 3,
   ShellProjectIntent: 6,
   ShellProjectAction: 6,

@@ -42,7 +42,7 @@ Each project can also be shown three ways: as a **List**, as a **Board** with a 
 
 ## Anytime, for when you have time
 
-Anytime lists every open task with no date or start, nor a task above it with one, grouped by project; [quick add](quick-add.md) here adds an undated one. A task leaves it once dated.
+Anytime lists every open task with no date or start, nor a task above it with one, grouped by project; [quick add](quick-add.md) here adds an undated one. A shopping list can [stay out](lists-out-of-anytime.md).
 
 **First task per project** in its menu shows only each project's [next action](method/do.md), by context. This device remembers the choice.
 

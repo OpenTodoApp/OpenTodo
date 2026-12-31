@@ -118,6 +118,15 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(rows(ListModel.items(v)).map(\.open), [true, nil])
     }
 
+    func testTheProjectsTabHasCardsAndNoRows() throws {
+        let v = try view("list-projects.json")
+        XCTAssertEqual(v.projects?.map(\.id), ["home", "shop"])
+        XCTAssertEqual(v.projects?.first?.menu.map(\.project.action), ["favourite", "archive"])
+        XCTAssertEqual(v.places?.map(\.route), ["/notes"])
+        XCTAssertNotNil(v.create)
+        XCTAssertEqual(rows(ListModel.items(v)).count, 0)
+    }
+
     /// A project whose sections take each other's rows (native-list-move).
     private func across() throws -> ShellListView {
         var v = try view("list-project.json")

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ShellChannelErrorCode, ShellTaskPage } from '../../generated/bridge'
 import { useEncryption } from '../../lib/e2ee'
 import { resolveLabels } from '../../lib/labels'
-import { useMembershipMap, useReminderCount } from '../../lib/liveData'
+import { useMembershipMap, useTaskReminders } from '../../lib/liveData'
 import { useLiveTasks } from '../../lib/liveTasks'
 import { useLabels, useLiveCommentCount, useProjects, useSubtasks, useTaskAttachments } from '../../lib/localData'
 import { roleOf } from '../../lib/sharing'
@@ -46,7 +46,8 @@ function PageFeed({ sub }: { sub: TaskPageSub }): null {
   const today = useToday()
   const persons = usePersons()
   const subtasks = useSubtasks(sub.id)
-  const reminders = useReminderCount(sub.id)
+  const reminderList = useTaskReminders(sub.id)
+  const reminders = reminderList.length
   const comments = useLiveCommentCount(sub.id)
   const attachments = useTaskAttachments(sub.id).length
   const enc = useEncryption()
@@ -62,8 +63,8 @@ function PageFeed({ sub }: { sub: TaskPageSub }): null {
     sub.emit(taskPageView(task, {
       today, zone, dateTime: resolved, project, readOnly: roleOf(task.project_id, members) === 'viewer',
       people: persons?.with(task).map((p) => p.name),
-      labels: resolveLabels(task.labels ?? [], byId), subtasks, reminders, comments, attachments,
+      labels: resolveLabels(task.labels ?? [], byId), subtasks, reminders, reminderList, comments, attachments,
     }))
-  }, [sub, live, projects, members, resolved, zone, today, persons, byId, subtasks, reminders, comments, attachments, locked])
+  }, [sub, live, projects, members, resolved, zone, today, persons, byId, subtasks, reminders, reminderList, comments, attachments, locked])
   return null
 }

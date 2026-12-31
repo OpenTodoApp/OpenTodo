@@ -2,7 +2,7 @@
 // habits-assistant, design D2): Set a past day (habits-home D6) and the routine
 // step Log a habit on a device, the same writes as the server's log_habit
 // (internal/habits PlanLog). Pure functions of the local rows.
-import { habitDays, habitGoal, habitRule, habitTarget, isAvoidHabit, isOpenHabit, pieceFor, editableDay } from './habits'
+import { habitDays, habitGoal, habitRule, habitTarget, isAvoidHabit, isOpenHabit, pieceFor, editableDay, scheduled } from './habits'
 import { lineageOf } from './lineage'
 import { occurrenceId } from './ids'
 import type { Change } from './ops'
@@ -112,4 +112,39 @@ export function planBackToToday(series: Task, tasks: readonly Task[], today: str
   const pieces = new Set(lineageOf(series, tasks).map((p) => p.task.id))
   const later = tasks.some((x) => !x.deleted_at && !!x.series_id && pieces.has(x.series_id) && (recordDate(x) ?? '') > today)
   return later ? [] : [{ entity: 'task', entityId: series.id, patch: moveDates(series, today, today) }]
+}
+
+/**
+ * Whether completing `series` today is an overdue habit's check-in (checking-in an
+ * overdue habit): an open habit without a target or an amount, due before `today`,
+ * and scheduled on `today`. Cheap, from the row alone. `amount`: an amount habit counts
+ * too, for the check-in its day's amount reaches (#4144).
+ */
+export function isOverdueToday(series: Task, today: string, amount = false): boolean {
+  if (!series.habit || series.completed_at || series.deleted_at || habitTarget(series) || (!amount && habitGoal(series) > 0)) return false
+  const rule = habitRule(series)
+  return !!rule && !!series.due && series.due.date < today && scheduled(rule, series.due.date, today)
+}
+
+/**
+ * An overdue habit's check-in (#2798): today gets the record, and the series moves
+ * on as it would from its oldest open day, which stays unkept. The record's change
+ * comes first. Null when it does not apply; the caller then completes as usual.
+ */
+export function planOverdueCheckIn(series: Task, rows: readonly Task[], tiny: boolean, now: number, today: string, amount = false): Change[] | null {
+  if (!isOverdueToday(series, today, amount)) return null
+  const plan = planActOn(series, null, { kind: 'complete', tiny }, rows, now, today)
+  const record = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', now, today)
+  if (!plan || plan.end || !record) return null
+  let changes = plan.changes.filter((c) => c.entityId !== plan.recordId)
+  // Behind by one day only, the next day after it is today itself, which now has its
+  // record: the series moves on from today instead, so it stands past today (#4144).
+  const moved = changes.find((c) => c.entityId === series.id)
+  if (series.due && ((moved?.patch.due as { date?: string } | null | undefined)?.date ?? '') <= today) {
+    const fromToday = planActOn({ ...series, due: { ...series.due, date: today } }, null, { kind: 'complete', tiny }, rows, now, today)
+    const again = fromToday && !fromToday.end ? fromToday.changes.find((c) => c.entityId === series.id) : undefined
+    if (!again) return null
+    changes = changes.map((c) => (c.entityId === series.id ? again : c))
+  }
+  return [...record, ...changes]
 }

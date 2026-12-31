@@ -38,6 +38,7 @@ import { shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
+import { readPriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { TEXT_SCALE, useTextSize } from '../lib/textSize'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { routeDepth } from './pageTransition'
@@ -356,6 +357,8 @@ export default function ShellChannelHost() {
   // The theme after `ready`, then on every appearance the app applies and every text size this
   // device picks, when anything in it changed. Default leaves the native screens on the system's size.
   const textSize = useTextSize()
+  // Priority circles (#4109): the native rows fill P1 and P2 unless Settings says Outline.
+  const priorityOutline = readPriorityCircleStyle(useUserPrefsRow()) === 'outline'
   useEffect(() => {
     if (!channel || !loaded) return
     let sent = ''
@@ -364,14 +367,14 @@ export default function ShellChannelHost() {
       if (!now) return
       const { mode, density } = now.appearance
       const textScale = textSize === 'default' ? undefined : TEXT_SCALE[textSize]
-      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side), textScale })
+      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side), textScale, priorityOutline })
       if (theme.id === sent) return
       sent = theme.id
       channel.event('theme', theme)
     }
     send()
     return onAppearanceApplied(send)
-  }, [channel, loaded, textSize])
+  }, [channel, loaded, textSize, priorityOutline])
 
   const wasLocked = useRef(locked)
   useEffect(() => {

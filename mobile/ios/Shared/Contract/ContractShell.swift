@@ -44,6 +44,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case addWidget = "add-widget"
     case applePush = "apple-push"
     case projectsNative = "projects-native"
+    case dayPicker = "day-picker"
     case search
 }
 

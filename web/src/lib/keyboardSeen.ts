@@ -11,6 +11,7 @@ import { KEYBOARD_ATTR } from './keyboardLikely'
 export { KEYBOARD_ATTR }
 
 const ALWAYS = new Set(['Tab', 'Escape'])
+const PHONE_KEYS = /^(Audio|Media|Browser|Go|Volume|Camera|Power|Wake|Sleep|Launch|App|Soft|Call|EndCall|Headset|Mic|TV|Zoom)/
 
 type Press = Pick<KeyboardEvent, 'isTrusted' | 'key' | 'keyCode' | 'isComposing' | 'ctrlKey' | 'metaKey' | 'altKey' | 'target'>
 
@@ -26,6 +27,8 @@ function typing(target: EventTarget | null): boolean {
  */
 export function fromHardwareKeyboard(e: Press): boolean {
   if (!e.isTrusted || e.isComposing || e.keyCode === 229 || e.key === 'Unidentified') return false
+  // A phone's own buttons (volume, Back, media) reach the page as keys too: never a keyboard (#4078).
+  if (PHONE_KEYS.test(e.key)) return false
   return ALWAYS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey || !typing(e.target)
 }
 

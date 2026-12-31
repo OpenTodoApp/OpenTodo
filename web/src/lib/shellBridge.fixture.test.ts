@@ -907,15 +907,16 @@ function taskSheetFixtures(): Record<string, unknown> {
   const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
   const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
   const one = { id: 't-dentist', title: 'Call the dentist', project_id: 'home', parent_id: null, priority: 2, due: { date: '2026-10-23' }, labels: [], completed_at: null, deleted_at: null } as unknown as Task
-  const entry = (description: string, readOnly: boolean) => ({
+  const entry = (description: string, readOnly: boolean, dayPicker = false) => ({
     description: `The task-sheet view (native-task-sheet D1): ${description}`,
     view: 'task-sheet',
     args: JSON.stringify({ id: one.id }),
-    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly })),
+    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly, dayPicker })),
   })
   return {
     'task-sheet.json': entry('a task due tomorrow in Home with priority 2: Tomorrow and P2 selected, Choose… and Move to project as web sheets.', false),
     'task-sheet-read-only.json': entry('the same task in a project shared read-only: values, no picks, no actions.', true),
+    'task-sheet-day-picker.json': entry('the same task for a shell that lists day-picker (native-day-picker D1): Choose… as a month calendar from Monday, its day marked, More options for the web date sheet.', false, true),
   }
 }
 

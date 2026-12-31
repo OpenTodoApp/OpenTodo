@@ -32,6 +32,16 @@ enum Check {
         }
     }
 
+    /// With Priority circles Filled, how much of the ring's colour fills an open P1 or P2 circle
+    /// (as the web rows and Android, #4109); nil leaves the ring empty.
+    static func ringFill(_ priority: Int) -> Double? {
+        switch priority {
+        case 1: return 0.55
+        case 2: return 0.25
+        default: return nil
+        }
+    }
+
     /// The ring's role: P1 to P3 in their colours, P4 (and anything else) neutral.
     static func ring(_ priority: Int) -> String {
         switch priority {

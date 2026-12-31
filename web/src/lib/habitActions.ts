@@ -15,7 +15,7 @@ import { actOnOccurrenceUndoable, type OccurrenceResult } from './occurrenceActi
 import { getDeviceId, planTask, type Change } from './ops'
 import { canonicalOf, compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { recordFields, seriesBudget } from './recurring'
-import { copyReminders, planActOn } from './seriesPlan'
+import { copyReminders } from './seriesPlan'
 import { endedRule } from './seriesSplit'
 import type { Due, Reminder, Task } from './types'
 import { applyBatch } from './undo'
@@ -24,7 +24,7 @@ import { t } from './i18n'
 
 export type { DayChoice } from './habitLog'
 import type { DayChoice } from './habitLog'
-import { planPastDay, planSetDay, planUncheck } from './habitLog'
+import { isOverdueToday, planOverdueCheckIn, planPastDay, planSetDay, planUncheck } from './habitLog'
 import { nameId } from './ids'
 import { relativeFireAt } from './reminderTime'
 
@@ -311,29 +311,7 @@ export async function checkIn(seriesId: string, tiny = false, opts: { now?: numb
   return actOnOccurrenceUndoable(seriesId, null, { kind: 'complete', ...(tiny ? { tiny: true } : {}) }, opts)
 }
 
-/**
- * Whether completing `series` today is an overdue habit's check-in (checking-in an
- * overdue habit): an open habit without a target or an amount, due before `today`,
- * and scheduled on `today`. Cheap, from the row alone.
- */
-export function isOverdueToday(series: Task, today: string): boolean {
-  if (!series.habit || series.completed_at || series.deleted_at || habitTarget(series) || habitGoal(series) > 0) return false
-  const rule = habitRule(series)
-  return !!rule && !!series.due && series.due.date < today && scheduled(rule, series.due.date, today)
-}
-
-/**
- * An overdue habit's check-in (#2798): today gets the record, and the series moves
- * on as it would from its oldest open day, which stays unkept. The record's change
- * comes first. Null when it does not apply; the caller then completes as usual.
- */
-export function planOverdueCheckIn(series: Task, rows: readonly Task[], tiny: boolean, now: number, today: string): Change[] | null {
-  if (!isOverdueToday(series, today)) return null
-  const plan = planActOn(series, null, { kind: 'complete', tiny }, rows, now, today)
-  const record = planPastDay(series, rows, today, tiny ? 'tiny' : 'done', now, today)
-  if (!plan || plan.end || !record) return null
-  return [...record, ...plan.changes.filter((c) => c.entityId !== plan.recordId)]
-}
+export { isOverdueToday, planOverdueCheckIn } from './habitLog'
 
 /** Add to, subtract from or set a day's amount (habit-targets D2) with an Undo offer. */
 export async function changeAmount(seriesId: string, how: AmountChange, opts: { now?: number; today?: string; date?: string } = {}) {
