@@ -207,6 +207,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'your-apps': { section: 'integrations', page: 'your-apps', keywords: 'opentodo family read other apps switch icons sidebar address' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
   assistants: { section: 'ai', page: 'apps', keywords: 'mcp claude chatgpt cursor connected apps ai apps' },
+  'ai-instructions': { section: 'ai', page: 'apps', keywords: 'mcp custom instructions conventions rules prompt claude chatgpt' },
   'agent-accounts': { section: 'ai', page: 'agents', keywords: 'agent agents bot a2a delegate delegation token' },
   // Data
   data: { section: 'data', keywords: 'backup download json zip todoist things ticktick linear csv offline pending', rowVisible: { backups: owner }, rowHosted: { backups: 'managed', attachments: 'managed' } },
