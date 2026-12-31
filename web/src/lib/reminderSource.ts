@@ -4,6 +4,7 @@
 // above it that has one. Derived from synced rows; the firing time each device writes
 // is the only stored result. The Go twin is internal/zoned (ReminderSource), and both
 // run web/src/lib/reminderSource.vectors.json.
+import { keptOffset } from './reminderAtTime'
 import { db } from './db'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
@@ -67,11 +68,11 @@ export async function followers(roots: readonly Root[], reader: TaskReader): Pro
 }
 
 /** Each live offset reminder of the followers, with the firing time it counts to now. */
-export async function followerFirings(roots: readonly Root[], reader: TaskReader): Promise<{ reminder: Reminder; fireAt: number | null }[]> {
+export async function followerFirings(roots: readonly Root[], reader: TaskReader): Promise<{ reminder: Reminder; fireAt: number | null; offset?: number }[]> {
   const byKind = await followers(roots, reader)
   const ids = [...new Set([...byKind.values()].flatMap((m) => [...m.keys()]))]
   if (!ids.length) return []
-  const out: { reminder: Reminder; fireAt: number | null }[] = []
+  const out: { reminder: Reminder; fireAt: number | null; offset?: number }[] = []
   const sources = new Map<string, Task | null>()
   for (const r of await db.reminders.where('task_id').anyOf(ids).toArray()) {
     if (r.deleted_at || (r.kind !== 'relative' && r.kind !== 'deadline')) continue
@@ -79,7 +80,10 @@ export async function followerFirings(roots: readonly Root[], reader: TaskReader
     if (!task) continue
     const key = `${r.kind}:${task.id}`
     if (!sources.has(key)) sources.set(key, await readSource(task, r.kind, reader))
-    out.push({ reminder: r, fireAt: sourceFireAt(r.kind, sources.get(key)!, r.offset_minutes) })
+    const source = sources.get(key)!
+    // A reminder typed as a time of day keeps it (reminder-keeps-time D2).
+    const kept = r.kind === 'relative' ? keptOffset(r, source?.due ?? null) : null
+    out.push({ reminder: r, fireAt: sourceFireAt(r.kind, source, kept ?? r.offset_minutes), ...(kept !== null ? { offset: kept } : {}) })
   }
   return out
 }

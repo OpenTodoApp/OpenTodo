@@ -722,6 +722,15 @@ export interface ReminderFields {
    * written (internal/push interval.go). Not content.
    */
   repeat_minutes?: number | null
+  /**
+   * A relative reminder typed as a time of day, "HH:MM" (OpenSpec change
+   * reminder-keeps-time, design D1): when its task's due changes, the device
+   * or server that writes the due writes offset_minutes and fire_at again so
+   * the reminder stays at that wall time, the same number of days from the
+   * due. null for an offset ("1 hour before") and on older rows, which keep
+   * following the due as before. Ignored on the other kinds. Not content.
+   */
+  at_time?: string | null
 }
 
 /**
@@ -2037,7 +2046,7 @@ export const OP_DEFAULTS = {
     name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], undated: '', row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],
   } satisfies Omit<View, 'id' | '_clock'>,
   reminder: {
-    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false, repeat_minutes: null,
+    task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false, repeat_minutes: null, at_time: null,
   } satisfies Omit<Reminder, 'id' | '_clock'>,
   comment: {
     task_id: '', parent_id: null, body: '', author_id: '', mentions: [], created_at: 0, edited_at: null, deleted_at: null, guest_name: null, page_id: null, visibility: '', note_id: null, anchor: null, resolved_at: null, reactions: {},

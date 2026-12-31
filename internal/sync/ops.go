@@ -534,6 +534,13 @@ var Schema = map[string]map[string]Field{
 		// minutes while its task is open; the firings are derived, never
 		// written (internal/push interval.go). Not content.
 		"repeat_minutes": {Kind: kRepeatMinutes, Default: `null`},
+		// A relative reminder typed as a time of day, "HH:MM" (OpenSpec change
+		// reminder-keeps-time, design D1): when its task's due changes, the device
+		// or server that writes the due writes offset_minutes and fire_at again so
+		// the reminder stays at that wall time, the same number of days from the
+		// due. null for an offset ("1 hour before") and on older rows, which keep
+		// following the due as before. Ignored on the other kinds. Not content.
+		"at_time": {Kind: kNullableClock, Default: `null`},
 	},
 	// comment: a threaded markdown comment on a task (OpenSpec change
 	// `comments-and-activity`, design D1). It lives in its task's scope; Apply

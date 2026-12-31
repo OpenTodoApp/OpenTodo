@@ -340,7 +340,13 @@ func (s *Server) reminderOpsForTaskAs(ctx context.Context, uid, taskID string, p
 		}
 		id := idOf(rem["id"])
 		source, found := zoned.ReminderSource(taskOf, kind, get)
-		fire := zoned.SourceFireAt(kind, source, found, rem["offset_minutes"], loc)
+		offset := rem["offset_minutes"]
+		// A reminder typed as a time of day keeps it (reminder-keeps-time D2).
+		if kept, changed := zoned.KeptOffset(kind, rem["at_time"], rem["fire_at"], offset, sourceDue(source, found), loc); changed && withinOffset(kept) {
+			offset = kept
+			ops = append(ops, opsync.Op{ID: ids.New(), Entity: "reminder", EntityID: id, Field: "offset_minutes", Value: kept, TS: ts, Device: device})
+		}
+		fire := zoned.SourceFireAt(kind, source, found, offset, loc)
 		ops = append(ops, opsync.Op{ID: ids.New(), Entity: "reminder", EntityID: id, Field: "fire_at", Value: fire, TS: ts, Device: device})
 		if !opsync.SameJSON(fire, rem["fire_at"]) {
 			for _, f := range []string{"delivered_at", "dismissed_at"} {
@@ -354,6 +360,20 @@ func (s *Server) reminderOpsForTaskAs(ctx context.Context, uid, taskID string, p
 		return nil, readErr
 	}
 	return ops, nil
+}
+
+// withinOffset is whether a rewritten offset is one the op schema takes (a year either way).
+func withinOffset(raw json.RawMessage) bool {
+	var n int64
+	return json.Unmarshal(raw, &n) == nil && n >= -opsync.MaxReminderOffset && n <= opsync.MaxReminderOffset
+}
+
+// sourceDue is the due a relative reminder counts from, nil without one.
+func sourceDue(source zoned.Dated, found bool) *zoned.Due {
+	if !found {
+		return nil
+	}
+	return zoned.DecodeDue(source.Due)
 }
 
 // locationReminderBody checks a REST reminder write against the location kinds
@@ -425,6 +445,11 @@ func (s *Server) completeReminderBody(ctx context.Context, uid string, body map[
 	_, offsetSent := body["offset_minutes"]
 	_, fireSent := body["fire_at"]
 	kind := idOf(merged["kind"])
+	// A new offset or kind without a time of day is no longer the typed time
+	// (reminder-keeps-time D3).
+	if _, atSent := body["at_time"]; existing != nil && !atSent && (offsetSent || body["kind"] != nil) && !isNullish(existing["at_time"]) {
+		body["at_time"] = json.RawMessage("null")
+	}
 	if (kind == "relative" || kind == "deadline") && !fireSent && (existing == nil || offsetSent || body["kind"] != nil) {
 		// From the task's own date, or the nearest task above with one (subtask-reminders-follow-parent).
 		var lookupErr error

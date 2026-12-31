@@ -3215,6 +3215,7 @@
         "workspace_id": "nullable_string"
       },
       "reminders": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -4969,6 +4970,7 @@
       "undated": "string"
     },
     "reminder": {
+      "at_time": "nullable_clock",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "delivered_at": "nullable_number",
@@ -8331,6 +8333,7 @@
       "policy": "signed-in",
       "response": {
         "reminders": "array",
+        "reminders[].at_time": "nullable_clock",
         "reminders[].created_at": "number",
         "reminders[].deleted_at": "nullable_number",
         "reminders[].delivered_at": "nullable_number",
@@ -8348,6 +8351,7 @@
     "GET /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -10554,6 +10558,7 @@
     "PATCH /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -10567,6 +10572,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -13767,6 +13773,7 @@
     "POST /api/v1/reminders": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -13780,6 +13787,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",

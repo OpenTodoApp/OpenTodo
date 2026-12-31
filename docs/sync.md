@@ -119,6 +119,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | reminder | `offset_minutes` | integer −525600…525600 (minutes from the due time, or from 09:00 on the deadline for `deadline`; negative = before) or null |
 | reminder | `fire_at` | positive number (Unix ms, the resolved firing instant) or null |
 | reminder | `repeat_minutes` | integer 15…1440 or null: once `fire_at` has passed, a time reminder fires again every that many minutes while its task is open, derived on each device and on the server and never written (OpenSpec change repeating-reminders) |
+| reminder | `at_time` | `HH:MM` or null: the time of day a relative reminder was typed with in quick add; whoever changes the due writes its offset and `fire_at` again so it stays at that time (OpenSpec change reminder-keeps-time) |
 | reminder | `delivered_at`, `dismissed_at` | number or null |
 | reminder | `created_at` | number |
 | reminder | `deleted_at` | number or null |
