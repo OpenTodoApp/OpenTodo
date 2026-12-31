@@ -8966,5 +8966,6 @@
   "In People: you were in touch with the focused person today": "Personen: vandaag contact gehad met de gefocuste persoon",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Iedereen: de gefocuste persoon aanvinken (Shift+↑ / ↓ breidt uit, Ctrl+A vinkt alles aan, . kiest een kring, e archiveert, Esc stopt)",
   "In Everyone: end the selection": "Iedereen: de selectie beëindigen",
-  "focused person": "gefocuste persoon"
+  "focused person": "gefocuste persoon",
+  "Remind at {time}": "Herinneren om {time}"
 }

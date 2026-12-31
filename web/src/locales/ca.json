@@ -8966,5 +8966,6 @@
   "In People: you were in touch with the focused person today": "Persones: avui has estat en contacte amb la persona enfocada",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Tothom: marca la persona enfocada (Shift+↑ / ↓ amplia, Ctrl+A les marca totes, . tria un cercle, e arxiva, Esc acaba)",
   "In Everyone: end the selection": "Tothom: acaba la selecció",
-  "focused person": "persona enfocada"
+  "focused person": "persona enfocada",
+  "Remind at {time}": "Recorda-m'ho a les {time}"
 }

@@ -8966,5 +8966,6 @@
   "In People: you were in touch with the focused person today": "メンバー: フォーカス中の人と今日連絡した",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "全員: フォーカス中の人にチェックを付ける (Shift+↑ / ↓ 範囲を広げる, Ctrl+A 全員にチェック, . サークルを選ぶ, e アーカイブ, Esc 終了)",
   "In Everyone: end the selection": "全員: 選択を終了",
-  "focused person": "フォーカス中の人"
+  "focused person": "フォーカス中の人",
+  "Remind at {time}": "{time}にリマインド"
 }

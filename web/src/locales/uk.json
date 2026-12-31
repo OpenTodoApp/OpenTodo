@@ -8966,5 +8966,6 @@
   "In People: you were in touch with the focused person today": "Люди: сьогодні ви були на зв’язку з вибраною людиною",
   "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Усі: позначити вибрану людину (Shift+↑ / ↓ розширює, Ctrl+A позначає всіх, . вибирає коло, e архівує, Esc завершує)",
   "In Everyone: end the selection": "Усі: завершити вибір",
-  "focused person": "вибрана людина"
+  "focused person": "вибрана людина",
+  "Remind at {time}": "Нагадати о {time}"
 }
