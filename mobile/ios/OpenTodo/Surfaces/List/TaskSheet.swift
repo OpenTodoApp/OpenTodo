@@ -307,6 +307,9 @@ struct TaskSheetView: View {
                         fields(s)
                         ScrollView { fields(s) }
                     }
+                    // A scroll view and a colour reach into the safe area beside them: on iPhone
+                    // Duo's outer display the day picks and the rule ran under the system's strip.
+                    .clipped()
                 }
             }
             .onChange(of: s.id) { _ in title = nil }
