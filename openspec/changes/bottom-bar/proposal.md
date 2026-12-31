@@ -8,7 +8,7 @@ On a computer the field to add a task sits at the top of the list, under the pag
 - Every choice the bar opens (the typed `#`, `@`, `&`, `p` lists, the project, label and priority buttons, the date and reminder cards) appears in one place, just above the bar at its left edge. Nothing opens downwards, flips side or scrolls the page.
 - After adding, the new task shows where it went: in sight, its row glows briefly; in another list, the toast that says where shows above the bar.
 - Suggestions over the bar, at most three, never applied on their own: a project, a label or a person taken from the open tasks that share words with the line, a day when the line names none, and "with …" / "waiting for …" when the line says so, in every language the app has.
-- The bar's look: one pill shape for chips and choices, a calm accent edge while focused, the tint of the chosen project. Reduced motion turns the motion off.
+- The bar's look: one pill shape for chips and choices, a calm accent edge while focused. Reduced motion turns the motion off.
 - Below 768 px nothing changes: the phone keeps its add sheet.
 
 ## Capabilities
