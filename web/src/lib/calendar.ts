@@ -6,7 +6,7 @@ import { addDaysISO, daysBetweenISO, hhmmOfMinutes, localDueOf } from './dates'
 import { archivedIds, listed } from './dayLists'
 import { formatMinutes, MAX_ESTIMATE_MINUTES } from './duration'
 import type { CalendarEvent, CalendarWhen, Due, Project, Task, TimeBlock } from './types'
-import { allBlocks } from './timeBlocks'
+import { allBlocks, hasTimeBlocks } from './timeBlocks'
 import { spanClip, spanOf } from './span'
 
 export const SLOT_MINUTES = 15
@@ -235,7 +235,7 @@ export function allDayEvents(events: readonly CalendarEvent[], date: string): Ca
 }
 
 /**
- * Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded.
+ * Live tasks due in [from, to], with a time block in it, or spans covering a day of it, optionally including completed work; archived projects stay excluded.
  * A skipped occurrence shows only with completed work, marked Skipped rather than struck through (#3489), so Reopen can bring it back.
  */
 export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], from: string, to: string, showCompleted = false): Task[] {
@@ -244,6 +244,8 @@ export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Pr
   const inRange = (t: Task) => {
     if (!t.due) return false
     if (t.due.date >= from && t.due.date <= to) return true
+    // The due is the last block; an earlier one is on screen on its own day (task-time-blocks D4).
+    if (hasTimeBlocks(t) && allBlocks(t).some((b) => b.date >= from && b.date <= to)) return true
     const span = spanOf(t)
     return !!span && spanClip(span, from, to) !== null
   }

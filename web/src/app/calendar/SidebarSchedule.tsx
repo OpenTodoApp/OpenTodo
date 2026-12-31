@@ -14,6 +14,7 @@ import { useUserPrefsRow } from '../../lib/localData'
 import { readDayStart } from '../../lib/userPrefs'
 import { NO_TASKS } from '../../lib/liveTasks'
 import { useCalendarLiveTasks } from '../../lib/allWorkspaces'
+import { allBlocks, hasTimeBlocks } from '../../lib/timeBlocks'
 import { readString, writeString } from '../../lib/deviceStorage'
 import type { CalendarEvent, Task } from '../../lib/types'
 import { Icon, SIDEBAR_HEADING, type HueName } from '../../ui'
@@ -32,15 +33,20 @@ export type ScheduleItem =
   | { kind: 'task'; id: string; start: number; end: number; task: Task }
   | { kind: 'event'; id: string; start: number; end: number; event: CalendarEvent }
 
-/** Today's timed tasks and events that have not ended by `now`, in start order (tasks first on a tie). */
-export function scheduleAhead(tasks: readonly Task[], events: readonly { id: string; start: number; end: number; event: CalendarEvent }[], now: number, extendPastMidnight = false): ScheduleItem[] {
+/** The timed tasks (each block on `today` of a task with several) and events that have not ended by `now`, in start order (tasks first on a tie). */
+export function scheduleAhead(tasks: readonly Task[], events: readonly { id: string; start: number; end: number; event: CalendarEvent }[], now: number, today: string, extendPastMidnight = false): ScheduleItem[] {
   const items: ScheduleItem[] = []
   for (const task of tasks) {
-    const b = blockFor(task)
-    if (!b) continue
-    const length = task.estimate_minutes && task.estimate_minutes > 0 ? task.estimate_minutes : DEFAULT_BLOCK_MINUTES
-    const end = extendPastMidnight ? Math.max(b.end, b.start + length) : b.end
-    items.push({ kind: 'task', id: task.id, start: b.start, end, task })
+    const parts = hasTimeBlocks(task)
+      ? allBlocks(task).filter((b) => b.date === today).map((b) => ({ id: task.id, due: b, estimate_minutes: b.minutes }))
+      : [task]
+    for (const part of parts) {
+      const b = blockFor(part)
+      if (!b) continue
+      const length = part.estimate_minutes && part.estimate_minutes > 0 ? part.estimate_minutes : DEFAULT_BLOCK_MINUTES
+      const end = extendPastMidnight ? Math.max(b.end, b.start + length) : b.end
+      items.push({ kind: 'task', id: task.id, start: b.start, end, task })
+    }
   }
   for (const e of events) items.push({ kind: 'event', id: e.id, start: e.start, end: e.end, event: e.event })
   return items
@@ -77,12 +83,13 @@ function ScheduleBody() {
   const { hueOf } = useColorBy(CALENDAR_COLOR_BY_KEY)
   const items = useMemo(() => {
     const viewed = rawTasks.map((tk) => viewedTask(tk, zone))
-    const todayItems = scheduleAhead(calendarTasks(viewed, projects, today, today), cal.timed, now, axisStart > 0)
+    const todayItems = scheduleAhead(calendarTasks(viewed, projects, today, today), cal.timed, now, today, axisStart > 0)
     if (axisStart === 0) return todayItems
     const tomorrow = addDaysISO(today, 1)
     const nextNow = Math.max(0, now - DAY_MINUTES)
-    const seen = new Set(todayItems.map((i) => i.id))
-    const next = scheduleAhead(calendarTasks(viewed, projects, tomorrow, tomorrow), eventBlocks(visibleCalEvents, tomorrow, zone), nextNow)
+    // An event across midnight is on both days; a task is there twice only with a block on each.
+    const seen = new Set(todayItems.filter((i) => i.kind === 'event').map((i) => i.id))
+    const next = scheduleAhead(calendarTasks(viewed, projects, tomorrow, tomorrow), eventBlocks(visibleCalEvents, tomorrow, zone), nextNow, tomorrow)
     return [
       ...todayItems.filter((i) => i.end > axisStart),
       ...next.filter((i) => i.start < axisStart && !seen.has(i.id)).map((i) => ({ ...i, start: i.start + DAY_MINUTES, end: i.end + DAY_MINUTES })),
@@ -95,7 +102,7 @@ function ScheduleBody() {
       <p className="px-1 text-meta text-muted tabular-nums" data-schedule-now>{t('Now {time}', { time: time(now) })}</p>
       {shown.length === 0
         ? <p className="px-1 text-meta text-faint" data-schedule-empty>{t('Nothing else scheduled today.')}</p>
-        : <ul className="space-y-0.5">{shown.map((i) => <li key={i.id}><ScheduleRow item={i} now={now} hue={i.kind === 'task' ? hueOf(i.task) : undefined} subName={i.kind === 'event' ? cal.subMap.get(i.event.subscriptionId)?.name : undefined} zone={zone} cal={cal} /></li>)}</ul>}
+        : <ul className="space-y-0.5">{shown.map((i) => <li key={`${i.id}:${i.start}`}><ScheduleRow item={i} now={now} hue={i.kind === 'task' ? hueOf(i.task) : undefined} subName={i.kind === 'event' ? cal.subMap.get(i.event.subscriptionId)?.name : undefined} zone={zone} cal={cal} /></li>)}</ul>}
       <button type="button" onClick={() => navigate({ view: 'day' })} data-schedule-calendar
         className="flex w-full items-center gap-1 rounded-control px-1 py-0.5 text-start text-meta text-muted hover:bg-hover hover:text-default">
         <span className="min-w-0 flex-1 truncate">{later > 0 ? t('{n} more today', { n: later }) : t('Open the calendar')}</span>

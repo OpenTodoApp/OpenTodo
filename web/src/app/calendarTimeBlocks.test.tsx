@@ -74,6 +74,23 @@ describe('a task with several time blocks', () => {
     await r.unmount()
   })
 
+  it('the Day draws a block of its day when the last block is on another day', async () => {
+    const id = await manuscript()
+    const r = await render(<CalendarView mode="day" date={MON} />)
+    await waitFor(() => r.container.querySelector(`[data-block="tb:${id}:0"]`) !== null, 'Monday’s block in the Day')
+    expect(r.container.querySelector(`[data-block="tb:${id}:0"] [data-block-place]`)?.textContent).toContain('1 of 3')
+    expect(r.container.querySelectorAll('[data-block]')).toHaveLength(1)
+    await r.unmount()
+  })
+
+  it('the Week draws a block of its days when the last block is in a later week', async () => {
+    const id = await createTask({ title: 'Proofread', due: { date: '2027-01-18', time: '13:00' }, estimate_minutes: 60 })
+    await updateTask(id, { time_blocks: [{ date: FRI, time: '09:00', minutes: 60 }] })
+    const r = await render(<CalendarView mode="week" date={MON} />)
+    await waitFor(() => r.container.querySelector(`[data-drop-day="${FRI}"] [data-block="tb:${id}:0"]`) !== null, 'Friday’s block')
+    await r.unmount()
+  })
+
   it('a plain drag moves only that block; Alt adds one', async () => {
     const id = await manuscript()
     const r = await render(<CalendarView mode="week" />)
