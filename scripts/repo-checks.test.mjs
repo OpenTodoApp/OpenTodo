@@ -1649,7 +1649,9 @@ test('a release is tagged only after the owner approves it, and publishes only f
     assert.doesNotMatch(read(f), /git\/refs|git tag -a v|refs\/tags\/v\$/, `${f}: only release.yml makes a release tag`)
   }
   const guard = jobsOf(read('.github/workflows/ci.yml')).changes.split(/\n\s+- /)[1] ?? ''
-  assert.match(jobsOf(read('.github/workflows/ci.yml')).changes, /name: A release tag runs again only while it is the newest\n\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\) && github\.run_attempt != '1'\n[\s\S]*?exit 1/, 'a re-run of an older release stops')
+  const ciJobs = jobsOf(read('.github/workflows/ci.yml'))
+  for (const id of ['docker', 'claude-plugin', 'obsidian-plugin']) assert.match(ciJobs[id], /name: A re-run publishes only the newest release\n\s+if: .*github\.run_attempt != '1'\n\s+run: scripts\/release\/check-newest-tag\.sh "\$GITHUB_REF_NAME"/, `${id}: a re-run of an older release publishes nothing`)
+  assert.match(jobsOf(read('.github/workflows/packages.yml')).release, /check-newest-tag\.sh "\$TAG"/, 'packages: a re-run of an older release publishes nothing')
   assert.match(guard, /^name: A release tag runs only from its push\n\s+if: startsWith\(github\.ref, 'refs\/tags\/'\) && github\.event_name != 'push'\n[\s\S]*exit 1/, "ci.yml's first step stops a tag's run that is not its push")
   for (const f of ['ios-testflight.yml', 'ios-register-ids.yml', 'packages.yml']) {
     const approve = jobsOf(read(`.github/workflows/${f}`)).approve

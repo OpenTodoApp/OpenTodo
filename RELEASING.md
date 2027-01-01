@@ -76,7 +76,7 @@ A pushed tag never moves. If the tag's run fails before anything is published, f
 
 The tag runs the full CI matrix (`.github/workflows/ci.yml`: every binary, the WebKit, German and French layouts, Android, the image).
 
-A tag's run publishes only from the push that created the tag: `ci.yml`'s first step stops a run started by hand or by the schedule on a tag's ref, so an old tag is never signed and published again. Re-running a tag run's failed jobs keeps its push and works while the tag is the newest release tag; a re-run of an older release stops there, so it never moves `stable` back.
+A tag's run publishes only from the push that created the tag: `ci.yml`'s first step stops a run started by hand or by the schedule on a tag's ref, so an old tag is never signed and published again. Re-running a tag run's jobs keeps its push and works; on a re-run, the image, plugin and package manager jobs publish only while the tag is the newest final release (`scripts/release/check-newest-tag.sh`), so an older release's run never moves `stable`, the plugins or the packages back.
 
 **The web app's signature.** The `web-sign` job (Web app signature) runs in the `web-signing` environment, which allows only the release tags made since one-tap-release. It signs the web app's file list with `WEB_SIGNING_KEY` after checking every file and that the version matches the tag; the binaries and the image are built around what it signed, and the image job checks the files the image serves against the list. Without the secret (before the keys exist) it warns and passes the release on unsigned ([Signed app code](docs/security/signed-app.md)).
 

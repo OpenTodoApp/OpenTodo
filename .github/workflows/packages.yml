@@ -88,6 +88,17 @@ jobs:
       # Whether the release has the server's packages (1.31.0 and earlier do not).
       server: ${{ steps.release.outputs.server }}
     steps:
+      # After a tag, a re-run of an older release's publish would move the channels back to it
+      # without anyone's yes (OpenSpec change one-tap-release).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push' && github.run_attempt != '1'
+        with:
+          persist-credentials: false
+      - name: A re-run publishes only the newest release
+        if: github.event_name == 'push' && github.run_attempt != '1'
+        env:
+          TAG: ${{ inputs.ref }}
+        run: scripts/release/check-newest-tag.sh "$TAG"
       - name: The release
         id: release
         env:
