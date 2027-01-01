@@ -162,6 +162,8 @@
 		BA1D70A1CE57E8C504DEACAD /* TaskSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC608D9FAA910835A288395B /* TaskSheetTests.swift */; };
 		196EC8FFADFAFE491CA4A8C5 /* SearchScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6179EA6A417B2F200DF65A6 /* SearchScreenTests.swift */; };
 		095E958EB8E961BAC6F3F558 /* DueReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE63FAA03400561D942C7C27 /* DueReminders.swift */; };
+		3125432D63387D809F3B12F7 /* DueNotices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372D10D8131BE00B4C05247F /* DueNotices.swift */; };
+		5DD6F16A718F91FD72E7CABC /* DueNotices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372D10D8131BE00B4C05247F /* DueNotices.swift */; };
 		29B1BB6D073F41FFFCA1ADF2 /* DueReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE63FAA03400561D942C7C27 /* DueReminders.swift */; };
 		ECC9BBD001B9B5A6931A0596 /* ApplePush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B87F4C75A5E58EA469C74F /* ApplePush.swift */; };
 		A65635BCBB1ABDEEA7280A10 /* ApplePushTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D4A480B4C197E861A20957 /* ApplePushTests.swift */; };
@@ -418,6 +420,7 @@
 		D61F8742B965F6AF3EBB463D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		64114B6197BE6537DFC14396 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		EE63FAA03400561D942C7C27 /* DueReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DueReminders.swift; sourceTree = "<group>"; };
+		372D10D8131BE00B4C05247F /* DueNotices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DueNotices.swift; sourceTree = "<group>"; };
 		14B87F4C75A5E58EA469C74F /* ApplePush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePush.swift; sourceTree = "<group>"; };
 		84D4A480B4C197E861A20957 /* ApplePushTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePushTests.swift; sourceTree = "<group>"; };
 		C688E49EEA06AEC351A2E81E /* OpenTodoNotify.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OpenTodoNotify.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -669,6 +672,7 @@
 				AE59FE9D67A19EF43F601DB1 /* AppShortcuts.swift */,
 				14B87F4C75A5E58EA469C74F /* ApplePush.swift */,
 				4F9C70D5061FAC5286D136C1 /* CaptureQueue.swift */,
+				372D10D8131BE00B4C05247F /* DueNotices.swift */,
 				EE63FAA03400561D942C7C27 /* DueReminders.swift */,
 				DBD2D9F3CA1F7C5D63C9F0FC /* Assets.xcassets */,
 				659E1258F5B9ECE88757F519 /* BackgroundRefresh.swift */,
@@ -1085,6 +1089,7 @@
 				9513C75F8A86142FD4F82915 /* AppDelegate.swift in Sources */,
 				EDA352FEE424EB7843F5725E /* AppLink.swift in Sources */,
 				ECC9BBD001B9B5A6931A0596 /* ApplePush.swift in Sources */,
+				3125432D63387D809F3B12F7 /* DueNotices.swift in Sources */,
 				095E958EB8E961BAC6F3F558 /* DueReminders.swift in Sources */,
 				66ACE71599133FD6F72251D1 /* AppModel.swift in Sources */,
 				623846FF27E1B5991E50701F /* AppShortcuts.swift in Sources */,
@@ -1236,6 +1241,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5DD6F16A718F91FD72E7CABC /* DueNotices.swift in Sources */,
 				29B1BB6D073F41FFFCA1ADF2 /* DueReminders.swift in Sources */,
 				3399806D5265120BA20FCA92 /* NotificationService.swift in Sources */,
 				C34232A1C669F97B80FFAABD /* Store.swift in Sources */,

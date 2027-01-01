@@ -401,3 +401,29 @@ func TestSlowBodyDoesNotResetTheLimits(t *testing.T) {
 		t.Fatalf("%d alerts across midnight, want %d", sent, DuePerDeviceHour)
 	}
 }
+
+// Notices are counted apart from reminders (OpenSpec change iphone-notices): a
+// phone that used up its notices still gets its reminders, and the other way
+// round. The time moves a second per wake, so only the device caps count.
+func TestNoticesLeaveRemindersTheirRoom(t *testing.T) {
+	b := newBench(t)
+	p := b.phone("198.51.100.1", 1)
+	for i := range NoticePerDeviceHour {
+		if w := b.wake("198.51.100.1", p, KindNotice); w.Code != 202 {
+			t.Fatalf("notice %d: %d %s", i, w.Code, w.Body)
+		}
+		b.now = b.now.Add(time.Second)
+	}
+	if w := b.wake("198.51.100.1", p, KindNotice); w.Code != 429 {
+		t.Fatalf("notice over the hour's cap: %d", w.Code)
+	}
+	for i := range DuePerDeviceHour {
+		if w := b.wake("198.51.100.1", p, KindDue); w.Code != 202 {
+			t.Fatalf("due %d after the notices: %d", i, w.Code)
+		}
+		b.now = b.now.Add(time.Second)
+	}
+	if w := b.wake("198.51.100.1", p, KindDue); w.Code != 429 {
+		t.Fatalf("due over its own cap: %d", w.Code)
+	}
+}

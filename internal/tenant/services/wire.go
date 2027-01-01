@@ -101,6 +101,7 @@ func (s *Set) openApple(db *sql.DB, o Options) {
 		s.Apple.RunLimit = push.HostWakeRunBudget // as DavPush
 	}
 	s.Apple.SetWake(func() { s.Signal.Wake(jobs.ApplePush) })
+	s.Push.SetNotices(s.Apple)
 	s.Push.AddReminderHook(func(ctx context.Context, r push.DueReminder) {
 		if err := s.Apple.ReminderDue(ctx, r); err != nil {
 			s.Log.Error("queue iPhone wake", "err", err)
