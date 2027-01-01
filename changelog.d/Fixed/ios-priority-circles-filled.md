@@ -1,1 +1,0 @@
-- **The iPhone's native rows fill the P1 and P2 circles, as the web app and Android do (#4109).** Settings → Appearance → Priority circles set to Outline keeps them rings.

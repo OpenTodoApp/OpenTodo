@@ -25,9 +25,9 @@ describe('built service worker', () => {
     expect(sw).not.toContain('self.__WB_MANIFEST')
     // A task page, a note page, a stop page and a request form are t.html, never the app (task-pages D8, #3425);
     // the OAuth endpoints and discovery documents reach the server (mcp-oauth), and so
-    // does the OpenTodo app's sign-in (app-sign-in).
+    // does the OpenTodo app's sign-in (app-sign-in) and a device's link (device-sign-in).
     expect(sw).toContain('[/^\\/t\\//,/^\\/n\\//,/^\\/routine-emails\\//,/^\\/f\\//]')
-    expect(sw).toContain('[/^\\/app\\/sign-in$/]')
+    expect(sw).toContain('[/^\\/app\\/sign-in$/,/^\\/device$/]')
     expect(sw).toContain('[/^\\/api\\//,/^\\/healthz/,/^\\/dav\\//,/^\\/feeds\\//,/^\\/oauth\\//,/^\\/\\.well-known\\//,/^\\/mcp(\\/|$)/,')
     // Reminder push is bundled in (signed-web-app D1): the list's hash of sw.js covers it.
     expect(sw).toContain('notificationclick')

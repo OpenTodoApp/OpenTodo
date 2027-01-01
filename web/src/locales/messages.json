@@ -985,6 +985,7 @@
     "web/src/app/assistant/AssistantConsent.tsx"
   ],
   "Access": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/IssueEditor.tsx",
     "web/src/app/TokensSection.tsx"
   ],
@@ -1242,11 +1243,15 @@
     "web/src/app/FirstDay.tsx",
     "web/src/app/MonthView.tsx",
     "web/src/app/QuickAdd.tsx",
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/calendar/PlanAgenda.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/BarParts.tsx"
+  ],
+  "Add a task about this person…": [
+    "web/src/app/QuickAddPanelView.tsx"
   ],
   "Add a task assigned to you…": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -1274,6 +1279,9 @@
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Add a task for {day}…": [
+    "web/src/app/QuickAddPanelView.tsx"
+  ],
   "Add a task labelled {label}…": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -1287,6 +1295,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to your Inbox…": [
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to {project}…": [
@@ -1513,6 +1522,7 @@
   ],
   "Add task": [
     "web/src/app/FastestCapturePicture.tsx",
+    "web/src/app/QuickAdd.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/calendar/EventTasks.tsx",
@@ -2438,6 +2448,9 @@
   ],
   "Apply without asking was turned off because an AI assistant changed this routine": [
     "web/src/lib/rules/ai.ts"
+  ],
+  "Approve": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": [
     "web/src/app/SettingsView.tsx"
@@ -3513,6 +3526,21 @@
     "web/src/app/ConnectedApps.tsx",
     "web/src/app/OAuthClients.tsx"
   ],
+  "Can see and change everything": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see and change everything in {workspaces}": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see everything": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see everything in {workspaces}": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see nothing any more": [
+    "web/src/app/AppSessions.tsx"
+  ],
   "Can tick items": [
     "web/src/app/PublicLinksSection.tsx"
   ],
@@ -3531,6 +3559,7 @@
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/FeedbackDialog.tsx",
@@ -4269,6 +4298,7 @@
     "web/src/app/AppSignIn.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/OAuthConsent.tsx",
     "web/src/app/OutgoingEmailPanel.tsx",
     "web/src/app/PanelFrame.tsx",
@@ -4383,6 +4413,9 @@
   ],
   "Code from your authenticator app": [
     "web/src/app/ReauthDialogView.tsx"
+  ],
+  "Code on the device": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Collapse all": [
     "web/src/app/ProjectsView.tsx",
@@ -4854,6 +4887,7 @@
   ],
   "Continue": [
     "web/src/app/AgentAccountsSection.tsx",
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/ReauthDialogView.tsx",
     "web/src/app/SecurityPanel.tsx",
@@ -6375,6 +6409,9 @@
   ],
   "Does not repeat (e.g. {example})": [
     "web/src/app/RecurrenceField.tsx"
+  ],
+  "Does the device show this code?": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Doesn’t fit today": [
     "web/src/app/calendar/ReplanPreview.tsx"
@@ -9415,6 +9452,9 @@
   "Hide this one": [
     "web/src/app/calendar/HideEventActions.tsx"
   ],
+  "Hide until start time": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Hide what is not now|method": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -10351,6 +10391,12 @@
   ],
   "It can no longer reach your tasks. Connect it again to use it.": [
     "web/src/app/ConnectedApps.tsx"
+  ],
+  "It can see everything in these workspaces.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "It can see everything in your account.": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "It disappears from your devices.": [
     "web/src/app/ShareDialog.tsx"
@@ -12175,6 +12221,9 @@
   "More actions…": [
     "web/src/app/surfaces/listParts.ts"
   ],
+  "More details": [
+    "web/src/app/quickadd/LineTools.tsx"
+  ],
   "More features": [
     "web/src/app/MoreFeaturesSheet.tsx"
   ],
@@ -12630,6 +12679,10 @@
   ],
   "Name to keep": [
     "web/src/app/people/MergePeople.tsx"
+  ],
+  "Named by the device": [
+    "web/src/app/AppSessions.tsx",
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Names": [
     "web/src/lib/rules/sentence.ts"
@@ -13578,6 +13631,9 @@
   ],
   "No shortcut matches “{q}”.": [
     "web/src/app/ShortcutHelp.tsx"
+  ],
+  "No sign-in is waiting for this code. Check it on the device, or start again there.": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "No snippet matches.": [
     "web/src/app/task-detail/BillingGroup.tsx"
@@ -14921,6 +14977,9 @@
   "Only an app with its own API token can do this.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Only approve a device you are signing in now and have in front of you.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "Only confirm if you started signing in from the app just now.": [
     "web/src/app/AppSignIn.tsx"
   ],
@@ -14965,6 +15024,12 @@
   ],
   "Only photos can be added: JPEG, PNG, WebP, GIF or HEIC.": [
     "web/src/lib/assistantImages.ts"
+  ],
+  "Only see everything in these workspaces": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "Only see everything in your account": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": [
     "web/src/app/CalendarSyncPanel.tsx"
@@ -18803,6 +18868,12 @@
   "See all runs": [
     "web/src/app/routines/RoutinesInboxCard.tsx"
   ],
+  "See and change everything in these workspaces": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "See and change everything in your account and sign out your other apps, devices and API tokens, but not your password or passkeys": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "See statistics": [
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/ReviewView.tsx"
@@ -19302,6 +19373,9 @@
   "Share project": [
     "web/src/app/ProjectHeader.tsx"
   ],
+  "Share projects, assign tasks and publish pages.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Share project…": [
     "web/src/app/menus/useProjectMenu.tsx"
   ],
@@ -19335,6 +19409,10 @@
   ],
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
     "web/src/app/ShareSubprojects.tsx"
+  ],
+  "Sharing": [
+    "web/src/lib/features.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Sharing changes: {note}": [
     "web/src/app/ShareDialog.tsx"
@@ -19688,6 +19766,9 @@
   "Sign in": [
     "web/src/app/AppSignIn.tsx",
     "web/src/app/AuthScreen.tsx"
+  ],
+  "Sign in a device": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Sign in again before linking an account.": [
     "web/src/lib/i18n/errors.ts"
@@ -20976,6 +21057,9 @@
     "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
+  "Task added": [
+    "web/src/app/task-list/announceAdded.ts"
+  ],
   "Task completed": [
     "web/src/app/focus/FocusView.tsx",
     "web/src/lib/webhooks.ts"
@@ -21094,6 +21178,9 @@
   ],
   "Tasks by the energy they need": [
     "web/src/app/personalFeatures.ts"
+  ],
+  "Tasks due today appear at their start time.": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Tasks for a place, on a map": [
     "web/src/lib/features.ts"
@@ -21615,6 +21702,15 @@
   "The demo is busy. Try again in a moment.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "The device can’t read the content: your account is end-to-end encrypted.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "The diary and photos are not brought over.": [
     "web/src/app/people/ImportPeople.tsx"
   ],
@@ -22107,6 +22203,7 @@
     "web/src/app/PublicListScreen.tsx"
   ],
   "The server could not be reached.": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/ShellNotifications.tsx",
     "web/src/lib/errorText.ts"
   ],
@@ -22788,6 +22885,9 @@
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/lib/settingsCopy.ts",
     "web/src/ui/patterns/SettingsSection.tsx"
+  ],
+  "This device asks for a workspace you are not in, so you can’t approve it.": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "This device couldn't keep that picture. Try a smaller one.": [
     "web/src/app/AppearanceSection.tsx",
@@ -24116,6 +24216,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Try again": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/EmailScreens.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/locations/NearbyView.tsx",
@@ -24450,6 +24551,7 @@
     "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/surfaces/searchView.ts",
     "web/src/app/surfaces/taskPageView.ts",
+    "web/src/app/task-list/announceAdded.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -24613,6 +24715,10 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceGroups.tsx",
     "web/src/app/WorkspaceMembers.tsx"
+  ],
+  "Unnamed device": [
+    "web/src/app/AppSessions.tsx",
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Unnamed link": [
     "web/src/app/PublicLinksSection.tsx"
@@ -25288,9 +25394,6 @@
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx"
   ],
-  "Wait for start times": [
-    "web/src/app/views/DisplayOptionsBody.tsx"
-  ],
   "Waiting": [
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
@@ -25331,13 +25434,15 @@
   ],
   "Waiting on": [
     "web/src/app/people/words.ts",
-    "web/src/app/task-detail/AssigneeEditor.tsx"
+    "web/src/app/task-detail/AssigneeEditor.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on another task": [
     "web/src/app/filter/conditionText.ts"
   ],
   "Waiting on someone": [
-    "web/src/app/task-detail/Facets.tsx"
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on {name}": [
     "web/src/app/quickadd/BarSuggestions.tsx",
@@ -25898,6 +26003,7 @@
     "web/src/app/WorkspaceControl.tsx"
   ],
   "Workspaces": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
     "web/src/app/WorkspacesSettings.tsx",
@@ -28743,6 +28849,7 @@
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
   "today": [
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx",
@@ -28768,6 +28875,9 @@
   "tomorrow": [
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx"
+  ],
+  "tomorrow 10:00 · #project · @label · !1": [
+    "web/src/app/quickadd/exampleUses.tsx"
   ],
   "tomorrow 3pm, next fri": [
     "web/src/app/task-detail/WhenControl.tsx"

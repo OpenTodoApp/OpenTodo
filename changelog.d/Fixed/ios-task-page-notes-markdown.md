@@ -1,1 +1,0 @@
-- **Notes on the iPhone's task page show their formatting.** Bold, italics, code and links in a task's notes read as they do in the web app instead of as raw asterisks and brackets; a tap on them, a link included, opens the notes to edit.

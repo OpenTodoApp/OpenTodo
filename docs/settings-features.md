@@ -13,7 +13,7 @@ order: 143
 
 **Settings → Features** lists every optional feature once. Each row says what the feature does, links to its guide with **Learn more**, and has a switch. Turning a feature off hides it and keeps its data.
 
-Some switches belong to the workspace you are in: Notes, Calendar, Routines, Reviews, Focus, Time tracking, Locations and Habits, the same as in [Workspace features](workspace-features.md). Only the owner and admins change them, online, and they apply to everyone in the workspace; anyone else sees "Set by the workspace owner" on those rows. The other switches are yours and apply to all your devices, also offline. A new account starts with only Calendar on; turn on the rest here.
+Some switches belong to the workspace you are in: Notes, Calendar, Routines, Reviews, Focus, Time tracking, Locations, Sharing and Habits, the same as in [Workspace features](workspace-features.md). Only the owner and admins change them, online, and they apply to everyone in the workspace; anyone else sees "Set by the workspace owner" on those rows. The other switches are yours and apply to all your devices, also offline. A new account starts with only Calendar and Sharing on; turn on the rest here.
 
 ## Planning
 
@@ -31,6 +31,7 @@ Some switches belong to the workspace you are in: Notes, Calendar, Routines, Rev
 - [Energy levels](method/set-up.md#energy-levels): mark tasks Deep, Medium or Low, or a level you name yourself, and filter by them.
 - [Billing](billing.md): mark tasks billable and write the invoice text. While it is on, **Billing snippets** holds lines to reuse.
 - [Locations](locations-and-places.md): give a task a place, and keep the places you use on a map.
+- [Sharing](workspace-features.md#hide-sharing): share projects, assign tasks and publish pages. Turn it off if you work alone.
 
 ## Notes and habits
 

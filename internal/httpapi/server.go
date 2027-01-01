@@ -97,6 +97,13 @@ type Server struct {
 	// appTokenLimiter caps the app sign-in exchanges per address
 	// (app-sign-in).
 	appTokenLimiter *rateLimiter
+	// devices holds the pending device sign-ins, in memory, and the limiters
+	// below cap starting, polling, signing out and wrong user codes
+	// (device-sign-in D2, D6).
+	devices                                devicePending
+	deviceStartLimiter, devicePollLimiter  *rateLimiter
+	deviceSignOutLimiter                   *rateLimiter
+	deviceWrongAccount, deviceWrongAddress *rateLimiter
 	// accountLimiter counts failed passwords, second-factor codes and
 	// re-authentications per account (accountFailures in 15 minutes), on top of
 	// the per-address limits.

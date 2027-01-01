@@ -222,6 +222,8 @@ The automated gate runs on every pull request; "not toured" screens are only rea
 | `duplicate-project` | rare | pass | not in the manual audit |
 | `location-editor` | rare | pass | not in the manual audit |
 | `voice-consent` | rare | pass | not in the manual audit |
+| `device-sign-in` | rare | pass | not in the manual audit |
+| `device-code` | rare | pass | not in the manual audit |
 <!-- /accessibility:results -->
 
 ## Known exceptions

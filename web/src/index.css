@@ -892,12 +892,45 @@ body {
    and an overlay. Dark pairs a border with the elevation, which does not read on a
    dark canvas on its own. */
 .surface-row { @apply rounded-chip hover:bg-hover; }
-/* The quick add's line field (quick-add-field-surface): a filled input surface with a resting
-   hairline, because the dark fill alone is about 1.03:1 on the surface. The sunken and surface
-   tokens are one colour in the high-contrast presentation, so it gets a stronger border there. */
-.quick-add-surface { @apply rounded-control border border-soft bg-sunken px-3 py-1.5 focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30; }
+/* The quick add's line bar (design-system "Quick add field surface", add-row-c): the surface with
+   a clear edge and a soft lift; focused, an edge toward the accent and a faint halo. A filled
+   accent + of 20 px, like a task's circle, with 12 px to its left, above and below: the bar is 44 px. */
+.quick-add-surface {
+  border: 1px solid var(--ot-border); border-radius: var(--radius-popover); background: var(--ot-surface);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--ot-shadow-near) 70%, transparent), 0 6px 16px -10px color-mix(in oklab, var(--ot-shadow-far) 70%, transparent);
+  padding-block: 0; padding-inline: 12px 6px; column-gap: 0.5rem;
+}
+.quick-add-surface:focus-within {
+  border-color: color-mix(in oklab, var(--ot-accent) 70%, var(--ot-border));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ot-accent) 14%, transparent), 0 8px 20px -10px color-mix(in oklab, var(--ot-shadow-far) 80%, transparent);
+}
 .quick-add-surface:has(:disabled) { @apply opacity-60; }
-html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
+html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { border-color: var(--ot-border); }
+.quick-add-surface .quick-add-lead { height: 2.625rem; }
+.quick-add-surface > .quick-add-lead:first-child { margin-inline-end: -4px; }
+.quick-add-surface > .quick-add-grid { margin-top: 2px; }
+.quick-add-surface :is(.quick-add-field, .quick-add-grid > :first-child) { font-size: var(--ot-text-prose, 0.9375rem); }
+.quick-add-surface .quick-add-lead:has([data-voice-button]) { margin-inline-start: -0.5rem; } /* the microphone as close as the other icons */
+.quick-add-surface [data-kbd-hint] { display: none; }
+/* The + becomes Send while there is text: same place, same size. */
+:is([data-quick-add-plus], [data-quick-add-send]:not([hidden])) {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 999px;
+  background: var(--ot-accent); color: var(--ot-on-accent); font-size: 1rem; font-weight: 500; line-height: 1;
+}
+[data-quick-add-send] { border: 0; cursor: pointer; }
+[data-quick-add-send] svg { width: 12px; height: 12px; }
+@media (hover: hover) { [data-quick-add-send]:hover { background: var(--ot-accent-hover, var(--ot-accent)); } }
+.quick-add-lead:has([data-quick-add-send]:not([hidden])) [data-quick-add-plus] { display: none; }
+/* Tools: a set one in the accent, ⋯ too when one inside is set; the rest in a small card under ⋯. */
+[data-quick-add-tools] [data-set] { color: var(--ot-accent-text, var(--ot-accent)); }
+[data-quick-add-tools][data-more-open] [data-quick-add-more] { background: var(--ot-selected); color: var(--ot-text); }
+[data-quick-add-tools][data-more-open] .quick-add-more-card { display: flex; }
+.quick-add-more-card {
+  position: absolute; top: calc(100% + 0.5rem); inset-inline-end: 0; z-index: 30; display: none; flex-direction: column;
+  min-width: 11rem; padding: 0.25rem; background: var(--ot-pop); border: 1px solid var(--ot-border); border-radius: var(--radius-popover);
+  box-shadow: 0 12px 32px -12px var(--ot-shadow-far); animation: row-fade-in var(--duration-ui) var(--ease-calm) both;
+}
+[data-quick-add-layout="line"] :is(button, [data-chip-edit]):focus-visible { outline: 2px solid var(--ot-focus); outline-offset: 1px; }
 .surface-card { @apply rounded-card border border-default bg-surface; }
 /* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker
    option. 32 px with a mouse, 44 px on touch, inside the surface's 4 px inset. */
@@ -2946,7 +2979,21 @@ html[data-frame-drawer] [data-status-bar-backdrop] { visibility: hidden; }
    moves as chips come and go; the suggestions fade in once, without moving. */
 .quick-add-below { display: flex; align-items: flex-start; gap: 0.5rem; }
 .quick-add-below > #quick-add-preview { flex: 1; min-width: 0; }
-[data-quick-add-row]:is(:focus-within, :has(textarea:not(:placeholder-shown))) .quick-add-below { min-height: 2.125rem; }
+/* A list's row lines up with the list (add-row-c D1, D2): the bar reaches 5 px past the list's edge so
+   the + is centred on the tasks' circles and the text starts where the titles start; one line of room
+   under it is always kept, so entering the row or typing never moves the list. */
+[data-quick-add-row] .quick-add-surface { margin-inline-start: -5px; }
+:is([data-quick-add-row], .quick-add-panel) .quick-add-below { min-height: 1.75rem; }
+[data-quick-add-row] .quick-add-below #quick-add-preview > div { margin-top: 0.25rem; padding-inline-start: 36px; }
+.quick-add-example { display: none; }
+:is([data-quick-add-row], .quick-add-panel):focus-within .quick-add-example {
+  display: block; margin-top: 0.375rem; padding-inline-start: 36px; color: var(--ot-faint); font-size: var(--text-meta, 0.8125rem); letter-spacing: 0.01em;
+}
+.quick-add-panel .quick-add-below #quick-add-preview > div, .quick-add-panel:focus-within .quick-add-example { padding-inline-start: 41px; }
+/* A new task in sight is tinted for a moment; with reduced motion the tint stays still (add-row-c D6). */
+@keyframes just-added { from { background-color: var(--ot-accent-soft); } to { background-color: transparent; } }
+[data-just-added] { background-color: var(--ot-accent-soft); }
+[data-just-added="out"] { animation: just-added var(--duration-moment) var(--ease-calm) both; }
 .bar-pills { display: flex; flex: none; gap: 0.375rem; margin-top: 0.375rem; margin-inline-start: auto; animation: row-fade-in var(--duration-ui) var(--ease-calm) both; }
 .bar-pill {
   display: inline-flex; align-items: center; gap: 0.375rem; height: 1.75rem; padding-inline: 0.5rem 0.625rem; border-radius: var(--radius-chip);
@@ -2959,3 +3006,7 @@ button.bar-pill:focus-visible { outline: 2px solid var(--ot-focus); }
 .bar-pill-key { font: 600 0.65rem/1 var(--font-mono, ui-monospace, monospace); color: var(--ot-faint); padding: 0.1875rem 0.3125rem; border-radius: 0.375rem; box-shadow: inset 0 0 0 1px var(--ot-border); }
 .bar-pill-remove { display: inline-grid; place-items: center; margin-inline-end: -0.25rem; width: 1.25rem; height: 1.25rem; border-radius: 999px; color: var(--ot-muted); }
 @media (hover: hover) { .bar-pill-remove:hover { background: var(--ot-hover); color: var(--ot-text); } }
+/* The quick add panel (add-row-c D7): q on a page without a list, near the top; the panel is the row's surface. */
+.quick-add-panel-veil { position: fixed; inset: 0; z-index: var(--z-index-overlay); background: color-mix(in oklab, var(--ot-text) 6%, transparent); animation: row-fade-in var(--duration-ui) var(--ease-calm) both; }
+.quick-add-panel { position: absolute; top: 4.5rem; inset-inline: 0; margin-inline: auto; width: min(42rem, calc(100% - 2rem)); padding: 0 0 0.25rem; border-radius: var(--radius-popover); background: var(--ot-surface); border: 1px solid var(--ot-border); box-shadow: 0 12px 32px -12px var(--ot-shadow-far); animation: dialog-enter var(--duration-ui) var(--ease-calm) both; }
+.quick-add-panel .quick-add-surface, .quick-add-panel .quick-add-surface:focus-within { background: transparent; border-color: transparent; box-shadow: none; }

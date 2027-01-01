@@ -1555,6 +1555,15 @@ const shots = [
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 350 }
   } },
+  // The confirmation of a device sign-in (device-sign-in D7), opened with the link a device shows.
+  // The code is a new one each time, so the picture shows the example of docs/api.md.
+  { name: 'device-sign-in', server: P, async run(p, { ctx }) {
+    const res = await ctx.request.post(`${plainBase}/api/v1/device/sign-in`, { data: { device: 'Kitchen', scope: 'full' } })
+    await p.goto(`${plainBase}/device?code=${(await res.json()).user_code}`)
+    const d = p.getByRole('dialog', { name: 'Sign in a device' }); await d.waitFor()
+    await d.locator('[data-device-code]').evaluate((el) => { el.textContent = 'WDJB-MJHT' }); await settle(p, 500)
+    return clipOf(p, d, 16)
+  }, async after(p) { await p.keyboard.press('Escape') } },
   // The custom accent picker (accent-colour D5): a pale yellow typed, previewed and adjusted for contrast.
   { name: 'custom-accent', server: P, async run(p) {
     await go(p, plainBase, '/settings/appearance', () => p.locator('[data-theme-tile="custom"]').waitFor())

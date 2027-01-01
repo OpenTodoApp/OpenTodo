@@ -1,1 +1,0 @@
-- **Repeat from the iPhone's task page.** With Native screens on, Repeat on the task page offers every day, every weekday, every week, month or year, or no repeat in one tap; Custom… still opens the full rule editor. Needs the next iPhone app.

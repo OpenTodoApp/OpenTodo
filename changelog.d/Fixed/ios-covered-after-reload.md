@@ -1,1 +1,0 @@
-- **iPhone and iPad, native screens:** Today and the native lists come back after the app was in the background with a sheet open; before, the page could stay in their place until the app was restarted (#3881).

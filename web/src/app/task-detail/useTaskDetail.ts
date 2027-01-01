@@ -10,6 +10,7 @@ import { useParentChain } from '../../lib/taskPath'
 import { markTaskNotificationsRead } from '../../lib/notifications'
 
 import { roleOf } from '../../lib/sharing'
+import { useSharing } from '../../lib/sharingFeature'
 import { progressOf } from '../../lib/subtasks'
 import type { EditPlan } from '../../lib/nlp/edit'
 import type { Label, Priority, Project, Task } from '../../lib/types'
@@ -78,6 +79,7 @@ export function useTaskDetail({ taskId, initial, readOnly, projects, labelMap, o
   // project, publish a top-level task; the status comes from the server when online.
   const role = memberships ? roleOf(task?.project_id, memberships) : null
   const canPublish = !!task && !task.parent_id && !readOnly && (role === 'owner' || role === 'admin')
+  const sharing = useSharing().inProject(task?.project_id)
   const { status: pageStatus } = useTaskPageStatus(taskId, canPublish)
   const [pageDialog, setPageDialog] = useState(false)
   const online = useOnline()
@@ -161,7 +163,7 @@ export function useTaskDetail({ taskId, initial, readOnly, projects, labelMap, o
 
   return {
     task, title, setTitle, titleField, labelList, commitTitle, toggle, remove, copyLink, copied, breakDown, rewrite, findSlot,
-    children, parent, parents, series, progress, memberships, canPublish, pageStatus, pageDialog, setPageDialog, online,
+    children, parent, parents, series, progress, memberships, canPublish: canPublish && (sharing || !!pageStatus), pageStatus, pageDialog, setPageDialog, online,
     assistantAvailable: !!assistant?.available,
   }
 }

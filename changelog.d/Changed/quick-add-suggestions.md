@@ -1,1 +1,0 @@
-- **Suggestions in a list's quick add.** On a computer, after a short pause in typing, the quick add of a list offers the project, label or day that similar open tasks share, and "with" or "waiting for" someone you name; Tab or a click takes one, and nothing is added on its own. They are worked out on your device, and the list under the field no longer moves while you type.

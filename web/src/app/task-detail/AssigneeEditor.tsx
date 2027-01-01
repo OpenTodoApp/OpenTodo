@@ -5,6 +5,7 @@
 import { Suspense, useState, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useMembershipMap } from '../../lib/localData'
+import { useSharing } from '../../lib/sharingFeature'
 import { assigneeWithUndo, peopleWithUndo } from '../undoable'
 import { taskPeople, waitingOn } from '../../lib/people'
 import { canRotate, memberSet } from '../../lib/rotation'
@@ -28,6 +29,7 @@ export function AssigneeEditor({ task, userId, solo, readOnly, anchor, onClose, 
   startWithTurns?: boolean
 }) {
   const memberships = useMembershipMap()
+  const sharing = useSharing().inProject(task.project_id)
   const members = memberSet(task.project_id ? memberships.get(task.project_id) : undefined)
   const offer = !readOnly && !solo && canRotate(task, members)
   const [turns, setTurns] = useState(startWithTurns && offer)
@@ -40,17 +42,19 @@ export function AssigneeEditor({ task, userId, solo, readOnly, anchor, onClose, 
       </FacetEditor>
     )
   }
+  // Sharing off on a personal task: only who it waits on, unless it is assigned already (sharing-switch D3).
+  const assigns = sharing || !solo || taskPeople(task).length > 0
   const clear = taskPeople(task).length || waitingOn(task) ? () => act(peopleWithUndo(task.id, [])) : undefined
   return (
-    <FacetEditor anchor={anchor} icon="user-check" title={t('Assignee')} onClose={onClose} onClear={clear}>
+    <FacetEditor anchor={anchor} icon="user-check" title={assigns ? t('Assignee') : t('Waiting on')} onClose={onClose} onClear={clear}>
       {solo && userId
         ? (
           <>
-            <Switch label={t('Show in Assigned to me')} checked={task.assignee_id === userId} disabled={readOnly} onChange={(on) => act(assigneeWithUndo(task.id, on ? userId : null))} />
+            {assigns && <Switch label={t('Show in Assigned to me')} checked={task.assignee_id === userId} disabled={readOnly} onChange={(on) => act(assigneeWithUndo(task.id, on ? userId : null))} />}
             {/* Waiting on someone outside the app (people-outside-the-app D2): the only other person a personal task has. */}
             {!readOnly && (
-              <div className="mt-2 border-t border-default pt-2" data-waiting-on>
-                <p className="px-1 pb-1 text-meta text-muted">{t('Waiting on')}</p>
+              <div className={assigns ? 'mt-2 border-t border-default pt-2' : ''} data-waiting-on>
+                {assigns && <p className="px-1 pb-1 text-meta text-muted">{t('Waiting on')}</p>}
                 <AssigneePicker taskId={task.id} userId={userId} onClose={onClose} outsideOnly />
               </div>
             )}
