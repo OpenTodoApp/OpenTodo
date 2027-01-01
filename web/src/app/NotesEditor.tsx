@@ -13,7 +13,7 @@ import { recordNoteSelection } from '../lib/noteSelection'
 import { Fragment, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { closeHistory, undoDepth } from 'prosemirror-history'
-import { TextSelection, type Command } from 'prosemirror-state'
+import { Selection, TextSelection, type Command } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import * as Y from 'yjs'
 import { noteParent, queueFiles, isImage } from '../lib/attachments'
@@ -355,14 +355,25 @@ function UnreadableNote({ text }: { text: string }) {
 }
 
 /** Focuses the editor, typing `input` at the end when it is text. */
-function focusAt(v: EditorView, input: true | string) {
+function focusAt(v: EditorView, input: true | string, point?: { left: number; top: number }) {
+  if (point) {
+    const hit = v.posAtCoords(point)
+    if (hit) v.dispatch(v.state.tr.setSelection(Selection.near(v.state.doc.resolve(hit.pos))))
+  }
   v.focus()
   if (typeof input !== 'string') return
   const tr = v.state.tr.setSelection(TextSelection.atEnd(v.state.doc))
   v.dispatch(input ? tr.insertText(input) : tr)
 }
 
-export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied, bar }: {
+/** The inline review restores the body's scroll position before focusing the clicked text. */
+export interface InitialNoteView {
+  scroller: HTMLElement
+  scrollTop: number
+  point?: { left: number; top: number }
+}
+
+interface NotesEditorProps {
   note: NoteTarget
   readOnly: boolean; copied?: boolean
   onCopied?: () => void
@@ -374,7 +385,12 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   autoFocus?: boolean | string
   /** Called on Escape after the editor lost focus (the project note returns to its rendered view). */
   onEscape?: () => void
-}) {
+  /** Inline review: keep the corner controls out of the note's text flow. */
+  reviewTools?: HTMLDivElement | null
+  initialView?: InitialNoteView
+}
+
+export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied, bar, reviewTools, initialView }: NotesEditorProps) {
   const task = note
   const host = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
@@ -404,6 +420,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const [menuOpen, setMenuOpen] = useState(false)
   const insert = bar !== undefined // a note page: its bar in place of the row and its toggle
   const formatting = useFormattingToggle('notes', !readOnly) // on a computer (notes-toolbar-desktop D1-D4); the row needs the view
+  const inReview = reviewTools !== undefined
+  const [reviewFormatting, setReviewFormatting] = useState(false)
   const rowId = `${useId()}-formatting`
   const [, setMounted] = useState(0)
   const [mentioned, projectId, workspace] = [useLatest(note.note_mentions), useLatest(note.project_id ?? null), useLatest(note.workspace_id ?? null)]
@@ -545,7 +563,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
     setMounted((n) => n + 1)
     outlineRef.current.onState(v.state)
     size.current = UNKNOWN
-    if (autoFocus !== false && !readOnly) focusAt(v, autoFocus)
+    if (initialView) initialView.scroller.scrollTop = initialView.scrollTop
+    if (autoFocus !== false && !readOnly) focusAt(v, autoFocus, initialView?.point)
     const unwatch = onLeave(() => flush.current('now'))
     const unlistenTaps = listenLinkTaps(v)
     return () => {
@@ -595,12 +614,12 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />
   return (
-    <NotesCorner frame={frame} rowTop={rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={(formatting.offered && !insert) || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+    <NotesCorner frame={frame} rowTop={inReview ? 0 : rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={(formatting.offered && !insert) || undefined} outlinePlace={outline.place} source={source.on} cornerTarget={reviewTools} buttons={[
       others.length > 0 && <PresenceAvatars key="presence" others={others} />,
-      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && <Fragment key="outline">{outline.element}</Fragment>, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && !insert && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
+      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && <Fragment key="outline">{outline.element}</Fragment>, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, (formatting.offered || inReview && coarse) && !source.on && !insert && <FormattingToggle key="formatting" className="ui-reveal" pressed={inReview ? reviewFormatting : formatting.pressed} onToggle={inReview ? setReviewFormatting : formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
       {outline.place === 'column' && !source.on && outline.element}
-      {!readOnly && !source.on && !insert && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={formatting.open} />}
+      {!readOnly && !source.on && !insert && <EditorToolbar id={rowId} view={view.current} env={env} visible={!inReview && (editing || menuOpen)} onMenu={setMenuOpen} always={inReview ? reviewFormatting : formatting.open} />}
       {!readOnly && !source.on && bar && <NoteBar slot={bar} id={rowId} view={view.current} env={env} writing={editing || menuOpen} onMenu={setMenuOpen} onLeave={() => setEditing(false)} />}
       <div ref={host} className="notes-host" data-notes-editing={editing || undefined} hidden={source.on} />
       {source.element}
@@ -634,18 +653,23 @@ function NoteBar({ slot, id, view, env, writing, onMenu, onLeave }: {
  * note-markdown-source D4): the Outline button, Markdown and Formatting in one row at
  * the top end, over end padding of the first block so text never runs under them.
  */
-function NotesCorner({ frame, rowTop = 0, extra = 0, formatting, outlinePlace, source, buttons, children }: {
-  frame: RefObject<HTMLDivElement | null>; rowTop?: number; extra?: number; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode
+function NotesCorner({ frame, rowTop = 0, extra = 0, formatting, outlinePlace, source, buttons, children, cornerTarget }: {
+  frame: RefObject<HTMLDivElement | null>; rowTop?: number; extra?: number; formatting?: boolean; outlinePlace?: 'column' | 'menu'; source: boolean; buttons: ReactNode[]; children: ReactNode; cornerTarget?: HTMLDivElement | null
 }) {
   const shown = buttons.filter(Boolean)
   const style = {
-    ...(shown.length ? { '--notes-corner': `${shown.length * 2.25 + extra}rem` } : {}),
+    ...(shown.length && cornerTarget === undefined ? { '--notes-corner': `${shown.length * 2.25 + extra}rem` } : {}),
     ...(rowTop !== 0 ? { '--notes-row-top': `${rowTop}px` } : {}),
   } as React.CSSProperties
   return (
-    <div ref={frame} className="notes-frame space-y-1" data-formatting={formatting} data-outline={outlinePlace} data-source={source || undefined}
-      data-corner={shown.length || undefined} style={style}>
-      {shown.length > 0 && <div className="notes-corner">{shown}</div>}
+    // In review, only visible children get a gap. The picker and empty error
+    // element still exist in the DOM; sibling margins would add space below the
+    // editor even when both are hidden and push the review decisions down.
+    <div ref={frame} className={`notes-frame ${cornerTarget === undefined ? 'space-y-1' : 'flex flex-col gap-1'}`} data-formatting={formatting} data-outline={outlinePlace} data-source={source || undefined}
+      data-corner={cornerTarget === undefined ? shown.length || undefined : undefined} style={style}>
+      {shown.length > 0 && (cornerTarget === undefined
+        ? <div className="notes-corner">{shown}</div>
+        : cornerTarget && createPortal(shown, cornerTarget))}
       {children}
     </div>
   )

@@ -13,7 +13,7 @@ import { navigate } from './router'
 import { ALL_WORKSPACES, readWorkspaceState, storeWorkspaces, switchTo } from '../lib/workspaces'
 import type { WorkspaceEntry } from '../lib/types'
 import { leaveTaskPage, taskTrail } from './taskTrail'
-import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
+import { drawerWaits, frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { pushOverlay } from '../ui'
 import { reportFrameDrawer, reportListCovered } from '../lib/surfaceRequests'
@@ -499,6 +499,7 @@ describe('the channel host', () => {
 
   it('says the phone drawer alone covers the list, and draws only the drawer meanwhile (#3642)', async () => {
     asShell(['surfaces', 'frame-drawer'], 6)
+    window.opentodoShell!.platform = 'ios'
     const r = await render(<ShellChannelGate />)
     await waitFor(() => events().includes('ready'), 'ready')
     const reports = () => sent.filter((m) => m.name === 'covered').map((m) => m.data as { covered: boolean; drawer?: boolean })
@@ -518,6 +519,57 @@ describe('the channel host', () => {
     expect(reports()[2]).toEqual({ covered: false })
     await waitFor(() => !root.hasAttribute('data-frame-drawer'), 'the page draws itself again')
     await r.unmount()
+  })
+
+  it('keeps its content and its drawer back until the Android app answers (drawer-over-native)', async () => {
+    asShell(['surfaces', 'frame', 'frame-drawer'], 6)
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const root = document.documentElement
+    const reports = () => sent.filter((m) => m.name === 'covered').length
+    const frame = () => act(async () => fromShell({ id: 'f', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } }))
+    let drawer: { pop: () => void } | undefined
+    let ended: (() => void) | undefined
+    const open = () => act(async () => { reportFrameDrawer(true); drawer = pushOverlay(() => {}); ended = drawerWaits() })
+    const close = () => act(async () => { ended?.(); drawer!.pop(); reportFrameDrawer(false) })
+
+    await frame()
+    // With nothing over the list the app's word changes nothing.
+    expect(root.hasAttribute('data-frame-drawer')).toBe(false)
+    await open()
+    await waitFor(() => reports() === 1, 'covered by the drawer')
+    expect(root.hasAttribute('data-drawer-waits')).toBe(true)
+    expect(root.hasAttribute('data-frame-drawer')).toBe(false)
+    await frame()
+    expect(root.hasAttribute('data-drawer-waits')).toBe(false)
+    expect(root.hasAttribute('data-frame-drawer')).toBe(true)
+
+    // The phone turned: the app's picture no longer fits.
+    const width = window.innerWidth
+    await act(async () => { window.innerWidth = width + 100; window.dispatchEvent(new Event('resize')) })
+    await waitFor(() => !root.hasAttribute('data-frame-drawer'), 'the page draws itself again')
+    // The app's next word comes before the page has drawn itself again: it holds.
+    await frame()
+    await act(async () => { window.innerWidth = width; window.dispatchEvent(new Event('resize')) })
+    await frame()
+    await act(async () => { for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done)) })
+    expect(root.hasAttribute('data-frame-drawer')).toBe(true)
+    await close()
+    await waitFor(() => reports() === 2, 'uncovered')
+    await waitFor(() => !root.hasAttribute('data-frame-drawer'), 'the page draws itself again')
+
+    // An app that does not answer: the drawer comes in over the page as it is.
+    await open()
+    expect(root.hasAttribute('data-drawer-waits')).toBe(true)
+    await waitFor(() => !root.hasAttribute('data-drawer-waits'), 'the drawer gives up waiting')
+    expect(root.hasAttribute('data-frame-drawer')).toBe(false)
+    await close()
+    await r.unmount()
+
+    // The iPhone's app and one without `frame-drawer` are never waited for.
+    window.opentodoShell!.platform = 'ios'
+    expect(drawerWaits()).toBeUndefined()
+    expect(root.hasAttribute('data-drawer-waits')).toBe(false)
   })
 
   it('says when the page covers its list: an overlay or selection (native-today-android D5)', async () => {

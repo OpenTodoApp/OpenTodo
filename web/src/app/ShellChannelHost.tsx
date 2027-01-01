@@ -40,7 +40,7 @@ import { shellTitlesEnabled } from '../lib/shellPublish'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
 import { readPriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { TEXT_SCALE, useTextSize } from '../lib/textSize'
-import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
+import { answersDrawer, frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute, type Route } from './router'
 import { openTaskPage } from './taskTrail'
@@ -172,12 +172,25 @@ function CoveredReport({ channel }: { channel: ShellChannel }) {
     const send = () => {
       sent.current = { covered, drawer }
       channel.event('covered', drawer ? { covered, drawer } : { covered })
-      clearDrawn(drawer)
+      // The Android app first takes a picture of a screen the page draws itself: its answer comes below.
+      if (!drawer || !answersDrawer()) clearDrawn(drawer)
     }
     if (covered) return send()
     const id = setTimeout(send, UNCOVER_MS)
     return () => clearTimeout(id)
   }, [channel, covered, drawer])
+  useEffect(() => channel.on('frame', () => {
+    if (!sent.current.drawer || !answersDrawer()) return
+    clearDrawn(true)
+    document.documentElement.removeAttribute('data-drawer-waits')
+  }), [channel])
+  // The page turned under the open drawer: the app's picture of it no longer fits, so it draws itself again.
+  useEffect(() => {
+    let width = innerWidth
+    const turned = () => { if (innerWidth !== width) { width = innerWidth; if (answersDrawer()) clearDrawn(false) } }
+    addEventListener('resize', turned)
+    return () => removeEventListener('resize', turned)
+  }, [])
   useEffect(() => () => clearDrawn(false), [])
   return null
 }
@@ -187,7 +200,9 @@ function clearDrawn(on: boolean): void {
   const root = document.documentElement
   if (on) return void root.setAttribute('data-frame-drawer', '')
   if (!root.hasAttribute('data-frame-drawer')) return
-  requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-frame-drawer')))
+  // The drawer may be back before the second frame: then the attribute is its again, and stays.
+  root.setAttribute('data-frame-drawer', 'ends')
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (root.getAttribute('data-frame-drawer') === 'ends') root.removeAttribute('data-frame-drawer') }))
 }
 
 /** How long the page waits before it says it is uncovered. */
