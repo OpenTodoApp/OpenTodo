@@ -14,7 +14,8 @@ import { DESKTOP_HEADER_QUERY, EmptyState, hueFor, Icon, Menu, MenuItem, useMedi
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { navigate } from '../router'
-import { CircleTaskForm } from './CircleTaskForm'
+import { SPLIT_QUERY } from '../panel'
+import { CircleTaskForm, openCircleTask } from './CircleTaskForm'
 import { PeopleList } from './PeopleList'
 import { setCircleOpen, useOpenCircles } from './peopleViewStore'
 import { PersonFace } from './PersonFace'
@@ -43,12 +44,13 @@ function Faces({ people, today, due }: { people: readonly Person[]; today: strin
 /** What a circle's menu changes. */
 function CircleMenu({ circle: c, circles, people, onEdit, className = '' }: { circle: Circle; circles: readonly Circle[]; people: readonly Person[]; onEdit: (circle: Circle) => void; className?: string }) {
   const [task, setTask] = useState(false)
+  const split = useMediaQuery(SPLIT_QUERY)
   const i = circles.indexOf(c)
   const move = (by: 1 | -1) => act(moveCircle(circles, c.id, by).then((r) => { if (r?.entry) showUndoToast(r.label, r.entry.id) }))
   return (
     <>
       <Menu kind="menu" align="end" label={t('Actions for {name}', { name: c.name })} trigger={<Icon name="ellipsis" />} triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon ${className}`}>
-        {people.length > 0 && <MenuItem icon="list-checks" label={t('Task for everyone…')} onSelect={() => setTask(true)} data-circle-task />}
+        {people.length > 0 && <MenuItem icon="list-checks" label={t('Task for everyone…')} onSelect={() => (split ? openCircleTask(c, people) : setTask(true))} data-circle-task />}
         <MenuItem icon="pencil" label={t('Edit')} onSelect={() => onEdit(c)} />
         {i > 0 && <MenuItem icon="arrow-up" label={t('Move up')} onSelect={() => move(-1)} />}
         {i < circles.length - 1 && <MenuItem icon="arrow-down" label={t('Move down')} onSelect={() => move(1)} />}
