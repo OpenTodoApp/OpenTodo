@@ -75,8 +75,8 @@ curl -sS -X POST "$OT/api/v1/device/sign-out" -H 'Content-Type: application/json
 
 - **Keep showing the code** until the device is signed in. The person compares it with the one on their phone, and that comparison is what protects them from a link somebody else sent.
 - **Read `scope` and `workspaces` in the answer.** The person can give less than you asked for: `read` instead of `full`, or fewer workspaces.
-- **Save the new refresh token to disk before you use the new access token.** Each refresh retires the token you sent, and a retired token that comes back ends the whole sign-in, because it could be a stolen copy.
-- **A lost answer costs a new sign-in.** When the network or the power fails between your refresh and its answer, you hold only the retired token: sending it again ends the sign-in, and a person has to approve a code again. So refresh only when the access token is about to expire, not on every start.
+- **Save the new refresh token to disk before you use the new access token.** The first use tells the server that its answer arrived. From then on the refresh token you sent before ends the whole sign-in if it comes back, because it could be a stolen copy.
+- **When an answer gets lost, send the same request again.** If the network or the power fails before you have the new tokens, send the old refresh token again, or the device code during the first sign-in. You get a new pair, and the pair that got lost stops working. Do it within the hour, and with the device code before it is forgotten, two minutes after it expires. Later a person has to approve a code again.
 - **The limits count per address.** 120 polls and refreshes a minute are shared by everything behind one address. A server that works for many people should refresh each of them only near expiry and spread the refreshes out.
 - After `access_denied`, `expired_token` or `invalid_grant`, start again with step 1 when somebody asks for it. The access token is refused with 401 as soon as the person signs the device out in **Settings → Account → Security**.
 
