@@ -1,4 +1,5 @@
 import { resettable } from '../../lib/moduleState'
+import { visibleFocusRect } from '../../lib/focusClearance'
 import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 /**
@@ -131,21 +132,21 @@ export function useToastClearance(region: RefObject<HTMLDivElement | null>, acti
       let box = el.getBoundingClientRect()
       const wide = window.matchMedia?.('(min-width: 40rem)').matches ?? false
       if (!wide && el.dataset.toastSide !== 'top') endGap.current = Math.max(0, window.innerHeight - box.bottom)
-      if (!overlaps(focused.getBoundingClientRect(), box)) {
+      if (!overlaps(visibleFocusRect(focused), box)) {
         // Back to the bottom once the focus is clear of where the toast would sit there.
-        if (!wide) setSide((s) => (s === 'top' ? phoneSide(focused.getBoundingClientRect(), box, s) : s))
+        if (!wide) setSide((s) => (s === 'top' ? phoneSide(visibleFocusRect(focused), box, s) : s))
         return
       }
       focused.scrollIntoView?.({ block: 'nearest' })
       box = el.getBoundingClientRect()
       // Keyboard focus only from here (WCAG 2.4.11 is about it): a tap or click focuses what the
       // person already sees, and moving the toast under their finger would get in the way.
-      if (!keyboardFocus(focused)) { if (wide && overlaps(focused.getBoundingClientRect(), box)) setSide((s) => (s === 'end' ? 'start' : 'end')); return }
-      const still = focused.getBoundingClientRect()
+      if (!keyboardFocus(focused)) { if (wide && overlaps(visibleFocusRect(focused), box)) setSide((s) => (s === 'end' ? 'start' : 'end')); return }
+      const still = visibleFocusRect(focused)
       if (overlaps(still, box)) scrollerOf(focused)?.scrollBy?.({ top: still.bottom - box.top + 8, behavior: 'instant' })
-      if (!overlaps(focused.getBoundingClientRect(), el.getBoundingClientRect())) return
+      if (!overlaps(visibleFocusRect(focused), el.getBoundingClientRect())) return
       if (wide) setSide((s) => (s === 'end' ? 'start' : 'end'))
-      else setSide((s) => phoneSide(focused.getBoundingClientRect(), el.getBoundingClientRect(), s))
+      else setSide((s) => phoneSide(visibleFocusRect(focused), el.getBoundingClientRect(), s))
     }
     // Focus that leaves for nothing (Escape from a menu, a removed control) fires no focusin.
     const onFocusOut = (e: FocusEvent) => { if (!e.relatedTarget) requestAnimationFrame(check) }

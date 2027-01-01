@@ -26,9 +26,21 @@ function coverAt(el: Element, x: number, y: number): Element | null {
   return null
 }
 
+/** A tall editor inside its own scroll region is only painted within that region.
+ * Its unbounded DOM rectangle must not be mistaken for focus under a distant bar. */
+export function visibleFocusRect(el: Element, scroller = scrollerOf(el)): DOMRect {
+  const r = el.getBoundingClientRect()
+  if (!scroller || scroller === document.scrollingElement || r.height <= scroller.clientHeight) return r
+  const view = scroller.getBoundingClientRect()
+  const top = Math.max(r.top, view.top)
+  return new DOMRect(r.left, top, r.width, Math.max(0, Math.min(r.bottom, view.bottom) - top))
+}
+
 /** Scrolls the focused element out from under a sticky or fixed bar; returns how far it moved. */
 export function clearFocusOfBars(el: Element): number {
-  const r = el.getBoundingClientRect()
+  const scroller = scrollerOf(el)
+  if (!scroller) return 0
+  const r = visibleFocusRect(el, scroller)
   if (!r.width || !r.height) return 0
   // A link wrapped over two lines is two boxes: look at the middle of each, not between them.
   const lines = [...el.getClientRects()].filter((q) => q.width > 1 && q.height > 1)
@@ -39,8 +51,7 @@ export function clearFocusOfBars(el: Element): number {
     cover = coverAt(el, x, b.top + b.height / 2) ?? coverAt(el, x, b.top + Math.min(4, b.height / 2)) ?? coverAt(el, x, b.bottom - Math.min(4, b.height / 2))
     if (cover) break
   }
-  const scroller = scrollerOf(el)
-  if (!cover || !scroller) return 0
+  if (!cover) return 0
   // A bar in the upper half of the scroller is a header: scroll the element down below it; one in the
   // lower half, a footer (the element may sit higher than a header's middle when it is under it).
   const c = cover.getBoundingClientRect()

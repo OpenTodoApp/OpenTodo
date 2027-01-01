@@ -75,4 +75,15 @@ describe('clearFocusOfBars', () => {
     expect(clearFocusOfBars(button)).toBe(0)
     expect(scrollBy).not.toHaveBeenCalled()
   })
+  it('does not scroll a tall editor whose visible inner scroller clears a fixed footer', () => {
+    const { scroller, scrollBy, bar, button: editor } = page()
+    bar.style.position = 'fixed'
+    scroller.getBoundingClientRect = () => rect(200, 500)
+    bar.getBoundingClientRect = () => rect(600, 680)
+    editor.getBoundingClientRect = () => rect(200, 1100)
+    document.elementFromPoint = ((_x: number, y: number) => y >= 600 ? bar : editor) as typeof document.elementFromPoint
+    expect(clearFocusOfBars(editor)).toBe(0)
+    expect(scrollBy).not.toHaveBeenCalled()
+  })
+
 })
