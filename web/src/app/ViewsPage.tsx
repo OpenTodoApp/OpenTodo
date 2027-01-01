@@ -13,6 +13,7 @@ import { useMembershipMap, useUserPrefsRow } from '../lib/localData'
 import { pinItem } from './menus/pinItem'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
+import { useSharing } from '../lib/sharingFeature'
 import type { View } from '../lib/types'
 import { ViewMark, ViewMenu } from './ViewsView'
 
@@ -26,7 +27,8 @@ export function ViewsView() {
   const dashboards = views.filter(isDashboard)
   // The built-in views (fewer-destinations D2); Assigned to me only where tasks can be assigned: when the account shares a project.
   const prefs = useUserPrefsRow()
-  const shared = useMembershipMap().size > 0
+  const sharing = useSharing().anywhere
+  const shared = useMembershipMap().size > 0 && sharing
   const builtins = BUILTIN_VIEWS.filter((id) => id !== 'assigned' || shared)
   const builtinCounts = useBuiltinCounts()
   const builtinRow = (id: (typeof BUILTIN_VIEWS)[number]) => {

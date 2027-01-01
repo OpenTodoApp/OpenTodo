@@ -25,5 +25,5 @@ ROADMAP: advances "Native apps" (notification parity between platforms).
 
 ## Impact
 
-- `internal/pushrelay` (kind, payload, limits, PROTOCOL.md), `internal/push` (notice queue and wake, kinds per registration), `internal/httpapi` (two routes), migration `0095_apple_notices.sql`, the web app's Settings → Notifications on iPhone, the iOS notification extension and its strings.
+- `internal/pushrelay` (kind, payload, limits, PROTOCOL.md), `internal/push` (notice queue and wake, kinds per registration), `internal/httpapi` (two routes), migration `0096_apple_notices.sql`, the web app's Settings → Notifications on iPhone, the iOS notification extension and its strings.
 - The project's relay at push.open-todo.app must be deployed from the release that has this change.

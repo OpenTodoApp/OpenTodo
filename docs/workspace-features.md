@@ -1,10 +1,10 @@
 ---
 title: Workspace features
-summary: The core OpenTodo always has, and Notes, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in a workspace, without losing any data.
+summary: The core OpenTodo always has, and Notes, Habits, Time tracking, Focus, Routines, Reviews, Locations and Sharing on or off for everyone in a workspace, without losing any data.
 audience: user
 section: Guides
 specs: [workspaces, first-run]
-screens: []
+screens: [features/sharing#hide-sharing]
 order: 72
 ---
 # Workspace features
@@ -31,6 +31,7 @@ Open **Settings → Workspaces**, pick the workspace and choose the **Features**
 - **Routines**
 - **Reviews**: Close the day, the weekly review, Statistics and Objectives
 - **Locations**, with maps
+- **Sharing**: Share, Assign, Assigned to me and publishing pages. It is part of the core and on for everyone; turn it off if you work alone
 
 The owner and admins change the switches for everyone in the workspace, and it needs a connection to your server. Other members see the switches but cannot change them; their devices follow at the next sync.
 
@@ -43,3 +44,9 @@ Nothing is deleted. Tasks keep their locations and time entries, habits keep the
 Your own switches still apply on top: with Habits on in the workspace, you see habits only if **Habits** is on in [How you work](settings-you.md#how-you-work). While a workspace has a feature off, its row there is hidden.
 
 The [API](api.md#workspaces), the [command line](cli.md), [MCP](mcp.md), the export and [CalDAV](caldav.md) work on every feature's data whatever the switches say.
+
+## Hide sharing
+
+If you work alone, turn **Sharing** off. **Share**, **Assign**, **Assigned to me** and publishing pages leave the app for that workspace.
+
+Nothing stops being [shared](sharing.md). A project with other people, a public link or a waiting invite link keeps **Share**, an assigned task keeps its assignee, and a published page keeps its settings, so you can always see and end it.

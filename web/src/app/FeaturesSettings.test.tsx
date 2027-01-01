@@ -19,7 +19,7 @@ const FEATURE_SWITCH_IDS = ['objectives', 'goals', 'time-sectors', 'energy-level
 
 /** Every row once a workspace is known, in order: Plan, Work, Notes and habits (features-one-list D1). */
 const ALL_ROWS = ['feature-calendar', 'feature-routines', 'feature-reviews', 'objectives', 'goals', 'time-sectors',
-  'feature-focus', 'feature-time-tracking', 'energy-levels', 'billing', 'feature-locations',
+  'feature-focus', 'feature-time-tracking', 'energy-levels', 'billing', 'feature-locations', 'feature-sharing',
   'feature-notes', 'habits', 'people', 'unlinked-mentions', 'formatting-button'] as const
 
 const ws = (role: 'owner' | 'member', features: Record<string, boolean>) =>

@@ -1,1 +1,0 @@
-- **Search on the iPhone is native.** With Native screens on, Search opens a native screen that finds tasks, projects and labels as you type: complete a task from its circle, tap it for its quick sheet, or open the command bar with what you typed for commands, filters and notes. Needs the next iPhone app.

@@ -16,7 +16,7 @@ import (
 
 // WorkspaceFeatures are the switchable feature ids, in Settings order. The web's
 // web/src/lib/features.ts lists the same ids (TestWorkspaceFeaturesMatchWeb).
-var WorkspaceFeatures = []string{"notes", "calendar", "habits", "time-tracking", "focus", "routines", "reviews", "locations"}
+var WorkspaceFeatures = []string{"notes", "calendar", "habits", "time-tracking", "focus", "routines", "reviews", "locations", "sharing"}
 
 // ValidWorkspaceFeature reports whether id is a known feature id.
 func ValidWorkspaceFeature(id string) bool { return slices.Contains(WorkspaceFeatures, id) }

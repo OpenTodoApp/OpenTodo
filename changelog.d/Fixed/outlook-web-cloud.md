@@ -1,1 +1,0 @@
-- **The browser extension recognises the new Outlook on the web (`outlook.cloud.microsoft`).** The subject of an open message becomes the line and "From:" starts the description, for Add to OpenTodo and Clip to note alike; the message body is never read. Extension 0.8.3.

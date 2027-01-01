@@ -307,7 +307,7 @@ An account SHALL own at most 20 workspaces; a workspace SHALL have at most 200 m
 - **THEN** adding an eleventh answers 409 `limit_reached`, and reads and sync keep working
 
 ### Requirement: Workspaces settings page
-Settings → Workspaces SHALL list the user's workspaces with their role, open each one to rename it, choose its icon and colour, manage members (add by email, change role, remove), groups (create, rename, members, delete), invite links (create with a role and an expiry, copy once, send by email when configured, revoke), switch features, transfer and delete, with every action reachable by keyboard and with the actions disabled and explained while offline, except the workspace's fields, which are operations and work offline. From 768 px the list SHALL be a column beside the open workspace, the open one marked by more than a hover tint and announced as current; below 768 px choosing a workspace SHALL open it as its own view with a Back action to the list. The open workspace SHALL start with a header showing its mark, its name and its number of members, followed by tabs: General (name, colour, icon, for the owner a Fields row that opens the workspace's Fields… dialog (custom-fields "Workspace fields in the Fields dialog"), and Transfer, Delete or Leave in a separated danger zone), Features, Members, Groups and, for the owner and admins, Invites; the default workspace SHALL show General and Features only. Features SHALL list the eight switchable features, one row each with its name and a switch and no description; for a member who is neither owner nor admin the switches SHALL be disabled with one line saying only the owner and admins can change them. Groups SHALL list each group's name, its members' avatars and their count, and opening a group SHALL offer rename, a searchable member picker, each member with Remove, and Delete behind a confirmation that names the projects shared with the group. A member who is neither owner nor admin SHALL see the member and group lists read-only and a Leave action. The page SHALL use the standard settings patterns, with one Help action.
+Settings → Workspaces SHALL list the user's workspaces with their role, open each one to rename it, choose its icon and colour, manage members (add by email, change role, remove), groups (create, rename, members, delete), invite links (create with a role and an expiry, copy once, send by email when configured, revoke), switch features, transfer and delete, with every action reachable by keyboard and with the actions disabled and explained while offline, except the workspace's fields, which are operations and work offline. From 768 px the list SHALL be a column beside the open workspace, the open one marked by more than a hover tint and announced as current; below 768 px choosing a workspace SHALL open it as its own view with a Back action to the list. The open workspace SHALL start with a header showing its mark, its name and its number of members, followed by tabs: General (name, colour, icon, for the owner a Fields row that opens the workspace's Fields… dialog (custom-fields "Workspace fields in the Fields dialog"), and Transfer, Delete or Leave in a separated danger zone), Features, Members, Groups and, for the owner and admins, Invites; the default workspace SHALL show General and Features only. Features SHALL list the nine switchable features, one row each with its name and a switch and no description; for a member who is neither owner nor admin the switches SHALL be disabled with one line saying only the owner and admins can change them. Groups SHALL list each group's name, its members' avatars and their count, and opening a group SHALL offer rename, a searchable member picker, each member with Remove, and Delete behind a confirmation that names the projects shared with the group. A member who is neither owner nor admin SHALL see the member and group lists read-only and a Leave action. The page SHALL use the standard settings patterns, with one Help action.
 
 #### Scenario: Owner manages a workspace
 - **WHEN** the owner opens Settings → Workspaces → Family
@@ -319,7 +319,7 @@ Settings → Workspaces SHALL list the user's workspaces with their role, open e
 
 #### Scenario: Features of the default workspace
 - **WHEN** a user opens Settings → Workspaces → Personal and chooses the Features tab
-- **THEN** the eight features are listed with switches the user can change
+- **THEN** the nine features are listed with switches the user can change
 
 #### Scenario: Phone width
 - **WHEN** the page is opened on a 360 px wide screen
@@ -469,7 +469,7 @@ A project's `workspace_id` operation SHALL be refused with reason `forbidden` un
 - **THEN** the move is applied
 
 ### Requirement: Workspace features
-Every workspace SHALL carry `features`, a map from feature id to a boolean, for the eight switchable features `notes`, `calendar`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations`. A missing key, and a workspace that never stored the map (every workspace that existed before this rule, and every workspace created with `POST /api/v1/workspaces` without starting switches), SHALL read as on. The default workspace of an account created from then on SHALL start with the core only: `notes`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations` stored as off and `calendar` left on, written with the account and recorded as no audit event; an account created for a demo sandbox SHALL keep an empty map. The owner turns the rest on in the first-run setup (first-run "Full-page setup") or in Settings → Workspaces → Features. Tasks, projects, labels, the Inbox, Today, Upcoming, search, views, sharing, comments, reminders, recurrence, Completed and Trash SHALL NOT be switchable. The map SHALL be server-side directory data like the name and icon: never an op, written only through `PATCH /api/v1/workspaces/{id}` with a `features` object, merged key by key into the stored map, by the workspace's owner and admins, or given as the starting switches of `POST /api/v1/workspaces`. A key that is not a known feature id, or a value that is not true or false, SHALL be refused; keys already stored that the server does not know SHALL be kept. Each change SHALL be recorded as its own audit event, `workspace.features_changed`, with the switched ids and never a name. The `reviews` feature covers the Daily check, Close the day, the weekly review, Statistics and Objectives. The map SHALL be delivered with the workspace in every sync response and REST answer and cached on the device, so the switches apply offline; changing them SHALL need a connection, and the devices of every member SHALL be woken to sync, showing the change without a reload.
+Every workspace SHALL carry `features`, a map from feature id to a boolean, for the nine switchable features `notes`, `calendar`, `habits`, `time-tracking`, `focus`, `routines`, `reviews`, `locations` and `sharing`. A missing key, and a workspace that never stored the map (every workspace that existed before this rule, and every workspace created with `POST /api/v1/workspaces` without starting switches), SHALL read as on. The default workspace of an account created from then on SHALL start with the core only: `notes`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations` stored as off and `calendar` and `sharing` left on, written with the account and recorded as no audit event; an account created for a demo sandbox SHALL keep an empty map. The owner turns the rest on in the first-run setup (first-run "Full-page setup") or in Settings → Workspaces → Features. Tasks, projects, labels, the Inbox, Today, Upcoming, search, views, comments, reminders, recurrence, Completed and Trash SHALL NOT be switchable. The map SHALL be server-side directory data like the name and icon: never an op, written only through `PATCH /api/v1/workspaces/{id}` with a `features` object, merged key by key into the stored map, by the workspace's owner and admins, or given as the starting switches of `POST /api/v1/workspaces`. A key that is not a known feature id, or a value that is not true or false, SHALL be refused; keys already stored that the server does not know SHALL be kept. Each change SHALL be recorded as its own audit event, `workspace.features_changed`, with the switched ids and never a name. The `reviews` feature covers the Daily check, Close the day, the weekly review, Statistics and Objectives. The map SHALL be delivered with the workspace in every sync response and REST answer and cached on the device, so the switches apply offline; changing them SHALL need a connection, and the devices of every member SHALL be woken to sync, showing the change without a reload.
 
 #### Scenario: Nothing changes at upgrade
 - **WHEN** a server is upgraded and an existing account syncs
@@ -477,7 +477,7 @@ Every workspace SHALL carry `features`, a map from feature id to a boolean, for 
 
 #### Scenario: A new account starts with the core
 - **WHEN** Ada signs up on a server and her device syncs
-- **THEN** her default workspace carries `features` with `notes`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations` false and no `calendar` key, and the sidebar shows the six primary destinations with no Notes or Habits space
+- **THEN** her default workspace carries `features` with `notes`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations` false and no `calendar` or `sharing` key, and the sidebar shows the six primary destinations with no Notes or Habits space
 
 #### Scenario: Demo sandbox keeps everything
 - **WHEN** a visitor opens a demo instance and gets a sandbox account
@@ -695,3 +695,44 @@ In All workspaces a feature's destinations, palette commands and `g` keys SHALL 
 #### Scenario: Hide a calendar in All workspaces
 - **WHEN** in All workspaces the user unchecks the calendar Holidays in the Calendars menu
 - **THEN** Holidays' events leave All workspaces' views, they still show in Personal, and one `user_prefs` operation is queued with the `"*"` entry changed and every workspace's entry unchanged
+
+### Requirement: Sharing switched off
+While `sharing` is off in a workspace, the app SHALL hide there every way to start sharing: Share on a project, in its menus and on its key; Assign on a task, in its menu, the palette and on its key; "Assigned to me" in Views, the palette and on its `g` key; publishing a task or a note as a page; inviting a habit partner; and Delegate while processing the Inbox. It SHALL keep showing what is shared: Share on a project that has other members, groups or pending invitations, a public link, or a waiting invite link; the assignee of a task that has one, and Assign in a project with other people; "Assigned to me" while any of the person's projects shown has other people; the page control of a task or note that is published; and the partners of a habit. The switch SHALL write nothing but itself: no member, grant, link, page or assignment SHALL change, and the REST API, sync, the CLI and MCP SHALL share, assign and publish as before, so it is not a permission. Desk, a feature with its own switch, SHALL follow only that one. "Waiting on someone" and the address of "Assigned to me" SHALL keep working, and the workspace's Members, Groups and Invites, the server's accounts and the agent accounts SHALL keep their place in Settings.
+
+Members and assignees SHALL be read from the device's cache, so the rule holds offline. Public links and published pages are known only from the server, as while Sharing is on, and waiting invite links SHALL be asked for only on a project's page while Sharing is off; offline, or when the request fails, they SHALL count as none. Sharing SHALL NOT be offered as a tile in the setup, be written by the setup's starts, or be counted or listed by the sidebar's features button; the palette SHALL offer "Turn on Sharing" while it is off.
+
+#### Scenario: Someone who works alone
+- **WHEN** the owner of the default workspace turns Sharing off and opens a project nobody else is in
+- **THEN** the project's header and menu offer no Share, its tasks offer no Assign, and Views has no "Assigned to me"
+
+#### Scenario: A project with other people
+- **WHEN** Sharing is off and the user opens a project Bob is a member of
+- **THEN** Share, Assignee and "Assigned to me" show as before, and Bob keeps his role
+
+#### Scenario: A project with a public link
+- **WHEN** Sharing is off and a project has an active public link
+- **THEN** the project keeps its Public badge and Share, where the link can be turned off
+
+#### Scenario: A waiting invite link
+- **WHEN** Sharing is off, the device is online and a project has an invite link nobody used yet
+- **THEN** the project's page shows Share, where the link can be revoked
+
+#### Scenario: Offline
+- **WHEN** Sharing is off and the device is offline
+- **THEN** a project with other people shows Share, and any other project does not until the device is online again
+
+#### Scenario: A page already published
+- **WHEN** Sharing is off and a note is published as a page
+- **THEN** the note's menu still opens its page settings, and a note that is not published offers no Publish
+
+#### Scenario: Turned on again
+- **WHEN** the owner turns Sharing on again
+- **THEN** every control is back, and every member, link and assignment is as it was
+
+#### Scenario: Other ways in
+- **WHEN** Sharing is off and an agent shares a project through the API with a token that may
+- **THEN** the project is shared, and its Share control shows on the device after the next sync
+
+#### Scenario: Setup unchanged
+- **WHEN** a new account goes through the setup
+- **THEN** no tile names Sharing, and Sharing is on afterwards whichever start was chosen

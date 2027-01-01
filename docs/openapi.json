@@ -12831,6 +12831,253 @@
         "x-opentodo-policy": "public"
       }
     },
+    "/api/v1/device/sign-in": {
+      "post": {
+        "description": "`{device?, scope?, workspaces?}` → `{device_code, user_code, verification_uri, verification_uri_complete, expires_in: 600, interval: 5}`; `workspaces` is 1 to 50 workspace ids, checked for their form only, and every workspace of the person without it; `user_code` is shown as `WDJB-MJHT` and typed in any case, with or without the hyphen; 400 `invalid_request` for another scope, or for an empty list, more than 50 or malformed ids; at most 10 a minute and 20 waiting per address, 500 on the server → 429 `rate_limited`; demo instances → 403 `demo_restricted`\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#device-sign-in"
+        },
+        "operationId": "postDeviceSignIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "device": "example",
+                "scope": "full",
+                "workspaces": [
+                  "example"
+                ]
+              },
+              "schema": {
+                "properties": {
+                  "device": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "device",
+                  "scope"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "device_code": "example",
+                  "expires_in": 1,
+                  "interval": 1,
+                  "user_code": "example",
+                  "verification_uri": "example",
+                  "verification_uri_complete": "example"
+                },
+                "schema": {
+                  "properties": {
+                    "device_code": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "number"
+                    },
+                    "interval": {
+                      "type": "number"
+                    },
+                    "user_code": {
+                      "type": "string"
+                    },
+                    "verification_uri": {
+                      "type": "string"
+                    },
+                    "verification_uri_complete": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "device_code",
+                    "expires_in",
+                    "interval",
+                    "user_code",
+                    "verification_uri",
+                    "verification_uri_complete"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Device sign in",
+        "tags": [
+          "Device sign-in"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/device/sign-out": {
+      "post": {
+        "description": "`{refresh_token}` → 204: the device ends its own grant (a `read` access token cannot), also with a refresh token it already exchanged; an unknown token gets the same 204 and ends nothing; 400 `invalid_request` without a token; more than 10 a minute per address → 429 `rate_limited`\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#device-sign-in"
+        },
+        "operationId": "postDeviceSignOut",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "refresh_token": "ot_example_token"
+              },
+              "schema": {
+                "properties": {
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refresh_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Device sign out",
+        "tags": [
+          "Device sign-in"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/device/token": {
+      "post": {
+        "description": "`{grant_type: \"urn:ietf:params:oauth:grant-type:device_code\", device_code}` or `{grant_type: \"refresh_token\", refresh_token}` → `{access_token, token_type: \"Bearer\", expires_in: 3600, refresh_token, scope, workspaces}` with `Cache-Control: no-store`; `workspaces` is `null` for every workspace; the errors below\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#device-sign-in"
+        },
+        "operationId": "postDeviceToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "device_code": "example",
+                "grant_type": "example",
+                "refresh_token": "ot_example_token"
+              },
+              "schema": {
+                "properties": {
+                  "device_code": {
+                    "type": "string"
+                  },
+                  "grant_type": {
+                    "type": "string"
+                  },
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "device_code",
+                  "grant_type",
+                  "refresh_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "access_token": "ot_example_token",
+                  "expires_in": 1,
+                  "refresh_token": "ot_example_token",
+                  "scope": "full",
+                  "token_type": "ot_example_token",
+                  "workspaces": [
+                    "example"
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "number"
+                    },
+                    "refresh_token": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "token_type": {
+                      "type": "string"
+                    },
+                    "workspaces": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "access_token",
+                    "expires_in",
+                    "refresh_token",
+                    "scope",
+                    "token_type",
+                    "workspaces"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Device token",
+        "tags": [
+          "Device sign-in"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
     "/api/v1/email-inbox": {
       "get": {
         "description": "your email-to-task address and settings, see [Email to task](https://open-todo.app/docs/api/#email-to-task)\n\nRefuses read and agent tokens.",
@@ -18115,6 +18362,7 @@
                 "example": {
                   "app_sign_in": false,
                   "app_sso": false,
+                  "device_sign_in": false,
                   "status": "example",
                   "version": "example"
                 },
@@ -18124,6 +18372,9 @@
                       "type": "boolean"
                     },
                     "app_sso": {
+                      "type": "boolean"
+                    },
+                    "device_sign_in": {
                       "type": "boolean"
                     },
                     "status": {
@@ -18136,6 +18387,7 @@
                   "required": [
                     "app_sign_in",
                     "app_sso",
+                    "device_sign_in",
                     "status",
                     "version"
                   ],
@@ -23435,7 +23687,7 @@
     },
     "/api/v1/me/apps": {
       "get": {
-        "description": "`{apps:[{id, device, createdAt, lastUsedAt}]}`: the signed-in apps, most recently used first, shown with the sessions in Settings → Account",
+        "description": "`{apps:[{id, kind, device, createdAt, lastUsedAt}]}`: the signed-in apps and [devices](https://open-todo.app/docs/api/#device-sign-in), most recently used first, shown with the sessions in Settings → Account; `kind` is `app` or `device`, and a device also has `scope` (`read` or `full`) and `workspaces` (`null` for every workspace)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#app-sign-in"
         },
@@ -23483,7 +23735,7 @@
     },
     "/api/v1/me/apps/{id}": {
       "delete": {
-        "description": "204: signs that app out; its next request gets 401; another person's or an unknown id → 404 `not_found`; recorded as `mcp_oauth.revoked`",
+        "description": "204: signs that app or device out; its next request gets 401; another person's or an unknown id → 404 `not_found`; recorded as `mcp_oauth.revoked`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#app-sign-in"
         },
@@ -24158,6 +24410,232 @@
           "Profile"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/me/device-sign-in": {
+      "post": {
+        "description": "`{code, scope?, workspaces?}` → 204: approves the device; an older session gets 403 `reauth_required` and the device stays pending; the first answer decides; `scope` is `read` or the requested one (the default); `workspaces` is 1 to 50 of your own workspaces, only requested ones when the device named any, and by default what it asked for that is yours; a wider scope, another workspace, or a request with none of yours → 400 `invalid_input` and the device stays pending; a token gets 403 (`insufficient_scope` for `read` and `agent`, else `session_required`); recorded as `mcp_oauth.granted` with `oauth_client_id` `opentodo-device`, `device_name` and `workspace_count` (0 for all)\n\nNeeds a session; tokens are refused. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#device-sign-in"
+        },
+        "operationId": "postMeDeviceSignIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "example",
+                "scope": "full",
+                "workspaces": [
+                  "example"
+                ]
+              },
+              "schema": {
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "workspaces": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Me device sign in",
+        "tags": [
+          "Device sign-in"
+        ],
+        "x-opentodo-policy": "signed-in.session-only.recent"
+      }
+    },
+    "/api/v1/me/device-sign-in/cancel": {
+      "post": {
+        "description": "`{code}` → 204: refuses the device; asks for no confirmation; an unknown or answered code → 404 `not_found`\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#device-sign-in"
+        },
+        "operationId": "postMeDeviceSignInCancel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "example"
+              },
+              "schema": {
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Me device sign in cancel",
+        "tags": [
+          "Device sign-in"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
+    "/api/v1/me/device-sign-in/lookup": {
+      "post": {
+        "description": "`{code}` → `{code, device, scope, workspaces?, expires_in}`; `workspaces` is the requested ones that are your own, as `{id, name}`: empty when none is, absent when the device named none; an unknown, expired or answered code → 404 `not_found`; 10 wrong codes in 15 minutes per account or 20 a minute per address → 429 `rate_limited`, also for a correct code\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#device-sign-in"
+        },
+        "operationId": "postMeDeviceSignInLookup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "example"
+              },
+              "schema": {
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "example",
+                  "device": "example",
+                  "expires_in": 1,
+                  "scope": "full",
+                  "workspaces": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "name": "Ada"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "number"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "workspaces": {
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "device",
+                    "expires_in",
+                    "scope"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Me device sign in lookup",
+        "tags": [
+          "Device sign-in"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
       }
     },
     "/api/v1/me/email": {
@@ -63948,6 +64426,13 @@
         "url": "https://open-todo.app/docs/api/#device-relay"
       },
       "name": "Device relay"
+    },
+    {
+      "description": "A device without a browser or a keyboard (a smart display, an e-ink panel, a script on a machine reached over SSH) is signed in by a person on their phone, as in the OAuth device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)). It does not depend on the owner's AI assistants (MCP) switch. `GET /api/v1/health` says in `device_sign_in` whether a device may offer it: `false` on a demo instance. The device routes send no CORS headers. Set `OPENTODO_BASE_URL`: the link the device shows uses it, and without it the address the device called, which a phone may not reach.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#device-sign-in"
+      },
+      "name": "Device sign-in"
     },
     {
       "description": "The Goal links routes.",

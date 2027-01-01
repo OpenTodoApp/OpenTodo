@@ -9,6 +9,7 @@
 // (palette-quick-add D4-D6): a card near the top, the field, the results with their
 // keycaps, and a footer that names the keys.
 import { useFeatures } from '../../lib/features'
+import { useSharing } from '../../lib/sharingFeature'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useWorkspaceFilter } from '../useWorkspaceFilter'
 import { useAgentExclusions } from '../../lib/agentAccess'
@@ -108,6 +109,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const habitsOn = useHabitsEnabled()
   const peopleOn = usePeopleEnabled()
   const features = useFeatures()
+  const sharing = useSharing()
   const history = useUndoHistory()
   // Today's earlier tasks, once per data change: ctx follows the text typed, and this
   // read every task on each keystroke (list-rendering-at-scale D6).
@@ -149,8 +151,9 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       missedBlocks,
       history,
       features,
+      sharing,
     }
-  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, peopleOn, history, features, review])
+  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, peopleOn, history, features, sharing, review])
 
   const taskEntry = useMemo(() => makeTaskEntry(projects, today), [projects, today])
   const entities = usePaletteEntities(user, today, projects, labels, views, tasks)

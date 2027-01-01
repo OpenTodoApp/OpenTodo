@@ -95,8 +95,8 @@ The OpenTodo app signs in through the system's authentication sheet (`ASWebAuthe
 | POST | `/api/v1/me/app-sign-in` | cookie | `{query, allow}` (the confirmation's answer; `query` is the sign-in request) → `{redirect}`: `opentodo://signed-in` with `code` and `state` on allow, with `error=access_denied` and `state` otherwise; recorded as `mcp_oauth.granted` with `oauth_client_id` `opentodo-app` |
 | POST | `/api/v1/app/token` | none | `{grant_type: "authorization_code", code, code_verifier, state}` or `{grant_type: "refresh_token", refresh_token}` → `{access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope: "app"}` with `Cache-Control: no-store`; the errors below |
 | POST | `/api/v1/app/sign-out` | `app` token | → 204: ends the grant of the app token sent (signing out in the app); any other credential → 400 `invalid_request` |
-| GET | `/api/v1/me/apps` | yes | `{apps:[{id, device, createdAt, lastUsedAt}]}`: the signed-in apps, most recently used first, shown with the sessions in Settings → Account |
-| DELETE | `/api/v1/me/apps/{id}` | yes | 204: signs that app out; its next request gets 401; another person's or an unknown id → 404 `not_found`; recorded as `mcp_oauth.revoked` |
+| GET | `/api/v1/me/apps` | yes | `{apps:[{id, kind, device, createdAt, lastUsedAt}]}`: the signed-in apps and [devices](#device-sign-in), most recently used first, shown with the sessions in Settings → Account; `kind` is `app` or `device`, and a device also has `scope` (`read` or `full`) and `workspaces` (`null` for every workspace) |
+| DELETE | `/api/v1/me/apps/{id}` | yes | 204: signs that app or device out; its next request gets 401; another person's or an unknown id → 404 `not_found`; recorded as `mcp_oauth.revoked` |
 
 Errors of `POST /api/v1/app/token`, in the usual `{error:{code,message}}` envelope:
 
@@ -123,6 +123,52 @@ curl -s -X POST "$OT/api/v1/app/token" -H 'Content-Type: application/json' \
 
 An `app` token is accepted wherever a `full` token is, and refused like one on the [credential routes](#token-scopes) (403 `insufficient_scope`): the app links to the web for them. It is not listed with the API tokens. Revoking the app in the sessions list, signing out in the app, Sign out everywhere, a password change or reset and deactivation end the grant, and its tokens get 401 from the next request.
 
+### Device sign-in
+
+A device without a browser or a keyboard (a smart display, an e-ink panel, a script on a machine reached over SSH) is signed in by a person on their phone, as in the OAuth device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)). It does not depend on the owner's AI assistants (MCP) switch. `GET /api/v1/health` says in `device_sign_in` whether a device may offer it: `false` on a demo instance. The device routes send no CORS headers. Set `OPENTODO_BASE_URL`: the link the device shows uses it, and without it the address the device called, which a phone may not reach.
+
+1. The device posts its name, the scope it needs, `read` (the default) or `full`, and optionally the workspaces it asks for, to `POST /api/v1/device/sign-in`. It shows `verification_uri_complete` as a QR code and `user_code` beside it.
+2. A person opens the link on their phone. Without a session the server's sign-in runs first. The confirmation shows the code to compare with the device's, the name the device gave itself (without control and format characters, at most 100 bytes), what the access reaches and the workspaces it asks for. The person can give less than the device asked for, never more: `read` instead of `full`, and only some of the workspaces. Approving needs a session confirmed within the last ten minutes, as creating an API token does. Opening the link approves nothing; only the answer does. Without a code in the link, `/device` asks for it.
+3. The device posts its `device_code` to `POST /api/v1/device/token` every `interval` seconds until it gets tokens or an error other than `authorization_pending`, `slow_down` and `rate_limited`. It gets an access token (one hour) and a refresh token once, with the `scope` and the `workspaces` it was given, so it can tell a narrowed approval.
+4. Before the access token expires, or on a 401, the device posts the refresh token for a new pair. Every refresh returns a new refresh token and retires the one sent, so **save the new refresh token before using the new access token**. A refresh token that was already exchanged revokes the whole grant.
+
+The access token is an ordinary token of the scope the person gave, limited to the workspaces they gave. A `read` device sees and never changes; a `full` device is refused on the [credential routes](#token-scopes) like a `full` token. On an end-to-end encrypted account a device reads ciphertext, like any API token. An entry a device adds to the person's [list of apps](#your-apps) belongs to the device: later access tokens change and remove it, and it goes when the device is signed out.
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| POST | `/api/v1/device/sign-in` | none | `{device?, scope?, workspaces?}` → `{device_code, user_code, verification_uri, verification_uri_complete, expires_in: 600, interval: 5}`; `workspaces` is 1 to 50 workspace ids, checked for their form only, and every workspace of the person without it; `user_code` is shown as `WDJB-MJHT` and typed in any case, with or without the hyphen; 400 `invalid_request` for another scope, or for an empty list, more than 50 or malformed ids; at most 10 a minute and 20 waiting per address, 500 on the server → 429 `rate_limited`; demo instances → 403 `demo_restricted` |
+| POST | `/api/v1/device/token` | none | `{grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code}` or `{grant_type: "refresh_token", refresh_token}` → `{access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope, workspaces}` with `Cache-Control: no-store`; `workspaces` is `null` for every workspace; the errors below |
+| POST | `/api/v1/device/sign-out` | none | `{refresh_token}` → 204: the device ends its own grant (a `read` access token cannot), also with a refresh token it already exchanged; an unknown token gets the same 204 and ends nothing; 400 `invalid_request` without a token; more than 10 a minute per address → 429 `rate_limited` |
+| GET | `/device` | cookie | `?code=` optional: browser navigation; 302 to the confirmation, or to sign-in first when there is no session; a token gets 403 `session_required` |
+| POST | `/api/v1/me/device-sign-in/lookup` | cookie | `{code}` → `{code, device, scope, workspaces?, expires_in}`; `workspaces` is the requested ones that are your own, as `{id, name}`: empty when none is, absent when the device named none; an unknown, expired or answered code → 404 `not_found`; 10 wrong codes in 15 minutes per account or 20 a minute per address → 429 `rate_limited`, also for a correct code |
+| POST | `/api/v1/me/device-sign-in` | cookie, confirmed within ten minutes | `{code, scope?, workspaces?}` → 204: approves the device; an older session gets 403 `reauth_required` and the device stays pending; the first answer decides; `scope` is `read` or the requested one (the default); `workspaces` is 1 to 50 of your own workspaces, only requested ones when the device named any, and by default what it asked for that is yours; a wider scope, another workspace, or a request with none of yours → 400 `invalid_input` and the device stays pending; a token gets 403 (`insufficient_scope` for `read` and `agent`, else `session_required`); recorded as `mcp_oauth.granted` with `oauth_client_id` `opentodo-device`, `device_name` and `workspace_count` (0 for all) |
+| POST | `/api/v1/me/device-sign-in/cancel` | cookie | `{code}` → 204: refuses the device; asks for no confirmation; an unknown or answered code → 404 `not_found` |
+
+Errors of `POST /api/v1/device/token`, in the usual `{error:{code,message}}` envelope with the RFC's codes:
+
+| Status and code | When |
+| --- | --- |
+| 400 `authorization_pending` | nobody has answered yet |
+| 400 `slow_down` | the device polled before its interval was over; the interval grows by 5 seconds, up to 60 |
+| 400 `access_denied` | the person cancelled, or ended their sessions (sign out everywhere, a password change or reset, deactivation) before the device collected |
+| 400 `expired_token` | the sign-in was not approved within 10 minutes |
+| 400 `invalid_grant` | the device code is unknown, already collected or forgotten (two minutes after its lifetime, once its refusal was answered, or after a restart); or the refresh token is unknown, expired, revoked or reused |
+| 400 `invalid_request` | the body is not a JSON object of these fields, or `grant_type`, `device_code` or `refresh_token` is missing or another |
+| 403 `demo_restricted` | the server is a [demo instance](self-hosting/demo.md) |
+| 429 `rate_limited` | more than 120 polls and refreshes a minute from this address; ask again after the seconds in `Retry-After` |
+
+Pending sign-ins are kept in memory: after a restart the device's next poll gets `invalid_grant` and it starts again. Signed-in devices are listed with the apps by `GET /api/v1/me/apps` (`kind: "device"`) and ended by `DELETE /api/v1/me/apps/{id}`, Sign out everywhere, a password change or reset and deactivation.
+
+```bash
+curl -s -X POST "$OT/api/v1/device/sign-in" -H 'Content-Type: application/json' -d '{"device":"Kitchen","scope":"full"}'
+# {"device_code":"Xb4…","user_code":"WDJB-MJHT","verification_uri":"https://todo.example.com/device","verification_uri_complete":"https://todo.example.com/device?code=WDJB-MJHT","expires_in":600,"interval":5}
+
+curl -s -X POST "$OT/api/v1/device/token" -H 'Content-Type: application/json' \
+  -d '{"grant_type":"urn:ietf:params:oauth:grant-type:device_code","device_code":"Xb4…"}'
+# {"error":{"code":"authorization_pending","message":"…"}}   (poll again after 5 seconds)
+# {"access_token":"ot_…","token_type":"Bearer","expires_in":3600,"refresh_token":"N2c…","scope":"full","workspaces":null}
+```
+
 ### Endpoints
 
 Auth column: **none** = public; **yes** = any session or token (a `read` token on reads, including Quick Add parsing and task queries); **owner**, **admin** = that account role; **member** = a member of the project; **fresh** = a step-up route for sessions (see [Two-factor authentication](#two-factor-authentication)); **credential** = a session or an `admin` token, never a `full` one (see [token scopes](#token-scopes)); **cookie** = a browser session; **deprecated** = still served, answers with the `Deprecation` and `Sunset` headers, and the row names its replacement ([deprecation](stability.md#deprecation); no route is deprecated in 1.0). Every route's policy is declared where it is registered (`internal/httpapi/policy.go`) and checked by a test. Every `/api/v1` route not listed as public requires authentication.
@@ -131,7 +177,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/healthz` | none | `{"status":"ok","version":"…","app_sign_in":true,"app_sso":true}` (`version` is empty without a valid token or session; `app_sign_in`: the server has [app sign-in](#app-sign-in); `app_sso`: the Android and iPhone apps can run [single sign-on in the system browser](#single-sign-on-in-the-apps)); 503 `unhealthy` when the database is unreachable |
+| GET | `/healthz` | none | `{"status":"ok","version":"…","app_sign_in":true,"app_sso":true,"device_sign_in":true}` (`version` is empty without a valid token or session; `app_sign_in`: the server has [app sign-in](#app-sign-in); `app_sso`: the Android and iPhone apps can run [single sign-on in the system browser](#single-sign-on-in-the-apps); `device_sign_in`: a device without a keyboard can offer [device sign-in](#device-sign-in)); 503 `unhealthy` when the database is unreachable |
 | GET | `/api/v1/health` | none | The same answer as `/healthz`, under the API path, for reverse proxies and platforms that answer `/healthz` themselves (Pomerium, Google Cloud Run). The mobile apps check a server here first, then at `/healthz` |
 | GET | `/api/v1/openapi.json` | none | The [OpenAPI 3.1 description](#openapi-description) of this server's API: `application/json`, gzip when accepted, `ETag` and `Cache-Control: public, max-age=3600`, readable from any site |
 | GET | `/.well-known/security.txt` | none | [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) text: the OpenTodo project's reporting channels (`Contact`), `Expires` 180 days ahead, `Policy` (SECURITY.md), `Canonical` when `OPENTODO_BASE_URL` is set; see [Security](security/README.md) |
@@ -889,7 +935,7 @@ The person's apps of the OpenTodo family ([Your apps](your-apps.md), OpenSpec ch
 
 - `GET /api/v1/apps` answers `{"apps": [{"app": "opentodo", "url": "https://todo.example.com"}, {"app": "read", "url": "https://read.example.com"}]}`. OpenTodo itself comes first, only when `OPENTODO_BASE_URL` is set; apps that the person removed are left out.
 - `PUT /api/v1/apps/self` with `{"app": "read", "url": "https://read.example.com"}` adds the calling token's entry, or updates it, and answers like `GET`. `app` is 1 to 32 lower-case letters; `url` is `http` or `https`, without credentials, query or fragment, at most 500 characters. Sending the same again writes nothing. An app that the person removed stays out.
-- `DELETE /api/v1/apps/self` removes the calling token's entry (`204`, also when there is none). Revoking the token does the same.
+- `DELETE /api/v1/apps/self` removes the calling token's entry (`204`, also when there is none). Revoking the token does the same. For a [signed-in device](#device-sign-in) the entry belongs to the device, whose access tokens change every hour: any of them changes or removes it, and signing the device out removes it.
 
 All three accept a token [limited to workspaces](#token-scopes). The list is `user_prefs.apps`; the server never requests the addresses. Errors: `400 invalid_input` for a bad `app` or `url`, or a list with 12 apps; `401` without credentials; `403 insufficient_scope` for a `read` or `agent` token on the two writes, `403 token_required` for a browser session, `403 demo_restricted` on a demo.
 
@@ -1551,9 +1597,9 @@ The server records security-relevant events in its own database (never synced to
 | `workspace_invite.accepted` | success | actor = the account that joined, target = the link's creator | `workspace_invite_id`, `workspace`, `workspace_role` |
 | `mcp_oauth.client_created` | success | actor = owner, or none for a dynamic registration | `oauth_client_id`, `token_scope`, `method` (`manual` or `dynamic`); never the secret |
 | `mcp_oauth.client_deleted` | success | actor = owner | `oauth_client_id`; its grants and access tokens are gone with it |
-| `mcp_oauth.granted` | success | actor = the user | `oauth_client_id`, `token_scope`; one per authorization, never a code or token. An [app sign-in](#app-sign-in) confirmed in the browser is recorded the same way, with `oauth_client_id` `opentodo-app` and `token_scope` `app` |
-| `mcp_oauth.revoked` | success | actor = the user | `oauth_client_id`; the grant was ended through `/oauth/revoke`, or for `opentodo-app`, the app was signed out (in the app or in the sessions list) |
-| `mcp_oauth.refresh_reused` | failure | actor = the user | `oauth_client_id`; a refresh token the grant had already exchanged was presented again, so the grant and its access token were revoked (MCP clients and `opentodo-app`) |
+| `mcp_oauth.granted` | success | actor = the user | `oauth_client_id`, `token_scope`; one per authorization, never a code or token. An [app sign-in](#app-sign-in) confirmed in the browser is recorded the same way, with `oauth_client_id` `opentodo-app` and `token_scope` `app`; an approved [device](#device-sign-in) with `opentodo-device`, the scope it was given, its `device_name` and `workspace_count` (0 for every workspace) |
+| `mcp_oauth.revoked` | success | actor = the user | `oauth_client_id`; the grant was ended through `/oauth/revoke`, or for `opentodo-app` and `opentodo-device`, the app or device was signed out (by itself or in the sessions list), a device with its `device_name` |
+| `mcp_oauth.refresh_reused` | failure | actor = the user | `oauth_client_id`; a refresh token the grant had already exchanged was presented again, so the grant and its access token were revoked (MCP clients, `opentodo-app` and `opentodo-device`, which adds its `device_name`) |
 | `mcp_oauth.disconnected` | success | actor = the user | `oauth_client_id`, `method` (`connected_apps`: Disconnect in Settings; `api_token`: its access token was deleted under API tokens); the grant and its access token were ended; never a token or the client's name |
 | `settings.changed` | success | actor = owner (the user for `encryption*`) | `setting` (`audit.retention_days`, `audit.log_ip`, `webhooks_allow_private`, `mfa.required`, `mcp.enabled`, `mcp.writes`, `agent.writes`, `agent.people` and `agent.instructions` (actor = the user; the instructions only as `set`, `(changed)` or empty), `caldav.enabled`, `integrations.issues`, `project_invites.members_create_accounts`, `oidc.*`, `smtp.*` (`smtp.password` only as `set` or empty), `encryption`, `encryption.keys`), `from`, `to` |
 | `export.requested` | success | actor = user | `format` (`json`) |
@@ -1768,7 +1814,7 @@ A workspace:
  "members": [{"userId": "…", "name": "Alice", "role": "owner"}], "groups": [{"id": "…", "name": "Adults", "members": ["…"]}]}
 ```
 
-**Features** (OpenSpec `workspace-feature-switches`) are the workspace's switches for `notes`, `calendar`, `habits`, `time-tracking`, `focus`, `routines`, `reviews` and `locations`: `false` where the owner or an admin switched one off, a missing key (and `{}`, every workspace's start) on. `PATCH {features: {"habits": false}}` merges key by key, so other keys keep their value; an unknown id or a `null` answers 400 `invalid_input` naming it. Each change is audited as `workspace.features_changed`. A switch only hides the feature in the apps for that workspace: every route, sync, the CLI, MCP, the export and CalDAV keep working on its data. The change wakes every member's devices.
+**Features** (OpenSpec `workspace-feature-switches`) are the workspace's switches for `notes`, `calendar`, `habits`, `time-tracking`, `focus`, `routines`, `reviews`, `locations` and `sharing`: `false` where the owner or an admin switched one off, a missing key (and `{}`, every workspace's start) on. `PATCH {features: {"habits": false}}` merges key by key, so other keys keep their value; an unknown id or a `null` answers 400 `invalid_input` naming it. Each change is audited as `workspace.features_changed`. A switch only hides the feature in the apps for that workspace: every route, sync, the CLI, MCP, the export and CalDAV keep working on its data. The change wakes every member's devices.
 
 Members carry names, never emails. Limits are 409 `limit_reached` naming the limit; a hosted server may lower them per tenant. An end-to-end encrypted account can create, rename and delete its workspaces and move things between them, but adding members, creating groups or links, and granting groups answer 409 `encryption_enabled`.
 

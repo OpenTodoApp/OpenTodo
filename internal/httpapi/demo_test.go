@@ -35,11 +35,12 @@ func newDemoServer(t *testing.T) *demoServer {
 	t.Cleanup(func() { db.Close() })
 	set := testSet(t, config.Config{SessionTTL: time.Hour, Demo: true}, db, services.Options{})
 	syncSvc, d := set.Sync, set.Demo
-	h := New(set, http.NotFoundHandler())
+	var server *Server
+	h := New(set, http.NotFoundHandler(), func(s *Server) { server = s })
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	jar, _ := cookiejar.New(nil)
-	return &demoServer{t: t, demo: d, base: &env{t: t, srv: srv, client: &http.Client{Jar: jar}, db: db, handler: h, sync: syncSvc}}
+	return &demoServer{t: t, demo: d, base: &env{t: t, srv: srv, server: server, client: &http.Client{Jar: jar}, db: db, handler: h, sync: syncSvc}}
 }
 
 // anonymous returns a visitor without a session from a new address.
