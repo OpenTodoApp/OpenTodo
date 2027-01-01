@@ -70,6 +70,22 @@ describe('the channel host', () => {
     }
   })
 
+  it('loads the page anew when the web view shows a page it kept (#4198)', async () => {
+    asShell()
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload, pathname: window.location.pathname, search: '', hash: '' })
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }))
+      expect(reload).not.toHaveBeenCalled()
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+      expect(reload).toHaveBeenCalledTimes(1)
+    } finally {
+      await r.unmount()
+    }
+  })
+
   it('loads nothing outside a shell with surfaces and a schema', async () => {
     for (const [caps, schema] of [[['widgets'], 1], [['surfaces'], null]] as const) {
       asShell([...caps], schema)

@@ -19,6 +19,29 @@ final class NavStackTests: XCTestCase {
         XCTAssertEqual(stack.count, 1)
     }
 
+    /// #4197: a place of the bar keeps only its screen, so the edge at its root opens the menu.
+    func testAPlaceOfTheBarStartsTheHistoryOver() {
+        stack.navigated("/", depth: 0, step: .replace)
+        stack.navigated("/task/1", depth: 2, step: .push)
+        stack.navigated("/today", depth: 0, step: .push)
+        stack.startOver()
+        XCTAssertEqual(stack.count, 1)
+        XCTAssertEqual(stack.top?.route, "/today")
+        XCTAssertNil(stack.below)
+        XCTAssertEqual(stack.navigated("/task/2", depth: 2, step: .push), .push)
+        XCTAssertEqual(stack.below?.route, "/today")
+    }
+
+    func testOnlyAPlainPressOfTheBarStartsOver() {
+        typealias S = NavStack<Pic>
+        XCTAssertTrue(S.startsOver(pressedAt: 10, now: 10.2, step: .push, depth: 0, barPlace: true))
+        XCTAssertFalse(S.startsOver(pressedAt: nil, now: 10.2, step: .push, depth: 0, barPlace: true), "no press, or a hold")
+        XCTAssertFalse(S.startsOver(pressedAt: 10, now: 12, step: .push, depth: 0, barPlace: true), "too late")
+        XCTAssertFalse(S.startsOver(pressedAt: 10, now: 10.2, step: .push, depth: 2, barPlace: true), "a task")
+        XCTAssertFalse(S.startsOver(pressedAt: 10, now: 10.2, step: .pop, depth: 0, barPlace: true), "a step back")
+        XCTAssertFalse(S.startsOver(pressedAt: 10, now: 10.2, step: .push, depth: 0, barPlace: false), "no place of the bar")
+    }
+
     func testATaskIsPushedAndBackPopsToTheList() {
         stack.navigated("/upcoming", depth: 0, step: .replace)
         XCTAssertEqual(stack.navigated("/task/a", depth: 2, step: .push), .push)
@@ -305,6 +328,9 @@ final class FrameControllerTests: XCTestCase {
     }
 
     private var n = 0
+    /// Whether the frame animates (most tests run as with Reduce Motion, which moves nothing).
+    private var motion = false
+    private var web: WKWebView!
     private var sent: [[String: Any]] = []
     private var channel: SurfaceChannel!
     private var settings: Settings!
@@ -319,10 +345,11 @@ final class FrameControllerTests: XCTestCase {
         settings = Settings()
         store = MemoryColdStore()
         dir = FileManager.default.temporaryDirectory.appendingPathComponent("frame-\(UUID().uuidString)")
-        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        motion = false
+        web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         frame = FrameController(webView: web, channel: channel, settings: settings,
                                 cold: ColdStart(dir: dir, store: store, build: "1"), server: "https://todo.example",
-                                theme: KitTheme(store: NoStore()), reduceMotion: { true })
+                                theme: KitTheme(store: NoStore()), reduceMotion: { [unowned self] in !motion })
         frame.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
         frame.view.layoutIfNeeded()
         channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
@@ -472,6 +499,140 @@ final class FrameControllerTests: XCTestCase {
         page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
         frame.edgeStarted()
         XCTAssertEqual(lastIntent?["name"] as? String, "back")
+    }
+
+    /// #4197: after a tab switch the edge at the tab's root opens the menu, not a Back to the tab left.
+    func testTheEdgeOpensTheMenuAfterATabSwitch() {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace"}"#)
+        frame.tab(.today, hold: false)
+        page("navigated", #"{"route":"/today","canGoBack":true,"depth":0,"step":"push"}"#)
+        XCTAssertFalse(frame.canGoBack)
+        frame.edgeStarted()
+        XCTAssertEqual(lastIntent?["name"] as? String, "open-drawer")
+        // A task opened from there goes back to Today.
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        XCTAssertTrue(frame.canGoBack)
+        // A list reached by a link, with no press of the bar, is still a screen above.
+        page("navigated", #"{"route":"/upcoming","canGoBack":true,"depth":0,"step":"push"}"#)
+        XCTAssertTrue(frame.canGoBack)
+    }
+
+    private func picture() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.gray.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+    }
+
+    /// Waits for `done`, which animations and the frame's timers make true (a busy simulator runs them late).
+    private func until(_ what: String, timeout: TimeInterval = 6, _ done: @escaping () -> Bool) {
+        let e = expectation(description: what)
+        Task {
+            for _ in 0..<Int(timeout * 20) {
+                if done() { return e.fulfill() }
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+        }
+        wait(for: [e], timeout: timeout + 1)
+    }
+
+    private var backs: Int { sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == "back" }.count }
+
+    /// #4197: one swipe sends one `back`; with no answer from the page, everything ends in place.
+    func testACompletedSwipeSendsOneBackAndEndsInPlace() {
+        motion = true
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        frame.keepPicture(picture())
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        frame.keepPicture(picture())
+        frame.backStarted()
+        XCTAssertTrue(frame.dragging)
+        XCTAssertTrue(web.isHidden)
+        frame.back()
+        XCTAssertTrue(frame.backing)
+        XCTAssertFalse(frame.gestureRecognizerShouldBegin(UIScreenEdgePanGestureRecognizer()), "no second swipe")
+        XCTAssertEqual(backs, 1)
+        until("in place") { [unowned self] in !frame.backing && !frame.dragging && !web.isHidden }
+        XCTAssertTrue(frame.gestureRecognizerShouldBegin(UIScreenEdgePanGestureRecognizer()))
+        XCTAssertEqual(backs, 1)
+    }
+
+    /// #4197: the page drawn where the swipe went ends the move, and the page is not slid off again.
+    func testTheDrawnPageEndsACompletedSwipe() {
+        FrameController.backWait = 60
+        defer { FrameController.backWait = 1.5 }
+        motion = true
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        frame.keepPicture(picture())
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        frame.keepPicture(picture())
+        frame.backStarted()
+        frame.back()
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"pop"}"#)
+        XCTAssertTrue(frame.backing, "still the swipe's own move")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"pop","painted":true}"#)
+        // Long before `backWait`, lengthened here, would end it anyway.
+        until("in place") { [unowned self] in !frame.backing && !web.isHidden }
+    }
+
+    /// #4197: a native list that leaves is hidden under its moving picture, also when a new view
+    /// arrives mid-drag, and shows again when the swipe is let go short.
+    func testTheLeavingListIsOnlyItsPicture() throws {
+        motion = true
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","list":false}"#)
+        frame.keepPicture(picture())
+        page("navigated", #"{"route":"/project/home","canGoBack":true,"depth":0,"step":"push","list":true}"#)
+        try answer(try XCTUnwrap(listSub("/project/home")), "list-project.json")
+        XCTAssertTrue(frame.listShown)
+        frame.keepPicture(picture())
+        frame.backStarted()
+        XCTAssertTrue(frame.dragging)
+        XCTAssertFalse(frame.listShown)
+        frame.showToday()
+        XCTAssertFalse(frame.listShown, "a new view does not bring it back mid-drag")
+        frame.backCancelled()
+        until("back in place") { [unowned self] in !frame.dragging && frame.listShown }
+    }
+
+    /// #4197: a swipe interrupted by a new page leaves no flag set.
+    func testANewPageEndsASwipe() {
+        motion = true
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        frame.keepPicture(picture())
+        page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        frame.keepPicture(picture())
+        frame.backStarted()
+        frame.back()
+        frame.pageChanged()
+        XCTAssertFalse(frame.dragging)
+        XCTAssertFalse(frame.backing)
+        XCTAssertFalse(web.isHidden)
+    }
+
+    /// #4198: a tap the page turned down for want of its chrome goes again with the chrome, once.
+    func testATapTurnedDownForWantOfChromeGoesAgainOnce() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        frame.tab(.upcoming, hold: false)
+        let id = try XCTUnwrap(sent.last { $0["kind"] as? String == "intent" }?["id"] as? String)
+        XCTAssertEqual(tabs, ["upcoming"])
+        channel.receive(#"{"v":2,"id":"\#(id)","kind":"answer","error":{"code":"not-found","message":"no hosted chrome"}}"#)
+        XCTAssertEqual(tabs, ["upcoming", "upcoming"], "the chrome is up: again at once")
+        let again = try XCTUnwrap(sent.last { $0["kind"] as? String == "intent" }?["id"] as? String)
+        channel.receive(#"{"v":2,"id":"\#(again)","kind":"answer","error":{"code":"not-found","message":"no hosted chrome"}}"#)
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["upcoming", "upcoming"], "only once")
     }
 
     /// D6: the launch draws the last list's picture; it goes when the page is on another screen.
