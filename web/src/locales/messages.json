@@ -1129,6 +1129,7 @@
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
+    "web/src/app/people/CircleTaskForm.tsx",
     "web/src/app/people/LoanForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx",
@@ -3617,6 +3618,7 @@
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/CircleTaskForm.tsx",
     "web/src/app/people/LineForm.tsx",
     "web/src/app/people/LoanForm.tsx",
     "web/src/app/people/PersonForm.tsx",
@@ -5585,6 +5587,7 @@
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/people/CircleTaskForm.tsx",
     "web/src/app/people/touchDialogs.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -8201,6 +8204,7 @@
   "Find people": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/CircleTaskForm.tsx",
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PeopleScreen.tsx",
@@ -13271,6 +13275,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/planSource.ts",
+    "web/src/app/people/CircleTaskForm.tsx",
     "web/src/app/people/LoanForm.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/rules/RuleFields.tsx",
@@ -16002,6 +16007,7 @@
     "web/src/app/UsersPanel.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/CircleTaskForm.tsx",
     "web/src/app/people/LineForm.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
@@ -21149,6 +21155,12 @@
     "web/src/app/task-detail/TaskDialog.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Task for everyone…": [
+    "web/src/app/people/Circles.tsx"
+  ],
+  "Task for {name}": [
+    "web/src/app/people/CircleTaskForm.tsx"
+  ],
   "Task lists": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -23867,6 +23879,7 @@
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/people/CircleTaskForm.tsx",
     "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/task-detail/TaskHead.tsx",

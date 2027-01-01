@@ -5211,6 +5211,8 @@
   "Target URL": "Hedef URL",
   "Task": "Görev",
   "Task actions": "Görev eylemleri",
+  "Task for everyone…": "Herkes için görev…",
+  "Task for {name}": "{name} için görev",
   "Task completed": "Görev tamamlandı",
   "Task created": "Görev oluşturuldu",
   "Task deleted": "Görev silindi",

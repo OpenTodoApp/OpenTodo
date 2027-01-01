@@ -5752,6 +5752,8 @@
   "Target date must be on or after start date.": "Цільова дата має бути збігатися з датою початку або бути пізніше.",
   "Task": "Завдання",
   "Task actions": "Дії завдання",
+  "Task for everyone…": "Завдання для всіх…",
+  "Task for {name}": "Завдання для: {name}",
   "Task completed": "Завдання виконано",
   "Task completion sound": "Звук завершення завдання",
   "Task created": "Завдання створено",

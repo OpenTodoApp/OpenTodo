@@ -5205,6 +5205,8 @@
   "Target URL": "Целевой URL",
   "Task": "Задача",
   "Task actions": "Действия с задачей",
+  "Task for everyone…": "Задача для всех…",
+  "Task for {name}": "Задача для: {name}",
   "Task completed": "Задача выполнена",
   "Task completion sound": "Звук завершения задачи",
   "Task created": "Задача создана",
