@@ -8,7 +8,7 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 
 ## [1.36.0] - 2027-01-01
 
-**New widgets on iPhone and Android, iPhone notices with the app closed, a task for a whole circle, and habits every few days.** The iPhone gets a Next task and a Habits widget, calendar events in the day widget and widgets you read at a glance; Android gets a Next task widget with Done and Tomorrow. With Deliver on time on, the iPhone also tells you when someone assigns or mentions you, through the push relay. People adds one task for everyone in a circle, a habit can count its days from the last time, a TV or script signs in with a code, Loop Habit Tracker imports, and about thirty smaller changes and fixes come with it.
+**New widgets on iPhone and Android, iPhone notices with the app closed, a task for a whole circle, and habits every few days.** The iPhone gets a Next task and a Habits widget, calendar events in the day widget and widgets you read at a glance; Android gets a Next task widget with Done and Tomorrow, a widget for one habit and the reminder buttons you choose. With Deliver on time on, the iPhone also tells you when someone assigns or mentions you, through the push relay. People adds one task for everyone in a circle, a habit can count its days from the last time, a TV or script signs in with a code, Loop Habit Tracker imports, and about thirty smaller changes and fixes come with it.
 
 **Upgrade notes.** Two tables are added on start (device sign-in and iPhone notices); no new settings and no new synced fields. iPhone notices beyond reminders need the iPhone app 1.36 and a push relay of this release (the project's relay is already updated).
 
@@ -27,6 +27,9 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 - **iPhone: assigned to you, mentions and shared projects, with the app closed.** With Deliver on time on in the iPhone app's Settings → Notifications, the same kinds a browser offers appear below it: Assigned to me, Mentions, Ready to start, Completed or reopened, Task page replies and Routine notices, and changes to shared projects you follow. They arrive through the push relay, which learns only that a notice came, never what or about whom, and they never take room from reminders. Needs the updated iPhone app and the project's relay of this release.
 - **Calendar events in the iPhone day widget.** While Today shows your calendar events, the large Today list widget places the day's events among your tasks by their start, in their calendar's colour.
 - Import reads Loop Habit Tracker's CSV export (ZIP) as habits, with their done, skipped and amount days and notes (#4051).
+- **Track a habit from your Android home screen.** Pick a habit, see its history and check in offline. Checks sync when you reconnect and stay on the day you tapped. Daily checks reset when your day starts. A completed weekly or monthly goal stays checked until its next cycle (#2650, thanks @sibbl).
+- **Choose the buttons on Android reminder notifications.** In Settings → Notifications, pick up to three actions. Keep a fixed delay beside **Snooze until…** to open the same date and time picker as a reminder card (#2653, thanks @sibbl).
+- **Quick add reads Chinese reminders.** `明天下午3点开会提前1小时提醒` now sets the reminder instead of leaving it in the title; 准时提醒 and 明天9点提醒我 work too, and Traditional forms like 每週一 and 後天 parse as their Simplified twins do (#4165, thanks @11990379).
 
 ### Changed
 
@@ -73,8 +76,11 @@ Changes since the last release are in [changelog.d/](changelog.d/README.md), one
 - **iPhone: the swipe from the left edge opens the menu after a tap on the tab bar** instead of going back to the tab you left, and it no longer shows a list twice, squeezes it beside a side bar or slides the old page back in (#4197).
 - **iPhone: a tap on the tab bar is no longer lost while the page opens again**: one the page turned down goes through once it is ready, and a page shown again from memory loads anew (#4198).
 - **Reminders and routines keep summer time.** The app now tells the server the name of your time zone, not only today's offset, so a reminder the server works out for a date in another season (from the API, a calendar app or an assistant) rings at the right hour, and routines follow the change of clocks without waiting for a device to sync (#3706).
-- **TickTick imports keep multiple reminders.** OpenTodo now reads each reminder when TickTick puts them on separate lines in the same CSV cell.
-- **The Day calendar shows every time block of its day.** A block was missing from Day, from Week and from the sidebar's Schedule when the task's last block was on a day outside the one shown.
+- **TickTick imports keep multiple reminders.** OpenTodo now reads each reminder when TickTick puts them on separate lines in the same CSV cell (#4234, thanks @ValentinNikolaev).
+- **The Day calendar shows every time block of its day.** A block was missing from Day, from Week and from the sidebar's Schedule when the task's last block was on a day outside the one shown (#4231, thanks @terleckimaciej).
+- Swiping across a task on Android no longer opens it when swipe actions are off or changes the selection in multi-select mode (#2654, thanks @sibbl).
+- **Habit check-ins stay in their workspace.** Checking in a habit without a daily goal outside the default workspace could leave the circle empty even though the habit had moved on to its next date (#4240, thanks @Selfbound).
+- **Skip on the task page stays on the task.** Skipping the current occurrence of a repeating task from its page showed "This task no longer exists"; the page now stays on the task, at its next date ([#4062](https://github.com/OpenTodoApp/OpenTodo/issues/4062)).
 
 ## [1.35.0] - 2026-12-31
 

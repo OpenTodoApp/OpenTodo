@@ -1,1 +1,0 @@
-- **Skip on the task page stays on the task.** Skipping the current occurrence of a repeating task from its page showed "This task no longer exists"; the page now stays on the task, at its next date ([#4062](https://github.com/OpenTodoApp/OpenTodo/issues/4062)).
