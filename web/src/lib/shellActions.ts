@@ -26,6 +26,7 @@ import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
 import type { Span } from './nlp'
 import { has } from './shell'
+import type { HabitUrlEntry } from './shellWidgetHabit'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
@@ -39,10 +40,9 @@ export const pendingCompleteLink = createStore<string | null>('pendingCompleteLi
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
-
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number; until?: number }
-  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; tomorrow?: string[] }
+  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; tomorrow?: string[]; habits?: string[] }
   | { kind: 'add'; text: string; id?: string; list?: AddList }
   | { kind: 'focus'; action: FocusAction }
   | { kind: 'pick-snooze'; id: string; at: number }
@@ -101,8 +101,16 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   // Tomorrow from a widget (iphone-widgets-glance D3), in the same run as the ticks.
   const tomorrow: string[] = []
   for (const id of p.getAll('tomorrow')) if (id && !ids.includes(id) && !tomorrow.includes(id) && tomorrow.length < 50) tomorrow.push(id)
-  if (ids.length || tomorrow.length) {
-    return { kind: 'complete', ids, ...(Object.keys(on).length ? { on } : {}), ...(tomorrow.length ? { tomorrow } : {}) }
+  // Keep the dated entry parser and habit operations out of the web app's first load.
+  const habits = p.getAll('habit')
+  if (ids.length || tomorrow.length || habits.length) {
+    return {
+      kind: 'complete',
+      ids,
+      ...(Object.keys(on).length ? { on } : {}),
+      ...(tomorrow.length ? { tomorrow } : {}),
+      ...(habits.length ? { habits } : {}),
+    }
   }
   if (pathname === '/focus' && !id && (action === 'pause' || action === 'resume')) return { kind: 'focus', action }
   // `add` may be empty: the widget's button opens quick add (Android widgets hold no text field).
@@ -119,7 +127,6 @@ const TASK_PATH = /^\/task\/([^/]+)\/?$/
 
 /** A widget tick naming its occurrence: `<taskId>@<YYYY-MM-DD>`. */
 const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
-
 /**
  * Writes a notification button's operation: Snooze 10 min or Dismiss, as `push-sw.js`
  * does, or Done, which completes the reminder's task through completeTask (a repeating
@@ -249,7 +256,13 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { pendingAdd = null; added = []; stopped = false })
+let storedHabits: HabitUrlEntry[] = []
+resettable('shellActions', () => { pendingAdd = null; applied = 0; failed = 0; added = []; storedHabits = []; stopped = false })
+
+/** The dated check-ins stored by this page, including exact amount targets. */
+export function widgetHabitsStored(): readonly HabitUrlEntry[] {
+  return storedHabits
+}
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -298,7 +311,7 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   const action = shellUrlAction(search, loc.pathname)
   if (!action) return null
   const p = new URLSearchParams(search)
-  for (const k of ['reminder', 'action', 'add', 'complete', 'tomorrow']) p.delete(k)
+  for (const k of ['reminder', 'action', 'add', 'complete', 'tomorrow', 'habit']) p.delete(k)
   if (action.kind === 'pick-snooze') p.delete('at')
   if (action.kind === 'reminder') {
     p.delete('at')
@@ -335,7 +348,10 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
         if (action.tomorrow) await applyWidgetTomorrow(action.tomorrow).catch(() => { ok = false })
-        return ok
+        if (!action.habits) return ok
+        // Load the handler during the first exchange. Only a live run may write after it.
+        const [, { storeHabits }] = await Promise.all([synced(), import('./shellWidgetHabit')])
+        return !stopped && await storeHabits(action.habits, storedHabits) && ok
       })
     }
   }

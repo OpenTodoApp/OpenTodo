@@ -478,7 +478,9 @@ object ReminderActions {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            Intent.ACTION_TIME_CHANGED -> WidgetStore.redraw(context)
             Intent.ACTION_BOOT_COMPLETED -> {
+                WidgetStore.redraw(context)
                 Scheduler.rearm(context)
                 Focus.rearm(context)
                 Geofences.rearm(context)
@@ -491,12 +493,22 @@ class BootReceiver : BroadcastReceiver() {
                 HiddenRun.schedulePeriodic(context)
             }
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                WidgetStore.redraw(context)
+                // Older snapshots cannot tell a daily check from a weekly one. Ask the
+                // engine once after upgrading without waiting for the hourly sync.
+                val habits = HabitModel.parse(Prefs(context).widget)
+                if (habits?.canCheck == true && habits.habits.isNotEmpty() && habits.habits.none { it.cycleEnd != null }) {
+                    HiddenRun.enqueueRefresh(context)
+                }
                 Geofences.rearm(context)
                 QuickAddNotification.restore(context)
             }
             // A new time zone: the web app moves floating reminders to the new wall time and
             // hands the schedule over again (reminders-follow-zone).
-            Intent.ACTION_TIMEZONE_CHANGED -> HiddenRun.enqueueRefresh(context)
+            Intent.ACTION_TIMEZONE_CHANGED -> {
+                WidgetStore.redraw(context)
+                HiddenRun.enqueueRefresh(context)
+            }
         }
     }
 }

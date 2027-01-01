@@ -8,6 +8,9 @@ import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
 import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, pendingSnooze, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
+import { applyWidgetHabit } from './shellWidgetHabit'
+import { createHabit } from './habitActions'
+import { addDaysISO, logicalToday } from './dates'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -115,6 +118,9 @@ describe('shell address actions', () => {
     // A task ticked and moved in one run is ticked only.
     expect(shellUrlAction('?complete=a&tomorrow=a')).toEqual({ kind: 'complete', ids: ['a'] })
     expect(shellUrlAction('?tomorrow=')).toBeNull()
+    expect(shellUrlAction('?complete=a&tomorrow=b&habit=h@2026-10-22:check')).toEqual({
+      kind: 'complete', ids: ['a'], tomorrow: ['b'], habits: ['h@2026-10-22:check'],
+    })
   })
 
   describe('the widget\'s completion (android-widget-list D2)', () => {
@@ -418,5 +424,55 @@ describe('shell address actions', () => {
     expect(takeQuickAddDraft()).toBeNull()
     expect(location.search).toBe('')
     expect(await db.tasks.count()).toBe(0)
+  })
+
+  it('undoes a carried check on the original date and leaves the new day alone', async () => {
+    const today = logicalToday()
+    const yesterday = addDaysISO(today, -1)
+    const { id } = (await createHabit({ title: 'Read', rule: 'every week', tiny: '', anchor: '', part: null }))!
+    await mutate('task', id, { due: { date: yesterday } })
+    expect(await applyWidgetHabit(id, yesterday, 'check')).toBe(true)
+    expect((await db.tasks.get(occurrenceId(id, yesterday)))?.completed_at).toBeTruthy()
+    expect(await applyWidgetHabit(id, yesterday, 'uncheck')).toBe(true)
+    expect(await applyWidgetHabit(id, yesterday, 'uncheck')).toBe(true)
+    const records = await db.tasks.where('series_id').equals(id).toArray()
+    expect(records.filter(r => !r.deleted_at && r.completed_at)).toEqual([])
+    expect(await db.tasks.get(occurrenceId(id, today))).toBeUndefined()
+  })
+
+  it('habit toggle checks in and unchecks today only in a background run (android-habit-widget D3)', async () => {
+    const today = logicalToday()
+    const created = await createHabit({ title: 'Meditate', rule: 'every day', tiny: '', anchor: '', part: null })
+    const id = created!.id
+    // Visible app ignores habit toggles (any app could open the address).
+    history.replaceState(null, '', `/?habit=${id}@${today}:check`)
+    await handleShellUrl(() => false)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).length).toBe(0)
+
+    // Background run checks in, then unchecks idempotently.
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '0.25.0', capabilities: ['background'] }
+    history.replaceState(null, '', `/?habit=${id}@${today}:check`)
+    const run = () => handleShellUrl(() => false, location, history, async () => undefined)
+    const checkAction = await run()
+    expect(checkAction).toEqual({ kind: 'complete', ids: [], habits: [`${id}@${today}:check`] })
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && r.completed_at != null)).toBe(true)
+
+    history.replaceState(null, '', `/?habit=${id}@${today}:uncheck`)
+    await run()
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
+
+    // A delayed action cannot backdate a newly-created habit.
+    history.replaceState(null, '', `/?habit=${id}@2020-01-01:check`)
+    await run()
+    expect(await db.tasks.get(occurrenceId(id, '2020-01-01'))).toBeUndefined()
+    const yesterday = addDaysISO(today, -1)
+    await mutate('task', id, { due: { date: yesterday } })
+    // Log the original date and advance the occurrence that was due when the widget was tapped.
+    history.replaceState(null, '', `/?habit=${id}@${yesterday}:check`)
+    await run()
+    expect((await db.tasks.get(occurrenceId(id, yesterday)))?.completed_at).toBeTruthy()
+    expect((await db.tasks.get(id))?.due?.date).toBe(today)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
+    delete (window as { opentodoShell?: unknown }).opentodoShell
   })
 })

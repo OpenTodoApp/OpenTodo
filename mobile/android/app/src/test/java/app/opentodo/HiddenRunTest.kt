@@ -45,6 +45,33 @@ class HiddenRunTest {
         assertFalse(runFailed("not json"))
     }
 
+    @Test fun habitWorkSurvivesAnOfflinePeriodLongerThanTheNormalRetryLimit() {
+        val late = HiddenRunWorker.ACTION_ATTEMPTS + 3
+        val failed = """{"added":[],"failed":true}"""
+        val saved = """{"added":[],"habits":[{"id":"a","date":"2026-12-19","op":"check"}]}"""
+        val entry = "a@2026-12-19:check"
+        assertTrue(retriesHabit(entry, null, late, offline = true))
+        assertTrue(retriesHabit(entry, failed, late, offline = true))
+        assertFalse(retriesHabit(entry, saved, late, offline = true))
+        assertFalse(retriesHabit(entry, saved, late, offline = false))
+        assertTrue(retriesHabit(entry, failed, 0, offline = false))
+        assertFalse(retriesHabit(entry, failed, late, offline = false))
+    }
+
+    @Test fun onlyTheRequestedDatedActionAcknowledgesTheTap() {
+        val saved = """{"habits":[{"id":"a","date":"2026-12-19","op":"check","amount":2}]}"""
+        val entry = "a@2026-12-19:check~2.0"
+        assertFalse(retriesHabit(entry, saved, 0, offline = false))
+        for (different in listOf("b@2026-12-19:check~2.0", "a@2026-12-20:check~2.0", "a@2026-12-19:uncheck", "a@2026-12-19:check", "a@2026-12-19:check~3.0")) {
+            assertTrue(different, retriesHabit(different, saved, 0, offline = false))
+        }
+        assertTrue(retriesHabit(entry, """{"habits":[{}]}""", 0, offline = false))
+        val extra = JSONObject(saved).apply { getJSONArray("habits").put(JSONObject()) }.toString()
+        assertTrue(retriesHabit(entry, extra, 0, offline = false))
+        val invalid = JSONObject(saved).apply { getJSONArray("habits").getJSONObject(0).put("amount", "2") }.toString()
+        assertTrue(retriesHabit(entry, invalid, 0, offline = false))
+    }
+
     @Test fun aNotificationActionThatWasNotStoredRunsAgainAFewTimes() {
         val done = ReminderSchedule.actionPath("r 1", "done", 1_800_000_000_000)
         val failed = "{\"added\":[],\"failed\":true}"
