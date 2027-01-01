@@ -48,12 +48,16 @@ func readArchiveWithin(data []byte, budget, limit int64) ([]archiveEntry, error)
 	if len(zr.File) > MaxArchiveEntries {
 		return nil, &FileError{fmt.Sprintf("the archive has more than %d entries", MaxArchiveEntries)}
 	}
-	var declared uint64
-	for _, f := range zr.File {
-		declared += f.UncompressedSize64
+	if budget < 0 {
+		budget = 0
 	}
-	if declared > uint64(budget) {
-		return nil, &FileError{fmt.Sprintf("the archive is too large when unpacked (more than %d MB)", limit>>20)}
+	// Compared one entry at a time, so a sum of huge declared sizes cannot wrap around.
+	remaining := uint64(budget)
+	for _, f := range zr.File {
+		if f.UncompressedSize64 > remaining {
+			return nil, &FileError{fmt.Sprintf("the archive is too large when unpacked (more than %d MB)", limit>>20)}
+		}
+		remaining -= f.UncompressedSize64
 	}
 	var out []archiveEntry
 	var total int64
@@ -75,7 +79,7 @@ func readArchiveWithin(data []byte, budget, limit int64) ([]archiveEntry, error)
 		}
 		// The declared sizes can lie: enforce the limit on what is actually read.
 		b, err := io.ReadAll(io.LimitReader(rc, budget-total+1))
-		rc.Close()
+		_ = rc.Close()
 		if err != nil {
 			return nil, &FileError{fmt.Sprintf("cannot read %s in the archive: %v", name, err)}
 		}
