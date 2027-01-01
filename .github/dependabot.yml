@@ -46,6 +46,9 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 30
+      # Google's Maven repository gives a release date only for the newest version, often an alpha: with the cooldown
+      # Dependabot drops every stable version it cannot date. Only Google publishes androidx.
+      exclude: ["androidx.*"]
     groups:
       android:
         patterns: ["*"]

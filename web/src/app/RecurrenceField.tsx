@@ -8,7 +8,7 @@ import { formatShort, logicalToday, weekday } from '../lib/dates'
 import { habitRule } from '../lib/habits'
 import { detachOccurrence, updateTask } from '../lib/ops'
 import { skipOccurrence, recurrenceUndoable } from '../lib/undoActions'
-import { firstOccurrence, parseRule, previewOccurrences, RULE_SUGGESTIONS } from '../lib/recurrence'
+import { canonicalOf, firstOccurrence, parseRule, previewOccurrences, RULE_SUGGESTIONS } from '../lib/recurrence'
 import { loadQuickAddSettings, resolveDayMonthOrder, resolveLanguages } from '../lib/nlp'
 import { ruleFromText, type RepeatPhraseContext } from '../lib/nlp/repeatPhrase'
 import { ruleWords } from '../lib/recurrenceWords'
@@ -53,6 +53,20 @@ export function ReopenSubtasks({ task }: { task: Task }) {
   return (
     <Checkbox label={t('Reopen subtasks when it repeats')} checked={!!task.reopen_subtasks} className="pt-1"
       onChange={(e) => act(updateTask(task.id, { reopen_subtasks: e.target.checked }))} data-reopen-subtasks />
+  )
+}
+
+/**
+ * "Count from the day it's completed" (#4148): an interval rule ("every 2 weeks") repeats from its
+ * completion instead of its date, the stored rule's "after completion", without typing it.
+ */
+export function RepeatFromCompletion({ task }: { task: Task }) {
+  const parsed = task.recurrence && !task.completed_at && !task.habit ? parseRule(task.recurrence) : null
+  if (!parsed?.ok || parsed.rule.kind !== 'interval') return null
+  const rule = parsed.rule
+  return (
+    <Checkbox label={t("Count from the day it's completed")} checked={rule.afterCompletion} className="pt-1"
+      onChange={(e) => act(recurrenceUndoable(task.id, canonicalOf({ ...rule, afterCompletion: e.target.checked })))} data-repeat-after-completion />
   )
 }
 
@@ -191,6 +205,7 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
         </dl>
       )}
       {/* A recurring checklist (recurring-checklists D1); a habit has its own record of each day. */}
+      <RepeatFromCompletion task={task} />
       <ReopenSubtasks task={task} />
       {notice && <p className="text-meta text-muted" role="status">{notice}</p>}
       {habitOffered && <Suspense fallback={null}><HabitSection task={task} related={related} today={today} /></Suspense>}

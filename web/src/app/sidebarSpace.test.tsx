@@ -77,6 +77,16 @@ describe('the switch', () => {
     await r.unmount()
   })
 
+  it('with two spaces a click on the chosen one flips to the other (#4087)', async () => {
+    navigate({ view: 'today' })
+    const r = await render(<Sidebar route={{ view: 'today' }} user={user} />)
+    await waitFor(() => !!segment(r.container, 'notes'), 'the switch')
+    await click(segment(r.container, 'tasks'))
+    expect(location.pathname).toBe('/notes')
+    expect(currentSpace()).toBe('notes')
+    await r.unmount()
+  })
+
   it('the switch fills the row in every space (sidebar-edge-toggle D1, habits-space D1)', async () => {
     await setHabitsOn(true)
     const r = await render(<Sidebar route={{ view: 'today' }} user={user} />)

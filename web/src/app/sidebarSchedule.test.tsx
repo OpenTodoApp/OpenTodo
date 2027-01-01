@@ -54,13 +54,19 @@ function PanelProbe() {
 describe('scheduleAhead', () => {
   const task = (id: string, time: string, estimate: number | null = 30) => ({ id, due: { date: '2026-10-22', time }, estimate_minutes: estimate }) as Task
   it('keeps what has not ended, in start order, tasks before events on a tie', () => {
-    const items = scheduleAhead([task('done', '08:00'), task('now', '10:00'), task('nap', '13:00')], [{ id: 'event:a', start: 13 * 60, end: 14 * 60, event: ev('a', 'A', '13:00', '14:00') }], 10 * 60 + 5)
+    const items = scheduleAhead([task('done', '08:00'), task('now', '10:00'), task('nap', '13:00')], [{ id: 'event:a', start: 13 * 60, end: 14 * 60, event: ev('a', 'A', '13:00', '14:00') }], 10 * 60 + 5, '2026-10-22')
     expect(items.map((i) => i.id)).toEqual(['now', 'nap', 'event:a'])
   })
 
   it('keeps an in-progress late-night task past midnight when extendPastMidnight is true', () => {
-    const items = scheduleAhead([task('late', '23:00', 180)], [], 24 * 60 + 30, true)
+    const items = scheduleAhead([task('late', '23:00', 180)], [], 24 * 60 + 30, '2026-10-22', true)
     expect(items.map((i) => [i.id, i.end])).toEqual([['late', 26 * 60]])
+  })
+
+  it('lists each of today’s blocks of a task whose last block is on another day', () => {
+    const block = (date: string, time: string) => ({ date, time, minutes: 60 })
+    const report = { ...task('report', '09:00'), due: { date: '2026-10-23', time: '16:00' }, time_blocks: [block('2026-10-21', '12:00'), block('2026-10-22', '11:00'), block('2026-10-22', '14:00')] } as Task
+    expect(scheduleAhead([report], [], 10 * 60, '2026-10-22').map((i) => [i.id, i.start, i.end])).toEqual([['report', 11 * 60, 12 * 60], ['report', 14 * 60, 15 * 60]])
   })
 })
 

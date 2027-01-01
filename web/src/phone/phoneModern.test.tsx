@@ -31,6 +31,15 @@ describe('Today at a glance', () => {
     expect(g.next?.id).toBe('soon')
   })
 
+  it('counts only what the user completed, not a partner\'s tick in a shared list (today-done-by-me)', () => {
+    const mine = task('mine', { completed_at: at('08:00'), completed_by: 'me' })
+    const theirs = task('theirs', { completed_at: at('09:00'), completed_by: 'partner' })
+    const old = task('old', { completed_at: at('09:30') })
+    expect(glanceOf([], [mine, theirs, old], 0, TODAY, at('10:30'), 'me').done).toBe(2)
+    // Before the account id is known nothing is left out.
+    expect(glanceOf([], [mine, theirs, old], 0, TODAY, at('10:30')).done).toBe(3)
+  })
+
   it('leaves a habit kept today to the Habits card, as the Done today group does (#3891)', () => {
     const water = task('water', { habit: true, due: null })
     const kept = task('water-today', { series_id: 'water', completed_at: at('08:00') })

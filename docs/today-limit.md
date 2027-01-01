@@ -43,7 +43,7 @@ To let a waiting task in, choose **Take a slot** on its row, in its **Actions** 
 
 ## Done today
 
-**Done today** is a folded group at the end of Today with the tasks you completed today, newest first, and their count; while a limit is on, the line under the title adds it (**3 of 5 · 4 done**). Hide it with **Completed tasks** in Today's [Display options](arrange-built-in-views.md) or with **Show done today** in **Settings → Today**.
+**Done today** is a folded group at the end of Today with the tasks you completed today, newest first, and their count: in shared lists, tasks others completed are left out; while a limit is on, the line under the title adds it (**3 of 5 · 4 done**). Hide it with **Completed tasks** in Today's [Display options](arrange-built-in-views.md) or with **Show done today** in **Settings → Today**.
 
 ## Log a win
 

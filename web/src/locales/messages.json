@@ -5122,6 +5122,9 @@
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Count from the day it's completed": [
+    "web/src/app/RecurrenceField.tsx"
+  ],
   "Count from when I complete it": [
     "web/src/app/task-detail/RepeatSentence.tsx"
   ],
@@ -5886,6 +5889,7 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/people/Circles.tsx",
     "web/src/app/people/LineForm.tsx",
     "web/src/app/people/PersonPage.tsx",
@@ -9918,6 +9922,9 @@
   "In Resurface: make a task from the note, which stays": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In Resurface: move the note to the Trash": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In Resurface: open the note to edit it": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -12563,6 +12570,7 @@
   ],
   "Moved to Trash": [
     "web/src/lib/noteOps.ts",
+    "web/src/lib/resurfaceOps.ts",
     "web/src/lib/undoActions.ts"
   ],
   "Moved to Upcoming, starts {date}": [
@@ -20014,6 +20022,7 @@
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
   "Skip this occurrence": [
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx"
   ],
   "Skip this occurrence of {title}": [
@@ -21228,6 +21237,9 @@
   ],
   "Tasks that match a filter, a saved view or a condition": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Tasks this one waits for": [
+    "web/src/app/task-detail/Facets.tsx"
   ],
   "Tasks to plan": [
     "web/src/app/calendar/PlanPanel.tsx",
@@ -30866,7 +30878,8 @@
     "web/src/app/FirstDay.tsx"
   ],
   "{n} of {count}": [
-    "web/src/app/calendar/DayColumn.tsx"
+    "web/src/app/calendar/DayColumn.tsx",
+    "web/src/app/calendar/WeekAgenda.tsx"
   ],
   "{n} of {max}": [
     "web/src/app/CalendarSyncPanel.tsx",
