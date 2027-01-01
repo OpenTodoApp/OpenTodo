@@ -85,6 +85,9 @@ func (s *Server) handleRenameAgent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDisableAgent(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	u := userFrom(r.Context())
 	ag, err := s.auth.DisableAgent(r.Context(), u.ID, r.PathValue("id"))
 	if errors.Is(err, auth.ErrNotFound) {
@@ -116,6 +119,9 @@ func (s *Server) handleReactivateAgent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteAgent(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	u := userFrom(r.Context())
 	notify, err := s.auth.DeleteAgent(r.Context(), u.ID, r.PathValue("id"))
 	if errors.Is(err, auth.ErrNotFound) {
@@ -172,6 +178,9 @@ func (s *Server) handleCreateAgentToken(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *Server) handleDeleteAgentToken(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	u := userFrom(r.Context())
 	err := s.auth.RevokeAgentToken(r.Context(), u.ID, r.PathValue("id"), r.PathValue("tokenId"))
 	if errors.Is(err, auth.ErrNotFound) {

@@ -132,7 +132,7 @@ A device without a browser or a keyboard (a smart display, an e-ink panel, a scr
 3. The device posts its `device_code` to `POST /api/v1/device/token` every `interval` seconds until it gets tokens or an error other than `authorization_pending`, `slow_down` and `rate_limited`. It gets an access token (one hour) and a refresh token once, with the `scope` and the `workspaces` it was given, so it can tell a narrowed approval.
 4. Before the access token expires, or on a 401, the device posts the refresh token for a new pair. Every refresh returns a new refresh token and retires the one sent, so **save the new refresh token before using the new access token**. A refresh token that was already exchanged revokes the whole grant.
 
-The access token is an ordinary token of the scope the person gave, limited to the workspaces they gave. A `read` device sees and never changes; a `full` device is refused on the [credential routes](#token-scopes) like a `full` token. On an end-to-end encrypted account a device reads ciphertext, like any API token. An entry a device adds to the person's [list of apps](#your-apps) belongs to the device: later access tokens change and remove it, and it goes when the device is signed out.
+The access token is an ordinary token of the scope the person gave, limited to the workspaces they gave. A `read` device sees and never changes; a `full` device is refused on the [credential routes](#token-scopes) like a `full` token, and, unlike one, never signs out the person's other access: deleting an API token, signing out an app or device, disconnecting an app, revoking an app password, forgetting trusted devices or revoking, disabling or deleting an agent answers 403 `device_refused`. It can still sign itself out. On an end-to-end encrypted account a device reads ciphertext, like any API token. An entry a device adds to the person's [list of apps](#your-apps) belongs to the device: later access tokens change and remove it, and it goes when the device is signed out.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
@@ -3193,6 +3193,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `routine_off` | 409 | a routine's address was called while the routine is off |
 | `not_webhook` | 400 | an address was asked for a routine whose trigger is not `webhook` |
 | `limit_reached` | 400/409/422 | 400 for an eleventh calendar feed subscription; 409 for more than 20 webhooks, 5 issue connections or 50 automation rules on one account; a workspace limit (20 owned workspaces, 200 members, 50 groups, 100 per group); 422 for a 51st calendar frame |
+| `device_refused` | 403 | a [signed-in device](#device-sign-in)'s token on a route that signs out the person's other access: deleting an API token, signing out an app or device, disconnecting an app, revoking an app password, forgetting trusted devices, revoking an agent's token or disabling or deleting an agent |
 | `destination_error` | 502 | `POST /backups/test`, the archive list or preparing a restore when the destination refuses or cannot be reached |
 | `passphrase_required` | 422 | preparing an encrypted archive without a passphrase when the stored one is missing |
 | `passphrase_invalid` | 422 | preparing an encrypted archive with a passphrase that does not open it |
