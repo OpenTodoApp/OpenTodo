@@ -3,7 +3,7 @@
 - [x] Share the existing note title and body editors and wire in-place editing, explicit full-note navigation, read-only access, focus and gesture/shortcut guards; verify with Resurface tests.
 - [x] Keep the queue and Weekly review count/step stable during edits; verify with a review integration regression test.
 - [x] Update the guide, changelog, and roadmap; run make docs and make docs-check.
-- [ ] Verify with web tests and build, make check, and before/after preview shots at 1280 and 390 px in light and dark.
+- [x] Verify with web tests and build, make check, and before/after preview shots at 1280 and 390 px in light and dark.
 
 - [x] Bound the body to the available space, keeping the title, decisions and review navigation outside its scroll region in both modes; verify long and short notes and a short viewport.
 
