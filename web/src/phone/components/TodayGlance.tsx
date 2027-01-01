@@ -10,8 +10,9 @@
 import { type ReactNode, useId, useMemo } from 'react'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { formatMinutes } from '../../lib/duration'
-import { completedOn } from '../../lib/dayLists'
+import { completedOn, doneByMe } from '../../lib/dayLists'
 import { t } from '../../lib/i18n'
+import { useMe } from '../../lib/sharing'
 import { useMinuteNow } from '../../lib/timeEntries'
 import type { Task } from '../../lib/types'
 import { Icon } from '../../ui'
@@ -21,16 +22,17 @@ const hhmm = (ms: number) => { const d = new Date(ms); return `${String(d.getHou
 
 /**
  * The tasks completed today, as the Done today group lists them: a skipped occurrence and
- * a habit's day (counted on the Habits card) not counted (#3891).
+ * a habit's day (counted on the Habits card) not counted (#3891), nor a task someone else
+ * completed in a shared list (today-done-by-me).
  */
-export function doneToday(all: readonly Task[], today: string): number {
+export function doneToday(all: readonly Task[], today: string, me?: string | null): number {
   const habits = new Set(all.filter((x) => x.habit).map((x) => x.id))
-  return completedOn(all, today).filter((x) => !(x.series_id && habits.has(x.series_id))).length
+  return completedOn(all, today).filter((x) => !(x.series_id && habits.has(x.series_id)) && doneByMe(x, me)).length
 }
 
 /** What the tiles show: from the tasks Today lists, every task (for those completed today) and the earlier count. */
-export function glanceOf(listed: readonly Task[], all: readonly Task[], late: number, today: string, now: number) {
-  const done = doneToday(all, today)
+export function glanceOf(listed: readonly Task[], all: readonly Task[], late: number, today: string, now: number, me?: string | null) {
+  const done = doneToday(all, today, me)
   const open = listed.filter((x) => !x.completed_at)
   const at = hhmm(now)
   // The next task at a time still ahead; when none is, the first of the day's in the list's order.
@@ -95,7 +97,8 @@ export function TodayGlance({ listed, all, late, today, onLate, onDone, at }: {
   // The time in the person's 12- or 24-hour format, as every other list shows it (GitHub issue #2425).
   const { formatTime } = useDateTimeFormat()
   const now = at ?? clock
-  const g = useMemo(() => glanceOf(listed, all, late, today, now), [listed, all, late, today, now])
+  const me = useMe()
+  const g = useMemo(() => glanceOf(listed, all, late, today, now, me), [listed, all, late, today, now, me])
   if (!g.total && !g.late) return null
   const time = g.next?.due?.time
   const soon = time ? minutesUntil(time, now) : null

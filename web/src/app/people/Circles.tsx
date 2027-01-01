@@ -2,7 +2,7 @@
 // colour with the people in it and how long it has been; who is in none comes last. One that
 // fills itself (people-smart) says its conditions instead of a rhythm. On a phone a card has one
 // line of faces and opens into the list's rows (people-on-a-phone D1).
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { agoWords } from '../../lib/ago'
 import { deleteCircle, moveCircle } from '../../lib/circleActions'
 import { t } from '../../lib/i18n'
@@ -14,6 +14,8 @@ import { DESKTOP_HEADER_QUERY, EmptyState, hueFor, Icon, Menu, MenuItem, useMedi
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { navigate } from '../router'
+import { SPLIT_QUERY } from '../panel'
+import { CircleTaskForm, openCircleTask } from './CircleTaskForm'
 import { PeopleList } from './PeopleList'
 import { setCircleOpen, useOpenCircles } from './peopleViewStore'
 import { PersonFace } from './PersonFace'
@@ -40,16 +42,22 @@ function Faces({ people, today, due }: { people: readonly Person[]; today: strin
 }
 
 /** What a circle's menu changes. */
-function CircleMenu({ circle: c, circles, onEdit, className = '' }: { circle: Circle; circles: readonly Circle[]; onEdit: (circle: Circle) => void; className?: string }) {
+function CircleMenu({ circle: c, circles, people, onEdit, className = '' }: { circle: Circle; circles: readonly Circle[]; people: readonly Person[]; onEdit: (circle: Circle) => void; className?: string }) {
+  const [task, setTask] = useState(false)
+  const split = useMediaQuery(SPLIT_QUERY)
   const i = circles.indexOf(c)
   const move = (by: 1 | -1) => act(moveCircle(circles, c.id, by).then((r) => { if (r?.entry) showUndoToast(r.label, r.entry.id) }))
   return (
-    <Menu kind="menu" align="end" label={t('Actions for {name}', { name: c.name })} trigger={<Icon name="ellipsis" />} triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon ${className}`}>
-      <MenuItem icon="pencil" label={t('Edit')} onSelect={() => onEdit(c)} />
-      {i > 0 && <MenuItem icon="arrow-up" label={t('Move up')} onSelect={() => move(-1)} />}
-      {i < circles.length - 1 && <MenuItem icon="arrow-down" label={t('Move down')} onSelect={() => move(1)} />}
-      <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => act(deleteCircle(c).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))} />
-    </Menu>
+    <>
+      <Menu kind="menu" align="end" label={t('Actions for {name}', { name: c.name })} trigger={<Icon name="ellipsis" />} triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon ${className}`}>
+        {people.length > 0 && <MenuItem icon="list-checks" label={t('Task for everyone…')} onSelect={() => (split ? openCircleTask(c, people) : setTask(true))} data-circle-task />}
+        <MenuItem icon="pencil" label={t('Edit')} onSelect={() => onEdit(c)} />
+        {i > 0 && <MenuItem icon="arrow-up" label={t('Move up')} onSelect={() => move(-1)} />}
+        {i < circles.length - 1 && <MenuItem icon="arrow-down" label={t('Move down')} onSelect={() => move(1)} />}
+        <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => act(deleteCircle(c).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))} />
+      </Menu>
+      {task && <CircleTaskForm circle={c} people={people} onClose={() => setTask(false)} />}
+    </>
   )
 }
 
@@ -126,7 +134,7 @@ export function Circles({ people, around, due, onEdit }: {
   if (!wide) {
     return (
       <div className="space-y-3" data-people-circles>
-        {circles.map((c) => <Card key={c.id} id={c.id} name={c.name} color={c.color ?? null} every={everyOf(c)} says={says(c)} menu={<CircleMenu circle={c} circles={circles} onEdit={onEdit} />} people={members.get(c.id)!} around={around} due={due} />)}
+        {circles.map((c) => <Card key={c.id} id={c.id} name={c.name} color={c.color ?? null} every={everyOf(c)} says={says(c)} menu={<CircleMenu circle={c} circles={circles} people={members.get(c.id)!} onEdit={onEdit} />} people={members.get(c.id)!} around={around} due={due} />)}
         {rest.length > 0 && <Card id="" name={t('In no circle')} people={rest} around={around} due={due} />}
       </div>
     )
@@ -141,7 +149,7 @@ export function Circles({ people, around, due, onEdit }: {
             <header className="flex items-center gap-2">
               <h2 className="user-text min-w-0 truncate text-h3 text-strong">{c.name}</h2>
               {every && <span className="shrink-0 text-meta text-hue">{every}</span>}
-              <CircleMenu circle={c} circles={circles} onEdit={onEdit} className="ms-auto" />
+              <CircleMenu circle={c} circles={circles} people={inside} onEdit={onEdit} className="ms-auto" />
             </header>
             {says(c) && <Rule says={says(c)} />}
             {inside.length > 0 && <Faces people={inside} today={today} due={due} />}

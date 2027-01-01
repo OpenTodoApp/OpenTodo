@@ -4830,6 +4830,8 @@
   "Target URL": "URL di destinazione",
   "Task": "Attività",
   "Task actions": "Azioni dell’attività",
+  "Task for everyone…": "Attività per tutti…",
+  "Task for {name}": "Attività per {name}",
   "Task completed": "Attività completata",
   "Task completion sound": "Task completion sound",
   "Task created": "Attività creata",
@@ -9006,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositivo entrato con un codice non può disconnettere altre app, dispositivi o token."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositivo entrato con un codice non può disconnettere altre app, dispositivi o token.",
+  "In Resurface: move the note to the Trash": "In Ritorni: sposta la nota nel Cestino",
+  "Tasks this one waits for": "Attività che questa aspetta",
+  "Count from the day it's completed": "Conta dal giorno in cui la completi"
 }

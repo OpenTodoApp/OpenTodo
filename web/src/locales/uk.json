@@ -5779,6 +5779,8 @@
   "Target date must be on or after start date.": "Цільова дата має бути збігатися з датою початку або бути пізніше.",
   "Task": "Завдання",
   "Task actions": "Дії завдання",
+  "Task for everyone…": "Завдання для всіх…",
+  "Task for {name}": "Завдання для: {name}",
   "Task completed": "Завдання виконано",
   "Task completion sound": "Звук завершення завдання",
   "Task created": "Завдання створено",
@@ -9006,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Пристрій, що ввійшов за кодом, не може виходити з інших застосунків, пристроїв чи токенів."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Пристрій, що ввійшов за кодом, не може виходити з інших застосунків, пристроїв чи токенів.",
+  "In Resurface: move the note to the Trash": "У розділі «Оновлення»: перемістити нотатку в кошик",
+  "Tasks this one waits for": "Завдання, на які чекає це",
+  "Count from the day it's completed": "Рахувати від дня виконання"
 }

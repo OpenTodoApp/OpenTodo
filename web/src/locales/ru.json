@@ -5232,6 +5232,8 @@
   "Target URL": "Целевой URL",
   "Task": "Задача",
   "Task actions": "Действия с задачей",
+  "Task for everyone…": "Задача для всех…",
+  "Task for {name}": "Задача для: {name}",
   "Task completed": "Задача выполнена",
   "Task completion sound": "Звук завершения задачи",
   "Task created": "Задача создана",
@@ -9006,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Устройство, вошедшее по коду, не может выходить из других приложений, устройств или токенов."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Устройство, вошедшее по коду, не может выходить из других приложений, устройств или токенов.",
+  "In Resurface: move the note to the Trash": "В «Возвращениях»: переместить заметку в корзину",
+  "Tasks this one waits for": "Задачи, которых ждёт эта",
+  "Count from the day it's completed": "Считать со дня выполнения"
 }

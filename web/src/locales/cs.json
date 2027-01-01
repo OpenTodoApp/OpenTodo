@@ -5439,6 +5439,8 @@
   "Target URL": "Cílová URL",
   "Task": "Úkol",
   "Task actions": "Akce úkolu",
+  "Task for everyone…": "Úkol pro všechny…",
+  "Task for {name}": "Úkol pro: {name}",
   "Task completed": "Úkol dokončen",
   "Task completion sound": "Zvuk dokončení úkolu",
   "Task created": "Úkol vytvořen",
@@ -9006,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Zařízení přihlášené kódem nemůže odhlásit jiné aplikace, zařízení ani tokeny."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Zařízení přihlášené kódem nemůže odhlásit jiné aplikace, zařízení ani tokeny.",
+  "In Resurface: move the note to the Trash": "V Návratech: přesunout poznámku do koše",
+  "Tasks this one waits for": "Úkoly, na které tento čeká",
+  "Count from the day it's completed": "Počítat ode dne dokončení"
 }

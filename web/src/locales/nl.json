@@ -4940,6 +4940,8 @@
   "Target URL": "Doel-URL",
   "Task": "Taak",
   "Task actions": "Taakacties",
+  "Task for everyone…": "Taak voor iedereen…",
+  "Task for {name}": "Taak voor {name}",
   "Task completed": "Taak voltooid",
   "Task completion sound": "Task completion sound",
   "Task created": "Taak aangemaakt",
@@ -9006,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden.",
+  "In Resurface: move the note to the Trash": "In Terugblik: de notitie naar de prullenbak verplaatsen",
+  "Tasks this one waits for": "Taken waarop deze wacht",
+  "Count from the day it's completed": "Tellen vanaf de dag dat hij voltooid is"
 }
