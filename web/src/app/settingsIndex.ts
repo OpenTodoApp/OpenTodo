@@ -11,6 +11,7 @@ import type { User } from '../lib/types'
 import { prepare, prepareQuery } from '../ui'
 import { navigate, type Route, type SettingsSectionId } from './router'
 import { resolvePage, resolveSection, SETTINGS_SECTIONS, type SettingsSection, visiblePages, visibleSections } from './settingsSections'
+import { frameState } from './nativeFrame'
 
 export interface SettingsEntry {
   section: SettingsSectionId
@@ -127,7 +128,10 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       rows: 'appearance-rows',
       titles: 'appearance-titles',
       deadlineDates: 'appearance-deadline-dates',
+      nativeScreens: 'appearance-native-screens',
     },
+    // Only where the page shows its switch: in an app that offers the native frame.
+    rowVisible: { nativeScreens: () => frameState().available },
   },
   sidebar: {
     section: 'appearance', page: 'layout',

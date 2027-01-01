@@ -1,7 +1,8 @@
 // Generated settings index & ranking tests (OpenSpec change settings-rethink).
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SETTINGS_COPY, SETTINGS_SEARCH_SUGGESTIONS, type CardCopyEntry, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
+import { setFrameState } from './nativeFrame'
 import { CARD_LOCATIONS, searchSettingsRanked, visibleEntries } from './settingsIndex'
 import { SETTINGS_SECTIONS } from './settingsSections'
 
@@ -25,6 +26,9 @@ export function indexProblems(entries = visibleEntries(owner)): string[] {
 
 // Every device's ways at once: which of them a device has is fastestCapture.test.tsx's.
 vi.mock('../lib/captureWays', async (load) => { const m = await load<typeof import('../lib/captureWays')>(); return { ...m, captureWays: () => m.CAPTURE_WAYS } })
+
+// An app that offers the native frame, so its device rows are in the index (each test starts with module state reset).
+beforeEach(() => setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }))
 
 describe('generated settings index', () => {
   it('maps every SETTINGS_COPY card and has a valid section, page and anchor for every entry', () => {
@@ -54,6 +58,13 @@ describe('generated settings index', () => {
         ).toBe(true)
       }
     }
+  })
+
+  it('leaves out Native screens where the page has no switch for it', () => {
+    const native = (u: User) => searchSettingsRanked('Native screens', u).some((h) => h.entry.rowKey === 'nativeScreens')
+    expect(native(owner)).toBe(true)
+    setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 })
+    expect(native(owner)).toBe(false)
   })
 
   it('matches every empty-state suggestion to at least one row', () => {
