@@ -51,8 +51,8 @@ function HabitModeField({ mode, onChange }: { mode: HabitMode; onChange: (m: Hab
 }
 
 /** A number with its unit and quick picks: times per week or month, or the days of Every few days (habit-gap D4). */
-function CountRow({ value, onChange, max, label, unit, picks, suffix = '', data }: {
-  value: string; onChange: (v: string) => void; max: number; label: string; unit: string; picks: number[]; suffix?: string; data: 'times' | 'gap'
+function CountRow({ value, onChange, max, label, unit, picks, data }: {
+  value: string; onChange: (v: string) => void; max: number; label: string; unit: string; picks: number[]; data: 'times' | 'gap'
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-control border border-default bg-surface p-2.5">
@@ -63,7 +63,7 @@ function CountRow({ value, onChange, max, label, unit, picks, suffix = '', data 
         {picks.map((n) => (
           <button key={n} type="button" onClick={() => onChange(String(n))}
             className={`rounded-control px-2 py-1 text-meta tabular-nums transition-colors ${Number(value) === n ? 'bg-selected font-medium text-strong' : 'text-muted hover:bg-hover'}`}>
-            {n}{suffix}
+            {data === 'times' ? <>{n}×</> : n}
           </button>
         ))}
       </div>
@@ -204,7 +204,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
 
             {periodic && (
               <CountRow value={times} onChange={setTimes} max={often === 'week' ? 7 : 31} label={often === 'week' ? t('Times per week') : t('Times per month')}
-                unit={often === 'week' ? t('times per week') : t('times per month')} picks={often === 'week' ? [2, 3, 4, 5] : [4, 8, 12, 20]} suffix="×" data="times" />
+                unit={often === 'week' ? t('times per week') : t('times per month')} picks={often === 'week' ? [2, 3, 4, 5] : [4, 8, 12, 20]} data="times" />
             )}
 
             {gapped && (
