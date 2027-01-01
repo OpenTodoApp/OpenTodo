@@ -36,7 +36,7 @@ Three tiles open the screen: **Today**, **Last 7 days** and your longest **Strea
 
 ## Habits in Today
 
-Today starts with a pill per habit due today: a ring and its name. The ring checks in (again undoes), the pill opens it (right-click for actions); kept pills take its colour. Hover for its measure, such as **5 of last 7**. A phone shows one **Habits** row. They take no [Today limit](today-limit.md) slot.
+Today starts with a pill per habit due today: a ring, its time if it has one, and its name. The ring checks in (again undoes), the pill opens it (right-click for actions); kept pills take its colour. Hover for its measure, such as **5 of last 7**. A phone shows one **Habits** row. They take no [Today limit](today-limit.md) slot.
 
 ## A habit's page
 

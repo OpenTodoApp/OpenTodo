@@ -34,6 +34,8 @@ export interface SegmentedControlProps<T extends string> {
   options: readonly SegmentOption<T>[]
   value: T
   onChange: (id: T) => void
+  /** A click on the option already chosen (the sidebar's two spaces flip with it, #4087). */
+  onReselect?: (id: T) => void
   /** Accessible name of the group. */
   label: string
   disabled?: boolean
@@ -54,7 +56,7 @@ export interface SegmentedControlProps<T extends string> {
   [hook: `data-${string}`]: string | boolean | undefined
 }
 
-export function SegmentedControl<T extends string>({ options, value, onChange, label, disabled = false, wrap = false, fill = false, labels = 'all', className = '', ...hooks }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ options, value, onChange, onReselect, label, disabled = false, wrap = false, fill = false, labels = 'all', className = '', ...hooks }: SegmentedControlProps<T>) {
   const press = useTouchPress()
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   const fits = useSelectedLabelFits(labels === 'selected', value)
@@ -79,7 +81,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
           return (
             <Tooltip key={o.id} label={o.label} shortcut={o.shortcut}>
               <button ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.label} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
-                data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
+                data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) { onReselect?.(o.id); return } if (touch) selectionHaptic(); onChange(o.id) }}
                 className={`touch-target relative flex min-h-6 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
                   transition-[flex-grow,background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
                   ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'min-w-11 shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
@@ -101,7 +103,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
         const on = o.id === value
         return (
           <button key={o.id} ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.name} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
-            data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
+            data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) { onReselect?.(o.id); return } if (touch) selectionHaptic(); onChange(o.id) }}
             className={`touch-target min-h-6 min-w-0 ${wrap ? 'whitespace-normal leading-tight text-balance' : 'truncate'} rounded-chip ${fill ? 'px-2' : 'px-2.5'} py-0.5 text-meta font-medium outline-none transition duration-(--duration-ui)
               focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
               ${on ? 'bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'text-muted pointer-fine:hover:text-default'}`}>

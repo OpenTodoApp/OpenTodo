@@ -1,0 +1,1 @@
+- **Home Assistant guide uses `app_` container names.** Updated the Tailscale and password-reset `docker exec` examples for current Home Assistant versions where add-ons are named `app_*` instead of `addon_*`.

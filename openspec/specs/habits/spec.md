@@ -920,3 +920,10 @@ A due habit with a target per week or month SHALL offer "Not today" in its menus
 #### Scenario: Put off to tomorrow
 - **WHEN** the person chooses "Not today" on a habit due today with a target of 3 a week
 - **THEN** the habit is due tomorrow, today has no record, and the week's count is unchanged
+
+### Requirement: A habit's time on Today
+A habit pill on Today SHALL show the habit's time, in the user's time format and zone, before its title when the habit has one.
+
+#### Scenario: A morning run
+- **WHEN** a daily habit Run is due today at 07:30
+- **THEN** its pill on Today reads "07:30 Run"

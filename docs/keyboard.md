@@ -343,6 +343,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>→</kbd> | In Resurface: keep the note, it comes back later |
 | <kbd>t</kbd> | In Resurface: make a task from the note, which stays |
 | <kbd>e</kbd> | In Resurface: shelve the note |
+| <kbd>Delete</kbd> / <kbd>Backspace</kbd> | In Resurface: move the note to the Trash |
 | <kbd>Enter</kbd> | In Resurface: open the note to edit it |
 | <kbd>Esc</kbd> | In Resurface: back to Notes |
 

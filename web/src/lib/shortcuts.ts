@@ -459,6 +459,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'resurface.keep', keys: ['→'], description: 'In Resurface: keep the note, it comes back later', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.task', keys: ['t'], description: 'In Resurface: make a task from the note, which stays', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.shelve', keys: ['e'], description: 'In Resurface: shelve the note', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'resurface.delete', keys: ['Delete', 'Backspace'], description: 'In Resurface: move the note to the Trash', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.open', keys: ['Enter'], description: 'In Resurface: open the note to edit it', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.escape', keys: ['Esc'], description: 'In Resurface: back to Notes', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'triage.today', keys: ['t'], description: 'Due today, then the next task', section: 'triage', scope: 'view', views: ['triage'] },
