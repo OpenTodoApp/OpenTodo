@@ -124,7 +124,7 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
               <li key={row.id} className="flex items-baseline justify-between gap-3 px-2 py-1.5" data-away-series={row.id}>
                 <span className="min-w-0 truncate text-body">{row.title}</span>
                 <span className="shrink-0 text-meta text-muted">
-                  {t('{n} skipped', { n: String(row.skipped) })}{row.next ? ` · ${t('Due {date}', { date: formatDueLong(row.next, zone) })}` : ''}
+                  {t('{n} skipped', { n: String(row.skipped) })}{row.next ? ` · ${t('Do on {date}', { date: formatDueLong(row.next, zone) })}` : ''}
                 </span>
               </li>
             ))}

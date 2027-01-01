@@ -183,7 +183,7 @@ describe('HistoryTab', () => {
     await click(button(v.container, 'Restore this version'))
     const dialog = document.querySelector('[data-testid="confirm-dialog"]')!
     expect(dialog.textContent).toContain('Title')
-    expect(dialog.textContent).toContain('Due date')
+    expect(dialog.textContent).toContain('Do date')
     const restoredSet = set(NOW, [{ field: 'title', from: 'Now', to: 'Then' }, { field: 'due', from: { date: '2026-10-30' }, to: { date: '2026-10-20' } }], 'laptop')
     fetchHistory.mockResolvedValueOnce(page([old, restoredSet]))
     await click(button(dialog, 'Restore'))
@@ -195,7 +195,7 @@ describe('HistoryTab', () => {
     expect(ops).toEqual(['due', 'title'])
     expect(fetchHistory).toHaveBeenCalledTimes(2)
     expect(v.container.querySelectorAll('[data-version]')).toHaveLength(2)
-    expect(v.container.querySelector('[role="status"]')!.textContent).toContain('Restored title, due date')
+    expect(v.container.querySelector('[role="status"]')!.textContent).toContain('Restored title, do date')
     await v.unmount()
   })
 })

@@ -1271,9 +1271,6 @@
   "Add a task below {title}…": [
     "web/src/app/task-list/SiblingInput.tsx"
   ],
-  "Add a task due {adding}": [
-    "web/src/app/calendar/AddOnDayDialog.tsx"
-  ],
   "Add a task for today…": [
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
@@ -1289,6 +1286,9 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task on {adding}": [
+    "web/src/app/calendar/AddOnDayDialog.tsx"
+  ],
+  "Add a task to do {adding}": [
     "web/src/app/calendar/AddOnDayDialog.tsx"
   ],
   "Add a task to the selected task’s column": [
@@ -2786,9 +2786,6 @@
   "At a time…": [
     "web/src/app/RemindersField.tsx"
   ],
-  "At due time": [
-    "web/src/lib/reminderTime.ts"
-  ],
   "At least 10 characters.": [
     "web/src/app/PasswordSection.tsx"
   ],
@@ -2835,8 +2832,9 @@
   "At the bottom of the list": [
     "web/src/app/QuickAddSettings.tsx"
   ],
-  "At the due time": [
-    "web/src/app/DefaultRemindersSettings.tsx"
+  "At the do time": [
+    "web/src/app/DefaultRemindersSettings.tsx",
+    "web/src/lib/reminderTime.ts"
   ],
   "At the top": [
     "web/src/app/views/DisplayOptionsBody.tsx"
@@ -3098,7 +3096,7 @@
   "Before the deadline": [
     "web/src/app/RemindersField.tsx"
   ],
-  "Before the due time": [
+  "Before the do time": [
     "web/src/app/RemindersField.tsx"
   ],
   "Before the restore of {instant}": [
@@ -5145,16 +5143,16 @@
   "Countdown presets": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Counted from 09:00 on the due date.": [
+  "Counted from 09:00 on the do date.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Counted from the due time.": [
+  "Counted from the do time.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Counts from the deadline of “{title}”.": [
     "web/src/app/RemindersField.tsx"
   ],
-  "Counts from the due date of “{title}”.": [
+  "Counts from the do date of “{title}”.": [
     "web/src/app/RemindersField.tsx"
   ],
   "Counts towards parent": [
@@ -6392,12 +6390,32 @@
     "web/src/app/locations/NearbyView.tsx"
   ],
   "Do": [
+    "web/src/app/ParseChips.tsx",
     "web/src/app/TaskFieldsSettings.tsx",
+    "web/src/app/filter/conditionText.ts",
     "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Do date": [
-    "web/src/app/desk/FormBuilder.tsx"
+    "web/src/app/DateTimeSettings.tsx",
+    "web/src/app/ImportScreen.tsx",
+    "web/src/app/ScheduleSheet.tsx",
+    "web/src/app/desk/FormBuilder.tsx",
+    "web/src/app/filter/ConditionEditor.tsx",
+    "web/src/app/task-detail/WhenControl.tsx",
+    "web/src/app/views/DisplayPanel.tsx",
+    "web/src/lib/rules/proposal.ts",
+    "web/src/lib/rules/sentence.ts",
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Do date {n} d ago": [
+    "web/src/app/UrgencyChip.tsx"
+  ],
+  "Do earlier": [
+    "web/src/app/filter/conditionText.ts"
+  ],
+  "Do in {n} d": [
+    "web/src/app/UrgencyChip.tsx"
   ],
   "Do it if it is quicker than filing it|method": [
     "web/src/lib/method/vocabulary.json"
@@ -6408,8 +6426,32 @@
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/phone/screens/TaskDateSheet.tsx"
   ],
+  "Do on {date}": [
+    "web/src/app/TriageView.tsx",
+    "web/src/app/away/AwayDialog.tsx",
+    "web/src/app/focus/FocusParts.tsx",
+    "web/src/lib/assistant.ts"
+  ],
+  "Do time": [
+    "web/src/app/DateTimeSettings.tsx",
+    "web/src/app/task-detail/WhenControl.tsx"
+  ],
+  "Do today": [
+    "web/src/app/UrgencyChip.tsx",
+    "web/src/app/filter/conditionText.ts",
+    "web/src/app/review/CarryOver.tsx"
+  ],
+  "Do today, then the next task": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Do today: {title}": [
     "web/src/app/calendar/SectorGroups.tsx"
+  ],
+  "Do today: {title}.": [
+    "web/src/app/TriageView.tsx"
+  ],
+  "Do tomorrow": [
+    "web/src/app/filter/conditionText.ts"
   ],
   "Documentation": [
     "web/src/lib/settingsCopy.ts"
@@ -6629,38 +6671,8 @@
   "Dropped messages: {list}": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Due": [
-    "web/src/app/ParseChips.tsx",
-    "web/src/app/filter/conditionText.ts"
-  ],
-  "Due date": [
-    "web/src/app/DateTimeSettings.tsx",
-    "web/src/app/ImportScreen.tsx",
-    "web/src/app/ScheduleSheet.tsx",
-    "web/src/app/filter/ConditionEditor.tsx",
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
-    "web/src/lib/rules/proposal.ts",
-    "web/src/lib/rules/sentence.ts",
-    "web/src/lib/shortcuts.ts"
-  ],
   "Due date and time (6 languages)": [
     "web/src/lib/shortcuts.ts"
-  ],
-  "Due earlier": [
-    "web/src/app/filter/conditionText.ts"
-  ],
-  "Due in {n} d": [
-    "web/src/app/UrgencyChip.tsx"
-  ],
-  "Due time": [
-    "web/src/app/DateTimeSettings.tsx",
-    "web/src/app/task-detail/WhenControl.tsx"
-  ],
-  "Due today": [
-    "web/src/app/UrgencyChip.tsx",
-    "web/src/app/filter/conditionText.ts",
-    "web/src/app/review/CarryOver.tsx"
   ],
   "Due today and in the next six days. Set priorities with 1 to 4.": [
     "web/src/app/review/ReviewView.tsx"
@@ -6668,26 +6680,8 @@
   "Due today at {time}": [
     "web/src/app/review/CarryOver.tsx"
   ],
-  "Due today, then the next task": [
-    "web/src/lib/shortcuts.ts"
-  ],
-  "Due today: {title}.": [
-    "web/src/app/TriageView.tsx"
-  ],
-  "Due tomorrow": [
-    "web/src/app/filter/conditionText.ts"
-  ],
-  "Due {date}": [
-    "web/src/app/TriageView.tsx",
-    "web/src/app/away/AwayDialog.tsx",
-    "web/src/app/focus/FocusParts.tsx",
-    "web/src/lib/assistant.ts"
-  ],
   "Due {from} → {to}": [
     "web/src/lib/assistant.ts"
-  ],
-  "Due {n} d ago": [
-    "web/src/app/UrgencyChip.tsx"
   ],
   "Dunes": [
     "web/src/lib/backgroundPresets.ts"
@@ -8253,7 +8247,7 @@
   "Fires on your phone": [
     "web/src/app/LocationReminders.tsx"
   ],
-  "Fires once the task has a due date": [
+  "Fires once the task has a do date": [
     "web/src/app/RemindersField.tsx"
   ],
   "First task": [
@@ -8517,7 +8511,7 @@
   "Four views over priority and date: sort work by urgent and important, and drag a card to re-plan it.": [
     "web/src/lib/boardTemplates.ts"
   ],
-  "Four views over the due date: drag a card to move its day.": [
+  "Four views over the do date: drag a card to move its day.": [
     "web/src/lib/boardTemplates.ts"
   ],
   "Frame deleted": [
@@ -9153,7 +9147,7 @@
   "Group by deadline": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Group by due date": [
+  "Group by do date": [
     "web/src/lib/shortcuts.ts"
   ],
   "Group by label (in a project, a saved view, Today or the Inbox)": [
@@ -9796,7 +9790,7 @@
     "web/src/app/notes/NotePageDialog.tsx",
     "web/src/app/task-detail/TaskPageDialog.tsx"
   ],
-  "In Day and Week: add a task due on the focused day (the selected task's day, else today)": [
+  "In Day and Week: add a task to do on the focused day (the selected task's day, else today)": [
     "web/src/lib/shortcuts.ts"
   ],
   "In Everyone: end the selection": [
@@ -9811,7 +9805,7 @@
   "In Microsoft Entra ID, register an app with the delegated permissions offline_access, User.Read, Calendars.ReadWrite and MailboxSettings.Read, and add this redirect address for the Web platform:": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
-  "In Month: add a task due on the focused day": [
+  "In Month: add a task to do on the focused day": [
     "web/src/lib/shortcuts.ts"
   ],
   "In Month: back to today": [
@@ -9862,7 +9856,7 @@
   "In People: you were in touch with the focused person today": [
     "web/src/lib/shortcuts.ts"
   ],
-  "In Plan: add a task due on the focused day": [
+  "In Plan: add a task to do on the focused day": [
     "web/src/lib/shortcuts.ts"
   ],
   "In Plan: back to today": [
@@ -13305,14 +13299,14 @@
   "No deliveries yet.": [
     "web/src/app/WebhooksPanel.tsx"
   ],
-  "No due date": [
+  "No do date": [
     "web/src/app/filter/conditionText.ts"
+  ],
+  "No do time: relative reminders count from {DEFAULT_REMINDER_TIME}.": [
+    "web/src/app/RemindersField.tsx"
   ],
   "No due dates in this period": [
     "web/src/app/review/StatsView.tsx"
-  ],
-  "No due time: relative reminders count from {DEFAULT_REMINDER_TIME}.": [
-    "web/src/app/RemindersField.tsx"
   ],
   "No earlier versions yet.": [
     "web/src/app/notes/NoteDetails.tsx",
@@ -14047,7 +14041,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": [
     "web/src/app/RemindersField.tsx"
   ],
-  "Not scheduled: neither this task nor a task above it has a due date.": [
+  "Not scheduled: neither this task nor a task above it has a do date.": [
     "web/src/app/RemindersField.tsx"
   ],
   "Not sent {day}: you were away": [
@@ -15572,7 +15566,7 @@
   "Order by deadline": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Order by due date": [
+  "Order by do date": [
     "web/src/lib/shortcuts.ts"
   ],
   "Order by manual order": [
@@ -17307,7 +17301,7 @@
     "web/src/app/RemindersField.tsx",
     "web/src/app/people/words.ts"
   ],
-  "Relative reminders fire once the task has a due date.": [
+  "Relative reminders fire once the task has a do date.": [
     "web/src/app/RemindersField.tsx"
   ],
   "Release notes on GitHub": [
@@ -22532,7 +22526,7 @@
   "The speech service’s limit was reached. The text so far is in the field; try again in a minute.": [
     "web/src/lib/voice/ramble.ts"
   ],
-  "The start must be on or before the due date.": [
+  "The start must be on or before the do date.": [
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "The sub-project “{project}” already has a field named “{name}”.": [
@@ -23814,7 +23808,7 @@
   "Timeline: move the selected task’s dates one day earlier / later": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Timeline: move the selected task’s deadline one day (from the due date when it has none)": [
+  "Timeline: move the selected task’s deadline one day (from the do date when it has none)": [
     "web/src/lib/shortcuts.ts"
   ],
   "Timeline: show the next week (or four)": [
@@ -27317,6 +27311,13 @@
   "dismissed": [
     "web/src/app/RemindersField.tsx"
   ],
+  "do date": [
+    "web/src/app/task-detail/HistoryTab.tsx",
+    "web/src/lib/activityRuns.ts"
+  ],
+  "do date|activity": [
+    "web/src/lib/activityRuns.ts"
+  ],
   "does not contain “{text}”": [
     "web/src/app/routines/words.tsx"
   ],
@@ -27329,18 +27330,11 @@
     "web/src/app/review/ReviewProgress.tsx",
     "web/src/app/routines/words.tsx"
   ],
-  "due date": [
-    "web/src/app/task-detail/HistoryTab.tsx",
-    "web/src/lib/activityRuns.ts"
-  ],
   "due dates, priority, completion and deletion times, ordering, project and parent links, project colours, archived state, label assignments and counts": [
     "web/src/app/EncryptionPanel.tsx"
   ],
   "due dates, repeats, priorities, estimates and completion": [
     "web/src/lib/assistantDisclosure.ts"
-  ],
-  "due date|activity": [
-    "web/src/lib/activityRuns.ts"
   ],
   "due earlier": [
     "web/src/lib/rules/summary.ts"
@@ -27883,7 +27877,7 @@
     "web/src/lib/dayParts.ts",
     "web/src/lib/testdata/dayParts-1.0.ts"
   ],
-  "moved the due date to {date}": [
+  "moved the do date to {date}": [
     "web/src/lib/activity.ts"
   ],
   "moved the task": [
@@ -27967,7 +27961,7 @@
   "no device was available": [
     "web/src/lib/rules/inbox.ts"
   ],
-  "no due date": [
+  "no do date": [
     "web/src/app/RemindersField.tsx"
   ],
   "no estimate": [
@@ -28401,7 +28395,7 @@
   "removed the assignee": [
     "web/src/lib/activity.ts"
   ],
-  "removed the due date": [
+  "removed the do date": [
     "web/src/lib/activity.ts"
   ],
   "removes {labels}": [

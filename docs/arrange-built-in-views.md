@@ -16,9 +16,9 @@ order: 22
 
 | View | Group by | Order by | Nest subtasks |
 | --- | --- | --- | --- |
-| **Today** | **Time of day**, Project, Deadline, Priority, Label, Assignee or None | **Due date**, Priority, Created, Deadline, Title, Manual order or a number or date [custom field](custom-fields.md) | Off |
+| **Today** | **Time of day**, Project, Deadline, Priority, Label, Assignee or None | **Do date**, Priority, Created, Deadline, Title, Manual order or a number or date [custom field](custom-fields.md) | Off |
 | **Upcoming** | One group per day | Per day, as in Today | Off |
-| **Inbox** | **[Section](sections-and-boards.md#ideas-for-sections)**, None, Due date, Deadline, Priority or Label | **Manual order**, Priority, Due date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
+| **Inbox** | **[Section](sections-and-boards.md#ideas-for-sections)**, None, Do date, Deadline, Priority or Label | **Manual order**, Priority, Do date, Created, Deadline, Title or [Urgency](urgency-order.md) | Always under their parent |
 
 Bold is the default. Each has **Rows** and, under **More options**, the direction, and [**Completed tasks**](completed-in-projects.md); Today adds **Also show**, a [saved view](saved-views.md) listed under your focus, counted in your day.
 
@@ -34,7 +34,7 @@ By **Project**, headers show project icons; by **Deadline**, Today names passed 
 
 Today and Upcoming share one **Manual order**: arrange tomorrow in Upcoming, Today keeps it. Drag a task between rows, press <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> (with <kbd>Shift</kbd>, to either end) or use **Move up** and **Move down** in its menu. It moves within its group or day; the first move switches to **Manual order**. Earlier and Blocked keep theirs.
 
-Dropped at a line in another day or [part of the day](day-parts.md), a task takes it too, keeping its time, with **Undo**. A date edited elsewhere keeps its place. With day parts on, **Due date** lists a day as Time of day does.
+Dropped at a line in another day or [part of the day](day-parts.md), a task takes it too, keeping its time, with **Undo**. A date edited elsewhere keeps its place. With day parts on, **Do date** lists a day as Time of day does.
 
 ## Nest subtasks
 

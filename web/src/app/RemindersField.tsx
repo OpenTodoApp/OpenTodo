@@ -105,7 +105,7 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
             )
           }
           const fired = r.fire_at !== null && r.fire_at <= now
-          const state = r.fire_at === null ? (r.kind === 'deadline' ? t('no deadline') : t('no due date')) : isDismissed(r) ? t('dismissed') : fired ? (isDelivered(r) ? t('sent') : t('fired')) : ''
+          const state = r.fire_at === null ? (r.kind === 'deadline' ? t('no deadline') : t('no do date')) : isDismissed(r) ? t('dismissed') : fired ? (isDelivered(r) ? t('sent') : t('fired')) : ''
           const when = r.fire_at !== null ? formatInstant(r.fire_at, 'long') : t('Not scheduled')
           // On a date-only due a relative reminder reads as its moment, not as hours after 09:00 (reminder-at-time D2).
           const asMoment = r.kind === 'relative' && !!task.due && !task.due.time && r.fire_at !== null
@@ -146,9 +146,9 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
       {adding === null ? (
         <Menu kind="menu" label={t('Add reminder')} align="start" width="sm:w-64"
           trigger={<><Icon name="plus" />{t('Add reminder')}</>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body text-accent">
-          <MenuGroup label={t('Before the due time')}>
+          <MenuGroup label={t('Before the do time')}>
             {RELATIVE_PRESETS.map((p) => (
-              <MenuItem key={p.minutes} label={p.label} icon="bell" description={dueSource ? undefined : t('Fires once the task has a due date')}
+              <MenuItem key={p.minutes} label={p.label} icon="bell" description={dueSource ? undefined : t('Fires once the task has a do date')}
                 onSelect={() => void run(() => addReminder(task.id, { kind: 'relative', offset_minutes: p.minutes }))} />
             ))}
           </MenuGroup>
@@ -199,12 +199,12 @@ function SourceNote({ kind, task, source }: { kind: OffsetKind; task: Task; sour
   const note = (text: string) => <p className="text-meta text-faint" data-testid={`reminder-source-${kind}`}>{text}</p>
   if (source === null) {
     if (kind === 'deadline') return note(task.parent_id ? t('Not scheduled: neither this task nor a task above it has a deadline.') : t('Deadline reminders fire once the task has a deadline.'))
-    return note(task.parent_id ? t('Not scheduled: neither this task nor a task above it has a due date.') : t('Relative reminders fire once the task has a due date.'))
+    return note(task.parent_id ? t('Not scheduled: neither this task nor a task above it has a do date.') : t('Relative reminders fire once the task has a do date.'))
   }
   if (source.id !== task.id) {
-    return note(kind === 'deadline' ? t('Counts from the deadline of “{title}”.', { title: source.title }) : t('Counts from the due date of “{title}”.', { title: source.title }))
+    return note(kind === 'deadline' ? t('Counts from the deadline of “{title}”.', { title: source.title }) : t('Counts from the do date of “{title}”.', { title: source.title }))
   }
-  if (kind === 'relative' && source.due && !source.due.time) return note(t('No due time: relative reminders count from {DEFAULT_REMINDER_TIME}.', { DEFAULT_REMINDER_TIME }))
+  if (kind === 'relative' && source.due && !source.due.time) return note(t('No do time: relative reminders count from {DEFAULT_REMINDER_TIME}.', { DEFAULT_REMINDER_TIME }))
   return null
 }
 

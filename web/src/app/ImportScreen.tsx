@@ -72,7 +72,7 @@ const FORMAT_LABELS = translatedMap<ImportFormat>({
 /** The role names of a Notion database's columns (migration-everywhere D3). */
 const ROLE_LABELS = translatedMap<NotionRole>({
   status: msg('Done or status'),
-  due: msg('Due date'),
+  due: msg('Do date'),
   labels: msg('Labels'),
   priority: msg('Priority'),
   project: msg('Project'),

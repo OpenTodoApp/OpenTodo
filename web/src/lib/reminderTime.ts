@@ -95,7 +95,7 @@ export function snoozeUntilStart(now: number): { date: string; time: string } {
 
 /** Presets offered in the detail panel, in minutes relative to the due time. */
 export const RELATIVE_PRESETS: { minutes: number; label: string }[] = translatedList([
-  { minutes: 0, label: msg('At due time') },
+  { minutes: 0, label: msg('At the do time') },
   { minutes: -10, label: msg('10 minutes before') },
   { minutes: -30, label: msg('30 minutes before') },
   { minutes: -60, label: msg('1 hour before') },
@@ -117,7 +117,7 @@ export function deadlineOffsetLabel(minutes: number | null): string {
 /** Human label of a relative offset ("30 minutes before", "2 hours after"). */
 export function offsetLabel(minutes: number | null): string {
   const m = minutes ?? 0
-  if (m === 0) return t('At due time')
+  if (m === 0) return t('At the do time')
   const abs = Math.abs(m)
   const unit = abs % 1440 === 0 ? [abs / 1440, 'day'] : abs % 60 === 0 ? [abs / 60, 'hour'] : [abs, 'minute']
   const [n, u] = unit as [number, string]

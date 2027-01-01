@@ -33,7 +33,7 @@ export function AddOnDayDialog({ date, time: start, projects, onClose }: {
   const when = time ? `${formatDate(date, 'long')} ${formatTime(time)}` : date
   return (
     <Dialog title={t('Add a task on {adding}', { adding: when })} onClose={onClose} size="md">
-      <QuickAdd autoFocus hideHint day={date} placeholder={t('Task name')} label={t('Add a task due {adding}', { adding: when })} projects={projects} onAdd={async (input) => {
+      <QuickAdd autoFocus hideHint day={date} placeholder={t('Task name')} label={t('Add a task to do {adding}', { adding: when })} projects={projects} onAdd={async (input) => {
         await createTask({ ...input, due: dueOnDay(input, date, time) })
         onClose()
       }} onAddMany={async (inputs) => {

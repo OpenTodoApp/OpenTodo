@@ -562,8 +562,8 @@ export const SETTINGS_COPY = {
     description: msg('Added when a task gets a date. You can remove it from any task.'),
     learnMore: 'settings/default-reminders',
     rows: {
-      timed: { label: msg('Tasks with a time'), description: msg('Counted from the due time.') },
-      dated: { label: msg('Tasks with no time'), description: msg('Counted from 09:00 on the due date.') },
+      timed: { label: msg('Tasks with a time'), description: msg('Counted from the do time.') },
+      dated: { label: msg('Tasks with no time'), description: msg('Counted from 09:00 on the do date.') },
     },
   },
   // Reminder notifications' sound (reminder-sound D1): the synced user_prefs.reminder_sound.

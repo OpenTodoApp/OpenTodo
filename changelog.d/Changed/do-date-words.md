@@ -1,0 +1,1 @@
+- **The planned day is called the do date everywhere.** Reminders, display options, filters, Process the Inbox and the guides said "due" for the day you plan to do a task, which read like a deadline: they now say **Do date** and **Before the do time**, beside **Deadline** (#4262). Quick add still reads `due friday`.

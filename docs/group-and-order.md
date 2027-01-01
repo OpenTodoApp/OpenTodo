@@ -15,16 +15,16 @@ Project lists and label pages have **Display options**, the button at the right 
 
 ## Group by
 
-- In a project: **Section** (the default), **None**, **Due date**, **Deadline**, **Priority** or **Label**.
-- On a label's page: **Project** (the default), **None**, **Due date**, **Deadline** or **Priority**.
+- In a project: **Section** (the default), **None**, **Do date**, **Deadline**, **Priority** or **Label**.
+- On a label's page: **Project** (the default), **None**, **Do date**, **Deadline** or **Priority**.
 
-Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups end with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
+Do date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups end with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
 
 **Include sub-projects** adds every sub-project's open tasks; **Group by → Project** then sorts them by sub-project, in sidebar order.
 
 ## Order by
 
-**Manual order** (the default, the order you drag), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; **Priority** starts *descending*, priority 1 first. Undated tasks come last, unless **More options → No date** puts them, and their group, at the top.
+**Manual order** (the default, the order you drag), **Priority**, **Do date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; **Priority** starts *descending*, priority 1 first. Undated tasks come last, unless **More options → No date** puts them, and their group, at the top.
 
 Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. Numbers precede dates and text; missing values stay last.
 

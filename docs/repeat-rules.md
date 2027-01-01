@@ -32,7 +32,7 @@ A repeat rule is chosen under **Repeat** → **Custom…**, by tapping the words
 
 Two extras work with any of these:
 
-- **After completion:** `every 2 weeks after completion` counts from the day you actually finish, not from the due date. Good for things like "change the water filter". Under a rule like `every 2 weeks`, the checkbox **Count from the day it's completed** does the same without typing.
+- **After completion:** `every 2 weeks after completion` counts from the day you actually finish, not from the do date. Good for things like "change the water filter". Under a rule like `every 2 weeks`, the checkbox **Count from the day it's completed** does the same without typing.
 - **An end:** add `until 2026-12-31` or `for 10 times` to stop the series.
 
 Rules are stored in English, whichever language you typed them in. Every detail is in the [recurring task rules](recurrence.md) reference.
