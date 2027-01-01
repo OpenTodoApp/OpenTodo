@@ -168,6 +168,20 @@ export async function heardFrom(person: Person, on = logicalToday()): Promise<Un
   return apply(lineChanges(person, rows, { id: dayTouchId(person.id, on), on, how: '', what: '' }), heardLabel([person]))
 }
 
+/**
+ * The one person a task just done was with, when the user was not yet in touch with them today:
+ * the completion offers to say so (people-circle-task-extras D1). Never written by itself.
+ */
+export async function personToHearFrom(taskId: string, today = logicalToday()): Promise<Person | null> {
+  const links = (await db.personLinks.where('task_id').equals(taskId).toArray()).filter((l) => !l.deleted_at)
+  const ids = [...new Set(links.map((l) => l.person_id))]
+  const [only] = ids
+  if (ids.length !== 1 || !only) return null
+  const person = await db.people.get(only)
+  if (!person || person.deleted_at || isAway(person)) return null
+  return historyOf(person, await touchesOf(person)).some((l) => l.on === today) ? null : person
+}
+
 /** Saves a day in touch: the line it was, or without one a new line. */
 export async function saveLine(person: Person, was: Line | null, line: Omit<Line, 'id' | 'bare'>): Promise<UndoableResult> {
   const changes = lineChanges(person, await touchesOf(person), { id: was?.id ?? uuid(), ...cleanLine(line) })

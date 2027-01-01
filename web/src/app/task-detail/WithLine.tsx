@@ -1,11 +1,13 @@
 // The open task's With line (OpenSpec change task-shows-its-people, design D2): each
 // person of People the task is linked to, their face and name opening their page,
 // and a button that opens the people picker to link someone else or take a person
-// off (people D3), one step of Undo each. Nothing while People is off or the task is
+// off (people D3), one step of Undo each. With one person, a tap calls or writes to them
+// (people-circle-task-extras D2). Nothing while People is off or the task is
 // with nobody; the person it waits on stays on the Who line.
 import { useMemo, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
-import { currentPeople } from '../../lib/persons'
+import { currentPeople, waysOf } from '../../lib/persons'
+import { wayHref } from '../../lib/wayHref'
 import type { Person, Task } from '../../lib/types'
 import { ComboboxPanel, Icon, Tooltip } from '../../ui'
 import { act } from '../actionError'
@@ -14,6 +16,21 @@ import { usePersons } from '../people/usePeopleModel'
 import { navigate, routePath } from '../router'
 import { personRoleWithUndo } from '../undoable'
 import { FacetEditor } from './FacetEditor'
+
+const ICON = 'inline-flex h-8 w-8 items-center justify-center rounded-control text-faint hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-11 pointer-coarse:w-11 dark:hover:bg-raised'
+
+/** A call and an email, when the one person of the task has a number or an address. */
+function Reach({ person }: { person: Person }) {
+  const ways = (['phone', 'email'] as const).flatMap((kind) => waysOf(person).find((w) => w.kind === kind && wayHref(w)) ?? [])
+  return <>{ways.map((w) => {
+    const label = w.kind === 'phone' ? t('Call') : t('Email')
+    return (
+      <Tooltip key={w.kind} label={label}>
+        <a href={wayHref(w)!} aria-label={label} data-with-reach={w.kind} className={ICON}><Icon name={w.kind === 'phone' ? 'phone' : 'mail'} size="sm" /></a>
+      </Tooltip>
+    )
+  })}</>
+}
 
 const PART = 'inline-flex min-h-8 min-w-0 max-w-full items-center gap-1.5 rounded-control px-1 text-body text-default hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus pointer-coarse:min-h-11 dark:hover:bg-raised'
 
@@ -44,11 +61,12 @@ export function WithLine({ task, readOnly, labelled = false, className = '' }: {
             </a>
           )
         })}
+        {people.length === 1 && <Reach person={people[0]} />}
         {!readOnly && (
           <Tooltip label={t('Link someone')}>
             <button ref={add} type="button" data-with-pick="" aria-label={t('Link someone')} aria-haspopup="dialog" aria-expanded={picking}
               onClick={() => setPicking((on) => !on)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-control text-faint hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-11 pointer-coarse:w-11 dark:hover:bg-raised">
+              className={ICON}>
               <Icon name="plus" size="sm" />
             </button>
           </Tooltip>

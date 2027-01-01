@@ -60,6 +60,16 @@ describe('A task shows its people', () => {
     await line.unmount()
   })
 
+  it('with one person, the With line calls or writes to them in one tap (people-circle-task-extras)', async () => {
+    await setPeopleOn(true)
+    const { id } = await createPerson({ name: 'Lena', nickname: '', ways: [{ kind: 'phone', label: '', value: '+49 30 555' }, { kind: 'email', label: '', value: 'lena@example.com' }], about: '', remember: '' })
+    await addTaskWith((await db.people.get(id))!, 'about', 'Happy new year')
+    const line = await render(<WithLine task={await taskTitled('Happy new year')} />)
+    await waitFor(() => !!line.container.querySelector('[data-with-reach]'), 'call and email')
+    expect([...line.container.querySelectorAll<HTMLAnchorElement>('[data-with-reach]')].map((a) => a.getAttribute('href'))).toEqual(['tel:+4930555', 'mailto:lena@example.com'])
+    await line.unmount()
+  })
+
   it('links someone else from the With line and takes them off again', async () => {
     await setPeopleOn(true)
     await addTaskWith(await add('Marta Ferri'), 'about', 'Return the drill')
