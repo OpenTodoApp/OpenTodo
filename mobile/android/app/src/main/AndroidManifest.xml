@@ -298,6 +298,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- android-next-task-widget: one task in large type with Done and Tomorrow (taps go through
+             WidgetActionActivity); its own broadcast only wakes it when the shown task's time passed. -->
+        <receiver android:name=".NextTaskWidget" android:exported="false" android:label="@string/widget_next">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next" />
+        </receiver>
         <receiver android:name=".CompletedWidget" android:exported="false" android:label="@string/widget_completed">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
