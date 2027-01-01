@@ -170,6 +170,8 @@ func loopHabit(r []string, col map[string]int, line int, marks map[string][]byte
 	if !ok {
 		return row
 	}
+	// Read once: a Habits.csv that repeats a position can't make the same file be parsed again per line.
+	delete(marks, pos)
 	lines, err := loopCSV(data)
 	if err != nil || len(lines) == 0 {
 		row.warn("its check-ins could not be read")

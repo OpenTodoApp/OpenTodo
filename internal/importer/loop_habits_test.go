@@ -164,3 +164,19 @@ func TestLoopHabitsUntrusted(t *testing.T) {
 		t.Errorf("overflowing amount %v", got)
 	}
 }
+
+// A position repeated in Habits.csv reads its Checkmarks.csv once: the second
+// habit gets no check-ins, so one file can't be parsed again for every line.
+func TestLoopHabitsRepeatedPosition(t *testing.T) {
+	data := zipOf(t, map[string]string{
+		"Habits.csv":              "Position,Name,Type,FrequencyNumerator,FrequencyDenominator\n001,Walk,YES_NO,1,1\n001,Walk again,YES_NO,1,1\n",
+		"001 Walk/Checkmarks.csv": "Date,Value,Notes\n2026-12-07,YES_MANUAL,\n",
+	})
+	p, err := parseWith(t, data, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Rows) != 2 || len(p.Rows[0].Habit.CheckIns) != 1 || len(p.Rows[1].Habit.CheckIns) != 0 {
+		t.Fatalf("rows %+v", p.Rows)
+	}
+}
