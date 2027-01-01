@@ -26,7 +26,7 @@ import { dayOrder, upcomingDayOrder, type DayOrderInput } from './listGroups'
 import { projectedOccurrences, projectionsByDate, type Projection } from './occurrences'
 import { planSeries } from './plan'
 import { UPCOMING_PROJECTION_DAYS, upcomingProjections } from './projectionSwitches'
-import { othersTasksShown, upcomingStartsWithToday } from './userPrefs'
+import { othersTasksShown, todayEventsShown, upcomingStartsWithToday } from './userPrefs'
 import { reminderSoundOn } from './reminderSoundPref'
 import { dayPartsOn } from './dayParts'
 import { orderRank } from './viewOrder'
@@ -44,7 +44,7 @@ import { activeViews, compareTasks, isDashboard, neverLate, runView, type ViewCo
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { Partition, readAllHidden, readWorkspaceState, sortWorkspaces, type WorkspaceState } from './workspaces'
+import { ALL_WORKSPACES, Partition, readAllHidden, readWorkspaceState, sortWorkspaces, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -171,14 +171,16 @@ function rowOverdue(task: Task, date: string | undefined, today: string): boolea
  * D6); `due` is a row's due date, the occurrence the widget names. `progress`: every parent's
  * subtasks, for the rows' details (widget-rows-like-app D1).
  */
-export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = []): ShellWidgetData {
+export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly WidgetProject[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = []): ShellWidgetData {
   // The saved view Today also shows (today-also-shows) leads, as on the page.
   const list = withPicked(todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me), picked)
   const names = new Map(projects.map((p) => [p.id, p.name]))
+  const colours = projectColours(projects)
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
     const overdue = rowOverdue(task, due?.date, today)
     const project = task.project_id ? names.get(task.project_id) : undefined
+    const projectColor = project && task.project_id ? colours.get(task.project_id) : undefined
     return {
       id: task.id,
       ...(locked ? {} : { title: task.title }),
@@ -186,12 +188,26 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       ...(overdue && due && !locked ? { date: due.date } : {}),
       ...(due && !locked ? { due: due.date } : {}),
       ...(project && !locked ? { project } : {}),
+      ...(projectColor && !locked ? { projectColor } : {}),
       ...(locked ? {} : widgetDetails(task, progress)),
       priority: task.priority,
       overdue,
     }
   })
-  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on'] }
+  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on', 'tomorrow'] }
+}
+
+/** A project as the widgets' rows name it: its name and, when the widget can draw it, its colour (iphone-widgets-glance D1). */
+type WidgetProject = Pick<Project, 'id' | 'name'> & { color?: string }
+
+/** The projects' colours as `#RRGGBB`, by id; a project without one the widget can draw is left out. */
+function projectColours(projects: readonly WidgetProject[]): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const p of projects) {
+    const colour = widgetColour(p.color)
+    if (colour) out.set(p.id, colour)
+  }
+  return out
 }
 
 /**
@@ -250,7 +266,7 @@ export interface UpcomingWidgetOptions {
  * `projected` and outside `count`. At most 50 rows. Titles, times and projects only while
  * readable; locked, the count alone. `progress` as shellWidget's.
  */
-export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, opts: UpcomingWidgetOptions = {}): NonNullable<ShellWidgetData['upcoming']> {
+export function shellUpcoming(tasks: readonly Task[], today: string, locked: boolean, me?: string | null, projects: readonly WidgetProject[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, opts: UpcomingWidgetOptions = {}): NonNullable<ShellWidgetData['upcoming']> {
   const viewer = opts.othersShown ? null : me
   const open = tasks.filter((task) => !task.deleted_at && !task.completed_at)
   const days = groupUpcoming(upcomingList(open, today, viewer), today)
@@ -261,9 +277,11 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
   const all = [...lead, ...listed]
   if (locked) return { count: all.length, tasks: [] }
   const names = new Map(projects.map((p) => [p.id, p.name]))
+  const colours = projectColours(projects)
   const rows: ShellWidgetUpcomingRow[] = all.map(({ task, date }) => {
     const due = localDueOf(task.due)
     const project = task.project_id ? names.get(task.project_id) : undefined
+    const projectColor = project && task.project_id ? colours.get(task.project_id) : undefined
     return {
       id: task.id,
       title: task.title,
@@ -272,6 +290,7 @@ export function shellUpcoming(tasks: readonly Task[], today: string, locked: boo
       ...(due?.time && due.date === date ? { time: due.time } : {}),
       ...(due ? { due: due.date } : {}),
       ...(project ? { project } : {}),
+      ...(projectColor ? { projectColor } : {}),
       ...widgetDetails(task, progress),
       priority: task.priority,
     }
@@ -739,14 +758,23 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 export async function publishToday(now = Date.now()): Promise<void> {
   const account = db
-  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray()])
+  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels, tallies, events, subs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray(), db.habitTallies.toArray(), db.calendarEvents.toArray(), db.calendarSubscriptions.toArray()])
   if (account !== db) return
   const enc = encryptionSnapshot()
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
   // A target habit whose week or month is met rests until the next one, as on Today (habit-rest-everywhere D3).
-  const resting = habitsEnabled(prefs, tasks.some(isOpenHabit)) ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
+  const habitsOn = habitsEnabled(prefs, tasks.some(isOpenHabit))
+  const eventsOn = !locked && todayEventsShown(prefs)
+  // The Habits and day widgets' extras load only when they have something to publish (first-load budget).
+  const [habitsMod, eventsMod, hiddenEvents] = await Promise.all([
+    habitsOn ? import('./shellHabits') : null,
+    eventsOn ? import('./shellEvents') : null,
+    eventsOn ? import('./hiddenEvents').then((m) => m.readHidden()) : null,
+  ])
+  if (account !== db) return
+  const resting = habitsOn ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
   const due = resting.size ? open.filter((task) => !resting.has(task.id)) : open
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
@@ -803,6 +831,10 @@ export async function publishToday(now = Date.now()): Promise<void> {
     // Deadlines as dates (deadline-dates D1): the shells write a row's deadline as the app's rows do. A
     // locked account publishes no rows, so not this either.
     ...(!locked && deadlineDatesOn(prefs) ? { deadlineDates: true as const } : {}),
+    // Today's timed events for the day widget (iphone-widget-events D1), while Today shows them.
+    ...(eventsMod && hiddenEvents ? { events: eventsMod.shellEvents(events, subs, prefs, workspaces.all ? ALL_WORKSPACES : workspaces.current, hiddenEvents, today, viewerZone()) } : {}),
+    // The Habits widget (iphone-habits-widget D1), while Habits is on.
+    ...(habitsMod ? { habits: habitsMod.shellHabits(tasks, projects, today, locked, prefs?.habits_manual_order, { tallies: tallies.filter((x) => !x.deleted_at), weekStart: currentDateTime().weekStart }) } : {}),
   })
 }
 
@@ -830,7 +862,7 @@ export function startShellPublishers(): () => void {
     }, DEBOUNCE_MS)
   }
   // Any change to tasks, reminders, projects (trashed or archived), places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
-  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray(), db.views.toArray(), db.labels.toArray()])).subscribe({ next: run, error: () => undefined })
+  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray(), db.views.toArray(), db.labels.toArray(), db.habitTallies.toArray(), db.calendarEvents.toArray(), db.calendarSubscriptions.toArray()])).subscribe({ next: run, error: () => undefined })
   const offEnc = onEncryptionChange(run)
   // A new time zone changes the times written in the notifications and the widgets (reminders-follow-zone).
   const offZone = onViewerZoneChange(run)
