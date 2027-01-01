@@ -61,7 +61,7 @@
     "yjs": "13.6.33"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "10.6.11",
+    "@storybook/addon-a11y": "11.0.0",
     "@storybook/addon-docs": "10.6.11",
     "@storybook/react-vite": "10.6.11",
     "@tailwindcss/vite": "4.3.5",
