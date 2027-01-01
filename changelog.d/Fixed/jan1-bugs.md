@@ -1,0 +1,4 @@
+- **A project's Calendar layout names the month or week it shows**, also with one month shown (#4241).
+- **The sidebar's space switch no longer shifts its buttons:** with no room for the name every space is an icon of the same width, and the buttons no longer slide when you switch (#4238).
+- **Android: the Project widget has the background opacity setting** the other widgets have (#4251).
+- **Quick add keeps quotes that protect nothing:** `Fix the "Save" button` is saved with its quotes; quotes around words that would be read as a date or a project are still removed (#4069).

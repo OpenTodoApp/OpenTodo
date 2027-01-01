@@ -34,6 +34,25 @@ describe('SegmentedControl labels="selected"', () => {
     expect(shownLabels()).toEqual(['Habits'])
   })
 
+  it('without room for the name every option is an icon of the same width, and widths never animate (#4238)', async () => {
+    const proto = HTMLElement.prototype
+    const saved = { client: Object.getOwnPropertyDescriptor(proto, 'clientWidth'), offset: Object.getOwnPropertyDescriptor(proto, 'offsetWidth') }
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => 100 })
+    Object.defineProperty(proto, 'offsetWidth', { configurable: true, get: () => 60 })
+    try {
+      await render(<Harness />)
+      expect(shownLabels()).toEqual([])
+      for (const r of radios()) expect(r.className).toContain('flex-1')
+      await click(radios()[1])
+      expect(shownLabels()).toEqual([])
+      for (const r of radios()) expect(r.className).toContain('flex-1')
+      for (const r of radios()) expect(r.className).not.toContain('flex-grow')
+    } finally {
+      if (saved.client) Object.defineProperty(proto, 'clientWidth', saved.client); else delete (proto as { clientWidth?: number }).clientWidth
+      if (saved.offset) Object.defineProperty(proto, 'offsetWidth', saved.offset); else delete (proto as { offsetWidth?: number }).offsetWidth
+    }
+  })
+
   it('arrows still move between options', async () => {
     await render(<Harness initial="notes" />)
     const group = document.querySelector('[role="radiogroup"]')!
