@@ -5669,6 +5669,8 @@
   "Target date must be on or after start date.": "Måldatoen skal være på eller efter startdatoen.",
   "Task": "Opgave",
   "Task actions": "Opgavehandlinger",
+  "Task for everyone…": "Opgave til alle…",
+  "Task for {name}": "Opgave til {name}",
   "Task completed": "Opgave fuldført",
   "Task completion sound": "Opgave færdiggørelse lyd",
   "Task created": "Opgave oprettet",

@@ -5605,6 +5605,8 @@
   "Target date must be on or after start date.": "Måldatumet måste vara samma som eller efter startdatumet.",
   "Task": "Uppgift",
   "Task actions": "Uppgiftsåtgärder",
+  "Task for everyone…": "Uppgift för alla…",
+  "Task for {name}": "Uppgift för {name}",
   "Task completed": "Uppgiften slutförd",
   "Task completion sound": "Ljud när en uppgift slutförs",
   "Task created": "Uppgift skapad",
