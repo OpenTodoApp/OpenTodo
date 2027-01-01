@@ -14,7 +14,7 @@ import { dayTouchId, historyOf, lineChanges, MAX_WHAT, meetingTouchId, noLineCha
 import { detailsOf, loanTitle, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
 import { tieKind } from './ties'
-import { datesOf, readDay, readDied } from './touch'
+import { datesOf, isAway, readDay, readDied } from './touch'
 import type { CalendarEvent, Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
 import { formatDate, logicalToday } from './dates'
@@ -238,6 +238,20 @@ export async function addTaskWith(person: Person, role: PersonRole, title: strin
   const { ids, changes } = await planNewTasks([{ title }])
   if (role === 'waiting') Object.assign(changes[0].patch, { waiting_on: heldName(person), waiting_since: logicalToday() })
   return apply([...changes, linkChange(person.id, ids[0], role, heldName(person))], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
+}
+
+/**
+ * One task for several people at once (people-circle-task D1): the task in the Inbox with the
+ * day chosen, and under it an undated subtask for each of them (they follow it), named after them
+ * and linked under To do, in their order. One step of Undo. Nobody archived or who has died gets one.
+ */
+export async function addTaskForPeople(people: readonly Person[], title: string, due: string | null): Promise<UndoableResult> {
+  const them = people.filter((p) => !isAway(p))
+  const parent = await planNewTasks([{ title, due: due ? { date: due } : null }])
+  const parentId = parent.ids[0]
+  const subs = await planNewTasks(them.map((p) => ({ title: p.name, parent_id: parentId })))
+  const links = them.map((p, i) => linkChange(p.id, subs.ids[i], 'about'))
+  return apply([...parent.changes, ...subs.changes, ...links], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 + them.length }))
 }
 
 /** Something lent to them or borrowed from them, as a task that says so wherever it shows: done once it is back (people-loans D1). */

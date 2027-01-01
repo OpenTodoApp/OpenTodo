@@ -537,6 +537,35 @@ describe('In touch', () => {
     await r.unmount()
   })
 
+  it('adds one task for a circle, a subtask for each but who was unticked (people-circle-task)', async () => {
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Friends', position: 1 })
+    const [lena, tom] = [await say('Lena', { circle_ids: ['c1'] }), await say('Tom', { circle_ids: ['c1'] })]
+    await say('Ada', { circle_ids: ['c1'], archived: true })
+    setPeopleView('circles')
+    const r = await render(<PeopleScreen />)
+    await waitFor(() => !!r.container.querySelector('[data-circle="c1"]'), 'Friends')
+    await click(r.container.querySelector('[data-circle="c1"] button[aria-haspopup]')!)
+    await click(document.querySelector('[data-circle-task]')!)
+    const form = () => document.querySelector<HTMLElement>('[data-testid="circle-task-form"]')
+    await waitFor(() => !!form(), 'the form')
+    expect(form()!.querySelector('[data-circle-task-count]')!.textContent).toBe('2/2')
+    await type(form()!.querySelector<HTMLInputElement>('[data-circle-task-title]')!, 'Happy new year')
+    const boxes = [...form()!.querySelectorAll<HTMLInputElement>('[data-circle-task-people] input')]
+    await click(boxes.find((b) => b.closest('li')!.textContent === 'Tom')!)
+    expect(form()!.querySelector('[data-circle-task-count]')!.textContent).toBe('1/2')
+    form()!.querySelector('form')!.requestSubmit()
+    await waitFor(async () => (await db.tasks.count()) === 2, 'two tasks')
+    const tasks = await db.tasks.toArray()
+    const parent = tasks.find((x) => !x.parent_id)!
+    expect([parent.title, parent.due?.date]).toEqual(['Happy new year', today])
+    expect(tasks.filter((x) => x.parent_id === parent.id).map((x) => x.title)).toEqual(['Lena'])
+    const links = await db.personLinks.toArray()
+    expect(links.map((l) => [l.person_id, l.role])).toEqual([[lena, 'about']])
+    expect(links.some((l) => l.person_id === tom)).toBe(false)
+    await r.unmount()
+  })
+
   it('shows by circle, and makes one with who is in it as one step', async () => {
     await setPeopleOn(true)
     const mum = await say('Mum', { heard_on: addDaysISO(today, -9) })

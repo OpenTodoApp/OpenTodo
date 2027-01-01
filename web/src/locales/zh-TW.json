@@ -5672,6 +5672,8 @@
   "Target date must be on or after start date.": "目標日期必須在開始日期當天或之後。",
   "Task": "任務",
   "Task actions": "任務動作",
+  "Task for everyone…": "給所有人的任務…",
+  "Task for {name}": "給{name}的任務",
   "Task completed": "任務已完成",
   "Task completion sound": "任務完成音效",
   "Task created": "任務已建立",

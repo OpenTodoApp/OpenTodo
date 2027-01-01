@@ -5671,6 +5671,8 @@
   "Target date must be on or after start date.": "La data objectiu ha de ser igual o posterior a la data d’inici.",
   "Task": "Tasca",
   "Task actions": "Accions de la tasca",
+  "Task for everyone…": "Tasca per a tothom…",
+  "Task for {name}": "Tasca per a {name}",
   "Task completed": "Tasca completada",
   "Task completion sound": "So en completar una tasca",
   "Task created": "Tasca creada",

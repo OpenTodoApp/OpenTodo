@@ -4911,6 +4911,8 @@
   "Target URL": "目标 URL",
   "Task": "任务",
   "Task actions": "任务操作",
+  "Task for everyone…": "给所有人的任务…",
+  "Task for {name}": "给{name}的任务",
   "Task completed": "任务已完成",
   "Task completion sound": "Task completion sound",
   "Task created": "任务已创建",
