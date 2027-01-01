@@ -417,6 +417,9 @@
   "A desk isn’t available: {detail}": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "A device signed in with a code can't sign out other apps, devices or tokens.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],

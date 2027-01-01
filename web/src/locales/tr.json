@@ -9005,5 +9005,6 @@
   "This device asks for a workspace you are not in, so you can’t approve it.": "This device asks for a workspace you are not in, so you can’t approve it.",
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
-  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings."
+  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz."
 }

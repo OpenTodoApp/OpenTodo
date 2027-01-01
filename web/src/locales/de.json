@@ -9005,5 +9005,6 @@
   "This device asks for a workspace you are not in, so you can’t approve it.": "Dieses Gerät fragt nach einem Arbeitsbereich, in dem du nicht bist. Du kannst es deshalb nicht genehmigen.",
   "Unnamed device": "Gerät ohne Namen",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "Das Gerät ließ sich nicht ablehnen. Genehmigt ist nichts, und sein Code gilt höchstens noch zehn Minuten.",
-  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "Das Gerät ist vielleicht schon angemeldet. Wenn du das nicht willst, melde es in den Sicherheitseinstellungen deines Kontos ab."
+  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "Das Gerät ist vielleicht schon angemeldet. Wenn du das nicht willst, melde es in den Sicherheitseinstellungen deines Kontos ab.",
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Ein mit einem Code angemeldetes Gerät kann keine anderen Apps, Geräte oder Tokens abmelden."
 }

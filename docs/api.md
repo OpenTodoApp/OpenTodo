@@ -3193,6 +3193,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `routine_off` | 409 | a routine's address was called while the routine is off |
 | `not_webhook` | 400 | an address was asked for a routine whose trigger is not `webhook` |
 | `limit_reached` | 400/409/422 | 400 for an eleventh calendar feed subscription; 409 for more than 20 webhooks, 5 issue connections or 50 automation rules on one account; a workspace limit (20 owned workspaces, 200 members, 50 groups, 100 per group); 422 for a 51st calendar frame |
+| `device_refused` | 403 | a [signed-in device](#device-sign-in)'s token on a route that signs out the person's other access: deleting an API token, signing out an app or device, disconnecting an app, revoking an app password, forgetting trusted devices, revoking an agent's token or disabling or deleting an agent |
 | `destination_error` | 502 | `POST /backups/test`, the archive list or preparing a restore when the destination refuses or cannot be reached |
 | `passphrase_required` | 422 | preparing an encrypted archive without a passphrase when the stored one is missing |
 | `passphrase_invalid` | 422 | preparing an encrypted archive with a passphrase that does not open it |
