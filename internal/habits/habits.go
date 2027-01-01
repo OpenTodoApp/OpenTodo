@@ -100,18 +100,54 @@ func IsGraduated(t opsync.Entity) bool { return !opsync.IsNull(t["habit_graduate
 // days count as clean and slips are logged explicitly.
 func IsAvoid(t opsync.Entity) bool { return t.String("habit_mode") == ModeAvoid }
 
-// Rule is the calendar rule of a task, ok false for none, an invalid one or a
-// completion-relative one.
+// Rule is the rule a habit is measured against (habit-gap D1): a calendar rule,
+// or an interval counted from the last check-in; ok false for none or an
+// invalid one.
 func Rule(t opsync.Entity) (recurrence.Rule, bool) {
 	text := t.String("recurrence")
 	if text == "" {
 		return recurrence.Rule{}, false
 	}
 	r, err := recurrence.Parse(text)
-	if err != nil || r.AfterCompletion() {
+	if err != nil {
 		return recurrence.Rule{}, false
 	}
 	return r, true
+}
+
+// IsGap reports a habit counted from its last check-in (habit-gap D1, web
+// isGapHabit): its rule is completion-relative and it is not an avoidance habit.
+func IsGap(t opsync.Entity) bool {
+	r, ok := Rule(t)
+	return ok && r.AfterCompletion() && !IsAvoid(t)
+}
+
+// gapSchedule is the days a gap habit was due and not kept (habit-gap D2, web
+// gapSchedule): for each done, tiny, partial or skipped record, the date the rule
+// counts from it when the next record came later; and the current occurrence.
+func gapSchedule(r recurrence.Rule, records map[string]string, due string) func(string) bool {
+	var dates []string
+	for d, m := range records {
+		if marks(m) {
+			dates = append(dates, d)
+		}
+	}
+	slices.Sort(dates)
+	slots := map[string]bool{}
+	for i, d := range dates {
+		at, err := r.NextAfterCompletion(d)
+		if err != nil {
+			continue
+		}
+		next := due
+		if i+1 < len(dates) {
+			next = dates[i+1]
+		}
+		if next != "" && at < next {
+			slots[at] = true
+		}
+	}
+	return func(d string) bool { return d == due || slots[d] }
 }
 
 // LogicalToday is the user's calendar date at now in loc, the day starting
@@ -257,6 +293,9 @@ func scheduleOf(id string, series opsync.Entity, tasks []opsync.Entity) *measure
 		p := m.partOf(d)
 		return p.ok && (p.end == "" || d <= p.end) && p.rule.Scheduled(p.due, d)
 	}
+	if r, _ := Rule(series); len(pieces) == 1 && r.AfterCompletion() {
+		m.sched = gapSchedule(r, m.records, dueDate(series))
+	}
 	return m
 }
 
@@ -305,6 +344,7 @@ func (m *measure) past(due string) []string {
 
 // Frequency is the rule's scheduled dates per day over the 364 days up to due.
 func Frequency(r recurrence.Rule, due string) float64 {
+	r = r.Calendar()
 	end, n := dayOf(due), 0
 	for z := end - 363; z <= end; z++ {
 		if r.Scheduled(due, isoOf(z)) {
@@ -541,6 +581,7 @@ func DaysWith(id string, series opsync.Entity, tasks []opsync.Entity, from, to, 
 	}
 	avoid := IsAvoid(series)
 	target, period, isTarget := Target(series)
+	gap := m != nil && !avoid && !isTarget && IsGap(series)
 	var out []Day
 	for z, end := dayOf(from), dayOf(to); z <= end; z++ {
 		d := isoOf(z)
@@ -549,12 +590,43 @@ func DaysWith(id string, series opsync.Entity, tasks []opsync.Entity, from, to, 
 			state = avoidDayState(m, due, first, records, d, today)
 		} else if m != nil && isTarget {
 			state = targetDayState(records, first, d, today, target, period, opts.weekStart())
+		} else if gap {
+			state = gapDayState(m, due, first, records, d, today)
 		} else {
 			state = dayState(m, due, first, records, d)
 		}
 		out = append(out, Day{Date: d, State: state})
 	}
 	return out
+}
+
+// gapDayState is a gap habit's day (habit-gap D2, web gapDayState): its record;
+// today pending once the current occurrence is today or earlier, else a rest day;
+// a past day it was due and not kept missed; any other day of its history a rest
+// day; the next due day upcoming; other later days and days before it blank.
+func gapDayState(m *measure, due, first string, records map[string]string, date, today string) string {
+	if r, has := records[date]; has && r != markOpen {
+		return r
+	}
+	if date > today {
+		if date == due {
+			return Upcoming
+		}
+		return Blank
+	}
+	if first == "" || date < min(first, today) {
+		return Blank
+	}
+	if date == today {
+		if due != "" && due <= today {
+			return Pending
+		}
+		return Rest
+	}
+	if m.sched(date) {
+		return Missed
+	}
+	return Rest
 }
 
 func avoidDayState(m *measure, due, first string, records map[string]string, date, today string) string {

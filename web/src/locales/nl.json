@@ -9011,5 +9011,9 @@
   "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden.",
   "In Resurface: move the note to the Trash": "In Terugblik: de notitie naar de prullenbak verplaatsen",
   "Tasks this one waits for": "Taken waarop deze wacht",
-  "Count from the day it's completed": "Tellen vanaf de dag dat hij voltooid is"
+  "Count from the day it's completed": "Tellen vanaf de dag dat hij voltooid is",
+  "Every few days": "Om de paar dagen",
+  "days after the last time": "dagen na de vorige keer",
+  "Choose how many days, from 1 to {max}.": "Kies hoeveel dagen, van 1 tot {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Elke dag na de vorige keer} other {Om de # dagen na de vorige keer}}"
 }

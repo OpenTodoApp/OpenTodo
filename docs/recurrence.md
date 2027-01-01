@@ -443,16 +443,19 @@ recovered by reopening it on an updated device.
 
 ## Habits
 
-A recurring task with a calendar rule (any rule except `after completion`) can be
-tracked as a habit: turn on **Track as a habit** under the repeat rule in the
-detail panel. The task stays an ordinary recurring task; the flag is the boolean
+A recurring task can be tracked as a habit: turn on **Track as a habit** under
+the repeat rule in the detail panel. The task stays an ordinary recurring task; the flag is the boolean
 `habit` field, synced like any other. Its streaks and month history are computed
 on each device from the series and its occurrence records
 (`web/src/lib/habits.ts`, pinned by `web/src/lib/habits.vectors.json`); nothing
 about them is stored and the server computes nothing, so two devices with the same
-rows show the same numbers, offline too. A task whose rule is removed or made
-completion-relative keeps the flag but shows no habit statistics until it has a
-calendar rule again. A target habit ("3 times a week") keeps the rule `every day`
+rows show the same numbers, offline too. A task whose rule is removed keeps the
+flag but shows no habit statistics until it has a rule again. A habit with an
+`after completion` rule (`every 3 days after completion`, **Every few days** in the
+habit form) counts from the day it was last kept: any day can be checked in, the
+check-in is for the day it is made, and the next one is that many days later; the
+days in between rest, and only a day it was due and not kept reads as missed. An
+avoidance habit needs a calendar rule. A target habit ("3 times a week") keeps the rule `every day`
 and is measured over weeks or months instead of scheduled days, and an amount
 habit's days add up the devices' tallies ([Targets and amounts](habit-targets.md)).
 

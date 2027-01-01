@@ -9011,5 +9011,9 @@
   "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositivo entrato con un codice non può disconnettere altre app, dispositivi o token.",
   "In Resurface: move the note to the Trash": "In Ritorni: sposta la nota nel Cestino",
   "Tasks this one waits for": "Attività che questa aspetta",
-  "Count from the day it's completed": "Conta dal giorno in cui la completi"
+  "Count from the day it's completed": "Conta dal giorno in cui la completi",
+  "Every few days": "Ogni qualche giorno",
+  "days after the last time": "giorni dopo l'ultima volta",
+  "Choose how many days, from 1 to {max}.": "Scegli quanti giorni, da 1 a {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Ogni giorno dopo l'ultima volta} other {Ogni # giorni dopo l'ultima volta}}"
 }

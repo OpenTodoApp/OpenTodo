@@ -138,12 +138,10 @@ describe('RecurrenceField habit switch', () => {
     await r2.unmount()
   })
 
-  it('is not offered for a completion-relative rule or a task without a rule', async () => {
+  it('is offered for a completion-relative rule (habit-gap), not for a task without a rule', async () => {
     const rel = await createTask({ title: 'Water', due: { date: '2026-10-14' }, recurrence: 'every 3 days after completion' })
-    await updateTask(rel, { habit: true })
     const r = await render(<RecurrenceField task={(await db.tasks.get(rel))!} />)
-    expect(r.container.querySelector('[role="switch"]')).toBeNull()
-    expect(r.container.querySelector('[data-habit-history]')).toBeNull()
+    await waitFor(() => !!r.container.querySelector('[role="switch"]'), 'the switch')
     await r.unmount()
     const plain = await createTask({ title: 'Once' })
     const r2 = await render(<RecurrenceField task={(await db.tasks.get(plain))!} />)

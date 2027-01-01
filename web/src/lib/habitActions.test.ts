@@ -245,11 +245,12 @@ describe('creating habits (task 6.1)', () => {
     expect((await db.outbox.count()) - before).toBeGreaterThan(0)
   })
 
-  it('From a completion-relative task: nothing until a calendar rule is chosen', async () => {
+  it('From a completion-relative task: it keeps its rule, counted from the last check-in (habit-gap); an avoidance habit needs a calendar rule', async () => {
     const id = await createTask({ title: 'Water the plants', due: { date: '2026-10-14' }, recurrence: 'every 3 days after completion' })
     const tk = (await db.tasks.get(id))!
-    expect(planMakeHabit(tk, input({ rule: tk.recurrence! }), '2026-10-14')).toBeNull()
-    expect(planMakeHabit(tk, input({ rule: 'every 3 days' }), '2026-10-14')).not.toBeNull()
+    expect(planMakeHabit(tk, input({ rule: tk.recurrence! }), '2026-10-14')).not.toBeNull()
+    expect(planMakeHabit(tk, input({ rule: tk.recurrence!, mode: 'avoid' }), '2026-10-14')).toBeNull()
+    expect(planMakeHabit(tk, input({ rule: 'every 3 days', mode: 'avoid' }), '2026-10-14')).not.toBeNull()
   })
 })
 

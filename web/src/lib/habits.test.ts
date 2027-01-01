@@ -148,8 +148,8 @@ describe('records', () => {
     expect([...recordsByDate(SERIES, all)]).toEqual([['2026-10-12', 'done'], ['2026-10-13', 'open']])
   })
 
-  it('offers no rule for a completion-relative or missing rule', () => {
-    expect(habitRule({ recurrence: 'every 3 days after completion' })).toBeNull()
+  it('offers no rule for a missing rule; a completion-relative one counts from the last check-in (habit-gap)', () => {
+    expect(habitRule({ recurrence: 'every 3 days after completion' })?.afterCompletion).toBe(true)
     expect(habitRule({ recurrence: null })).toBeNull()
     expect(habitRule({ recurrence: 'every mon, wed, fri' })).not.toBeNull()
   })

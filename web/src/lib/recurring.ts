@@ -281,8 +281,10 @@ export function planCompletion(
   series: Task, rule: Rule, tasks: Iterable<Task>, now: number, today: string, members?: ReadonlySet<string>,
 ): CompletionPlan {
   const list = [...tasks]
-  const date = currentOccurrence(series, rule, list, today)
-  if (date === null) return { kind: 'end' }
+  const current = currentOccurrence(series, rule, list, today)
+  if (current === null) return { kind: 'end' }
+  // A habit counted from its last check-in records the day it is done, early or late (habit-gap D3).
+  const date = gapDay(series, rule, today) ?? current
   const at = standOn(series, date, today)
   const b = seriesBudget(at, list, date, today)
   const next = nextFree(pieceRule(rule, b), at.due?.date ?? null, today, today, b.taken, b.except)
@@ -296,6 +298,11 @@ export function planCompletion(
       { entity: 'task', entityId: series.id, patch: withTurn(moveDates(at, next, today), at, members) },
     ],
   }
+}
+
+/** Today for a build habit whose rule counts from completion (habit-gap D3): its record stands on the day it is acted on. */
+function gapDay(series: Task, rule: Rule, today: string): string | null {
+  return series.habit && rule.afterCompletion && series.habit_mode !== 'avoid' ? today : null
 }
 
 /** The series' patch with the next assignee of its rotation, when the turn passes. */
@@ -327,8 +334,9 @@ export function nextOnSkip(series: Task, rule: Rule, today: string, tasks: Itera
  */
 export function planSkip(series: Task, rule: Rule, now: number, today: string, tasks: Iterable<Task> = []): Change[] | null {
   const list = [...tasks]
-  const date = currentOccurrence(series, rule, list, today)
-  if (date === null) return null
+  const current = currentOccurrence(series, rule, list, today)
+  if (current === null) return null
+  const date = gapDay(series, rule, today) ?? current
   const at = standOn(series, date, today)
   const next = nextOnSkip(at, rule, today, list)
   if (!next) return null

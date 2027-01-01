@@ -9011,5 +9011,9 @@
   "A device signed in with a code can't sign out other apps, devices or tokens.": "Устройство, вошедшее по коду, не может выходить из других приложений, устройств или токенов.",
   "In Resurface: move the note to the Trash": "В «Возвращениях»: переместить заметку в корзину",
   "Tasks this one waits for": "Задачи, которых ждёт эта",
-  "Count from the day it's completed": "Считать со дня выполнения"
+  "Count from the day it's completed": "Считать со дня выполнения",
+  "Every few days": "Раз в несколько дней",
+  "days after the last time": "дн. после прошлого раза",
+  "Choose how many days, from 1 to {max}.": "Выберите, сколько дней, от 1 до {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Через # день после прошлого раза} few {Через # дня после прошлого раза} many {Через # дней после прошлого раза} other {Через # дня после прошлого раза}}"
 }

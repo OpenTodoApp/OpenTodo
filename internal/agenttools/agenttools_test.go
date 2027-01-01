@@ -878,8 +878,8 @@ func TestProjectNoteInListProjects(t *testing.T) {
 }
 
 // TestHabitInResults (OpenSpec change habits, design D7): results carry
-// habit: true, update_tasks refuses habit: true without a calendar rule
-// (habits-assistant), and complete_tasks records a done occurrence of a habit
+// habit: true, update_tasks refuses habit: true without a rule, or with a
+// completion-relative one for an avoidance habit (habits-assistant, habit-gap), and complete_tasks records a done occurrence of a habit
 // like any recurring task.
 func TestHabitInResults(t *testing.T) {
 	f := newFixture(t)
@@ -890,9 +890,13 @@ func TestHabitInResults(t *testing.T) {
 	if !strings.Contains(string(raw), `"habit":true`) {
 		t.Fatalf("get_task without habit: %s", raw)
 	}
+	// A completion-relative rule makes a habit counted from its last check-in
+	// (habit-gap D1), except for an avoidance habit.
 	f.task("u1", "r1", "Water plants", map[string]any{"recurrence": "every 3 days after completion", "due": map[string]any{"date": "2026-10-12"}})
-	if _, err := f.call(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "r1", "habit": true}}}); !isArgErr(err) {
-		t.Fatalf("update_tasks made a completion-relative task a habit: %v", err)
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "r1", "habit": true}}})
+	f.task("u1", "r2", "No soda", map[string]any{"recurrence": "every 3 days after completion", "habit_mode": "avoid", "due": map[string]any{"date": "2026-10-12"}})
+	if _, err := f.call(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "r2", "habit": true}}}); !isArgErr(err) {
+		t.Fatalf("update_tasks made a completion-relative avoidance habit: %v", err)
 	}
 	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"h1"}})
 	occ := f.get("u1", opsync.OccurrenceID("h1", "2026-10-12"))

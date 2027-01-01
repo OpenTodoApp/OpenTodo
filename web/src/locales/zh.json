@@ -9011,5 +9011,9 @@
   "A device signed in with a code can't sign out other apps, devices or tokens.": "通过代码登录的设备无法退出其他应用、设备或令牌。",
   "In Resurface: move the note to the Trash": "在重温中：将笔记移到废纸篓",
   "Tasks this one waits for": "此任务等待的任务",
-  "Count from the day it's completed": "从完成当天起算"
+  "Count from the day it's completed": "从完成当天起算",
+  "Every few days": "每隔几天",
+  "days after the last time": "天后（从上次算起）",
+  "Choose how many days, from 1 to {max}.": "请选择天数，1 到 {max}。",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, other {上次之后每 # 天}}"
 }

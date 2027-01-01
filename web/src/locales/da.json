@@ -9011,5 +9011,9 @@
   "A device signed in with a code can't sign out other apps, devices or tokens.": "En enhed, der er logget ind med en kode, kan ikke logge andre apps, enheder eller tokens ud.",
   "In Resurface: move the note to the Trash": "I Resurface: flyt noten til papirkurven",
   "Tasks this one waits for": "Opgaver, som denne venter på",
-  "Count from the day it's completed": "Tæl fra den dag, den fuldføres"
+  "Count from the day it's completed": "Tæl fra den dag, den fuldføres",
+  "Every few days": "Med få dages mellemrum",
+  "days after the last time": "dage efter sidste gang",
+  "Choose how many days, from 1 to {max}.": "Vælg hvor mange dage, fra 1 til {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Hver dag efter sidste gang} other {Hver #. dag efter sidste gang}}"
 }

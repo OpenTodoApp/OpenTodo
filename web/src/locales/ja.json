@@ -9011,5 +9011,9 @@
   "A device signed in with a code can't sign out other apps, devices or tokens.": "コードでサインインしたデバイスは、ほかのアプリ、デバイス、トークンをサインアウトできません。",
   "In Resurface: move the note to the Trash": "再会で：メモをゴミ箱に移動",
   "Tasks this one waits for": "このタスクが待っているタスク",
-  "Count from the day it's completed": "完了した日から数える"
+  "Count from the day it's completed": "完了した日から数える",
+  "Every few days": "数日おき",
+  "days after the last time": "日後（前回から）",
+  "Choose how many days, from 1 to {max}.": "日数を1〜{max}で選んでください。",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, other {前回から#日後}}"
 }

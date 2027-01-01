@@ -9011,5 +9011,9 @@
   "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz.",
   "In Resurface: move the note to the Trash": "Yeniden Gör'de: notu Çöp Kutusu'na taşı",
   "Tasks this one waits for": "Bunun beklediği görevler",
-  "Count from the day it's completed": "Tamamlandığı günden itibaren say"
+  "Count from the day it's completed": "Tamamlandığı günden itibaren say",
+  "Every few days": "Birkaç günde bir",
+  "days after the last time": "son seferden sonra gün",
+  "Choose how many days, from 1 to {max}.": "Kaç gün olacağını seç, 1 ile {max} arası.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Son seferden sonra her gün} other {Son seferden # gün sonra}}"
 }

@@ -1,0 +1,1 @@
+- **Habits every few days, counted from the last time.** Choose **Every few days** in the habit form (or type a rule such as `every 2 days after completion`): a check-in counts for the day it is made, early or late, the next one is due that many days later, and any past day can be filled in afterwards. Habits that repeat on the calendar work as before.
