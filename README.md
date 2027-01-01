@@ -243,6 +243,8 @@ More in [architecture](docs/architecture.md), [the sync protocol](docs/sync.md) 
 
 ## Roadmap
 
+**One release a week, every Monday**, no new official apps until at least July 2027, and polls on the big decisions: [the plan for 2027](PLAN.md).
+
 The original roadmap is complete, and 1.x only grows: nothing you rely on is removed or renamed ([stability](docs/stability.md)). What is being built now and what comes next is in [ROADMAP.md](ROADMAP.md); what shipped is in the [changelog](CHANGELOG.md).
 
 ## Join the community

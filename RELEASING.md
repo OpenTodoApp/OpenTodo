@@ -2,6 +2,8 @@
 
 A release is one pull request, one tag and one follow-up pull request. The release workflow builds, checks and publishes everything else. Versions follow [Semantic Versioning](https://semver.org): a patch for fixes only, a minor for anything new. `CHANGELOG.md` decides what the latest release is; every check that compares versions reads it.
 
+**When:** one release a week, on Monday, from 4 January 2027 ([the plan for 2027](PLAN.md)). Changes merged during the week wait for the next Monday. Only a security hotfix ships earlier, as a patch with that fix. With nothing ready, skip the week.
+
 ## 1. Prepare the release (pull request)
 
 On a branch from an up-to-date `main`:
