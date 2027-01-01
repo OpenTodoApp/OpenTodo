@@ -9011,10 +9011,10 @@
   "Not today: back tomorrow": "Hoje não: volta amanhã",
   "Not today: back {date}": "Hoje não: volta em {date}",
   "Entries": "Registos",
-  "Top-level tasks": "Tarefas principais",
   "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# registo} other {# registos}}",
   "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# registo, com subtarefas} other {# registos, com subtarefas}}",
-  "{tracked} with subtasks": "{tracked} com subtarefas",
   "{tracked}, with subtasks": "{tracked}, com subtarefas",
-  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP da exportação CSV)"
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP da exportação CSV)",
+  "Main tasks": "Principais",
+  "{tracked} with subtasks": "{tracked} com subtarefas"
 }

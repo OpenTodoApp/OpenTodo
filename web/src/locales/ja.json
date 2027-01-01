@@ -9011,10 +9011,10 @@
   "Not today: back tomorrow": "今日はしない: 明日また表示",
   "Not today: back {date}": "今日はしない: {date} にまた表示",
   "Entries": "記録",
-  "Top-level tasks": "最上位のタスク",
   "{n, plural, one {# entry} other {# entries}}": "{n, plural, other {#件の記録}}",
   "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, other {#件の記録（サブタスクを含む）}}",
-  "{tracked} with subtasks": "{tracked}（サブタスク含む）",
   "{tracked}, with subtasks": "{tracked}、サブタスクを含む",
-  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV エクスポートの ZIP）"
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV エクスポートの ZIP）",
+  "Main tasks": "親タスク",
+  "{tracked} with subtasks": "{tracked}（サブタスク含む）"
 }

@@ -9011,10 +9011,10 @@
   "Not today: back tomorrow": "Bugün değil: yarın geri gelir",
   "Not today: back {date}": "Bugün değil: {date} geri gelir",
   "Entries": "Kayıtlar",
-  "Top-level tasks": "Ana görevler",
   "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# kayıt} other {# kayıt}}",
   "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# kayıt, alt görevlerle} other {# kayıt, alt görevlerle}}",
-  "{tracked} with subtasks": "alt görevlerle {tracked}",
   "{tracked}, with subtasks": "{tracked}, alt görevlerle",
-  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (CSV dışa aktarma ZIP'i)"
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (CSV dışa aktarma ZIP'i)",
+  "Main tasks": "Ana görevler",
+  "{tracked} with subtasks": "alt görevlerle {tracked}"
 }

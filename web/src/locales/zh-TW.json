@@ -9011,10 +9011,10 @@
   "Not today: back tomorrow": "今天不做：明天再出現",
   "Not today: back {date}": "今天不做：{date} 再出現",
   "Entries": "記錄",
-  "Top-level tasks": "頂層任務",
   "{n, plural, one {# entry} other {# entries}}": "{n, plural, other {# 筆記錄}}",
   "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, other {# 筆記錄，含子任務}}",
-  "{tracked} with subtasks": "{tracked}（含子任務）",
   "{tracked}, with subtasks": "{tracked}，含子任務",
-  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV 匯出的 ZIP）"
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV 匯出的 ZIP）",
+  "Main tasks": "主任務",
+  "{tracked} with subtasks": "{tracked}（含子任務）"
 }

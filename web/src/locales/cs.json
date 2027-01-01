@@ -9011,10 +9011,10 @@
   "Not today: back tomorrow": "Dnes ne: zpět zítra",
   "Not today: back {date}": "Dnes ne: zpět {date}",
   "Entries": "Záznamy",
-  "Top-level tasks": "Hlavní úkoly",
   "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# záznam} few {# záznamy} many {# záznamů} other {# záznamu}}",
   "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# záznam, s podúkoly} few {# záznamy, s podúkoly} many {# záznamů, s podúkoly} other {# záznamu, s podúkoly}}",
-  "{tracked} with subtasks": "{tracked} s podúkoly",
   "{tracked}, with subtasks": "{tracked}, s podúkoly",
-  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP s exportem CSV)"
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP s exportem CSV)",
+  "Main tasks": "Hlavní",
+  "{tracked} with subtasks": "{tracked} s podúkoly"
 }

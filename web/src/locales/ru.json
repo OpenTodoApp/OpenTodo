@@ -9011,10 +9011,10 @@
   "Not today: back tomorrow": "Не сегодня: вернётся завтра",
   "Not today: back {date}": "Не сегодня: вернётся {date}",
   "Entries": "Записи",
-  "Top-level tasks": "Главные задачи",
   "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# запись} few {# записи} many {# записей} other {# записи}}",
   "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# запись, с подзадачами} few {# записи, с подзадачами} many {# записей, с подзадачами} other {# записи, с подзадачами}}",
-  "{tracked} with subtasks": "{tracked} с подзадачами",
   "{tracked}, with subtasks": "{tracked}, с подзадачами",
-  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP с экспортом CSV)"
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP с экспортом CSV)",
+  "Main tasks": "Главные",
+  "{tracked} with subtasks": "{tracked} с подзадачами"
 }

@@ -836,10 +836,10 @@ function useRowTracked(taskId: string, given: number | undefined): { tracked: nu
 
 /** The estimate item, with the tracked time beside it once there is some (time-tracking). */
 function rowEstimate(task: Task, tracked: number | undefined, withSubtasks = false): MetaValues['estimate'] {
-  // A parent's figure counts its subtasks' time too (#4243), and says so.
+  // A parent's figure counts its subtasks' time too (#4243): the bare sum in the row's narrow column, the words in its name.
   const label = (l: string) => (withSubtasks ? t('{tracked}, with subtasks', { tracked: l }) : l)
   return tracked !== undefined
-    ? { text: plannedMinutes(task) ? <TrackedPair tracked={tracked} estimate={plannedMinutes(task)!} /> : withSubtasks ? t('{tracked} with subtasks', { tracked: formatMinutes(tracked) }) : trackedText(tracked, null), label: label(trackedLabel(tracked, plannedMinutes(task) ?? null)), tracked: true }
+    ? { text: plannedMinutes(task) ? <TrackedPair tracked={tracked} estimate={plannedMinutes(task)!} /> : withSubtasks ? formatMinutes(tracked) : trackedText(tracked, null), label: label(trackedLabel(tracked, plannedMinutes(task) ?? null)), tracked: true }
     : plannedMinutes(task) ? { text: formatMinutes(plannedMinutes(task)!), label: t('Estimate {minutes}', { minutes: formatMinutes(plannedMinutes(task)!) }), tracked: false } : null
 }
 

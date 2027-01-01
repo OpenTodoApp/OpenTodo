@@ -11684,6 +11684,9 @@
   "Mail to your address becomes a task. Turn it off to pause and keep the address.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Main tasks": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "Maintenance": [
     "web/src/app/ProjectsTable.tsx"
   ],
@@ -24128,9 +24131,6 @@
   "Top picture": [
     "web/src/app/people/PersonForm.tsx"
   ],
-  "Top-level tasks": [
-    "web/src/app/review/StatsView.tsx"
-  ],
   "Topic": [
     "web/src/app/NotificationChannelEditor.tsx"
   ],
@@ -31219,7 +31219,6 @@
     "web/src/lib/time.ts"
   ],
   "{tracked} with subtasks": [
-    "web/src/app/TaskRow.tsx",
     "web/src/app/task-detail/Facets.tsx"
   ],
   "{tracked}, with subtasks": [

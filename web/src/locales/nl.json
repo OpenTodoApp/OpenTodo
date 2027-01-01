@@ -9011,10 +9011,10 @@
   "Not today: back tomorrow": "Niet vandaag: morgen terug",
   "Not today: back {date}": "Niet vandaag: terug op {date}",
   "Entries": "Registraties",
-  "Top-level tasks": "Hoofdtaken",
   "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# registratie} other {# registraties}}",
   "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# registratie, met subtaken} other {# registraties, met subtaken}}",
-  "{tracked} with subtasks": "{tracked} met subtaken",
   "{tracked}, with subtasks": "{tracked}, met subtaken",
-  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP van de CSV-export)"
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP van de CSV-export)",
+  "Main tasks": "Hoofdtaken",
+  "{tracked} with subtasks": "{tracked} met subtaken"
 }

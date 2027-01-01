@@ -258,7 +258,7 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 id="stats-entries-h" className="text-body font-semibold text-strong">{title}</h2>
         <SegmentedControl label={t('Group by')} value={by} onChange={(v) => { setBy(v); writeString(ENTRIES_BY_KEY, v) }} data-entries-by
-          options={[{ id: 'entry', label: t('Entries') }, { id: 'task', label: t('Tasks') }, { id: 'parent', label: t('Top-level tasks') }]} />
+          options={[{ id: 'entry', label: t('Entries') }, { id: 'task', label: t('Tasks') }, { id: 'parent', label: t('Main tasks') }]} />
       </div>
       {grouped ? (
         <ul className="grid grid-cols-1 gap-x-6 @min-[64rem]/stats:grid-cols-2" aria-label={title} data-entry-groups>
