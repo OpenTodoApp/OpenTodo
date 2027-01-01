@@ -27,7 +27,7 @@
     "docs:check": "node scripts/docs/check.mjs",
     "help": "node scripts/docs/help.mjs",
     "prestorybook": "npm run --silent help",
-    "storybook": "storybook dev -p 6006 --no-open",
+    "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "npm run --silent help",
     "build-storybook": "storybook build -o storybook-static --quiet",
     "ui:check": "node ../scripts/ui-check.mjs"
