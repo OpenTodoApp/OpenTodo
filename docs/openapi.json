@@ -52824,6 +52824,12 @@
                     },
                     "type": "array"
                   },
+                  "tz": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "tzOffset": {
                     "type": [
                       "number",

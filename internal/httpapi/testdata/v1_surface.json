@@ -14466,6 +14466,7 @@
         "ops[].seq": "number",
         "ops[].ts": "number",
         "ops[].value": "string",
+        "tz": "string|null?",
         "tzOffset": "number|null?"
       },
       "response": {

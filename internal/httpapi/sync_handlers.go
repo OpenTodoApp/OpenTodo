@@ -17,6 +17,9 @@ type syncRequest struct {
 	// TZOffset is the device's zone offset in minutes east of UTC (optional,
 	// additive); REST writes that move a due date recompute relative reminders in it.
 	TZOffset *int `json:"tzOffset,omitempty"`
+	// TZ is the device's named zone (IANA, such as Europe/Rome; optional,
+	// additive; server-zone-name), kept when it agrees with TZOffset.
+	TZ *string `json:"tz,omitempty"`
 	// Features names the protocol additions the device supports (optional,
 	// additive; OpenSpec change sync-convergence): "clock_skew" (refuse ops
 	// stamped too far ahead with reason clock_skew instead of clamping them)
@@ -66,7 +69,7 @@ func (s *Server) handleSync(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	uid := userFrom(r.Context()).ID
-	s.recordTZOffset(r.Context(), uid, in.TZOffset)
+	s.recordTZOffset(r.Context(), uid, in.TZOffset, in.TZ)
 	applyCtx := opsync.WithInvalidRefused(r.Context(), invalidOps)
 	if in.supports("clock_skew") {
 		applyCtx = opsync.WithClockSkewRefusal(applyCtx)
