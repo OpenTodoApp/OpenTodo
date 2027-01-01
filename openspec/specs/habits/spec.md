@@ -913,3 +913,10 @@ While Habits is on, a person SHALL be able to put their open habits in their own
 #### Scenario: Offline
 - **WHEN** the device is offline and the person moves a habit
 - **THEN** the new order shows at once and reaches the other devices on the next sync
+
+### Requirement: A habit's time on Today
+A habit pill on Today SHALL show the habit's time, in the user's time format and zone, before its title when the habit has one.
+
+#### Scenario: A morning run
+- **WHEN** a daily habit Run is due today at 07:30
+- **THEN** its pill on Today reads "07:30 Run"

@@ -9008,5 +9008,6 @@
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
   "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositivo que inició sesión con un código no puede cerrar la sesión de otras apps, dispositivos o tokens.",
   "In Resurface: move the note to the Trash": "En Reencuentros: mover la nota a la Papelera",
-  "Tasks this one waits for": "Tareas que esta espera"
+  "Tasks this one waits for": "Tareas que esta espera",
+  "Count from the day it's completed": "Contar desde el día en que se completa"
 }

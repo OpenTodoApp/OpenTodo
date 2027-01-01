@@ -5119,6 +5119,9 @@
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Count from the day it's completed": [
+    "web/src/app/RecurrenceField.tsx"
+  ],
   "Count from when I complete it": [
     "web/src/app/task-detail/RepeatSentence.tsx"
   ],
@@ -20013,6 +20016,7 @@
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
   "Skip this occurrence": [
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx"
   ],
   "Skip this occurrence of {title}": [

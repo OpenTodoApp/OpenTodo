@@ -190,6 +190,26 @@ describe('right-click in a list', () => {
     await r.unmount()
   })
 
+  it('a repeating task offers Skip this occurrence, which moves it to its next date (#4062)', async () => {
+    const home = await createProject({ name: 'Home' })
+    const id = await createTask({ title: 'Water plants', project_id: home, due: { date: '2026-10-27' }, recurrence: 'every day' })
+    await createTask({ title: 'Call mum', project_id: home })
+    const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
+    await waitFor(() => r.container.textContent!.includes('Water plants'))
+    await rightClickUntilMenu(() => r.container.querySelector(`[data-task-id="${id}"]`), r.container, 120, 200)
+    await waitFor(() => !!menuItem('Skip this occurrence'), 'Skip in the menu')
+    await click(menuItem('Skip this occurrence')!)
+    await waitFor(async () => ((await db.tasks.get(id))?.due?.date ?? '') > '2026-10-27', 'a later date')
+    escape()
+    await r.unmount()
+    const r2 = await render(<TaskListView route={{ view: 'project', id: home }} />)
+    await waitFor(() => r2.container.textContent!.includes('Call mum'))
+    await rightClickUntilMenu(() => [...r2.container.querySelectorAll('[data-task-id]')].find((e) => e.textContent?.includes('Call mum')) ?? null, r2.container, 120, 200)
+    expect(menuItem('Skip this occurrence')).toBeNull()
+    escape()
+    await r2.unmount()
+  })
+
   it('Escape returns the focus to the row the menu was opened from', async () => {
     await createTask({ title: 'Call mum' })
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)

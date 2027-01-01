@@ -3,3 +3,6 @@
 - **Delete in Resurface.** Delete or Backspace moves the note shown to the Trash, with Undo (#4167).
 - **One click switches between two spaces.** With only Tasks and Notes on, a click anywhere on the sidebar's switch opens the other space (#4087).
 - **A time in Process the Inbox's Schedule sheet.** Type "tomorrow 3pm" in its field to set the day and the time at once (#4100).
+- **Skip from the row menu.** Right-click or long-press a repeating task, or More actions on a phone, for Skip this occurrence (#4062).
+- **Count a repeat from its completion without typing.** Under a rule like "every 2 weeks", check Count from the day it's completed (#4148).
+- **Habit times on Today.** A habit pill shows its time before its name (#4056).

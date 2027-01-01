@@ -9008,5 +9008,6 @@
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
   "A device signed in with a code can't sign out other apps, devices or tokens.": "コードでサインインしたデバイスは、ほかのアプリ、デバイス、トークンをサインアウトできません。",
   "In Resurface: move the note to the Trash": "再会で：メモをゴミ箱に移動",
-  "Tasks this one waits for": "このタスクが待っているタスク"
+  "Tasks this one waits for": "このタスクが待っているタスク",
+  "Count from the day it's completed": "完了した日から数える"
 }

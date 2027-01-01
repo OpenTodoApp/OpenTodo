@@ -9008,5 +9008,6 @@
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
   "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden.",
   "In Resurface: move the note to the Trash": "In Terugblik: de notitie naar de prullenbak verplaatsen",
-  "Tasks this one waits for": "Taken waarop deze wacht"
+  "Tasks this one waits for": "Taken waarop deze wacht",
+  "Count from the day it's completed": "Tellen vanaf de dag dat hij voltooid is"
 }

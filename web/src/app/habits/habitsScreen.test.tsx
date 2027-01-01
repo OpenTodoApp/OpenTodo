@@ -171,6 +171,16 @@ describe('the Today strip', () => {
     expect(location.pathname).toBe('/habits')
     await r.unmount()
   })
+  it('A pill shows the habit\'s time before its title (#4056)', async () => {
+    const run = await habit('Run', 'every day', '2026-11-11', { due: { date: '2026-11-11', time: '07:30' } })
+    const read = await habit('Read', 'every day', '2026-11-11')
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    await waitFor(() => !!document.querySelector(`[data-strip-chip="${read}"]`), 'the line')
+    expect(document.querySelector(`[data-strip-chip="${run}"] [data-strip-time]`)!.textContent).toBe('07:30')
+    expect(document.querySelector(`[data-strip-chip="${read}"] [data-strip-time]`)).toBeNull()
+    await r.unmount()
+  })
+
   it('Pills wrap, so every habit shows on a narrow list too, with no "+N" (today-habits-pills D3)', async () => {
     for (const title of ['A', 'B', 'C', 'D', 'E']) await habit(title, 'every day', '2026-11-11')
     const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(358)
