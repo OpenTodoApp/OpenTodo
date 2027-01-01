@@ -9006,5 +9006,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "En enhet som loggats in med en kod kan inte logga ut andra appar, enheter eller tokens."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "En enhet som loggats in med en kod kan inte logga ut andra appar, enheter eller tokens.",
+  "In Resurface: move the note to the Trash": "I Återupptäck: flytta anteckningen till papperskorgen",
+  "Tasks this one waits for": "Uppgifter som den här väntar på",
+  "Count from the day it's completed": "Räkna från dagen den slutförs"
 }

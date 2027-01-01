@@ -12,6 +12,8 @@ import { Suspense, useMemo, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isAvoidHabit, isGraduated, isOpenHabit, threadDays, type DayState, type HabitOptions, type HabitStats } from '../../lib/habits'
 import { t } from '../../lib/i18n'
+import { formatTime, localDueOf } from '../../lib/dates'
+import { useViewerZone } from '../useViews'
 import type { Project, Task } from '../../lib/types'
 import { act } from '../actionError'
 import { navigate } from '../router'
@@ -117,6 +119,9 @@ function HabitPill({ task, kept, stats, state, hue, today }: { task: Task; kept:
   const amount = habitGoal(task) > 0
   const share = amount && stats?.goal ? Math.min(1, (stats.amount ?? 0) / stats.goal) : undefined
   const measure = pillMeasure(stats, task.habit_unit)
+  // The habit's time before its title, as a task row shows it (#4056).
+  const zone = useViewerZone()
+  const time = localDueOf(task.due, zone)?.time
   const mark: DayState = avoid ? state : kept ? state : 'pending'
   const label = avoid
     ? (kept ? t('Log slip for {title}', { title }) : t('Clear slip for {title}', { title }))
@@ -156,6 +161,7 @@ function HabitPill({ task, kept, stats, state, hue, today }: { task: Task; kept:
       <Tooltip label={measure ?? ''} disabled={!measure}>
         <button type="button" onClick={() => navigate({ view: 'habits', id: task.id })} data-strip-open
           className={`min-w-0 truncate rounded-full text-start text-body after:absolute after:inset-0 after:rounded-full after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus ${kept ? 'text-muted' : 'text-default'}`}>
+          {time && <span className="me-1.5 text-meta tabular-nums text-muted" data-strip-time>{formatTime(time)}</span>}
           {title}
           {/* Read, not drawn (D2): the Habits screen shows it in full. */}
           {measure && <span className="sr-only">, <span data-strip-measure>{measure}</span></span>}

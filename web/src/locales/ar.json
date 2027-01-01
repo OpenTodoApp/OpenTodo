@@ -9006,5 +9006,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "لا يمكن لجهاز سُجّل دخوله برمز أن يسجّل خروج تطبيقات أو أجهزة أو رموز أخرى."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "لا يمكن لجهاز سُجّل دخوله برمز أن يسجّل خروج تطبيقات أو أجهزة أو رموز أخرى.",
+  "In Resurface: move the note to the Trash": "في «الاستعادة»: انقل الملاحظة إلى المهملات",
+  "Tasks this one waits for": "المهام التي تنتظرها هذه المهمة",
+  "Count from the day it's completed": "احسب من يوم إكمالها"
 }

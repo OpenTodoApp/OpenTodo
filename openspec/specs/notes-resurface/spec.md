@@ -21,7 +21,7 @@ Resurface SHALL bring back the person's standalone notes over time. A note SHALL
 - **THEN** Resurface does not offer it
 
 ### Requirement: Resurface decisions
-For the note shown, Resurface SHALL offer Keep, Make task and Shelve. Keep SHALL bring the note back after 3 days the first time, then after 7, 30 and 90 days, and 90 days from then on. Make task SHALL make a task from the note as the note's Make task does, keep the note and bring it back as Keep does. Shelve SHALL shelve the note. Each decision SHALL be one Undo entry that also puts the note back in today's queue, and the next note SHALL follow.
+For the note shown, Resurface SHALL offer Keep, Make task, Shelve and Delete. Keep SHALL bring the note back after 3 days the first time, then after 7, 30 and 90 days, and 90 days from then on. Make task SHALL make a task from the note as the note's Make task does, keep the note and bring it back as Keep does. Shelve SHALL shelve the note. Delete, also on the Delete and Backspace keys, SHALL move the note to the Trash as the note's own Delete does. Each decision SHALL be one Undo entry that also puts the note back in today's queue, and the next note SHALL follow.
 
 #### Scenario: Keep
 - **WHEN** the person keeps a note for the first time
@@ -30,6 +30,10 @@ For the note shown, Resurface SHALL offer Keep, Make task and Shelve. Keep SHALL
 #### Scenario: Undo a shelve
 - **WHEN** the person shelves a note in Resurface and presses Undo
 - **THEN** the note is on the page again and Resurface offers it again today
+
+#### Scenario: Delete
+- **WHEN** the person presses Delete on a note in Resurface
+- **THEN** the next note shows, the notice reads "Moved to Trash" with Undo, and the note is in the Trash
 
 ### Requirement: Resurface screen
 Resurface SHALL show one note at a time at reading width: its age, project and labels above the rendered note, and a counter "{n} of {total}" in the header. Activating the note SHALL open it for editing. The decisions SHALL be buttons with keys: → Keep, t Make task, e Shelve, Enter opens the note. On a phone the buttons SHALL sit in a bar at the bottom, at least 48 px tall, and a swipe right SHALL keep and a swipe left shelve. With nothing left it SHALL say "Done for today" with Back to notes. Resurface SHALL open from a Resurface row in the Notes space of the sidebar, which shows a dot while notes are waiting today, from the palette, and with g b.
