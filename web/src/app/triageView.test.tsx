@@ -616,6 +616,22 @@ describe('on a phone (phone-triage)', () => {
     await r.unmount()
   })
 
+  it('the Schedule sheet takes a typed time with the day (#4100)', async () => {
+    const [a] = await inbox('Call the bank', 'Next')
+    const r = await render(<TriageView />)
+    await waitFor(() => cardTitle() === 'Call the bank')
+    await swipe([-20, -60, -110])
+    await waitFor(() => !!sheet('schedule-sheet'), 'the scheduling sheet')
+    const field = document.querySelector<HTMLInputElement>('[data-testid="schedule-sheet"] [data-date-words]')!
+    field.focus()
+    await type(field, 'tomorrow 3pm')
+    await flush()
+    await key(field, 'Enter')
+    await waitFor(() => cardTitle() === 'Next')
+    expect((await db.tasks.get(a))!.due).toEqual({ date: '2026-10-15', time: '15:00' })
+    await r.unmount()
+  })
+
   it('A short swipe returns the card, and a mouse never swipes: nothing is written', async () => {
     await inbox('Stay', 'Next')
     const r = await render(<TriageView />)

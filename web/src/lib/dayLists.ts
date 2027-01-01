@@ -176,6 +176,13 @@ export function completedOn(tasks: readonly Task[], today: string): Task[] {
     .sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
 }
 
+/**
+ * Whether a completed task counts as the user's own in Done today (today-done-by-me):
+ * one completed by someone else in a shared project does not; one with no recorded
+ * completer, or before the account id is known, does.
+ */
+export const doneByMe = (x: Pick<Task, 'completed_by'>, me: string | null | undefined): boolean => !x.completed_by || !me || x.completed_by === me
+
 /** Today's list with the saved view's tasks (today-also-shows): those first, as on the page, each once. */
 export function withPicked(list: Task[], picked: readonly Task[] = []): Task[] {
   if (!picked.length) return list

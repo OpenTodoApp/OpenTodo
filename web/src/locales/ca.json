@@ -9006,5 +9006,7 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositiu que ha iniciat la sessió amb un codi no pot tancar la sessió d’altres apps, dispositius o tokens."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositiu que ha iniciat la sessió amb un codi no pot tancar la sessió d’altres apps, dispositius o tokens.",
+  "In Resurface: move the note to the Trash": "A Retrobaments: mou la nota a la Paperera",
+  "Tasks this one waits for": "Tasques que aquesta espera"
 }

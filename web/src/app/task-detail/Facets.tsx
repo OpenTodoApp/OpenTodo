@@ -312,6 +312,16 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
     case 'blocked-by':
       return frame('lock', t('Blocked by'), (
         <div className="space-y-2">
+          {/* Each blocker opens with one click, as Blocks does (#4151). */}
+          {m.blockers.length > 0 && onOpen && (
+            <ul className="flex min-w-0 flex-col gap-0.5" aria-label={t('Tasks this one waits for')}>
+              {m.blockers.map((tk) => (
+                <li key={tk.id} className="min-w-0">
+                  <button type="button" className="max-w-full truncate text-start text-meta text-accent hover:underline" onClick={() => { onClose(); onOpen(tk.id) }}>{tk.title || t('Untitled')}</button>
+                </li>
+              ))}
+            </ul>
+          )}
           <ComboboxPanel<Task> label={t('Blocked by')} placeholder={t('Find a task this one waits for…')} source={m.blockerItems}
             getKey={(tk) => tk.id} getLabel={(tk) => tk.title || t('Untitled')} getPath={(tk) => [m.projectName(tk)]} multiple selected={task.blocked_by ?? []}
             rankContext="task.blocked-by" emptyText={t('No open task can block this one.')}
