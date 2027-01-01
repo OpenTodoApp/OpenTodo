@@ -11,11 +11,13 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { resolveLabels } from '../lib/labels'
 import { hasTimeColumn } from '../lib/rowTime'
 import { listSlotsOff } from '../lib/rowSlots'
+import { breadcrumbOf } from '../lib/subtasks'
 import { useLiveSections } from '../lib/localData'
 import { completeWithUndo } from './undoable'
 import { describeRule, type RuleNames } from '../lib/rules'
 import type { Label, Project, Task, View } from '../lib/types'
 import { MAX_PANELS, addPanel, dashboardPanels, evaluateViews, isDashboard, movePanel, removePanel, type PanelState } from '../lib/views'
+import { useCollapsedRows } from './task-list/collapsedRows'
 import { RuleEditor } from './RuleEditor'
 import { useBoardDrop } from './useBoardDrop'
 import { setPanelTaskId, usePanelTaskId } from './panel'
@@ -31,12 +33,14 @@ import { useAction } from '../lib/useAction'
 
 export function DashboardView({ dashboard, data }: { dashboard: View; data: ViewData }) {
   const { views, projects, labels, ctx } = data
+  const { collapsed: collapsedRows, toggleCollapsed } = useCollapsedRows()
   const panelViews = useMemo(() => views.filter((v) => dashboard.panels.includes(v.id)), [views, dashboard.panels])
-  const summaries = useMemo(() => evaluateViews(panelViews, ctx), [panelViews, ctx])
+  const summaries = useMemo(() => evaluateViews(panelViews, ctx, undefined, (id) => collapsedRows.has(id)), [panelViews, ctx, collapsedRows])
   const panels = useMemo(() => dashboardPanels(dashboard, views, summaries), [dashboard, views, summaries])
   const candidates = views.filter((v) => !isDashboard(v) && !dashboard.panels.includes(v.id))
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
   const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
+  const taskMap = useMemo(() => new Map((ctx.everyWorkspace?.tasks ?? ctx.tasks).map((tk) => [tk.id, tk])), [ctx.everyWorkspace?.tasks, ctx.tasks])
   const blocked = useMemo(() => blockedMap(ctx.tasks), [ctx.tasks])
   const nameOf = (id: string) => views.find((v) => v.id === id)?.name ?? t('View removed')
   const sections = useLiveSections()
@@ -172,7 +176,7 @@ export function DashboardView({ dashboard, data }: { dashboard: View; data: View
           <div ref={gridRef} className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {panels.map((p, i) => (
               <Panel key={p.id} index={i} panel={p} blocked={blocked} folded={isFolded(p)} onFold={(on) => fold(p, on)} selectedId={selected?.panel === i ? selected.id : null}
-                tasks={lists[i]} held={held.get(p.id) ?? null} names={names} projectMap={projectMap} labelMap={labelMap}
+                tasks={lists[i]} held={held.get(p.id) ?? null} names={names} projectMap={projectMap} labelMap={labelMap} taskMap={taskMap} onToggleCollapse={toggleCollapsed}
                 onDragTask={(task, e) => beginDrag(e, {
                   label: task.title,
                   onDrop: (target) => {
@@ -201,7 +205,7 @@ function ArrangeRule({ view, names, onEdit }: { view: View | undefined; names: R
   )
 }
 
-function Panel({ index, panel, selectedId, tasks, held, names, projectMap, labelMap, blocked, onFocus, onBlur, onOpenTask, onRemove, onDragTask, folded = false, onFold }: {
+function Panel({ index, panel, selectedId, tasks, held, names, projectMap, labelMap, taskMap, blocked, onFocus, onBlur, onOpenTask, onRemove, onDragTask, onToggleCollapse, folded = false, onFold }: {
   blocked: Map<string, number>
   /** Folded on this device (board-polish): only the header shows, and it unfolds the panel. */
   folded?: boolean
@@ -213,8 +217,10 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
   held: Task | null
   names: RuleNames
   onDragTask: (task: Task, e: React.PointerEvent<HTMLLIElement>) => void
+  onToggleCollapse: (id: string) => void
   projectMap: Map<string, Project>
   labelMap: Map<string, Label>
+  taskMap: Map<string, Task>
   onFocus: () => void
   onBlur: () => void
   onOpenTask: (id: string) => void
@@ -284,9 +290,14 @@ function Panel({ index, panel, selectedId, tasks, held, names, projectMap, label
       ) : (
         <ul>
           {tasks.map((tk) => {
+            const n = tk === held ? undefined : summary.nested?.get(tk.id)
             const row = (
               <TaskRow key={tk.id} task={tk} project={tk.project_id ? projectMap.get(tk.project_id) : undefined} labels={resolveLabels(tk.labels, labelMap)}
-                showProject selected={tk.id === selectedId} timeColumn={timeColumn} slotsOff={slotsOff} blockedBy={blocked.get(tk.id)} onToggle={() => act(completeWithUndo(tk.id, !tk.completed_at))} onOpen={() => onOpenTask(tk.id)}
+                showProject selected={tk.id === selectedId} timeColumn={timeColumn} slotsOff={slotsOff} blockedBy={blocked.get(tk.id)}
+                breadcrumb={n?.depth ? null : tk.parent_id ? breadcrumbOf(tk, taskMap) : null}
+                depth={n?.depth ?? 0} hasChildren={n?.hasChildren} collapsed={n?.collapsed}
+                onToggleCollapse={n?.hasChildren ? () => onToggleCollapse(tk.id) : undefined}
+                onToggle={() => act(completeWithUndo(tk.id, !tk.completed_at))} onOpen={() => onOpenTask(tk.id)}
                 onPointerDown={(e) => onDragTask(tk, e)} />
             )
             // A held card (rule-boards D6): shown first, marked, until it matches or changes again.

@@ -602,6 +602,41 @@ describe('evaluateViews', () => {
     expect(res.has('deleted')).toBe(false)
   })
 
+  it('nests matching subtasks under their parent when a view enables Nest subtasks (#4082)', () => {
+    const nestedTasks = [
+      task({ id: 'child', title: 'Book flights', priority: 1, parent_id: 'parent', position: 1 }),
+      task({ id: 'solo', title: 'Call bank', priority: 1, position: 2 }),
+      task({ id: 'parent', title: 'Plan trip', priority: 2, position: 3 }),
+      task({ id: 'orphan', title: 'Buy seeds', priority: 1, parent_id: 'other', position: 4 }),
+      task({ id: 'other', title: 'Garden', priority: 4, position: 5 }),
+    ]
+    const ctx: ViewContext = { ...CTX, tasks: nestedTasks }
+    const nestedView = view({ id: 'nv', query: 'p1 | p2', group_by: 'none', sort_by: 'priority', sort_dir: 'desc', subtasks: 'nested' })
+    const flatView = view({ id: 'fv', query: 'p1 | p2', group_by: 'none', sort_by: 'priority', sort_dir: 'desc' })
+
+    const res = evaluateViews([nestedView, flatView], ctx, 10)
+    const nv = res.get('nv')!
+    const fv = res.get('fv')!
+    expect(nv.ok && ids(nv.tasks)).toEqual(['solo', 'orphan', 'parent', 'child'])
+    expect(nv.ok && nv.count).toBe(4)
+    expect(nv.ok && nv.nested?.get('parent')).toEqual({ depth: 0, hasChildren: true, collapsed: false })
+    expect(nv.ok && nv.nested?.get('child')).toEqual({ depth: 1, hasChildren: false, collapsed: false })
+    expect(nv.ok && nv.nested?.get('orphan')).toEqual({ depth: 0, hasChildren: false, collapsed: false })
+    expect(fv.ok && ids(fv.tasks)).toEqual(['child', 'solo', 'orphan', 'parent'])
+    expect(fv.ok && fv.nested).toBeUndefined()
+
+    // Folding a parent hides its subtasks while keeping the total open match count unchanged.
+    const folded = evaluateViews([nestedView], ctx, 10, (id) => id === 'parent').get('nv')!
+    expect(folded.ok && ids(folded.tasks)).toEqual(['solo', 'orphan', 'parent'])
+    expect(folded.ok && folded.count).toBe(4)
+    expect(folded.ok && folded.nested?.get('parent')).toEqual({ depth: 0, hasChildren: true, collapsed: true })
+
+    // If truncation cuts off an expanded parent's children, it does not claim rendered children.
+    const truncated = evaluateViews([nestedView], ctx, 3).get('nv')!
+    expect(truncated.ok && ids(truncated.tasks)).toEqual(['solo', 'orphan', 'parent'])
+    expect(truncated.ok && truncated.nested?.get('parent')).toEqual({ depth: 0, hasChildren: false, collapsed: false })
+  })
+
   it('evaluates a few pinned views over many tasks quickly', () => {
     const many = Array.from({ length: 5000 }, (_, i) => task({ id: `t${i}`, priority: ((i % 4) + 1) as Task['priority'], labels: i % 3 ? ['lw'] : ['le'], due: i % 5 ? { date: '2026-10-1' + (i % 9) } : null }))
     const views = Array.from({ length: 8 }, (_, i) => view({ id: `v${i}`, query: i % 2 ? '@work & p1' : 'due <= tomorrow | @errand' }))

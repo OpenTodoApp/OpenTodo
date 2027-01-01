@@ -26,6 +26,7 @@ import { uuid } from './ids'
 import { workspaceFields } from './workspaces'
 import { lastList, openableList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
+import { nestGroup, type NestedRow } from './viewNest'
 import { spanOf } from './span'
 import { startClock, startMoment } from './startClock'
 import { startTimeHolds } from './startTimeHold'
@@ -740,16 +741,17 @@ export function runView(view: View, ctx: ViewContext): ViewResult {
 }
 
 export type ViewSummary =
-  | { ok: true; count: number; tasks: Task[]; warnings: string[] }
+  | { ok: true; count: number; tasks: Task[]; nested?: Map<string, NestedRow>; warnings: string[] }
   | { ok: false; error: string }
 
 /**
  * Evaluate several list views in one pass over the tasks (design D5): compile every
  * predicate once, then test each task against all of them. `count` is the number of
  * open matches (what the sidebar and dashboard panels show); `tasks` are the first
- * `limit` matches in the view's own sort, flattened in group order like the view.
+ * `limit` matches in the view's own sort, flattened in group order like the view
+ * (nesting subtasks under matching parents when the view has Nest subtasks enabled).
  */
-export function evaluateViews(views: View[], ctx: ViewContext, limit = PANEL_TASKS): Map<string, ViewSummary> {
+export function evaluateViews(views: View[], ctx: ViewContext, limit = PANEL_TASKS, isCollapsed?: (id: string) => boolean): Map<string, ViewSummary> {
   const out = new Map<string, ViewSummary>()
   const live: { view: View; test: (task: Task) => boolean; warnings: string[]; matches: Task[]; every: boolean }[] = []
   for (const view of views) {
@@ -763,25 +765,52 @@ export function evaluateViews(views: View[], ctx: ViewContext, limit = PANEL_TAS
   const every = live.filter((l) => l.every)
   for (const tk of here.length ? ctx.tasks : []) for (const l of here) if (l.test(tk)) l.matches.push(tk)
   for (const tk of every.length ? ctx.everyWorkspace!.tasks : []) for (const l of every) if (l.test(tk)) l.matches.push(tk)
+  const collapse = isCollapsed ?? (() => false)
   for (const l of live) {
     const { groupBy, sortBy, sortDir } = viewOptions(l.view)
-    const scoped = { ...viewScope(l, ctx), undatedFirst: displayOptions(l.view).undatedFirst }
+    const disp = displayOptions(l.view)
+    const scoped = { ...viewScope(l, ctx), undatedFirst: disp.undatedFirst }
     const sorted = l.matches.sort(viewComparator(l.view, sortBy, sortDir, scoped))
     const firstN: Task[] = []
+    let nested: Map<string, NestedRow> | undefined
     if (limit > 0) {
       // Grouping by label can list a task twice; a panel shows each task once.
       const seen = new Set<string>()
+      if (disp.nested) nested = new Map()
       for (const g of groupTasks(sorted, groupBy, scoped)) {
-        for (const item of g.tasks) {
+        const group = disp.nested ? nestGroup(g.tasks, collapse) : null
+        const items = group ? group.tasks : g.tasks
+        const emittedInGroup = new Set<string>()
+        for (const item of items) {
           if (firstN.length >= limit) break
           if (!seen.has(item.id)) {
             seen.add(item.id)
+            emittedInGroup.add(item.id)
             firstN.push(item)
+            if (nested && group) {
+              const row = group.rows.get(item.id)
+              if (row) {
+                const depth = row.depth > 0 && item.parent_id && !emittedInGroup.has(item.parent_id) ? 0 : row.depth
+                nested.set(item.id, { ...row, depth })
+              }
+            }
+          }
+        }
+      }
+      if (nested) {
+        const renderedParents = new Set<string>()
+        for (const item of firstN) {
+          const row = nested.get(item.id)
+          if (row && row.depth > 0 && item.parent_id) renderedParents.add(item.parent_id)
+        }
+        for (const [id, row] of nested) {
+          if (row.hasChildren && !row.collapsed && !renderedParents.has(id)) {
+            nested.set(id, { ...row, hasChildren: false })
           }
         }
       }
     }
-    out.set(l.view.id, { ok: true, count: sorted.filter((tVar) => tVar.completed_at === null).length, tasks: firstN, warnings: l.warnings })
+    out.set(l.view.id, { ok: true, count: sorted.filter((tVar) => tVar.completed_at === null).length, tasks: firstN, ...(nested ? { nested } : {}), warnings: l.warnings })
   }
   return out
 }

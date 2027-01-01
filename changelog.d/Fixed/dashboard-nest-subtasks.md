@@ -1,0 +1,1 @@
+- **Dashboard panels respect a view's "Nest subtasks" setting.** Saved views with Nest subtasks enabled now nest matching subtasks under their parent rows on dashboards, with collapse controls matching the view itself.
