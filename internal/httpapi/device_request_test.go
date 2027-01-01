@@ -265,7 +265,9 @@ func TestDeviceNarrowingAndWideningTheScope(t *testing.T) {
 }
 
 // Two polls at the same moment after the approval: exactly one gets tokens,
-// the other invalid_grant, and there is one grant, listed once.
+// the other slow_down, and there is one grant, listed once. The other poll is
+// told to wait, not that the code is used up, because the device may need the
+// code again if the answer is lost (device-lost-answer).
 func TestDeviceConcurrentPolls(t *testing.T) {
 	e := ownerEnv(t)
 	e.now.Freeze(time.Now())
@@ -296,7 +298,7 @@ func TestDeviceConcurrentPolls(t *testing.T) {
 		if results[0].status != 200 || results[0].out["access_token"] == nil || results[0].out["refresh_token"] == nil {
 			t.Fatalf("no poll got tokens: %v", results)
 		}
-		e.deviceExpect("the other poll", results[1].status, results[1].out, 400, "invalid_grant")
+		e.deviceExpect("the other poll", results[1].status, results[1].out, 400, "slow_down")
 		if results[1].out["access_token"] != nil {
 			t.Fatalf("both polls got tokens: %v", results)
 		}

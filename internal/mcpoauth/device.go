@@ -17,7 +17,7 @@ import (
 // device_sign_in_grant, one per device, with a scope of read or full and
 // optionally the workspaces the person limited it to. Their refresh tokens
 // rotate on every use, with reuse detection, on the same code as the app's
-// (rotate).
+// (rotate); an answer that got lost is replaced (replaceAnswer).
 
 const (
 	// DeviceScopeRead lets a device see tasks; DeviceScopeFull also change them.
@@ -63,7 +63,7 @@ type DeviceGrant struct {
 	LastUsedAt       int64
 }
 
-var deviceTables = grantTables{grant: "device_sign_in_grant", used: "device_sign_in_refresh_used", revoked: "0"}
+var deviceTables = grantTables{grant: "device_sign_in_grant", used: "device_sign_in_refresh_used", revoked: "0", successor: true}
 
 // CreateDeviceGrant starts a grant for one device and returns its first
 // refresh token, or ErrNotFound for a deleted or deactivated account or one whose ending
@@ -160,6 +160,105 @@ func (s *Store) LiveDevice(g DeviceGrant) error {
 // request exchanged it first, ErrNotFound when the grant is gone.
 func (s *Store) RotateDeviceRefresh(ctx context.Context, grantID, plain string) (string, error) {
 	return s.rotate(ctx, deviceTables, grantID, plain)
+}
+
+// DeviceAnswer is an answer a device may not have received: the hash of the
+// refresh token it carried and when its exchange or collection happened
+// (device-lost-answer D1).
+type DeviceAnswer struct {
+	refreshHash string
+	at          int64
+}
+
+// FirstDeviceAnswer is the answer that carried the refresh token of a new grant.
+func FirstDeviceAnswer(g DeviceGrant, refresh string) DeviceAnswer {
+	return DeviceAnswer{refreshHash: refreshHash(refresh), at: g.CreatedAt}
+}
+
+// AnswerRefreshAgain gives the grant a new refresh token for plain, which it
+// exchanged before, while the answer to that exchange does not count as
+// received (replaceAnswer). ErrReused when it does, or when the exchange left
+// no successor, as on a row an older version wrote.
+func (s *Store) AnswerRefreshAgain(ctx context.Context, grantID, plain string, deleteToken func(tx *sql.Tx, tokenID string) error) (string, error) {
+	next, _, err := s.replaceAnswer(ctx, grantID, deleteToken, func(tx *sql.Tx) (a DeviceAnswer, err error) {
+		// Read in the transaction: a parallel request may replace it first.
+		err = tx.QueryRowContext(ctx, `SELECT successor, used_at FROM device_sign_in_refresh_used WHERE refresh_hash = ? AND grant_id = ?`,
+			refreshHash(plain), grantID).Scan(&a.refreshHash, &a.at)
+		return a, err
+	})
+	return next, err
+}
+
+// ReplaceFirstAnswer is AnswerRefreshAgain for the answer a that carried a new
+// grant's first tokens. It returns the answer to replace next time: the new
+// one, or a itself after an error, which replaced nothing.
+func (s *Store) ReplaceFirstAnswer(ctx context.Context, grantID string, a DeviceAnswer, deleteToken func(tx *sql.Tx, tokenID string) error) (string, DeviceAnswer, error) {
+	next, replaced, err := s.replaceAnswer(ctx, grantID, deleteToken, func(*sql.Tx) (DeviceAnswer, error) { return a, nil })
+	if err != nil {
+		return "", a, err
+	}
+	return next, replaced, nil
+}
+
+// replaceAnswer gives the grant a new refresh token in place of the one in an
+// answer that did not arrive, and remembers that one as used without a
+// successor, so its holder is found out when it comes back. The answer
+// counts as received, and ErrReused is returned, when its refresh token was
+// exchanged, when its access token was used, or when AccessTTL has passed
+// since its exchange. An access token that is older than the answer does not
+// count: the answer's own was never attached. ErrNotFound when nothing is
+// known of the answer. deleteToken deletes the grant's access token on the same
+// transaction, so the lost pair stops working as one; the caller attaches a new
+// one (SwapDeviceToken).
+func (s *Store) replaceAnswer(ctx context.Context, grantID string, deleteToken func(tx *sql.Tx, tokenID string) error, answer func(*sql.Tx) (DeviceAnswer, error)) (string, DeviceAnswer, error) {
+	now := s.now()
+	next := ids.Secret(32)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return "", DeviceAnswer{}, err
+	}
+	defer tx.Rollback()
+	a, err := answer(tx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", DeviceAnswer{}, ErrNotFound
+	}
+	if err != nil {
+		return "", DeviceAnswer{}, err
+	}
+	var tokenID string
+	err = tx.QueryRowContext(ctx, `UPDATE device_sign_in_grant SET refresh_hash = ?, refresh_expires_at = ?
+		WHERE id = ? AND refresh_hash = ? AND ? > ?
+		AND NOT EXISTS (SELECT 1 FROM api_tokens t WHERE t.id = device_sign_in_grant.token_id AND t.created_at >= ? AND t.last_used_at IS NOT NULL)
+		RETURNING token_id`,
+		refreshHash(next), now.Add(RefreshTTL).UnixMilli(), grantID, a.refreshHash, a.at, now.Add(-AccessTTL).UnixMilli(), a.at).Scan(&tokenID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", DeviceAnswer{}, ErrReused
+	}
+	if err != nil {
+		return "", DeviceAnswer{}, err
+	}
+	if tokenID != "" {
+		if _, err := tx.ExecContext(ctx, `UPDATE device_sign_in_grant SET token_id = '' WHERE id = ?`, grantID); err != nil {
+			return "", DeviceAnswer{}, err
+		}
+		if err := deleteToken(tx, tokenID); err != nil {
+			return "", DeviceAnswer{}, err
+		}
+	}
+	// The tokens the device sent before now point at the newest answer, so a
+	// second lost answer is answered again.
+	if _, err := tx.ExecContext(ctx, `UPDATE device_sign_in_refresh_used SET successor = ? WHERE grant_id = ? AND successor = ?`,
+		refreshHash(next), grantID, a.refreshHash); err != nil {
+		return "", DeviceAnswer{}, err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO device_sign_in_refresh_used(refresh_hash,grant_id,used_at) VALUES(?,?,?)
+		ON CONFLICT(refresh_hash) DO NOTHING`, a.refreshHash, grantID, now.UnixMilli()); err != nil {
+		return "", DeviceAnswer{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return "", DeviceAnswer{}, err
+	}
+	return next, DeviceAnswer{refreshHash: refreshHash(next), at: a.at}, nil
 }
 
 // SwapDeviceToken records the access token an exchange or a refresh minted,

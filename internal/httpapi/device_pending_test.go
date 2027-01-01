@@ -79,8 +79,24 @@ func TestDevicePollStates(t *testing.T) {
 	if res != pollApproved || d.userID != "u1" || len(d.workspaces) != 1 || d.scope != "read" || d.device != "Kitchen" || d.ended != 7 {
 		t.Fatalf("approved poll = %v %+v", res, d)
 	}
-	if res, _, _ := p.poll(at.Add(time.Minute), "h1"); res != pollUnknown {
-		t.Fatalf("poll after collecting = %v", res)
+	if res, _, _ := p.poll(at.Add(time.Minute), "h1"); res != pollSlowDown {
+		t.Fatalf("a poll while the tokens are made = %v", res)
+	}
+	// The tokens were made: a later poll asks for them again, as a device does
+	// whose answer got lost (device-lost-answer D1). A request with a grant
+	// no longer counts as pending.
+	d.grantID = "g1"
+	p.settle(d)
+	if p.size() != 0 {
+		t.Fatalf("size after collecting = %d", p.size())
+	}
+	if res, again, _ := p.poll(at.Add(2*time.Minute), "h1"); res != pollApproved || again.grantID != "g1" {
+		t.Fatalf("poll after collecting = %v %+v", res, again)
+	}
+	// Until the tokens are received and the request is forgotten.
+	p.forget("h1")
+	if res, _, _ := p.poll(at.Add(3*time.Minute), "h1"); res != pollUnknown {
+		t.Fatalf("poll after forgetting = %v", res)
 	}
 	if p.size() != 0 {
 		t.Fatalf("size = %d", p.size())
@@ -216,6 +232,8 @@ func TestDeviceApprovalCollectedAfterExpiry(t *testing.T) {
 	if res, _, _ := p.poll(devClock.Add(deviceCodeTTL+deviceKeepExpired-time.Second), "h1"); res != pollApproved {
 		t.Fatalf("a slow device's poll = %v", res)
 	}
+	// Its tokens are being made until the request is settled or forgotten.
+	p.forget("h1")
 
 	startDevice(t, &p, devClock, "a", "h2")
 	if res, _, _ := p.poll(devClock.Add(deviceCodeTTL+deviceKeepExpired), "h2"); res != pollUnknown {
@@ -242,5 +260,63 @@ func TestDeviceFullMapKeepsEntries(t *testing.T) {
 	}
 	if res, _, _ := p.poll(devClock, "k0"); res != pollPending {
 		t.Fatalf("the oldest entry = %v", res)
+	}
+}
+
+// A sign-in whose device has its tokens waits for nobody: it leaves the bounds
+// of 20 per address and 500 in total, is found by its device code only, and is
+// swept like a waiting one (device-lost-answer D2).
+func TestDeviceCollectedLeavesTheBounds(t *testing.T) {
+	var p devicePending
+	for i := range devicePendingPerAddress {
+		hash := fmt.Sprintf("a%d", i)
+		code := startDevice(t, &p, devClock, "a", hash)
+		if !p.approve(devClock, code, hash, "u1", "read", nil, 0) {
+			t.Fatal("answer refused")
+		}
+		res, d, _ := p.poll(devClock, hash)
+		if res != pollApproved {
+			t.Fatalf("poll = %v", res)
+		}
+		d.grantID = "g" + hash
+		p.settle(d)
+		if p.find(devClock, code) != nil {
+			t.Fatal("a collected code is still offered")
+		}
+	}
+	if _, err := p.start(devClock, "a", "extra", "x", "read", nil); err != nil {
+		t.Fatalf("a 21st start for an address whose sign-ins were collected: %v", err)
+	}
+	if p.size() != 1 {
+		t.Fatalf("size = %d", p.size())
+	}
+	late := devClock.Add(deviceCodeTTL + deviceKeepExpired + time.Second)
+	if res, _, _ := p.poll(late, "a0"); res != pollUnknown {
+		t.Fatalf("a poll after the keep time = %v", res)
+	}
+	startDevice(t, &p, late, "a", "later")
+	if len(p.collected) != 0 {
+		t.Fatalf("%d collected sign-ins survived the sweep", len(p.collected))
+	}
+}
+
+// A failed hand-out puts the approval back, so the device's next poll makes
+// the tokens again; one that never made a grant stays waiting.
+func TestDeviceSettleWithoutAGrant(t *testing.T) {
+	var p devicePending
+	code := startDevice(t, &p, devClock, "a", "h1")
+	if !p.approve(devClock, code, "h1", "u1", "read", nil, 0) {
+		t.Fatal("answer refused")
+	}
+	res, d, _ := p.poll(devClock, "h1")
+	if res != pollApproved {
+		t.Fatalf("poll = %v", res)
+	}
+	p.settle(d)
+	if p.size() != 1 {
+		t.Fatalf("size = %d", p.size())
+	}
+	if res, _, _ := p.poll(devClock.Add(time.Minute), "h1"); res != pollApproved {
+		t.Fatalf("poll after a failed hand-out = %v", res)
 	}
 }

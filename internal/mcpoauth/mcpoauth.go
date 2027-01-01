@@ -454,7 +454,12 @@ func (s *Store) RotateRefresh(ctx context.Context, grantID, plain string) (strin
 // grantTables names the tables of one kind of grant for rotate: the grants,
 // the used refresh tokens, and the expression that is non-zero for a revoked
 // grant.
-type grantTables struct{ grant, used, revoked string }
+type grantTables struct {
+	grant, used, revoked string
+	// successor keeps, with a used refresh token, the hash of the one given
+	// for it (device-lost-answer D2).
+	successor bool
+}
 
 var (
 	mcpTables = grantTables{grant: "mcp_oauth_grant", used: "mcp_oauth_refresh_used", revoked: "revoked_at"}
@@ -497,6 +502,11 @@ func (s *Store) rotate(ctx context.Context, t grantTables, grantID, plain string
 	if _, err := tx.ExecContext(ctx, `INSERT INTO `+t.used+`(refresh_hash,grant_id,used_at) VALUES(?,?,?)
 		ON CONFLICT(refresh_hash) DO NOTHING`, refreshHash(plain), grantID, now.UnixMilli()); err != nil {
 		return "", err
+	}
+	if t.successor {
+		if _, err := tx.ExecContext(ctx, `UPDATE `+t.used+` SET successor = ? WHERE refresh_hash = ?`, refreshHash(next), refreshHash(plain)); err != nil {
+			return "", err
+		}
 	}
 	// A used token older than RefreshTTL would have expired unrotated, so it
 	// no longer needs to be recognised.

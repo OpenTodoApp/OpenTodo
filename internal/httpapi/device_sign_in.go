@@ -25,10 +25,12 @@ import (
 // POST /api/v1/device/token. A person opens the link on their phone, which
 // signs in first when it has no session, and answers a confirmation; only
 // that answer, a same-origin POST from a session, approves anything. The
-// device then collects, once, an access token of the scope the person gave
-// (one hour) and a refresh token that rotates on every use. None of it
-// depends on the owner's MCP switch. Pending requests are in memory
-// (device_pending.go); grants are in internal/mcpoauth (device.go).
+// device then collects an access token of the scope the person gave (one hour)
+// and a refresh token that rotates on every use. While nothing shows that the
+// answer with these tokens arrived, the same request gets new ones
+// (OpenSpec change device-lost-answer). None of it depends on the owner's MCP
+// switch. Pending requests are in memory (device_pending.go); grants are in
+// internal/mcpoauth (device.go).
 
 const (
 	deviceSignInPath  = "/api/v1/device/sign-in"
@@ -163,7 +165,7 @@ func (s *Server) handleDeviceToken(w http.ResponseWriter, r *http.Request) {
 }
 
 // deviceCollect answers a poll of the device code: the state of the sign-in,
-// or, once a person approved, the grant and its tokens, handed out once.
+// or, once a person approved, tokens of its grant.
 func (s *Server) deviceCollect(w http.ResponseWriter, r *http.Request, deviceCode string) {
 	res, d, wait := s.devices.poll(s.now(), deviceCodeHash(deviceCode))
 	switch res {
@@ -178,71 +180,140 @@ func (s *Server) deviceCollect(w http.ResponseWriter, r *http.Request, deviceCod
 	case pollUnknown:
 		deviceError(w, "invalid_grant", "the device code is unknown or was already used; start again")
 	case pollApproved:
-		var g mcpoauth.DeviceGrant
-		var refresh string
+		// A device that hangs up does not stop it: it asks again.
+		s.deviceHandOut(w, r.WithContext(context.WithoutCancel(r.Context())), d)
+	}
+}
+
+// deviceHandOut makes the tokens of an approved sign-in: the grant on the first
+// poll, and new tokens of the same grant on a later one, as long as the answer
+// before it does not count as received (device-lost-answer D1). The pending
+// sign-in is busy meanwhile, so one poll at a time makes tokens.
+func (s *Server) deviceHandOut(w http.ResponseWriter, r *http.Request, d pendingDevice) {
+	ctx := r.Context()
+	var g mcpoauth.DeviceGrant
+	var refresh string
+	var err error
+	first := d.grantID == ""
+	if first {
 		// A new grant removes the person's expired ones, so their apps go too.
-		err := s.endingDevices(r.Context(), d.userID, func() (err error) {
-			g, refresh, err = s.mcpOAuth.CreateDeviceGrant(r.Context(), d.userID, d.device, d.granted, d.workspaces, d.ended)
+		err = s.endingDevices(ctx, d.userID, func() (err error) {
+			g, refresh, err = s.mcpOAuth.CreateDeviceGrant(ctx, d.userID, d.device, d.granted, d.workspaces, d.ended)
 			return err
 		})
-		if errors.Is(err, mcpoauth.ErrNotFound) {
-			// The person ended their sessions, changed or reset the password or
-			// was deactivated after approving (design D5).
-			deviceError(w, "access_denied", "the sign-in was cancelled because the account's sessions ended")
-			return
+		if err == nil {
+			d.answer = mcpoauth.FirstDeviceAnswer(g, refresh)
 		}
-		if err != nil {
-			s.internal(w, err)
-			return
-		}
-		access, ok := s.issueDeviceAccess(w, r, g)
-		if !ok {
-			return
-		}
+	} else if g, err = s.mcpOAuth.DeviceGrantByID(ctx, d.grantID); err == nil {
+		refresh, d.answer, err = s.mcpOAuth.ReplaceFirstAnswer(ctx, d.grantID, d.answer, s.deleteTokenOf(ctx, d.userID))
+		g.TokenID = ""
+	}
+	switch {
+	case first && errors.Is(err, mcpoauth.ErrNotFound):
+		// The person ended their sessions, changed or reset the password or
+		// was deactivated after approving (design D5).
+		s.devices.forget(d.hash)
+		deviceError(w, "access_denied", "the sign-in was cancelled because the account's sessions ended")
+		return
+	case errors.Is(err, mcpoauth.ErrNotFound), errors.Is(err, mcpoauth.ErrReused):
+		// The grant was ended, or its answer counts as received.
+		s.devices.forget(d.hash)
+		deviceError(w, "invalid_grant", "the device code is unknown or was already used; start again")
+		return
+	case err != nil:
+		s.devices.settle(d)
+		s.internal(w, err)
+		return
+	}
+	d.grantID = g.ID
+	access, ok := s.issueDeviceAccess(w, r, g)
+	// Only now: a poll that replaced the answer before its access token was
+	// attached would end up with this one.
+	s.devices.settle(d)
+	if !ok {
+		return
+	}
+	writeDeviceTokens(w, access, refresh, g)
+}
+
+// deviceRefresh rotates the refresh token and mints a new access token. A
+// refresh token that was already exchanged gets new tokens while the answer to
+// that exchange does not count as received (device-lost-answer D1). After
+// that, and for every older token, it revokes the grant: two holders of one
+// token family mean one of them is not the device (RFC 6819 §5.2.2.3).
+func (s *Server) deviceRefresh(w http.ResponseWriter, r *http.Request, plain string) {
+	if g, access, refresh, ok := s.exchangeDeviceRefresh(w, r, plain); ok {
 		writeDeviceTokens(w, access, refresh, g)
 	}
 }
 
-// deviceRefresh rotates the refresh token and mints a new access token. A
-// refresh token that was already exchanged revokes the grant: two holders of
-// one token family mean one of them is not the device (RFC 6819 §5.2.2.3).
-func (s *Server) deviceRefresh(w http.ResponseWriter, r *http.Request, plain string) {
-	g, err := s.mcpOAuth.DeviceGrantByRefresh(r.Context(), plain)
-	if errors.Is(err, mcpoauth.ErrNotFound) {
-		used, err := s.mcpOAuth.DeviceGrantByUsedRefresh(r.Context(), plain)
-		if err == nil {
-			err = s.revokeDeviceGrant(r.Context(), used, true)
-		}
-		if err != nil && !errors.Is(err, mcpoauth.ErrNotFound) {
-			s.internal(w, err)
-			return
-		}
+// exchangeDeviceRefresh is deviceRefresh up to the tokens, one request at a
+// time. It answers the device whenever it reports false.
+func (s *Server) exchangeDeviceRefresh(w http.ResponseWriter, r *http.Request, plain string) (g mcpoauth.DeviceGrant, access, refresh string, ok bool) {
+	s.deviceRefreshing.Lock()
+	defer s.deviceRefreshing.Unlock()
+	// Until the exchange, a device that hangs up stops the request: it may
+	// already hold the answer to the one it sent instead.
+	ctx := r.Context()
+	g, err := s.mcpOAuth.DeviceGrantByRefresh(ctx, plain)
+	exchanged := errors.Is(err, mcpoauth.ErrNotFound)
+	if exchanged {
+		g, err = s.mcpOAuth.DeviceGrantByUsedRefresh(ctx, plain)
+	}
+	switch {
+	case errors.Is(err, mcpoauth.ErrNotFound):
 		deviceFlow.invalidGrant(w, deviceFlow.gone)
-		return
-	}
-	if err != nil {
+		return g, "", "", false
+	case err != nil:
 		s.internal(w, err)
-		return
+		return g, "", "", false
 	}
-	if s.mcpOAuth.LiveDevice(g) != nil {
+	if !exchanged && s.mcpOAuth.LiveDevice(g) != nil {
 		deviceError(w, "invalid_grant", "the refresh token has expired; sign in again")
-		return
+		return g, "", "", false
 	}
-	next, ok := s.rotateRefresh(w, deviceFlow,
-		func() (string, error) { return s.mcpOAuth.RotateDeviceRefresh(r.Context(), g.ID, plain) },
+	revoke := func() error { return s.revokeDeviceGrant(ctx, g, true) }
+	refresh, ok = s.rotateRefresh(w, deviceFlow,
+		func() (string, error) {
+			if !exchanged {
+				next, err := s.mcpOAuth.RotateDeviceRefresh(ctx, g.ID, plain)
+				if !errors.Is(err, mcpoauth.ErrReused) {
+					return next, err
+				}
+			}
+			// An exchanged token, or one that a parallel request exchanged
+			// between the lookup and the rotation.
+			next, err := s.mcpOAuth.AnswerRefreshAgain(ctx, g.ID, plain, s.deleteTokenOf(ctx, g.UserID))
+			reused := errors.Is(err, mcpoauth.ErrReused)
+			switch {
+			case err == nil:
+				g.TokenID = ""
+				return next, nil
+			case !exchanged && (reused || errors.Is(err, mcpoauth.ErrNotFound)):
+				// A reuse that nothing explains: rotateRefresh ends the grant
+				// and says so, as it did before.
+				return "", mcpoauth.ErrReused
+			case exchanged && reused:
+				// A token whose answer was received, exchanged before the
+				// newest answer or by an older version.
+				if err := revoke(); err != nil {
+					return "", err
+				}
+				return "", mcpoauth.ErrNotFound
+			}
+			return "", err
+		},
 		func() {
-			if err := s.revokeDeviceGrant(r.Context(), g, true); err != nil {
+			if err := revoke(); err != nil {
 				slog.Error("device sign-in: revoking a grant", "grant", g.ID, "err", err)
 			}
 		})
 	if !ok {
-		return
+		return g, "", "", false
 	}
-	access, ok := s.issueDeviceAccess(w, r, g)
-	if !ok {
-		return
-	}
-	writeDeviceTokens(w, access, next, g)
+	// After it, the exchange is finished whether the device waits or not.
+	access, ok = s.issueDeviceAccess(w, r.WithContext(context.WithoutCancel(ctx)), g)
+	return g, access, refresh, ok
 }
 
 // revokeDeviceGrant ends a grant with its access token and takes the device's
