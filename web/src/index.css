@@ -2974,6 +2974,10 @@ html[data-frame-drawer], html[data-frame-drawer] body, html[data-frame-drawer] #
 html[data-frame-drawer] [data-app-shell] { background: transparent; }
 html[data-frame-drawer] [data-app-shell] > main[data-app-frame],
 html[data-frame-drawer] [data-status-bar-backdrop] { visibility: hidden; }
+/* The drawer stays out for the frame or two the Android app needs to lay the page over its screen (drawer-over-native). */
+html[data-drawer-waits] :is([data-sidebar], [data-drawer-scrim]) { opacity: 0 !important; transition: none !important; }
+html[data-drawer-waits] [data-sidebar] { translate: -100% !important; }
+html[dir='rtl'][data-drawer-waits] [data-sidebar] { translate: 100% !important; }
 /* The line under a list's add row (add-row-as-before D2, D3): the chips the line understood, then
    the suggestions at its end. While the row is in use the line keeps its room, so nothing under it
    moves as chips come and go; the suggestions fade in once, without moving. */

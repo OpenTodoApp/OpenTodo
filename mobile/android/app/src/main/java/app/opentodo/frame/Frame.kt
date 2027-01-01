@@ -20,6 +20,7 @@ import app.opentodo.SurfaceChannel
 import app.opentodo.contract.ContractException
 import app.opentodo.contract.ShellChrome
 import app.opentodo.contract.ShellCounts
+import app.opentodo.contract.ShellCovered
 import app.opentodo.contract.ShellFrame
 import app.opentodo.contract.ShellNavigated
 import app.opentodo.contract.ShellTab
@@ -99,8 +100,32 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var topLaunch: Boolean? = null
     /** The page shows a sheet, a dialog, a menu or selection over its list: the native Today steps aside. */
     private var covered = false
+    /** [covered] is a former document's word: it holds until the new one has its tasks, for that may be a sign-in page. */
+    private var coveredBefore = false
     /** Only the page's phone drawer covers its list (#3642): the native list stays, the page with its drawer over it. */
     private var drawerOnly = false
+    private enum class Through { OFF, ASKED, ON, LEAVING }
+    /** The page over the frame's screen: told to leave its content out, lying over it, or drawing its content again. */
+    private var through = Through.OFF
+    /** The page took too long to leave its content out: it shows as it is until it has. */
+    private var throughLate = false
+    /** Counts the changes of [through], so a late answer of the page belongs to none. */
+    private var throughTurn = 0
+    /** A screen the page draws itself, as a picture with its bar, while the drawer is over it; and its route. */
+    // Never stretched: it has the page's size, and one that no longer has is about to go.
+    private val behind = layer().apply { scaleType = ImageView.ScaleType.MATRIX }
+    private var behindRoute: String? = null
+    private var picturing = false
+    /** Counts what makes a picture still being taken worthless: a lock, a new page, another size, the drawer coming in. */
+    private var pictures = 0
+    /** The page opened its drawer and has not uncovered its list since: a dialog over the drawer, or in its place, counts too. */
+    private var drawerShown = false
+    /** The app's own lock covers the window: what a screen reader skips is the lock's to say. */
+    private var appLocked = false
+    /** The chrome from before the drawer opened: the page takes its bar away, the frame keeps it behind the drawer. */
+    private var keptChrome: ShellChrome? = null
+    /** When the page last changed its width (the phone turned). */
+    private var turnedAt = 0L
     /** The kept theme, for a launch that draws before the page's bridge exists. */
     private val coldTheme by lazy { app.opentodo.kit.KitTheme(object : app.opentodo.kit.ThemeStore {
         override fun load() = prefs.theme
@@ -215,6 +240,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
 
     init {
+        // The page draws its content again when its width changes under the open drawer (the phone turned): the picture no longer fits.
+        page.addOnLayoutChangeListener { _, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) { turnedAt = SystemClock.uptimeMillis(); page.post { dropPicturing(); leaveBehind() } } }
         root.addView(under, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(todayLayer, root.indexOfChild(page) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         wire(today)
@@ -241,6 +268,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
         // A locked account or an older web app: the web sheet, as before (D4, D5).
         quickAdd.fallback = { intent("open-quick-add") }
+        root.addView(behind, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        behind.translationZ = 11 * dp
+        behind.visibility = View.GONE
+        // Over the page only until the page is raised: no tap reaches what the picture hides meanwhile.
+        behind.isClickable = true
         // The layers sit inside the root's padding (the system bars), as the page does.
         under.visibility = View.GONE
         over.visibility = View.GONE
@@ -292,6 +324,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
         ch.on("ready") {
             loaded = true
+            if (coveredBefore) { coveredBefore = false; covered = false }
             update(force = true)
             // The sheet's words and dates are there before the first tap.
             if (hosted) quickAdd.warm()
@@ -300,19 +333,41 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (coldShown) afterWebDraw { endColdStart() }
         }
         covered = false
-        drawerOnly = false
+        coveredBefore = false
+        endDrawer()
         ch.on("covered") { d ->
-            covered = d?.optBoolean("covered") == true
-            drawerOnly = covered && d?.optBoolean("drawer") == true
+            val said = read(d) { ShellCovered.fromJson(it) } ?: return@on
+            // Back at the drawer from a dialog over it: a picture would show the drawer too, so the page keeps its content.
+            val before = covered && !coveredBefore
+            coveredBefore = false
+            covered = said.covered
+            drawerOnly = covered && said.drawer == true
+            drawerShown = covered && (drawerShown || drawerOnly)
+            if (drawerOnly) dropPicturing()
             showToday()
+            if (drawerOnly && !before) pictureBehind()
+            if (through == Through.OFF && !picturing) keptChrome = null
+            showChrome()
         }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
-        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; chromeSeen = true; ui.projects = it.projects == true; showChrome(); addFromOutsideNow() } }
+        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { c ->
+            // The bar goes: `covered` says next whether it is the drawer, behind which it stays.
+            if (chrome.shown && !c.shown && !covered && hosted && !tablet) {
+                keptChrome = chrome
+                main.postDelayed({ if (!drawerOnly) { keptChrome = null; showChrome() } }, COVERED_WAIT_MS)
+            }
+            chrome = c
+            chromeSeen = true
+            ui.projects = c.projects == true
+            showChrome()
+            addFromOutsideNow()
+        } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
-        ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
-        ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
+        ch.on("locked") { accountGone() }
+        // The page that said what covers its list went with the account.
+        ch.on("signed-out") { covered = false; accountGone() }
         countsSub = null
         today.attach(ch)
         for (s in lists.values) s.attach(ch)
@@ -333,6 +388,40 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                 FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() }, onItem = { item(it) })
             }
         }
+    }
+
+    /** A locked or signed-out account: nothing of it stays, neither pictures nor the lists' last views, and an open drawer ends. */
+    private fun accountGone() {
+        forgetLists()
+        cold.forget()
+        endColdStart()
+        coldList = null
+        quickAdd.forget()
+        endDrawer()
+        showToday()
+        showChrome()
+    }
+
+    private fun forgetLists() {
+        forgetPictures()
+        today.forget()
+        for (s in lists.values) s.forget()
+    }
+
+    /** A new document loads: what the last one was asked to leave out went with it. A list it covered stays away until the new one is `ready`. */
+    fun pageStarted() {
+        coveredBefore = covered
+        // Whoever signs in there may be someone else: what the lists last showed is not theirs.
+        if (covered) forgetLists()
+        endDrawer()
+        showToday()
+        showChrome()
+    }
+
+    /** The app's own lock covers the window, or no longer does. */
+    fun appLocked(on: Boolean) {
+        appLocked = on
+        if (!on) showToday()
     }
 
     /** Whether the web view shows the server's own pages (not a login wall or another site). */
@@ -363,7 +452,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         follow(now)
         showChrome()
         showToday()
-        if (changed || force) channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = now, insetBottom = if (now && !tablet) TAB_BAR_ROOM_DP.toLong() else 0L, sidebar = if (tablet) true else null).toJson())
+        if (changed || force) tellFrame()
+    }
+
+    private fun tellFrame() {
+        channel()?.event("frame", ShellFrame(setting = prefs.nativeScreens, hosted = hosted, insetBottom = if (hosted && !tablet) TAB_BAR_ROOM_DP.toLong() else 0L, sidebar = if (tablet) true else null).toJson())
     }
 
     /** The counts for the bar, subscribed while the frame is hosted. */
@@ -387,6 +480,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** `memory-low`, a lock, a sign-out: the pictures go, the screens stay. */
     fun forgetPictures() {
+        dropPicturing()
         stack.forgetPictures()
         if (!dragging && animator == null) { under.setImageDrawable(null); over.setImageDrawable(null) }
     }
@@ -452,11 +546,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun stopped() {
         val s = server ?: return
         val top = stack.top ?: return
-        val picture = top.picture ?: return
         if (ColdStart.mayKeep(hosted, top.depth, counts)) {
             // A screen a launch does not open (Today, when the app starts on Inbox) would show
             // for a moment and then give way to another: no picture, and none older (3.2).
             if (topLaunch == false) { cold.forget(); return }
+            val picture = top.picture ?: return
             val day = if (FrameUi.tabOf(top.route) == ShellTab.TODAY) LocalDate.now().toString() else null
             cold.keep(picture, s, counts!!, top.route, day)
             keepToday()
@@ -498,22 +592,165 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         wanted?.start()
         if (wanted != null) current = wanted
         val waiting = wanted != null && wanted.waiting
-        val behindDrawer = drawerOnly && !tablet
-        val shown = wanted != null && (wanted.drawable || waiting) && (!covered || behindDrawer)
-        // Behind the phone drawer the page, which then draws only the drawer, goes over the list (#3642).
-        val drawerOver = shown && behindDrawer
-        if (drawerOver) webPage()?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        val dp = activity.resources.displayMetrics.density
-        page.translationZ = if (drawerOver) dp else 0f
-        // The bar stays over the page, as it is over the list.
-        bar.translationZ = if (drawerOver) 2 * dp else 0f
+        val drawable = wanted != null && (wanted.drawable || waiting)
+        steerThrough(drawable)
+        // The page draws its content again: what stands behind it stays until then.
+        val shown = if (through == Through.LEAVING) todayLayer.visibility == View.VISIBLE else drawable && (!covered || (through != Through.OFF && !throughLate))
+        if (shown && through != Through.LEAVING) dropBehind()
         // A list still waiting for its first view: the page shows if none comes in time.
         if (waiting) page.postDelayed({ showToday() }, ListSurface.WAIT_MS)
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
         // Beside the detail pane the page is the task, read with the list (D3).
-        webPage()?.importantForAccessibility = if (shown && !detail && !drawerOver) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        todayLayer.importantForAccessibility = if (drawerOver) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        val over = through == Through.ON || through == Through.LEAVING
+        if (!appLocked) for (v in listOf(todayLayer, bar)) v.importantForAccessibility = if (over) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        webPage()?.importantForAccessibility = if (shown && !detail && !over) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (wanted?.menu != null) showChrome()
+    }
+
+    // --- The page's drawer over the frame's screen (drawer-over-native) ------------------------
+
+    /**
+     * While the drawer is open the page lies over the frame's own screen and draws only the
+     * drawer, so the native list and the bar stay as they are behind it and its scrim (#3642).
+     * The page changes only while it is under the frame's screen, or once it draws the same
+     * thing: neither change shows. [list]: a native list is the screen now.
+     */
+    private fun steerThrough(list: Boolean) {
+        val want = drawerOnly && hosted && !tablet && webPage() is android.webkit.WebView && (list || (behindRoute != null && behindRoute == stack.top?.route))
+        when {
+            want && (through == Through.OFF || through == Through.LEAVING) -> layPageOver(list)
+            want || through == Through.OFF -> {}
+            // The native list is over the page again at once; the page fills itself in under it.
+            !covered && list -> lowerPage()
+            through != Through.LEAVING -> pageDrawsAgain()
+        }
+    }
+
+    /** `frame` once more is the word a page with its drawer open waits for: it leaves its content out, and the drawer comes in. */
+    private fun layPageOver(list: Boolean) {
+        val turn = ++throughTurn
+        webPage()?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        // The page is what shows (back at the drawer from a dialog): over the list first, then without its content.
+        if (through == Through.LEAVING || (list && todayLayer.visibility != View.VISIBLE)) {
+            raisePage()
+            tellFrame()
+            return
+        }
+        through = Through.ASKED
+        tellFrame()
+        main.postDelayed({
+            if (turn == throughTurn && through == Through.ASKED) { throughLate = true; behind.visibility = View.GONE; showToday() }
+        }, THROUGH_MAX_MS)
+        oncePage(through = true, turn) { raisePage(); showToday() }
+    }
+
+    private fun raisePage() {
+        through = Through.ON
+        throughLate = false
+        if (behindRoute != null) behind.visibility = View.VISIBLE
+        val dp = activity.resources.displayMetrics.density
+        bar.translationZ = 0f
+        under.translationZ = 11 * dp
+        page.translationZ = 12 * dp
+        over.translationZ = 13 * dp
+    }
+
+    /** Something else covers the page, or it moved to a screen it draws itself: what stands behind it goes once it has drawn that. */
+    private fun pageDrawsAgain() {
+        val turn = ++throughTurn
+        val asked = through == Through.ASKED
+        through = Through.LEAVING
+        // The page's content is drawn a frame or two before the page is lowered: the bar stays over it.
+        if (!covered) {
+            keptChrome = null
+            bar.translationZ = 12.5f * activity.resources.displayMetrics.density
+            showChrome()
+        }
+        val lower = { lowerPage(); showToday(); showChrome() }
+        // Never raised: the page is under what stands in for it, which only has to go.
+        if (asked) return lower()
+        main.postDelayed({ if (turn == throughTurn) lower() }, LEAVE_MAX_MS)
+        oncePage(through = false, turn, lower)
+    }
+
+    /** The layers as they were. */
+    private fun lowerPage() {
+        throughTurn++
+        throughLate = false
+        if (through == Through.OFF) return
+        through = Through.OFF
+        keptChrome = null
+        for (v in listOf(under, page, over, bar)) v.translationZ = 0f
+        // The theme's own colour, for the moments the page has not painted (a reload), dark ones too.
+        webPage()?.setBackgroundColor((root.background as? android.graphics.drawable.ColorDrawable)?.color ?: android.graphics.Color.WHITE)
+        dropBehind()
+    }
+
+    /** The drawer is over as far as the frame goes (a new page, a lock, a sign-out): the layers as they were, at once. */
+    private fun endDrawer() {
+        drawerShown = false
+        drawerOnly = false
+        keptChrome = null
+        dropPicturing()
+        lowerPage()
+        dropBehind()
+    }
+
+    /** Runs [block] once the page has its content left out (or back) and has drawn that, while [turn] lasts. */
+    private fun oncePage(through: Boolean, turn: Int, block: () -> Unit) {
+        val web = webPage() as? android.webkit.WebView ?: return
+        web.evaluateJavascript("document.documentElement.hasAttribute('data-frame-drawer')") { answer ->
+            when {
+                turn != throughTurn -> {}
+                answer == through.toString() -> afterWebDraw { if (turn == throughTurn) block() }
+                else -> main.postDelayed({ if (turn == throughTurn) oncePage(through, turn, block) }, if (throughLate) 100L else 8L)
+            }
+        }
+    }
+
+    /** The drawer opens over a screen the page draws itself: its picture, with the bar, stands in for it. */
+    private fun pictureBehind() {
+        val route = stack.top?.route
+        if (through != Through.OFF || picturing || behindRoute != null || !hosted || tablet || route == null || webPage() == null) return
+        // Just turned, the page is still laying itself out: it keeps its content behind the drawer instead.
+        if (SystemClock.uptimeMillis() - turnedAt < TURNED_MS) return
+        picturing = true
+        val taken = pictures
+        Snapshot.capture(activity.window, page, scale = 1f) { b ->
+            if (taken != pictures) return@capture
+            picturing = false
+            if (b != null && b.width == page.width && b.height == page.height && drawerOnly && through == Through.OFF && stack.top?.route == route) {
+                behind.setImageBitmap(b)
+                behind.visibility = View.VISIBLE
+                behindRoute = route
+                showToday()
+            }
+            if (through == Through.OFF) { dropBehind(); keptChrome = null }
+            showChrome()
+        }
+    }
+
+    /** A picture still being taken is not kept: it shows what is no longer there, or may no longer be shown. */
+    private fun dropPicturing() {
+        pictures++
+        if (!picturing) return
+        picturing = false
+        if (through == Through.OFF) keptChrome = null
+        showChrome()
+    }
+
+    /** The picture behind the drawer goes once the page has drawn its content again, so nothing blank shows between. */
+    private fun leaveBehind() {
+        if (behindRoute == null) return
+        behindRoute = null
+        if (through == Through.OFF) dropBehind()
+        showToday()
+    }
+
+    private fun dropBehind() {
+        behindRoute = null
+        behind.visibility = View.GONE
+        behind.setImageDrawable(null)
     }
 
     /** Back closes the quick-add sheet (its tool's options first), then a sheet of the native list. */
@@ -526,6 +763,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
 
     private fun showChrome() {
+        val chrome = keptChrome ?: chrome
         ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
@@ -703,7 +941,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** A Back gesture starts: the page shows as its picture over the picture of the screen below. */
     fun backStarted() {
         // Back closes the quick-add sheet first: the page under it stays.
-        if (!canGoBack() || tablet || reduceMotion() || quickAdd.shown) return
+        // The page's drawer too: it closes over the same page, which goes nowhere.
+        if (!canGoBack() || tablet || reduceMotion() || quickAdd.shown || drawerShown) return
         val current = stack.top?.picture ?: return
         settle()
         dragging = true
@@ -753,7 +992,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** The page's picture over the page, while Back reaches the web app; gone after a moment if no `navigated` comes. */
     private fun cover() {
-        if (!hosted || reduceMotion() || stack.below == null) return
+        if (!hosted || reduceMotion() || stack.below == null || drawerShown) return
         val picture = stack.top?.picture ?: return
         settle()
         over.setImageBitmap(picture)
@@ -803,7 +1042,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val density = activity.resources.displayMetrics.density
         val e = edge
         when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> edge = if (ev.x - root.paddingLeft <= EDGE_DP * density) EdgeSwipe(ev.x, ev.y) else null
+            MotionEvent.ACTION_DOWN -> edge = if (!drawerShown && ev.x - root.paddingLeft <= EDGE_DP * density) EdgeSwipe(ev.x, ev.y) else null
             MotionEvent.ACTION_MOVE -> {
                 if (e == null) return false
                 val dx = ev.x - e.x
@@ -844,24 +1083,28 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** A picture of the page as soon as nothing moves on it (an animation, a push waiting): Back slides it off later. */
     private fun captureSoon(tries: Int = 10) {
-        if (animator != null || revealDue != null || dragging) {
+        if (animator != null || revealDue != null || dragging || drawerInPicture()) {
             if (tries > 0) page.postDelayed({ captureSoon(tries - 1) }, CAPTURE_RETRY_MS)
             return
         }
         capture(force = true)
     }
 
+    /** Whether a picture of the page would show its drawer, or the page with its content left out. */
+    private fun drawerInPicture() = drawerShown || through != Through.OFF
+
     /** Keeps a picture of the page as it is now, for the screens that slide over it (at most every 300 ms unless [force]). */
     private fun capture(force: Boolean) {
-        if (!hosted || dragging || animator != null || revealDue != null) return
+        if (!hosted || dragging || animator != null || revealDue != null || drawerInPicture()) return
         val now = SystemClock.uptimeMillis()
         if (!force && now - lastCapture < CAPTURE_EVERY_MS) return
         lastCapture = now
         val view = webPage() ?: return
         val route = stack.top?.route ?: return
+        val taken = pictures
         Snapshot.capture(activity.window, view) { b ->
             // A picture taken while the page moved on belongs to no screen.
-            if (b != null && stack.top?.route == route) stack.keep(b)
+            if (b != null && taken == pictures && stack.top?.route == route) stack.keep(b)
         }
     }
 
@@ -941,6 +1184,14 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         const val COLD_MAX_MS = 6_000L
         /** How long the frame waits for the web view to say it has drawn. */
         const val WEB_DRAW_MAX_MS = 1_000L
+        /** How long the bar waits for `covered` once the page has taken it away. */
+        const val COVERED_WAIT_MS = 60L
+        /** How long the page has to leave its content out before it shows as it is, under its drawer. */
+        const val THROUGH_MAX_MS = 400L
+        /** How long the page has to draw its content again before it takes its place anyway. */
+        const val LEAVE_MAX_MS = 1_000L
+        /** How long a page that changed its width is not taken as a picture behind the drawer. */
+        const val TURNED_MS = 1_000L
         const val CAPTURE_EVERY_MS = 300L
         /** How long Back's cover waits for the web app's `navigated`. */
         const val COVER_WAIT_MS = 600L

@@ -5,6 +5,7 @@
 // nothing ever sets it, so nothing changes there.
 import { useSyncExternalStore } from 'react'
 import { resettable } from '../lib/moduleState'
+import { has, shell } from '../lib/shell'
 import type { ShellTab } from '../generated/bridge'
 
 export interface FrameState {
@@ -39,6 +40,24 @@ let actions: FrameActions | null = null
 let out: { chrome(c: FrameChrome): void; setting(on: boolean): void } | null = null
 
 resettable('nativeFrame', () => { state = OFF; actions = null; out = null; listeners.clear() })
+
+/** The Android app lays the page over its own screen a moment after the drawer opens (drawer-over-native), and answers `covered` with `frame`; the iPhone's does so at once. */
+export function answersDrawer(): boolean {
+  return has('frame-drawer') && shell()?.platform === 'android'
+}
+
+/** How long an opening drawer waits for the app's answer. */
+const DRAWER_WAIT_MS = 150
+
+/** The phone's drawer opened: it stays out until the app has answered, so its first frames are not lost under the app's screen. The return ends the wait. */
+export function drawerWaits(): (() => void) | undefined {
+  if (!state.hosted || state.sidebar || !answersDrawer()) return
+  const root = document.documentElement
+  const end = () => root.removeAttribute('data-drawer-waits')
+  root.setAttribute('data-drawer-waits', '')
+  const timer = setTimeout(end, DRAWER_WAIT_MS)
+  return () => { clearTimeout(timer); end() }
+}
 
 /** @internal The state now, for tests. */
 export function frameState(): FrameState {
