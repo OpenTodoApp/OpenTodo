@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { createTask, moveTaskAcrossScopes, resetDeviceId, updateTask } from './ops'
-import { addTaskForPeople, addTaskWith, cleanWays, createPerson, deletePerson, setPersonRole, updatePerson, waitOnNewPerson } from './personActions'
+import { addTaskForPeople, addTaskWith, heardFrom, personToHearFrom, cleanWays, createPerson, deletePerson, setPersonRole, updatePerson, waitOnNewPerson } from './personActions'
 import { Persons } from './persons'
 import { setCurrentUserId } from './sharing'
 import type { Person } from './types'
@@ -129,6 +129,21 @@ describe('a task for several people', () => {
     await undoBatch(r.entry!.id)
     expect((await db.tasks.toArray()).filter((x) => !x.deleted_at)).toEqual([])
     expect(await groups(marco)).toEqual([0, 0, 0])
+  })
+})
+
+describe('a task done with someone', () => {
+  it('offers to say the user was in touch with its one person, until they were today', async () => {
+    const [marco, lena] = [await add('Marco'), await add('Lena')]
+    await addTaskWith(marco, 'about', 'Happy new year')
+    const one = (await db.tasks.toArray())[0].id
+    expect((await personToHearFrom(one))?.id).toBe(marco.id)
+    await heardFrom(marco)
+    expect(await personToHearFrom(one)).toBeNull()
+    const both = await createTask({ title: 'Dinner' })
+    await setPersonRole(both, lena, 'about')
+    await setPersonRole(both, (await db.people.get(marco.id))!, 'talk')
+    expect(await personToHearFrom(both)).toBeNull()
   })
 })
 

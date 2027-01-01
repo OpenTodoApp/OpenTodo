@@ -11,7 +11,7 @@ import { composing } from '../../lib/composeKey'
 import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
-import { safeHref } from '../../lib/markdown'
+import { wayHref } from '../../lib/wayHref'
 import { addTaskWith, archivePerson, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
 import { timeIn } from '../../lib/peoplePlaces'
@@ -63,12 +63,6 @@ function AddLine({ label, onAdd, onClose }: { label: string; onAdd: (title: stri
         if (e.key === 'Escape') { e.stopPropagation(); setTitle(''); onClose() }
       }} />
   )
-}
-
-function wayHref(w: PersonWay): string | null {
-  if (w.kind === 'phone') return `tel:${w.value.replace(/[^\d+*#,;]/g, '')}`
-  if (w.kind === 'email') return safeHref(`mailto:${w.value}`)
-  return w.kind === 'link' ? safeHref(/^[a-z][a-z\d+.-]*:/i.test(w.value) ? w.value : `https://${w.value}`) : null
 }
 
 /** On a phone the details are cards of rows, as a task's facts are; beside the tasks they are plain. */
