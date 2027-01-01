@@ -12,41 +12,6 @@ import (
 )
 
 // Project is the slice of a project #name matching needs.
-// Section is a project's section, for a `#Project/Section` token (GitHub issue #3784).
-type Section struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	ProjectID string `json:"project_id"`
-}
-
-// matchSection reads `#Project/Section` when no project is named so: the path
-// before the last "/" names a project and the last part one of its sections,
-// exactly (folded). Nil, nil otherwise.
-func matchSection(token string, projects []Project, sections []Section) (*Project, *Section) {
-	i := strings.LastIndexByte(token, '/')
-	if len(sections) == 0 || i < 2 || i == len(token)-1 {
-		return nil, nil
-	}
-	pr := matchProject(token[:i], projects)
-	want := foldName(token[i+1:])
-	if pr == nil || want == "" {
-		return nil, nil
-	}
-	var found *Section
-	for k := range sections {
-		if sections[k].ProjectID == pr.ID && foldName(sections[k].Name) == want {
-			if found != nil {
-				return nil, nil
-			}
-			found = &sections[k]
-		}
-	}
-	if found == nil {
-		return nil, nil
-	}
-	return pr, found
-}
-
 type Project struct {
 	ID       string `json:"id"`
 	Name     string `json:"name"`

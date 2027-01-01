@@ -24,7 +24,7 @@ Each heading counts its open tasks. Tasks without a section are listed first und
 
 ## Add tasks to a section
 
-Select the **+** on a section heading and type, type `#Project/Section` in quick add, or choose a **Section** in a task's panel.
+Select the **+** on a section heading and type or choose a **Section** in a task's panel.
 
 ## Rename, reorder or delete a section
 

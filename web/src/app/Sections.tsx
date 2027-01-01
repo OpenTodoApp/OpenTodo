@@ -237,7 +237,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
     // Top or bottom of the section or column (add-position D3).
     const placement = await preferredPlacement()
     // A reusable list reopens or points at an item it has (reusable-lists D3).
-    const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: rest.section_id ?? (target === (project?.id ?? null) ? sectionId : null) })
+    const id = await createUnlessReused({ ...rest, placement, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null })
     if (!id) return
     // Ctrl/⌘+Enter (#3138): the new task in the side panel.
     if (open) { setPanelTaskId(id); return }
@@ -251,7 +251,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
     const placement = await preferredPlacement()
     await addManyToList(inputs.map(({ project_id, ...rest }) => {
       const target = project_id ?? project?.id ?? null
-      return { ...rest, project_id: target, section_id: rest.section_id ?? (target === (project?.id ?? null) ? sectionId : null) }
+      return { ...rest, project_id: target, section_id: target === (project?.id ?? null) ? sectionId : null }
     }), async (fresh) => {
       const added = await addTasksUndoable(fresh, { placement })
       showBulkToast(added.label, added.undoId)

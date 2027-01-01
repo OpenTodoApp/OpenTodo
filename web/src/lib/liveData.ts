@@ -24,11 +24,6 @@ const NO_EVENTS: CalendarEvent[] = []
 const NO_SUBSCRIPTIONS: CalendarSubscription[] = []
 const NO_TASKS: Task[] = []
 
-/** Every live section, for quick add's `#Project/Section` (#3784). */
-export function useAllLiveSections(): Section[] {
-  return useLiveQuery(() => db.sections.filter((x) => !x.deleted_at).toArray(), [], NO_SECTIONS)
-}
-
 /** Every section row of a project, deleted ones included (they still resolve a task's section). */
 export function useProjectSectionRows(projectId: string | null): Section[] {
   return useLiveQuery(

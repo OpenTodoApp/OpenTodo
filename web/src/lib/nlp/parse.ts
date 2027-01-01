@@ -3,7 +3,7 @@
 // the dismissed spans. No network, no clock reads, no randomness.
 import type { Due, Priority } from '../types'
 import { addDaysISO } from '../dateParts'
-import { foldName, matchDuration, matchEnergy, matchLabel, matchMember, matchPerson, matchPriority, matchProject, matchSection, matchSpent, memberQuery, projectMiss, type MemberRef, type PersonRef, type ProjectRef, type SectionRef } from './attributes'
+import { foldName, matchDuration, matchEnergy, matchLabel, matchMember, matchPerson, matchPriority, matchProject, matchSpent, memberQuery, projectMiss, type MemberRef, type PersonRef, type ProjectRef } from './attributes'
 import { compatibleRule, firstOccurrence } from '../recurrence'
 import { matchByTimeAt, matchDateAt, matchDeadlineAt, matchStartAt, matchTimeAt, ordinalOutOfRangeAt, partWordAt, sectorPhraseAt, wordsAt, type DateContext, type DateMatch, type TimeMatch } from './dates'
 import { resolvePhrase, type SectorWord } from '../sectors'
@@ -43,8 +43,6 @@ export interface ParseContext {
   /** Preferred languages (BCP 47 tags); filtered to bundled ones, English appended. */
   languages: readonly string[]
   projects: readonly ProjectRef[]
-  /** The projects' sections, for `#Project/Section` (GitHub issue #3784); without them the token reads as a project path only. */
-  sections?: readonly SectionRef[]
   /** The account's labels, for a spoken "label urgent" (quick-add-spoken-tokens); without them the phrase stays text. */
   labels?: readonly { name: string; deleted_at?: number | null }[]
   /** Spans the user rejected; skipped while the line still has the same text there. */
@@ -93,8 +91,6 @@ export interface ParseResult {
   /** Morning or Afternoon from a part phrase (day-parts D5), only with `dayParts`; null otherwise. */
   dayPart: 'morning' | 'afternoon' | null
   projectId: string | null
-  /** The section a `#Project/Section` token names (#3784), with its project; null otherwise. */
-  sectionId?: string | null
   labels: string[]
   priority: Priority | null
   /** Deep, Medium or Low from a `~` token (task-energy D4), only with `energy`; the last one wins. */
@@ -373,7 +369,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   let date: { value: string; span: Span; bare?: true } | null = null
   let time: { value: string; date?: string; minutes?: number; span: Span } | null = null
   let dateEnd = -1 // the token after the date phrase: a dotted time there needs no "at" word (#3870)
-  let project: { id: string; span: Span; sectionId?: string } | null = null
+  let project: { id: string; span: Span } | null = null
   let priority: { value: Priority; span: Span } | null = null
   let estimate: { value: number; span: Span } | null = null
   let spent: number | null = null
@@ -416,9 +412,9 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     // Attribute tokens are single tokens and language independent.
     if (free) {
       if (!project && tok.text.startsWith('#')) {
-        const p: (ProjectRef & { sectionId?: string }) | null = matchProject(tok.text, ctx.projects) ?? matchSection(tok.text, ctx.projects, ctx.sections ?? []) // else `#Project/Section` (#3784)
+        const p = matchProject(tok.text, ctx.projects)
         if (p) {
-          project = { id: p.id, span: one, sectionId: p.sectionId }
+          project = { id: p.id, span: one }
           i++
           continue
         }
@@ -589,7 +585,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     sector: sectored && sector ? sector.value : null,
     evening: !!evening,
     dayPart: dayPart?.value ?? null,
-    projectId: project?.id ?? null, ...(project?.sectionId ? { sectionId: project.sectionId } : {}),
+    projectId: project?.id ?? null,
     labels: labels.map((l) => l.value),
     priority: priority?.value ?? null,
     energy: energies.length ? energies[energies.length - 1].value : null,
