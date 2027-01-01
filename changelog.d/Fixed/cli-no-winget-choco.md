@@ -1,1 +1,0 @@
-- The guide to the `ot` command no longer offers winget and Chocolatey, where it was never published: on Windows, use Scoop or the release asset.

@@ -1664,7 +1664,8 @@
   "ShellWidgetAction": {
     "enum": [
       "complete",
-      "complete-on"
+      "complete-on",
+      "tomorrow"
     ]
   },
   "ShellWidgetBadge": {
@@ -1729,7 +1730,9 @@
       "workspaces": "ShellWidgetWorkspace[]",
       "labels": "ShellWidgetLabel[]",
       "deadlineDates": "const true",
-      "badge": "ShellWidgetBadge"
+      "badge": "ShellWidgetBadge",
+      "events": "ShellWidgetEvent[]",
+      "habits": "ShellWidgetHabits"
     },
     "required": [
       "count",
@@ -1747,6 +1750,57 @@
     "required": [
       "day",
       "done"
+    ]
+  },
+  "ShellWidgetEvent": {
+    "fields": {
+      "title": "string",
+      "start": "string",
+      "end": "string",
+      "color": "string"
+    },
+    "required": [
+      "end",
+      "start",
+      "title"
+    ]
+  },
+  "ShellWidgetHabit": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "color": "string",
+      "today": "ShellWidgetHabitDay",
+      "amount": "number",
+      "goal": "number",
+      "step": "number",
+      "week": "ShellWidgetHabitDay[]"
+    },
+    "required": [
+      "id",
+      "title",
+      "today"
+    ]
+  },
+  "ShellWidgetHabitDay": {
+    "enum": [
+      "done",
+      "partial",
+      "open",
+      "rest",
+      "none"
+    ]
+  },
+  "ShellWidgetHabits": {
+    "fields": {
+      "kept": "integer",
+      "due": "integer",
+      "weekStart": "string",
+      "rows": "ShellWidgetHabit[]"
+    },
+    "required": [
+      "due",
+      "kept"
     ]
   },
   "ShellWidgetInbox": {
@@ -1841,6 +1895,7 @@
       "date": "string",
       "due": "string",
       "project": "string",
+      "projectColor": "string",
       "priority": "integer",
       "overdue": "boolean",
       "deadline": "string",
@@ -1870,6 +1925,7 @@
       "time": "string",
       "due": "string",
       "project": "string",
+      "projectColor": "string",
       "priority": "integer",
       "deadline": "string",
       "subtasks": "ShellWidgetSubtasks",

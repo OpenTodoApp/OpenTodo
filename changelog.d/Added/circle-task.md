@@ -1,1 +1,0 @@
-- **A task for a whole circle.** **Task for everyone…** in a circle's menu in People adds one task, such as wishing your friends a happy new year, with a subtask for each person in the circle, linked to them. Untick anyone to leave them out.
