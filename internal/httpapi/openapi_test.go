@@ -2,10 +2,8 @@ package httpapi
 
 import (
 	"bytes"
-	"compress/gzip"
 	"encoding/json"
 	"fmt"
-	"io"
 	"maps"
 	"os"
 	"regexp"
@@ -19,12 +17,11 @@ import (
 // openapi-description): generated from the route table, the v1 surface's
 // static analysis, docs/api.md and the op schema, never edited by hand.
 // UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription
-// writes docs/openapi.json and the compressed copy the server embeds.
+// writes docs/openapi.json, which the server embeds.
 
 const (
-	openAPIDocFile   = "../../docs/openapi.json"
-	openAPIEmbedFile = "openapi.json.gz"
-	openAPIDocsBase  = "https://open-todo.app/docs/api/"
+	openAPIDocFile  = "../../docs/openapi.json"
+	openAPIDocsBase = "https://open-todo.app/docs/api/"
 )
 
 var (
@@ -555,19 +552,6 @@ func openAPIJSON(t *testing.T, doc map[string]any) []byte {
 	return append(b, '\n')
 }
 
-func gzipBytes(t *testing.T, b []byte) []byte {
-	t.Helper()
-	var buf bytes.Buffer
-	zw, _ := gzip.NewWriterLevel(&buf, gzip.BestCompression)
-	if _, err := zw.Write(b); err != nil {
-		t.Fatal(err)
-	}
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
-	}
-	return buf.Bytes()
-}
-
 func TestOpenAPIDescription(t *testing.T) {
 	doc, unknown, bodies := buildOpenAPI(t)
 	if problems := lintOpenAPI(doc, bodies); len(problems) > 0 {
@@ -590,22 +574,11 @@ func TestOpenAPIDescription(t *testing.T) {
 		if err := os.WriteFile(openAPIDocFile, want, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(openAPIEmbedFile, gzipBytes(t, want), 0o644); err != nil {
-			t.Fatal(err)
-		}
 		return
 	}
 	got, err := os.ReadFile(openAPIDocFile)
 	if err != nil || !bytes.Equal(got, want) {
 		t.Fatalf("docs/openapi.json is stale; run UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription")
-	}
-	zr, err := gzip.NewReader(bytes.NewReader(openAPIEmbedded))
-	if err != nil {
-		t.Fatal(err)
-	}
-	embedded, _ := io.ReadAll(zr)
-	if !bytes.Equal(embedded, want) {
-		t.Fatalf("%s differs from docs/openapi.json; run UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription", openAPIEmbedFile)
 	}
 }
 

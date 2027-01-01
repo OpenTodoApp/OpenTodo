@@ -59,6 +59,7 @@ const table = [
   [['.dockerignore'], { code: 'true', docs: 'false', mobile: 'false' }],
   [['templates/trip-planning/template.yaml'], { code: 'true', docs: 'false', mobile: 'false' }],
   [['scripts/templates-check.mjs'], { code: 'true', docs: 'false', mobile: 'false' }],
+  [['docs/openapi.json'], { code: 'true', go: 'true', docs: 'true', mobile: 'false' }],
   [['docs/self-hosting/docker.md'], { code: 'false', docs: 'true', mobile: 'false' }],
   [['changelog.d/Added/urgency-sort.md'], { code: 'false', docs: 'true', mobile: 'false' }],
   [['README.md'], { code: 'false', docs: 'true', mobile: 'false' }],
