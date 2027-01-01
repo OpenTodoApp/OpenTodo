@@ -9008,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Urządzenie zalogowane kodem nie może wylogować innych aplikacji, urządzeń ani tokenów."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Urządzenie zalogowane kodem nie może wylogować innych aplikacji, urządzeń ani tokenów.",
+  "In Resurface: move the note to the Trash": "W Powrotach: przenieś notatkę do kosza",
+  "Tasks this one waits for": "Zadania, na które to czeka",
+  "Count from the day it's completed": "Licz od dnia ukończenia"
 }

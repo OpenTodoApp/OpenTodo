@@ -98,7 +98,7 @@ function ProjectList({ projects, onPick, onClose }: { projects: readonly Project
 /** The decision that needs a choice: a day, a project, a person or labels. Below 768 px each is a bottom sheet (phone-triage D5). */
 function Pickers({ picker, task, projects, delegates, phone, onClose, onSchedule, onMove, onMoveNew, onDelegate, afterSchedule }: {
   picker: Exclude<Picker, null>; task: Task; projects: readonly Project[]; delegates: DelegateEntry[]; phone: boolean; onClose: () => void
-  onSchedule: (iso: string | null) => void; onMove: (id: string | null) => void; onMoveNew: (name: string) => void; onDelegate: (d: DelegateEntry) => void; afterSchedule: () => void
+  onSchedule: (iso: string | null, time?: string) => void; onMove: (id: string | null) => void; onMoveNew: (name: string) => void; onDelegate: (d: DelegateEntry) => void; afterSchedule: () => void
 }) {
   const placement = phone ? 'bottom' : 'center'
   if (picker === 'schedule') return <ScheduleSheet task={task} onPick={onSchedule} onClose={() => { onClose(); afterSchedule() }} />
@@ -293,10 +293,10 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
     }
   }, [task, next, hold])
 
-  const schedule = useCallback(async (iso: string | null) => {
+  const schedule = useCallback(async (iso: string | null, time?: string) => {
     if (!task || !iso) return
     hold(task.id)
-    await setDueWithUndo(task.id, { ...(task.due ?? {}), date: iso })
+    await setDueWithUndo(task.id, time ? { date: iso, time } : { ...(task.due ?? {}), date: iso })
     next(t('Scheduled for {date}: {title}.', { date: formatDate(iso, 'long'), title: task.title || t('Untitled') }))
   }, [task, next, hold])
 
@@ -405,7 +405,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
         </>
       )}
 
-      {task && picker && <Pickers picker={picker} task={task} projects={projects} delegates={delegates} phone={phone} onClose={() => setPicker(null)} onSchedule={(iso) => void schedule(iso)}
+      {task && picker && <Pickers picker={picker} task={task} projects={projects} delegates={delegates} phone={phone} onClose={() => setPicker(null)} onSchedule={(iso, time) => void schedule(iso, time)}
         onMove={(id) => act(moveTo(id))} onMoveNew={(name) => act(moveToNew(name))} onDelegate={(d) => void delegate(d)} afterSchedule={() => card.current?.focus()} />}
     </>
   )

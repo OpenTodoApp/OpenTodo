@@ -1,5 +1,5 @@
 // Resurface (OpenSpec change notes-resurface, D4): a few older notes, one at a time,
-// each with Keep, Make task or Shelve. The queue is read once when the screen opens and
+// each with Keep, Make task, Shelve or Delete. The queue is read once when the screen opens and
 // walked in order, so a decision never reshuffles what is left. The weekly review's
 // Notes step embeds the same queue without the day's cap (D7).
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
@@ -26,8 +26,9 @@ const DECISIONS: readonly { id: ResurfaceDecision; key: string }[] = [
   { id: 'keep', key: 'resurface.keep' },
   { id: 'task', key: 'resurface.task' },
   { id: 'shelve', key: 'resurface.shelve' },
+  { id: 'delete', key: 'resurface.delete' },
 ]
-const label = (d: ResurfaceDecision) => (d === 'keep' ? t('Keep') : d === 'task' ? t('Make task') : t('Shelve'))
+const label = (d: ResurfaceDecision) => (d === 'keep' ? t('Keep') : d === 'task' ? t('Make task') : d === 'shelve' ? t('Shelve') : t('Delete'))
 
 const openNote = (id: string) => navigate({ view: 'notes', id })
 const back = () => navigate({ view: 'notes' })
@@ -105,6 +106,7 @@ export function ResurfaceQueue({ phone, all = false, embedded = false, onCount }
     'resurface.keep': () => { if (!note) return false; void run('keep') },
     'resurface.task': () => { if (!note) return false; void run('task') },
     'resurface.shelve': () => { if (!note) return false; void run('shelve') },
+    'resurface.delete': () => { if (!note) return false; void run('delete') },
     'resurface.open': (e) => { if (!note || isActivationTarget(e.target)) return false; openNote(note.id) },
     'resurface.escape': () => { if (embedded) return false; back() },
   }, { view: 'notes' })
@@ -170,7 +172,7 @@ function ResurfaceCard({ note, cardRef, swipe, embedded, onSwipe }: { note: Note
 }
 
 /**
- * Keep, Make task, Shelve: three buttons under the note, or a row of them pinned at the
+ * Keep, Make task, Shelve, Delete: four buttons under the note, or a row of them pinned at the
  * bottom on a phone. Keep leads, unless the review's Next already does (embedded).
  */
 function DecisionBar({ phone, pinned, embedded, busy, onDecide }: { phone: boolean; pinned: boolean; embedded: boolean; busy: boolean; onDecide: (d: ResurfaceDecision) => void }) {

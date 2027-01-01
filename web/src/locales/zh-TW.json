@@ -9008,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "以代碼登入的裝置無法登出其他應用程式、裝置或權杖。"
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "以代碼登入的裝置無法登出其他應用程式、裝置或權杖。",
+  "In Resurface: move the note to the Trash": "在 Resurface：將筆記移到垃圾桶",
+  "Tasks this one waits for": "此任務等待的任務",
+  "Count from the day it's completed": "從完成當天起算"
 }

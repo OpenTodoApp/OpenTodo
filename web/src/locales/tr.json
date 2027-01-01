@@ -9008,5 +9008,8 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz.",
+  "In Resurface: move the note to the Trash": "Yeniden Gör'de: notu Çöp Kutusu'na taşı",
+  "Tasks this one waits for": "Bunun beklediği görevler",
+  "Count from the day it's completed": "Tamamlandığı günden itibaren say"
 }

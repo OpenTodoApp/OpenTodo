@@ -7,9 +7,10 @@ import { takenSlots, waitingNow, type SlotFill } from '../../lib/closedList'
 import { currentDayStart, logicalDay, logicalToday, todayISO } from '../../lib/dates'
 import { Derived, patchOrdered } from '../../lib/taskDelta'
 import { doneTodayShown, todaySlots } from '../../lib/closedListPrefs'
-import { completedOn } from '../../lib/dayLists'
+import { completedOn, doneByMe } from '../../lib/dayLists'
 import { t } from '../../lib/i18n'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
+import { useMe } from '../../lib/sharing'
 import { readMethodMode } from '../../lib/method/mode'
 import type { FlowView } from '../../lib/useFlow'
 import type { Review, Task, UserPrefs } from '../../lib/types'
@@ -61,7 +62,11 @@ export function useClosedList(on: boolean, todayTasks: readonly Task[], allTasks
     (tasks, today) => completedOn(tasks, today),
     (prev, changes, _tasks, today, dayStart) => patchOrdered(prev, changes, (x) => doneOn(x, today, dayStart), newestDone),
   )).current
-  const doneToday = shown ? doneGroup(doneOf.get(allTasks, today, currentDayStart()), prefs) : null
+  const me = useMe()
+  const done = shown ? doneOf.get(allTasks, today, currentDayStart()) : null
+  // Only what the user completed: a partner's tick in a shared list is theirs (today-done-by-me).
+  const mine = useMemo(() => (done && me && done.some((x) => !doneByMe(x, me)) ? done.filter((x) => doneByMe(x, me)) : done), [done, me])
+  const doneToday = mine ? doneGroup(mine, prefs) : null
   const list = useMemo(() => ({ fill, taken, waitingIds, review, doneToday }), [fill, taken, waitingIds, review, doneToday])
   // The row action, the Actions menu and the palette read Today's slots from here (slotActions).
   useEffect(() => {

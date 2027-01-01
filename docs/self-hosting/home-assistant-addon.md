@@ -66,8 +66,10 @@ Leave `base_url` and `trusted_proxies` empty: the phone talks to OpenTodo direct
 For https (the installed app, passkeys, push), turn on **HTTPS Certificates** in the admin console's DNS page, then serve port 8080 with Tailscale. The add-on's `share_homeassistant` option serves Home Assistant itself, so run this once in the Advanced SSH & Web Terminal add-on (protection mode off):
 
 ```sh
-docker exec addon_a0d7b954_tailscale /opt/tailscale serve --bg --https=8443 http://127.0.0.1:8080
+docker exec app_a0d7b954_tailscale /opt/tailscale serve --bg --https=8443 http://127.0.0.1:8080
 ```
+
+On older Home Assistant versions the container is `addon_a0d7b954_tailscale`.
 
 Then set `base_url` to `https://homeassistant.<your-tailnet>.ts.net:8443` (the full name is in the admin console) and open that address from now on. `trusted_proxies` stays empty. If you also share Home Assistant with `share_on_port: 8443`, pick another port here, such as 10000.
 
@@ -111,4 +113,4 @@ OpenTodo keeps its database, attachments and secrets in the add-on's own folder.
 
 ## Forgot the owner password
 
-Without outgoing email, get a reset link from the command line. In the Advanced SSH & Web Terminal add-on (protection mode off), run `docker ps` to find the container (`addon_<id>_opentodo`), then `docker exec addon_<id>_opentodo opentodo reset-owner-password` and open the link it prints.
+Without outgoing email, get a reset link from the command line. In the Advanced SSH & Web Terminal add-on (protection mode off), run `docker ps` to find the container (`app_<id>_opentodo`, or `addon_<id>_opentodo` on older Home Assistant versions), then `docker exec app_<id>_opentodo opentodo reset-owner-password` and open the link it prints.
