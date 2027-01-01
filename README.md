@@ -259,7 +259,7 @@ Code: start with [your first contribution](docs/contributing/first-contribution.
 
 Without code:
 
-- **Report bugs** in [issues](https://github.com/OpenTodoApp/OpenTodo/issues) and leave feedback in [Discussions](https://github.com/OpenTodoApp/OpenTodo/discussions) or on [Discord](https://discord.gg/mmSsuCRduD).
+- **Report bugs** in [issues](https://github.com/OpenTodoApp/OpenTodo/issues), share ideas and vote for them in [Discussions](https://github.com/OpenTodoApp/OpenTodo/discussions/categories/ideas), and leave feedback on [Discord](https://discord.gg/mmSsuCRduD).
 - **Review a translation.** The app speaks ten languages, plus Russian, Japanese and Arabic as community translations; tell us where a word feels wrong ([translating](docs/translating.md)).
 - **Test it on your devices** and report back in the [call for testers](https://github.com/OpenTodoApp/OpenTodo/issues/9).
 - **Answer questions** from other people in Discussions and on Discord.

@@ -6,4 +6,4 @@ OpenTodo grows from what people ask for and from what inspires us along the way,
 - **What shipped:** the [changelog](CHANGELOG.md).
 - **How the project is run:** [the plan for 2027](PLAN.md).
 
-To ask for something, [open an issue](https://github.com/OpenTodoApp/OpenTodo/issues/new/choose); a 👍 on an existing one counts too.
+Have an idea? [Share it in Discussions](https://github.com/OpenTodoApp/OpenTodo/discussions/new?category=ideas), or vote for [one that is already there](https://github.com/OpenTodoApp/OpenTodo/discussions/categories/ideas). An idea that is picked becomes an issue and goes on the board.
