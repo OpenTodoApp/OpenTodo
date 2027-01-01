@@ -11,7 +11,6 @@ import type { PersonRole } from '../lib/persons'
 import { hideBulkToast, showActionToast, showBulkToast, showUndoToast, TIP_TOAST_MS } from './bulk/toastStore'
 import { habitsChoice } from '../lib/habits'
 import { peopleEnabled } from '../lib/peoplePrefs'
-import { heardFrom, personToHearFrom } from '../lib/personActions'
 import { trackAsHabit } from '../lib/habitPrefs'
 import { currentUserPrefsRow } from '../lib/localData'
 import { habitTipFor, markTipOffered } from '../lib/tips'
@@ -38,7 +37,7 @@ export async function completeWithUndo(id: string, completed: boolean): Promise<
   // A repeating task that moved on names its next date (start-view-key-next-date D3); the history keeps the plain name.
   const label = r.toast ?? r.label
   // A task done with one person offers to say the user was in touch with them today (people-circle-task-extras D1).
-  const person = !series && r.completed && peopleEnabled(currentUserPrefsRow()) ? await personToHearFrom(id).catch(() => null) : null
+  const person = !series && r.completed && peopleEnabled(currentUserPrefsRow()) ? await import('../lib/personActions').then((m) => m.personToHearFrom(id)).catch(() => null) : null
   if (person) return showBulkToast(label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('In touch today'), run: () => act(heardFromTip(person)) } })
   if (!series) return showUndoToast(label, r.entry.id)
   showBulkToast(label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('Track as a habit'), run: () => act(trackHabitFromTip(series)) } })
@@ -48,7 +47,7 @@ export async function completeWithUndo(id: string, completed: boolean): Promise<
 /** The completion's In touch today: a day in their history, with its own Undo. */
 async function heardFromTip(person: Person): Promise<void> {
   hideBulkToast()
-  const r = await heardFrom(person)
+  const r = await (await import('../lib/personActions')).heardFrom(person)
   if (r.entry) showUndoToast(r.label, r.entry.id)
 }
 
