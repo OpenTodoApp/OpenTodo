@@ -669,17 +669,20 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
                 </li>
               )
             }
-            const tk = taskMap.get(id)
-            const blk = day.blocks.get(id)
+            // One of a task's other time blocks (task-time-blocks D4) is dragged by its own id, selected and opened as the task.
+            const tb = day.timeBlocks.get(id)
+            const tk = tb?.task ?? taskMap.get(id)
+            const blk = tb?.block ?? day.blocks.get(id)
+            const taskId = tb?.task.id ?? id
             return (
               <li key={id}>
                 <button data-drag-id="calendar-overflow-task"
                   type="button"
-                  data-cal-id={id}
+                  data-cal-id={taskId}
                   onPointerDown={tk?.completed_at ? undefined : (e) => onDragStart(e, { taskId: id, kind: 'move' })}
-                  onClick={(e) => tapTask(e, id, onSelect, onOpen)}
-                  onDoubleClick={() => onOpen(id)}
-                  className={`flex w-full gap-1 truncate rounded-control px-1 py-0.5 text-start text-meta ${selectedId === id ? 'bg-selected-row' : 'hover:bg-hover'}`}
+                  onClick={(e) => tapTask(e, taskId, onSelect, onOpen)}
+                  onDoubleClick={() => onOpen(taskId)}
+                  className={`flex w-full gap-1 truncate rounded-control px-1 py-0.5 text-start text-meta ${selectedId === taskId ? 'bg-selected-row' : 'hover:bg-hover'}`}
                 >
                   <span className="text-hint tabular-nums text-muted">{blk ? formatTime(blk.start) : ''}</span>
                   <span dir="auto" className={`truncate ${tk?.completed_at && !tk?.skipped ? 'line-through' : ''}`}>{tk?.title || t('Untitled')}</span>
