@@ -2,7 +2,7 @@
 // task-list-presentation "Completion feedback", "Single-action undo"): the list,
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
-import { assigneeUndoable, peopleUndoable, togglePersonUndoable, waitingOnUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, taskToProjectUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { assigneeUndoable, peopleUndoable, togglePersonUndoable, waitingOnUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
 import { navigate } from './router'
 import { addDaysISO, logicalToday, quickChoices } from '../lib/dates'
 import type { Step, TaskTarget } from '../lib/move'
@@ -237,7 +237,8 @@ export async function withUndoToast(run: Promise<UndoableResult>): Promise<void>
 
 /** A task with subtasks turned into a project (#1499), with Undo; the project opens. */
 export async function taskToProjectWithUndo(id: string): Promise<void> {
-  const r = await taskToProjectUndoable(id)
+  // Loaded with the first use: the menu item itself is on first load (web/bundle-budget.json).
+  const r = await (await import('../lib/taskToProject')).taskToProjectUndoable(id)
   if (!r.entry || !r.projectId) return
   showUndoToast(r.label, r.entry.id)
   navigate({ view: 'project', id: r.projectId })

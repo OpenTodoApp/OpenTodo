@@ -7,7 +7,8 @@ import { deadlineFireAt } from './reminderTime'
 import type { OnDropRule } from './types'
 import { redoBatch, topUndo, undoBatch } from './undo'
 import { completedAtUndoable } from './completedAtUndo'
-import { assigneeUndoable, calendarEditUndoable, deadlineUndoable, dropOnPanel, dropUndoable, estimateUndoable, eveningUndoable, parkUndoable, priorityUndoable, taskToProjectUndoable, unparkUndoable } from './undoActions'
+import { assigneeUndoable, calendarEditUndoable, deadlineUndoable, dropOnPanel, dropUndoable, estimateUndoable, eveningUndoable, parkUndoable, priorityUndoable, unparkUndoable } from './undoActions'
+import { taskToProjectUndoable } from './taskToProject'
 
 let n = 0
 beforeEach(() => {
