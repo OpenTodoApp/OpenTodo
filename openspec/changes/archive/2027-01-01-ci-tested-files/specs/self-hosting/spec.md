@@ -54,7 +54,7 @@ CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a
 ## ADDED Requirements
 
 ### Requirement: Tests are not repeated on the same files
-On a release tag, a push to the default branch or a scheduled run, CI SHALL skip its test jobs when an earlier run of the same workflow in the same repository passed them on exactly the same files. The earlier run SHALL be a full run on a commit with the same Git tree, or, for a push to the default branch, the run of the pull request that brought it when that branch already held the commit the default branch was on. It SHALL have succeeded, with each of the test jobs successful and none skipped in a full run, at most 72 hours before a tag, 24 hours before a push and 20 hours before a scheduled run. When any of this cannot be established, every test SHALL run. A release tag SHALL always run the repository checks, the known-vulnerability checks, its own builds, the image's scan and smoke test and every signature itself, and SHALL take no file from the earlier run.
+On a release tag, a push to the default branch or a scheduled run, CI SHALL skip its test jobs when an earlier run of the same workflow in the same repository passed them on exactly the same files. The earlier run SHALL be a full run on a commit with the same Git tree, or, for a push to the default branch, the run of the pull request that brought it when that branch already held the commit the default branch was on. It SHALL have succeeded, with every test job this run would start successful in it, with no newer red run on the same files, at most 72 hours before a tag, 24 hours before a push and 20 hours before a scheduled run. When any of this cannot be established, every test SHALL run. A release tag SHALL always run the repository checks, the known-vulnerability checks, its own builds, the image's scan and smoke test and every signature itself, and SHALL take no file from the earlier run.
 
 #### Scenario: The tag of a tested release
 - **WHEN** a release's pull request passed a full run, is merged with a merge commit and its last commit is tagged the next day
@@ -66,6 +66,10 @@ On a release tag, a push to the default branch or a scheduled run, CI SHALL skip
 
 #### Scenario: The earlier run was partial
 - **WHEN** the only green run on those files was started by hand with a base, or one of its test jobs was skipped
+- **THEN** every test runs on the tag
+
+#### Scenario: Red after green
+- **WHEN** a full run passed on the tagged files two days ago and a scheduled run on the same files failed since
 - **THEN** every test runs on the tag
 
 #### Scenario: GitHub does not answer

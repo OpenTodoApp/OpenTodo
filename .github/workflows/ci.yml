@@ -164,6 +164,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           BEFORE: ${{ github.event.before }}
+          CODE: ${{ steps.filter.outputs.code }}
+          DOCS: ${{ steps.filter.outputs.docs }}
         run: node scripts/ci-tested.mjs
 
   # The web app is built in its own job (ci-speed): the server, layout and binary
@@ -1095,8 +1097,9 @@ jobs:
   # keystore can live in the `signing` environment, which the owner approves.
   android-sign:
     name: Android app (signed release)
-    # The tests are skipped when a green run had them on these same files (ci-tested-files).
-    if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') }}
+    # The tests are skipped when a green run had them on these same files (ci-tested-files); a
+    # job GitHub never gave a runner is neither failed nor cancelled, so the results are named.
+    if: ${{ !cancelled() && !failure() && contains(fromJSON('["success", "skipped"]'), needs.android.result) && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: [android]
