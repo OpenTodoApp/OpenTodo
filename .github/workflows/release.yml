@@ -1,0 +1,103 @@
+name: Release
+run-name: Release v${{ inputs.version }} on ${{ inputs.commit }}
+
+# The owner's one yes for a release (OpenSpec change one-tap-release). After the release pull
+# request is merged, anyone who can start a workflow (the owner, or an agent working for them)
+# runs Actions → Release → Run workflow from main with the version and the commit to tag. The
+# run checks the request (scripts/release/check-release-request.sh), then waits in the
+# `release-approval` environment until the owner approves it: on the run's page, Review
+# deployments, tick release-approval, Approve and deploy. That approval is the only human step of
+# a release, and it is for this version on this commit. Then the run checks again and creates the
+# annotated tag v<version> with the OpenTodo Release app, the only actor the "release tags"
+# ruleset lets create a v* tag. A tag made with an App's token starts ci.yml's tag run, which
+# builds, checks and publishes everything (GitHub release, image, stores, package managers)
+# without asking again; a tag made with GITHUB_TOKEN would start nothing.
+#
+# The app's secrets, RELEASE_APP_ID and RELEASE_APP_KEY, live only in `release-approval`, which
+# only runs on main and only after the owner's approval; the app has Contents: read and write on
+# this repository alone, and main's own ruleset still binds it. Without them the run fails and
+# says so: a release never falls back to another way of tagging. RELEASING.md has the setup.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the v (1.37.0, or 1.37.0-rc.1 for a release candidate)
+        required: true
+      commit:
+        description: Full SHA of the commit on main to tag (usually the release pull request's merge commit)
+        required: true
+
+permissions:
+  contents: read
+
+# One release at a time; a second request waits for the first.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Before anyone is asked: the request must be releasable, so the owner never approves one
+  # that would fail.
+  check:
+    name: Check v${{ inputs.version }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The request
+        env:
+          VERSION: ${{ inputs.version }}
+          COMMIT: ${{ inputs.commit }}
+        run: scripts/release/check-release-request.sh "$VERSION" "$COMMIT"
+
+  tag:
+    name: Tag v${{ inputs.version }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The owner's yes. Required reviewer: the owner; deployments: main only; admins cannot bypass.
+    environment: release-approval
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The approval can come hours later: main, the tags and the commit are read again.
+      - name: The request, again
+        env:
+          VERSION: ${{ inputs.version }}
+          COMMIT: ${{ inputs.commit }}
+        run: scripts/release/check-release-request.sh "$VERSION" "$COMMIT"
+      - name: Its secrets
+        env:
+          SET: ${{ secrets.RELEASE_APP_ID != '' && secrets.RELEASE_APP_KEY != '' }}
+        run: |
+          if [ "$SET" != true ]; then
+            echo "::error::RELEASE_APP_ID or RELEASE_APP_KEY is not set in the release-approval environment (RELEASING.md, One-time setup)"
+            exit 1
+          fi
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: token
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - name: Create the tag
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          VERSION: ${{ inputs.version }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          object=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" -f tag="v$VERSION" -f message="OpenTodo $VERSION" -f object="$COMMIT" -f type=commit --jq .sha)
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$object" --silent
+          {
+            echo "### v$VERSION tagged on \`$COMMIT\`"
+            echo
+            echo "The tag's run builds, checks and publishes it: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ci.yml?query=branch%3Av$VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -80,6 +80,17 @@ jobs:
       # The jobs a pull request runs: false only in a run by hand for the heavy ones.
       light: ${{ github.event_name != 'workflow_dispatch' || inputs.base == '' || inputs.whole }}
     steps:
+      # A release tag publishes only from its own push (OpenSpec change one-tap-release): the tag
+      # is the owner's yes, and its publishing jobs no longer ask again. A run started by hand or
+      # by the schedule on a tag's ref would publish that tag once more without it, so it stops
+      # here, and every job after it with it. Re-running a tag's failed jobs is still its push.
+      - name: A release tag runs only from its push
+        if: startsWith(github.ref, 'refs/tags/') && github.event_name != 'push'
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "::error::$GITHUB_REF_NAME runs only from the push that created it, not from $EVENT: release a new version with Actions → Release"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -1542,10 +1553,11 @@ jobs:
           fi
           gh release upload "$GITHUB_REF_NAME" release/* --clobber
 
-  # Google Play (OpenSpec change play-production D1, D2): after the release, the AAB of a
-  # final tag is put on Play's internal testing track (scripts/release/play-upload.mjs),
-  # re-signed with the upload key when one is set; a person promotes it to production in
-  # the Play Console (RELEASING.md). The secrets live in the `release` environment. Release
+  # Google Play (OpenSpec change play-production D1, D2, one-tap-release): after the release,
+  # the AAB of a final tag is put on Play's internal testing track and then released to
+  # production (scripts/release/play-upload.mjs), re-signed with the upload key when one is set;
+  # when Play refuses production it stays on the internal track and a person promotes it in the
+  # Play Console (RELEASING.md). The secrets live in the `release` environment. Release
   # candidates upload nothing; without the service account the job warns and succeeds, and
   # the release never depends on it.
   play:

@@ -952,7 +952,8 @@ test('the TestFlight upload runs for final tags after the release and by hand, w
   assert.match(build, /ref: refs\/tags\/\$\{\{ inputs\.ref \}\}/, 'the build checks out the tag only')
   assert.match(build, /ios-testflight\.sh build /)
   assert.match(build, /^ {6}sha256: \$\{\{ steps\.pack\.outputs\.sha256 \}\}$/m)
-  assert.match(job, /^ {4}needs: ios-build$/m)
+  assert.match(job, /^ {4}needs: \[ios-build, approve\]$/m)
+  assert.match(job, /\(github\.event_name != 'workflow_dispatch' \|\| needs\.approve\.result == 'success'\)/, 'a run by hand waits for the owner')
   assert.doesNotMatch(job, /ios-testflight\.sh (build|archive) /, 'the signing job never builds code')
   assert.match(job, /EXPECTED: \$\{\{ needs\.ios-build\.outputs\.sha256 \}\}[\s\S]*?"\$sum" != "\$EXPECTED"[\s\S]*?exit 1/, 'the signing job takes only the archive ios-build packed')
   assert.ok(job.indexOf('SHA-256') < job.indexOf('ios-testflight.sh adhoc'), 'the hash is checked before anything is signed')
@@ -1464,12 +1465,14 @@ const workflowTrust = {
     inherit: 2,
   },
   'helm.yml': { secrets: ['GITHUB_TOKEN'], write: ['publish:packages'] },
-  'ios-register-ids.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release'] },
-  'ios-testflight.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release'] },
+  'ios-register-ids.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release', 'release-approval'] },
+  'ios-testflight.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release', 'release-approval'] },
   'nightly-retry.yml': { secrets: ['GITHUB_TOKEN'], write: ['retry:actions'] },
   'nightly.yml': { secrets: ['GITHUB_TOKEN'], write: ['alert:issues'] },
-  'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
+  'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release', 'release-approval'] },
   'post-reply.yml': { secrets: ['BOT_PRIVATE_KEY'] },
+  // The owner's one yes (one-tap-release): the app that may create v* tags, behind release-approval.
+  'release.yml': { secrets: ['RELEASE_APP_ID', 'RELEASE_APP_KEY'], environments: ['release-approval'] },
   'promote-stable.yml': { secrets: ['GITHUB_TOKEN'], write: ['promote:packages'], environments: ['promote'] },
   'scorecard.yml': { write: ['analysis:id-token', 'analysis:security-events'] },
   'security.yml': { write: ['codeql:security-events', 'gosec:security-events', 'govulncheck:security-events'] },
@@ -1616,5 +1619,41 @@ test('no workflow repeats a key in one mapping', () => {
       assert.ok(!top.keys.has(m[3]), `${f}:${i + 1}: ${m[3]} is already defined in this mapping`)
       top.keys.add(m[3])
     })
+  }
+})
+
+// OpenSpec change one-tap-release: the owner's one yes is the approval of release-approval in
+// the Release workflow, the only place a v* tag is made; a tag's publishing runs only from the
+// push of that tag, and every run by hand that holds the release secrets waits for the owner.
+test('a release is tagged only after the owner approves it, and publishes only from its push', () => {
+  const flow = read('.github/workflows/release.yml')
+  assert.match(flow, /^on:\n {2}workflow_dispatch:\n/m, 'started by hand (or by an agent), never by a push')
+  const jobs = jobsOf(flow)
+  assert.match(jobs.check, /^ {4}if: github\.ref == 'refs\/heads\/main'$/m, 'only the workflow on main')
+  assert.doesNotMatch(jobs.check, /environment:|secrets\./, 'the check needs no approval and no secret')
+  assert.match(jobs.check, /check-release-request\.sh "\$VERSION" "\$COMMIT"/)
+  assert.match(jobs.tag, /^ {4}needs: check$/m)
+  assert.match(jobs.tag, /^ {4}environment: release-approval$/m, "the tag waits for the owner's approval")
+  const steps = jobs.tag.split(/\n\s+- /)
+  const again = steps.findIndex((st) => /check-release-request\.sh "\$VERSION" "\$COMMIT"/.test(st))
+  const token = steps.findIndex((st) => st.startsWith('uses: actions/create-github-app-token@'))
+  assert.ok(again > 0 && token > again, 'the request is checked again after the approval, before the token exists')
+  assert.match(steps[token], /permission-contents: write/)
+  assert.match(steps[token], /repositories: \$\{\{ github\.event\.repository\.name \}\}/, 'a token for this repository only')
+  for (const st of Object.values(jobs).flatMap((j) => j.split(/\n\s+- /))) {
+    const script = st.split(/\n\s+run: /)[1] ?? ''
+    assert.doesNotMatch(script, /\$\{\{/, 'inputs reach the shell only through env')
+  }
+  for (const f of workflowFiles()) {
+    if (f.endsWith('release.yml')) continue
+    assert.doesNotMatch(read(f), /git\/refs|git tag -a v|refs\/tags\/v\$/, `${f}: only release.yml makes a release tag`)
+  }
+  const guard = jobsOf(read('.github/workflows/ci.yml')).changes.split(/\n\s+- /)[1] ?? ''
+  assert.match(guard, /^name: A release tag runs only from its push\n\s+if: startsWith\(github\.ref, 'refs\/tags\/'\) && github\.event_name != 'push'\n[\s\S]*exit 1/, "ci.yml's first step stops a tag's run that is not its push")
+  for (const f of ['ios-testflight.yml', 'ios-register-ids.yml', 'packages.yml']) {
+    const approve = jobsOf(read(`.github/workflows/${f}`)).approve
+    assert.ok(approve, `${f} has an approve job`)
+    assert.match(approve, /^ {4}environment: release-approval$/m, `${f}: a run by hand waits for the owner`)
+    assert.match(approve, /^ {4}if: github\.event_name == 'workflow_dispatch'/m)
   }
 })

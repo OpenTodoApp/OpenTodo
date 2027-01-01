@@ -61,8 +61,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A run by hand that publishes holds the `release` secrets, and `release` no longer asks (OpenSpec change
+  # one-tap-release: the tag is the owner's yes): it waits for the owner here instead.
+  approve:
+    name: Owner's approval
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-approval
+    steps:
+      - run: echo "Approved by the owner"
+
   release:
     name: Release
+    needs: approve
+    # After a release tag and at night `approve` is skipped; a run by hand that publishes goes on
+    # only with the owner's approval.
+    if: ${{ !cancelled() && (needs.approve.result == 'success' || (needs.approve.result == 'skipped' && !(github.event_name == 'workflow_dispatch' && inputs.publish))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

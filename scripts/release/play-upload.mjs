@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 // Uploads the Android App Bundle of a final release to Google Play's internal testing track
-// (OpenSpec change play-production D2). The bundle is the Play build (-Popentodo.play=true, change
-// play-location-later): no location permissions until Play approves background location; the
-// Android job checks that with scripts/android-store-check.sh before the release. A person promotes it to production in the Play Console
-// (RELEASING.md); this script never touches the production track.
+// (OpenSpec change play-production D2), then releases it to production (change one-tap-release:
+// the owner's yes for the release covers Play too). The bundle is the Play build
+// (-Popentodo.play=true, change play-location-later): no location permissions until Play approves
+// background location; the Android job checks that with scripts/android-store-check.sh before the
+// release. Production is a second edit, after the internal one is committed: when Play refuses it
+// (a service account with only "Release to testing tracks", a closed test still running), the
+// script warns, the build stays on the internal track and a person promotes it in the Play Console
+// (RELEASING.md), as before.
 //
 //   PLAY_SERVICE_ACCOUNT_JSON='{…}' node scripts/release/play-upload.mjs v0.20.0 app.aab
 //
 // Four calls of the Play Developer API (androidpublisher v3): open an edit, upload the bundle,
-// set the internal track to its version code with the release notes, commit the edit. The access
+// set the internal track to its version code with the release notes, commit the edit; then three
+// more for production: open an edit, set the production track to the same version code, commit.
+// Play still reviews the update before people get it. The access
 // token comes from the service account's key: a JWT signed with node:crypto, exchanged at its
 // token_uri. No dependency.
 // - A release candidate (a tag with a suffix, v0.20.0-rc.1) uploads nothing.
@@ -25,6 +31,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const PACKAGE = 'app.opentodo'
 export const TRACK = 'internal'
+export const PRODUCTION = 'production'
 export const NOTES_LIMIT = 500
 const API = 'https://androidpublisher.googleapis.com'
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher'
@@ -83,8 +90,9 @@ export async function accessToken(account, fetchImpl = fetch, now = Date.now(), 
 }
 
 /**
- * Uploads `aab` for `tag` to the internal track. Returns what happened:
- * `{skipped: reason}` or `{versionCode, editId}`. `log(level, message)` reports warnings.
+ * Uploads `aab` for `tag` to the internal track, then releases it to production. Returns what
+ * happened: `{skipped: reason}` or `{versionCode, editId, production}`, where `production` says
+ * whether Play took the production release. `log(level, message)` reports warnings.
  */
 export async function upload({ tag, aab, credentials, changelog, fetchImpl = fetch, api = API, log = defaultLog, now = Date.now() }) {
   const v = finalVersion(tag)
@@ -134,8 +142,22 @@ export async function upload({ tag, aab, credentials, changelog, fetchImpl = fet
     }),
   })
   await call('committing the edit', `${base}/${edit.id}:commit`, { method: 'POST' })
-  log('notice', `version code ${v.code} (${v.version}) is on Google Play's internal track; promote it in the Play Console (RELEASING.md)`)
-  return { versionCode: v.code, editId: edit.id }
+  log('notice', `version code ${v.code} (${v.version}) is on Google Play's internal track`)
+  const release = { name: v.version, versionCodes: [String(v.code)], status: 'completed', releaseNotes: [{ language: 'en-US', text: notes }] }
+  try {
+    const prod = await call('opening the production edit', base, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
+    await call('setting the production track', `${base}/${prod.id}/tracks/${PRODUCTION}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ track: PRODUCTION, releases: [release] }),
+    })
+    await call('committing the production edit', `${base}/${prod.id}:commit`, { method: 'POST' })
+  } catch (err) {
+    log('warning', `Google Play did not take ${v.version} for production (${err.message}); it stays on the internal track: promote it in the Play Console (RELEASING.md)`)
+    return { versionCode: v.code, editId: edit.id, production: false }
+  }
+  log('notice', `version code ${v.code} (${v.version}) is released to production on Google Play; it reaches people after Play's review`)
+  return { versionCode: v.code, editId: edit.id, production: true }
 }
 
 /** A workflow annotation; `%`, CR and LF escaped as @actions/core does, so a store's answer cannot start a workflow command. */

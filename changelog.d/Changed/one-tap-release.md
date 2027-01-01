@@ -1,0 +1,1 @@
+- **Releases need one approval, from any browser.** The maintainer approves an **Actions → Release** run for a version and a commit; the tag is then created for them, and GitHub, the image, the stores, Google Play production and the package managers follow without another step ([RELEASING.md](RELEASING.md#2-tag-the-release-the-owners-one-yes)).

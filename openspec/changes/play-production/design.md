@@ -36,7 +36,7 @@ The cost: Google holds a copy of the key, which it does anyway for every Play ap
 
 The certificate's SHA-256 is published in `docs/android-app.md` and in the F-Droid metadata. That lets a user check what they installed: `apksigner verify --print-certs`.
 
-**D2. CI uploads to the internal track, a human promotes to production.**
+**D2. CI uploads to the internal track, a human promotes to production.** *Superseded on 1 January 2027 by one-tap-release D4: after the internal track, CI releases the same build to production in a second edit; a refusal only warns and leaves it on the internal track. The rest of this decision is kept as it was decided.*
 On final `v*` tags (no suffix), after the signed AAB is built, a step uploads it to Play's **internal** testing track. The script is about 60 lines (`scripts/release/play-upload.mjs`): it uses the Play Developer API (`edits.insert`, `edits.bundles.upload`, `edits.tracks.update`, `edits.commit`) with a service account from `PLAY_SERVICE_ACCOUNT_JSON`, and the release notes come from the CHANGELOG section for that version, cut to 500 characters per language.
 - Without the secrets it warns and skips, as the signing step does today.
 - Release candidates upload nothing.

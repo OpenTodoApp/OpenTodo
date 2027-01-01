@@ -16,8 +16,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A run by hand holds the `release` secrets, and `release` no longer asks (OpenSpec change
+  # one-tap-release: the tag is the owner's yes): it waits for the owner here instead.
+  approve:
+    name: Owner's approval
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-approval
+    steps:
+      - run: echo "Approved by the owner"
+
   ios-register-ids:
     name: iOS (register bundle IDs)
+    needs: approve
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: release

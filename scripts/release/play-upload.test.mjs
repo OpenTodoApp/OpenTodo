@@ -40,6 +40,7 @@ let server
 let api
 let calls = []
 let versionCode = 2000
+let productionStatus = 200
 
 before(async () => {
   server = createServer((req, res) => {
@@ -62,6 +63,10 @@ before(async () => {
       if (req.method === 'POST' && req.url.endsWith('/edits')) return json({ id: 'edit-7' })
       if (req.url.includes('/bundles?uploadType=media')) return json({ versionCode, sha256: 'x' })
       if (req.method === 'PUT' && req.url.endsWith('/tracks/internal')) return json(JSON.parse(body.toString()))
+      if (req.method === 'PUT' && req.url.endsWith('/tracks/production')) {
+        if (productionStatus !== 200) return res.writeHead(productionStatus, { 'content-type': 'application/json' }).end('{"error":{"message":"The caller does not have permission"}}')
+        return json(JSON.parse(body.toString()))
+      }
       if (req.url.endsWith('/edit-7:commit')) return json({ id: 'edit-7' })
       res.writeHead(404).end('{"error":"unexpected"}')
     })
@@ -81,12 +86,13 @@ const quiet = () => {
   return { lines, log: (level, msg) => lines.push(`${level}: ${msg}`) }
 }
 
-test('a final tag opens an edit, uploads the bundle, sets the internal track and commits, in that order', async () => {
+test('a final tag goes to the internal track, then in a second edit to production, in that order', async () => {
   calls = []
   versionCode = 2000
+  productionStatus = 200
   const { log, lines } = quiet()
   const out = await upload({ tag: 'v0.20.0', aab, credentials: credentials(), changelog: CHANGELOG, api, log })
-  assert.deepEqual(out, { versionCode: 2000, editId: 'edit-7' })
+  assert.deepEqual(out, { versionCode: 2000, editId: 'edit-7', production: true })
   assert.deepEqual(
     calls.map((c) => `${c.method} ${c.url}`),
     [
@@ -94,6 +100,9 @@ test('a final tag opens an edit, uploads the bundle, sets the internal track and
       'POST /androidpublisher/v3/applications/app.opentodo/edits',
       'POST /upload/androidpublisher/v3/applications/app.opentodo/edits/edit-7/bundles?uploadType=media',
       'PUT /androidpublisher/v3/applications/app.opentodo/edits/edit-7/tracks/internal',
+      'POST /androidpublisher/v3/applications/app.opentodo/edits/edit-7:commit',
+      'POST /androidpublisher/v3/applications/app.opentodo/edits',
+      'PUT /androidpublisher/v3/applications/app.opentodo/edits/edit-7/tracks/production',
       'POST /androidpublisher/v3/applications/app.opentodo/edits/edit-7:commit',
     ],
   )
@@ -108,8 +117,26 @@ test('a final tag opens an edit, uploads the bundle, sets the internal track and
   assert.equal(release.status, 'completed')
   assert.equal(release.releaseNotes[0].language, 'en-US')
   assert.ok(release.releaseNotes[0].text.startsWith('OpenTodo 0.20.0 puts the Android app on Google Play and F-Droid.'))
-  assert.ok(!calls.some((c) => /production/.test(c.url) || /production/.test(c.body.toString())), 'never the production track')
-  assert.match(lines.at(-1), /internal track/)
+  const production = JSON.parse(calls[6].body.toString())
+  assert.equal(production.track, 'production')
+  assert.deepEqual(production.releases, track.releases, 'production gets the same version code, status and notes')
+  assert.ok(!calls.slice(0, 5).some((c) => /production/.test(c.url)), 'the internal edit is committed before production is touched')
+  assert.match(lines.at(-1), /released to production/)
+})
+
+test('when Play refuses production, the build stays on the internal track and the job warns without failing', async () => {
+  calls = []
+  versionCode = 2000
+  productionStatus = 403
+  const { log, lines } = quiet()
+  try {
+    const out = await upload({ tag: 'v0.20.0', aab, credentials: credentials(), changelog: CHANGELOG, api, log })
+    assert.deepEqual(out, { versionCode: 2000, editId: 'edit-7', production: false })
+    assert.equal(calls.filter((c) => c.url.endsWith(':commit')).length, 1, 'only the internal edit is committed')
+    assert.match(lines.at(-1), /^warning: .*did not take 0\.20\.0 for production.*403.*promote it in the Play Console/)
+  } finally {
+    productionStatus = 200
+  }
 })
 
 test('the notes are the version section as plain text, cut to 500 characters', () => {
