@@ -14,13 +14,13 @@ An *answer* is the pair of tokens one exchange or one collection produced. It co
 
 1. Its access token is used for the first time.
 2. Its refresh token is exchanged.
-3. One hour (`AccessTTL`) has passed since the exchange or collection it belongs to.
+3. Five minutes (`LostAnswerTTL`) have passed since the exchange or collection it belongs to.
 
 While the answer does not count as received, the refresh token that produced it (or the device code, while the server holds it) gets a new pair of the same grant:
 
 - The new refresh token replaces the one of the lost answer, whose hash is kept as used, so it counts as reused if it ever comes back.
 - The access token of the lost answer is deleted with it, and a new one is attached through the same swap as in any refresh.
-- The old refresh token keeps pointing at the newest answer, so a device that loses a second answer is answered again. The hour is counted from the first exchange, so repeated retries cannot keep an answer open.
+- The old refresh token keeps pointing at the newest answer, so a device that loses a second answer is answered again. The five minutes are counted from the first exchange, so repeated retries cannot keep an answer open.
 
 Otherwise the request is a reuse and ends the grant as today.
 
@@ -47,6 +47,7 @@ While one poll makes the tokens, until the access token is attached, the pending
 | Keep reuse detection strict (today) | Each lost answer needs a person with a phone. Reproduced 40 of 40 times on `main` for a refresh and for the first poll. |
 | Accept the old refresh token for a fixed time after the exchange (a grace period of seconds) | It covers a retry that comes fast and nothing else. A copy sent inside the window is not noticed, and a device that is offline for a minute still loses its sign-in. |
 | Return the same tokens again to a repeated request | The server would have to keep the refresh token in a form it can return, where today it keeps only a hash. A copied token would get the same tokens as the device and nobody would collide. |
+| Answer again for an hour, the life of the access token | It covers longer outages. But a lost answer is normally retried at once, and when the device never comes back, a copy of its old refresh token would work unnoticed for an hour (D5). |
 | Accept the old refresh token once more without rotating | The same token then lives on in two places, and a copy is never found out. |
 | Let the client send an idempotency key | A new field on a public route, and a device that lost its state loses the key too. |
 | A long-lived access token or API token | Rejected already in D4 of `device-sign-in`: it never expires and a copy goes unnoticed. |
@@ -55,12 +56,12 @@ The chosen rule adds no field, route or setting, asks nothing new of the device,
 
 ### D5. The weaker case
 
-A device loses an answer and never comes back. Someone with a copy of its old refresh token can exchange it within the hour and keeps the grant, and the real device never shows up to collide with the copy. Today the same copy is refused, so this is a step back for that one case.
+A device loses an answer and never comes back. Someone with a copy of its old refresh token can exchange it within the five minutes and keeps the grant, and the real device never shows up to collide with the copy. Today the same copy is refused, so this is a step back for that one case.
 
 What stays as strict as before:
 
 - The copy is found the next time the device refreshes or uses its access token: the replaced pair stops working, so the device's next refresh sends a token that counts as reused, and the grant ends.
-- After the answer counts as received, or one hour later, or once the refresh token was exchanged once more, the old token ends the grant.
+- After the answer counts as received, or five minutes later, or once the refresh token was exchanged once more, the old token ends the grant.
 - Signing the device out in Settings, signing out everywhere and a password change end the copy too.
 - Signing out with the old token still ends the grant, recorded as a reuse.
 
@@ -96,9 +97,10 @@ Device sign-in touches no synced data, so nothing has to converge between device
 ## Risks
 
 - **A copy found late.** See D5.
-- **The clock is set back.** The hour then lasts longer by that much. If it happens between the exchange and the new access token, that token looks older than its answer, and its use does not show that the answer arrived. In both cases the old refresh token is answered for longer, and a copy is still found at the device's next refresh.
+- **The clock is set back.** The five minutes then last longer by that much. If it happens between the exchange and the new access token, that token looks older than its answer, and its use does not show that the answer arrived. In both cases the old refresh token is answered for longer, and a copy is still found at the device's next refresh.
 - **A request that arrives after its retry was answered.** On a slow network the request a device gave up on can reach the server late. It looks like a copy of the token, so the sign-in can end, as before this change.
 - **Two servers on one database,** for a few seconds of a rolling update: refreshes run one after the other in each of them, not across both. A device that sends a refresh twice in that time can lose its sign-in.
-- **A first use that is not recorded.** The time of the last use is written after the access token was accepted, and a failed write does not fail the request. The old refresh token then stays answerable until the next recorded use, at most for the hour. The same holds for a use that crosses with the replacement of its answer.
+- **A first use that is not recorded.** The time of the last use is written after the access token was accepted, and a failed write does not fail the request. The old refresh token then stays answerable until the next recorded use, at most for the five minutes. The same holds for a use that crosses with the replacement of its answer.
 - **A crash between the rotation and the new access token** leaves a grant with a refresh token nobody holds. The next request with the old token is answered again, because the old access token predates the answer.
+- **A longer outage.** A device that loses an answer and is offline for more than five minutes must be signed in again, as today.
 - **Slow poll after a lost first answer.** A device that retries after the server's memory of the code ended (12 minutes after the start, or a restart) must start over, as today.

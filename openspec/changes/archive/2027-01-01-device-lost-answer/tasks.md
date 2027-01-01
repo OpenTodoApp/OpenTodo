@@ -1,6 +1,6 @@
 ## 1. Tests first
 
-- [x] 1.1 A lost answer to a refresh, a lost answer to the first poll (one grant, the device listed once), a copied refresh token in four orders, the end after two exchanges and after an hour (and tokens shortly before it), the device code after the first use of the access token, after Settings, after signing out everywhere and after a password change, an exchange whose access token was never attached, a row without a successor, and two refreshes with one token at the same moment. Verify: the new tests fail on the unchanged code: `go test ./internal/httpapi -run 'TestLostAnswer'`.
+- [x] 1.1 A lost answer to a refresh, a lost answer to the first poll (one grant, the device listed once), a copied refresh token in four orders, the end after two exchanges and after five minutes (and tokens shortly before it), the device code after the first use of the access token, after Settings, after signing out everywhere and after a password change, an exchange whose access token was never attached, a row without a successor, and two refreshes with one token at the same moment. Verify: the new tests fail on the unchanged code: `go test ./internal/httpapi -run 'TestLostAnswer'`.
 
 ## 2. Server
 

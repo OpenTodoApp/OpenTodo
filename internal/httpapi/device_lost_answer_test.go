@@ -15,7 +15,7 @@ import (
 
 // A device that loses the answer with its tokens stays signed in
 // (device-lost-answer). An answer counts as received when its access token is
-// first used, when its refresh token is exchanged, or an hour after the
+// first used, when its refresh token is exchanged, or five minutes after the
 // exchange or collection it belongs to. None of these tests waits for real time.
 
 // grants is how many devices the server holds a grant for.
@@ -341,7 +341,8 @@ func TestLostAnswerCopiedRefreshToken(t *testing.T) {
 }
 
 // An old refresh token ends the grant once the answer counts as received, two
-// exchanges later and an hour later; shortly before the hour it still gets tokens.
+// exchanges later and more than five minutes later; shortly before that it still
+// gets tokens. The device code then gets none, and the grant stays.
 func TestLostAnswerEnds(t *testing.T) {
 	t.Run("two exchanges back", func(t *testing.T) {
 		e := ownerEnv(t)
@@ -357,8 +358,8 @@ func TestLostAnswerEnds(t *testing.T) {
 	for _, c := range []struct {
 		after time.Duration
 		want  int
-	}{{mcpoauth.AccessTTL - time.Minute, 200}, {mcpoauth.AccessTTL + time.Minute, 400}} {
-		t.Run("after "+c.after.String(), func(t *testing.T) {
+	}{{4 * time.Minute, 200}, {6 * time.Minute, 400}} {
+		t.Run("a refresh token after "+c.after.String(), func(t *testing.T) {
 			e := ownerEnv(t)
 			_, first := e.deviceSignIn("Kitchen", "full")
 			e.refreshed(first)
@@ -371,15 +372,20 @@ func TestLostAnswerEnds(t *testing.T) {
 				t.Fatal("the grant goes on")
 			}
 		})
+		t.Run("the device code after "+c.after.String(), func(t *testing.T) {
+			e := ownerEnv(t)
+			code := e.approvedDevice()
+			e.collected(code)
+			e.now.Advance(c.after)
+			status, out := e.devicePoll(code)
+			if status != c.want {
+				t.Fatalf("%d %v, want %d", status, out, c.want)
+			}
+			if e.grants() != 1 {
+				t.Fatal("the grant ended")
+			}
+		})
 	}
-	t.Run("an hour after the first poll", func(t *testing.T) {
-		e := ownerEnv(t)
-		code := e.approvedDevice()
-		e.collected(code)
-		e.now.Advance(mcpoauth.AccessTTL + time.Minute)
-		status, out := e.devicePoll(code)
-		e.deviceExpect("the device code", status, out, 400, "invalid_grant")
-	})
 }
 
 // The device code is no way back in: not after the device used its tokens, not

@@ -284,7 +284,7 @@ func TestDeviceAnswerRefreshAgain(t *testing.T) {
 	if _, err := s.AnswerRefreshAgain(ctx, g.ID, "unknown", keepToken); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("an unknown token: %v", err)
 	}
-	// After an hour the answer counts as received, whatever happened.
+	// After LostAnswerTTL the answer counts as received, whatever happened.
 	other, firstOther, err := s.CreateDeviceGrant(ctx, "u1", "Hall", DeviceScopeRead, nil, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -292,13 +292,13 @@ func TestDeviceAnswerRefreshAgain(t *testing.T) {
 	if _, err := s.RotateDeviceRefresh(ctx, other.ID, firstOther); err != nil {
 		t.Fatal(err)
 	}
-	*now = now.Add(AccessTTL - time.Minute)
+	*now = now.Add(LostAnswerTTL - time.Second)
 	if _, err := s.AnswerRefreshAgain(ctx, other.ID, firstOther, keepToken); err != nil {
-		t.Fatalf("shortly before the hour: %v", err)
+		t.Fatalf("shortly before the end: %v", err)
 	}
-	*now = now.Add(2 * time.Minute)
+	*now = now.Add(2 * time.Second)
 	if _, err := s.AnswerRefreshAgain(ctx, other.ID, firstOther, keepToken); !errors.Is(err, ErrReused) {
-		t.Fatalf("after the hour: %v", err)
+		t.Fatalf("after the end: %v", err)
 	}
 }
 
@@ -361,18 +361,18 @@ func TestDeviceReplaceFirstAnswer(t *testing.T) {
 	if _, _, err := s.ReplaceFirstAnswer(ctx, g.ID, next, keepToken); !errors.Is(err, ErrReused) {
 		t.Fatalf("after an exchange: %v", err)
 	}
-	// The hour counts from the collection, not from the last retry.
+	// The time counts from the collection, not from the last retry.
 	other, firstOther, err := s.CreateDeviceGrant(ctx, "u1", "Hall", DeviceScopeRead, nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	answer = FirstDeviceAnswer(other, firstOther)
-	*now = now.Add(AccessTTL - time.Minute)
+	*now = now.Add(LostAnswerTTL - time.Second)
 	if _, answer, err = s.ReplaceFirstAnswer(ctx, other.ID, answer, keepToken); err != nil {
-		t.Fatalf("shortly before the hour: %v", err)
+		t.Fatalf("shortly before the end: %v", err)
 	}
-	*now = now.Add(2 * time.Minute)
+	*now = now.Add(2 * time.Second)
 	if _, _, err := s.ReplaceFirstAnswer(ctx, other.ID, answer, keepToken); !errors.Is(err, ErrReused) {
-		t.Fatalf("after the hour: %v", err)
+		t.Fatalf("after the end: %v", err)
 	}
 }

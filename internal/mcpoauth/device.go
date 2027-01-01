@@ -204,7 +204,7 @@ func (s *Store) ReplaceFirstAnswer(ctx context.Context, grantID string, a Device
 // answer that did not arrive, and remembers that one as used without a
 // successor, so its holder is found out when it comes back. The answer
 // counts as received, and ErrReused is returned, when its refresh token was
-// exchanged, when its access token was used, or when AccessTTL has passed
+// exchanged, when its access token was used, or when LostAnswerTTL has passed
 // since its exchange. An access token that is older than the answer does not
 // count: the answer's own was never attached. ErrNotFound when nothing is
 // known of the answer. deleteToken deletes the grant's access token on the same
@@ -230,7 +230,7 @@ func (s *Store) replaceAnswer(ctx context.Context, grantID string, deleteToken f
 		WHERE id = ? AND refresh_hash = ? AND ? > ?
 		AND NOT EXISTS (SELECT 1 FROM api_tokens t WHERE t.id = device_sign_in_grant.token_id AND t.created_at >= ? AND t.last_used_at IS NOT NULL)
 		RETURNING token_id`,
-		refreshHash(next), now.Add(RefreshTTL).UnixMilli(), grantID, a.refreshHash, a.at, now.Add(-AccessTTL).UnixMilli(), a.at).Scan(&tokenID)
+		refreshHash(next), now.Add(RefreshTTL).UnixMilli(), grantID, a.refreshHash, a.at, now.Add(-LostAnswerTTL).UnixMilli(), a.at).Scan(&tokenID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", DeviceAnswer{}, ErrReused
 	}

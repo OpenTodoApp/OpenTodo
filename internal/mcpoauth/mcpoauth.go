@@ -50,6 +50,11 @@ const AccessTTL = time.Hour
 // mcp-oauth-refresh-rotation).
 const RefreshTTL = 180 * 24 * time.Hour
 
+// LostAnswerTTL is how long a device may ask again for an answer that got
+// lost, counted from the first time it was answered (device-lost-answer D1).
+// Short, because a copied refresh token can use that time too.
+const LostAnswerTTL = 5 * time.Minute
+
 var (
 	// ErrNotFound is an unknown client, code or grant.
 	ErrNotFound = errors.New("not found")

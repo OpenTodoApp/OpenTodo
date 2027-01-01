@@ -11,7 +11,7 @@ Both were reproduced on `main`, 40 of 40 times each, with a connection that clos
 
 ## What Changes
 
-- An answer with tokens counts as **received** when its access token is first used, when its refresh token is exchanged, or one hour (`AccessTTL`) after the exchange or collection it belongs to.
+- An answer with tokens counts as **received** when its access token is first used, when its refresh token is exchanged, or five minutes (`LostAnswerTTL`) after the exchange or collection it belongs to.
 - Until then, the old refresh token, or the device code while the server still holds it, gets a **new pair for the same grant**. The pair from the lost answer stops working, and its refresh token counts as reused if it comes back.
 - From then on everything is as strict as today: an old refresh token ends the sign-in.
 - Of two polls at the same moment still only one gets tokens. The other gets `slow_down` instead of `invalid_grant`.
@@ -24,7 +24,7 @@ Not **BREAKING**: no new route, setting, environment variable or dependency, and
 
 - App sign-in and MCP OAuth clients. Their refresh tokens stay strictly single use.
 - What Recent activity shows for a replaced answer.
-- A device that loses an answer and never comes back: for up to an hour a copy of its old refresh token works unnoticed (design, "The weaker case").
+- A device that loses an answer and never comes back: for up to five minutes a copy of its old refresh token works unnoticed (design, "The weaker case").
 - Changing the lifetime of access or refresh tokens.
 
 ## Roadmap
@@ -35,7 +35,7 @@ No `ROADMAP.md` item covers it. It changes a decision of the archived change `de
 
 ### Modified Capabilities
 
-- `account-access`: the requirement "Device sign-in" says when an answer counts as received, what a lost answer gets, and when `slow_down` is answered. The scenarios "Tokens are handed out once", "Two polls at the same time" and "Reused refresh token" change; new ones cover a lost answer to a refresh and to the first poll, the end after an hour, a copied token and a device signed out meanwhile.
+- `account-access`: the requirement "Device sign-in" says when an answer counts as received, what a lost answer gets, and when `slow_down` is answered. The scenarios "Tokens are handed out once", "Two polls at the same time" and "Reused refresh token" change; new ones cover a lost answer to a refresh and to the first poll, the end after five minutes, a copied token and a device signed out meanwhile.
 
 ## Impact
 
