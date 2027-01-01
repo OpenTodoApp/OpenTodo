@@ -261,3 +261,23 @@ describe('withdrawn reminders in the iPhone app', () => {
     expect(withdraw).not.toHaveBeenCalled()
   })
 })
+
+// iphone-notices: an iPhone delivering through the relay offers the kinds an
+// Android phone with UnifiedPush offers, and only while that delivery is on.
+describe('kinds of notice on an iPhone', () => {
+  const KINDS = { reminder: true, assigned: true, mentioned: false, unblocked: false, status: false, page: false, routine: false }
+  const text = (apple: Parameters<typeof ShellNotificationsView>[0]['apple']) => {
+    const el = document.createElement('div')
+    el.innerHTML = renderToStaticMarkup(
+      <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} ios apple={apple} onApple={() => {}}
+        onAppleNotify={() => {}} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} />)
+    return el.textContent ?? ''
+  }
+  it('lists them while delivery through the relay is on', () => {
+    const on = text({ offered: true, enabled: true, notify: KINDS })
+    for (const label of ['Assigned to me', 'Mentions', 'Ready to start', 'Routine notices']) expect(on).toContain(label)
+    expect(text({ offered: true, enabled: false, notify: KINDS })).not.toContain('Assigned to me')
+    expect(text({ offered: true, enabled: true })).not.toContain('Assigned to me')
+    expect(text({ offered: false, enabled: true, notify: KINDS })).not.toContain('Assigned to me')
+  })
+})

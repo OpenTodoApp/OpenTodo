@@ -438,7 +438,10 @@ export const api = {
   pushUnsubscribe: (id: string) => request<void>('DELETE', `/api/v1/push/subscriptions/${encodeURIComponent(id)}`),
   // The iPhone app's registration with the push relay (OpenSpec change ios-push-relay); without dueToken it renews.
   applePushRegister: (body: { deviceId: string; token: string; environment: string; dueToken?: string; includeContent: boolean }) =>
-    request<{ registration: { id: string } }>('POST', '/api/v1/push/apple', body),
+    request<{ registration: { id: string; notify?: PushNotify } }>('POST', '/api/v1/push/apple', body),
+  // The kinds of notice the iPhone gets besides reminders, with the app closed (OpenSpec change iphone-notices).
+  applePushNotify: (id: string, notify: PushNotify) =>
+    request<{ registration: { id: string; notify: PushNotify } }>('PUT', `/api/v1/push/apple/${encodeURIComponent(id)}/notify`, notify),
   applePushSchedule: (id: string, body: { cursor: number; until: number }) => request<{ renew: boolean }>('PUT', `/api/v1/push/apple/${encodeURIComponent(id)}/schedule`, body),
   applePushRemove: (id: string) => request<void>('DELETE', `/api/v1/push/apple/${encodeURIComponent(id)}`),
   pushTest: (deviceId: string) => request<PushTestResponse>('POST', '/api/v1/push/test', { deviceId }),

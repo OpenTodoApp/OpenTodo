@@ -211,6 +211,12 @@ type AppleDevice struct {
 	// RelayURL is the relay that sealed the handle; Renew that it refused it.
 	RelayURL string
 	Renew    bool
+	// Notices (applenotice.go): the kinds chosen, and the queued notice wake.
+	Notify          Notify
+	PendingNoticeAt *int64
+	NoticeAfter     int64
+	NoticeHeld      int64
+	NoticeSent      []int64
 }
 
 // PublicAppleDevice is what the API answers about a registration.
@@ -218,13 +224,14 @@ type PublicAppleDevice struct {
 	ID             string `json:"id"`
 	DeviceID       string `json:"deviceId"`
 	IncludeContent bool   `json:"includeContent"`
+	Notify         Notify `json:"notify"`
 	ExpiresAt      int64  `json:"expiresAt"`
 	CreatedAt      int64  `json:"createdAt"`
 }
 
 // Public strips the handle and the wake key.
 func (d *AppleDevice) Public() PublicAppleDevice {
-	return PublicAppleDevice{ID: d.ID, DeviceID: d.DeviceID, IncludeContent: d.IncludeContent, ExpiresAt: d.HandleExpiresAt, CreatedAt: d.CreatedAt}
+	return PublicAppleDevice{ID: d.ID, DeviceID: d.DeviceID, IncludeContent: d.IncludeContent, Notify: d.Notify, ExpiresAt: d.HandleExpiresAt, CreatedAt: d.CreatedAt}
 }
 
 // DueTokenHash is the stored form of a due token.
@@ -390,6 +397,17 @@ func (a *Apple) store(ctx context.Context, d *AppleDevice, sessionHash string, i
 		VALUES(?,?,?,?,?,?,?)`, d.ID, d.RelayURL, old.PendingDueAt, old.DueAfter, old.DueHeld, old.RefreshHeld, string(sent)); err != nil {
 		return fmt.Errorf("store apple device: %w", err)
 	}
+	// The kinds and what counts toward the notice caps stay with the device;
+	// unfetched notices went with the old row (a renewal is rare, and they
+	// are a day's at most).
+	if old.ID != "" {
+		d.Notify = old.Notify
+		if err := storeNotices(ctx, tx, d.ID, old); err != nil {
+			return err
+		}
+	} else {
+		d.Notify = DefaultNotify
+	}
 	return tx.Commit()
 }
 
@@ -402,21 +420,30 @@ const liveSession = ` AND EXISTS (SELECT 1 FROM sessions s WHERE s.token_hash = 
 const appleColumns = `id, user_id, device_id, handle, handle_expires_at, wake_key, include_content, schedule_cursor, scheduled_until, failures, failing_since, created_at,
   COALESCE(last_refresh_at, 0), pending_refresh_at, COALESCE(last_due_at, 0), w.pending_due_at, COALESCE(w.due_after, 0),
   COALESCE(w.due_held, 0), COALESCE(w.refresh_held, 0), COALESCE(w.due_sent, '[]'),
-  COALESCE(w.relay_url, ''), COALESCE(w.renew, 0)`
+  COALESCE(w.relay_url, ''), COALESCE(w.renew, 0),
+  COALESCE(n.notify, '{"reminder":true}'), n.pending_notice_at, COALESCE(n.notice_after, 0), COALESCE(n.notice_held, 0), COALESCE(n.notice_sent, '[]')`
 
 // appleFrom joins what a registration waits to be sent.
-const appleFrom = ` FROM apple_devices LEFT JOIN apple_device_wakes w ON w.registration_id = apple_devices.id`
+const appleFrom = ` FROM apple_devices LEFT JOIN apple_device_wakes w ON w.registration_id = apple_devices.id
+  LEFT JOIN apple_device_notices n ON n.registration_id = apple_devices.id`
 
 func scanApple(row interface{ Scan(...any) error }) (*AppleDevice, error) {
 	var d AppleDevice
-	var key, sent string
+	var key, sent, notify, noticeSent string
 	if err := row.Scan(&d.ID, &d.UserID, &d.DeviceID, &d.Handle, &d.HandleExpiresAt, &key, &d.IncludeContent,
 		&d.ScheduleCursor, &d.ScheduledUntil, &d.Failures, &d.FailingSince, &d.CreatedAt,
-		&d.LastRefreshAt, &d.PendingRefreshAt, &d.LastDueAt, &d.PendingDueAt, &d.DueAfter, &d.DueHeld, &d.RefreshHeld, &sent, &d.RelayURL, &d.Renew); err != nil {
+		&d.LastRefreshAt, &d.PendingRefreshAt, &d.LastDueAt, &d.PendingDueAt, &d.DueAfter, &d.DueHeld, &d.RefreshHeld, &sent, &d.RelayURL, &d.Renew,
+		&notify, &d.PendingNoticeAt, &d.NoticeAfter, &d.NoticeHeld, &noticeSent); err != nil {
 		return nil, err
 	}
 	if err := json.Unmarshal([]byte(sent), &d.DueSent); err != nil {
 		return nil, fmt.Errorf("stored due wakes: %w", err)
+	}
+	if err := json.Unmarshal([]byte(notify), &d.Notify); err != nil {
+		return nil, fmt.Errorf("stored notice kinds: %w", err)
+	}
+	if err := json.Unmarshal([]byte(noticeSent), &d.NoticeSent); err != nil {
+		return nil, fmt.Errorf("stored notice wakes: %w", err)
 	}
 	var err error
 	if d.WakeKey, err = base64.RawURLEncoding.DecodeString(key); err != nil {
@@ -621,9 +648,12 @@ const (
 	// WakeRenew: the relay does not know the handle, or the server uses another
 	// relay than the one that sealed it: the device must register again.
 	WakeRenew
+	// WakeUnknownKind: the relay is older than the kind (a notice) and refused
+	// it as invalid. Nothing is wrong with the device or the relay.
+	WakeUnknownKind
 )
 
-// Wake sends one wake of kind (pushrelay.KindRefresh or KindDue) to d. It
+// Wake sends one wake of kind (pushrelay.KindRefresh, KindDue or KindNotice) to d. It
 // carries the handle, the kind, the time and the signature, and nothing else.
 func (a *Apple) Wake(ctx context.Context, d *AppleDevice, kind string) (WakeResult, time.Duration, error) {
 	if !a.on(ctx) {
@@ -656,6 +686,8 @@ func (a *Apple) Wake(ctx context.Context, d *AppleDevice, kind string) (WakeResu
 		return WakeGone, 0, err
 	case err == nil && status == http.StatusTooManyRequests:
 		return WakeLimited, retryAfter(h), nil
+	case err == nil && status == http.StatusBadRequest && kind == pushrelay.KindNotice:
+		return WakeUnknownKind, 0, nil
 	case err == nil && status == http.StatusUnauthorized && !clocksDisagree(h, a.now()):
 		// The sealing key was removed: sending again changes nothing until the
 		// device registers again.
