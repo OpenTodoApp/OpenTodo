@@ -87,12 +87,14 @@ class NextTaskWidget : AppWidgetProvider() {
          * Tomorrow button as an arrow, a short one or large text drops the project line first.
          */
         internal fun draw(context: Context, v: RemoteViews, id: Int, face: Face, model: WidgetModel?, width: Int, height: Int, large: Boolean) {
-            val narrow = width in 1 until 180
+            // A 2×2 cell (under 250 dp) keeps Tomorrow as an arrow; under 200 dp high three title lines would run under the buttons.
+            val narrow = width in 1 until 250
             val short = height in 1 until 150
+            val lowish = height in 1 until 200
             val row = (face as? Face.Task)?.row
             WidgetTheme.applyNextTask(v, Prefs(context).widgetLook(id), colour(row?.projectColor))
             v.setOnClickPendingIntent(R.id.next_body, WidgetStore.open(context, row?.let { ReminderSchedule.taskPath(it.id, "/today") } ?: "/today", 5000 + id * 3))
-            v.setFloat(R.id.next_title, "setTextSize", if (width >= 250) 24f else 22f)
+            v.setFloat(R.id.next_title, "setTextSize", if (width >= 250) 24f else 20f)
             when (face) {
                 is Face.Task -> {
                     val title = face.row.title ?: context.getString(R.string.widget_untitled)
@@ -103,7 +105,7 @@ class NextTaskWidget : AppWidgetProvider() {
                     }
                     v.setTextViewText(R.id.next_label, label)
                     v.setTextViewText(R.id.next_title, title)
-                    v.setInt(R.id.next_title, "setMaxLines", if (short || large) 2 else 3)
+                    v.setInt(R.id.next_title, "setMaxLines", if (lowish || large) 2 else 3)
                     val project = face.row.project?.takeIf { !short && !large }
                     v.setTextViewText(R.id.next_detail, project ?: "")
                     v.setViewVisibility(R.id.next_details, if (project == null) View.GONE else View.VISIBLE)
