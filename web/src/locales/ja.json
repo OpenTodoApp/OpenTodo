@@ -9029,5 +9029,8 @@
   "On a task page: set the date": "タスクページで：日付を設定",
   "On a task page: set the deadline": "タスクページで：締め切りを設定",
   "On a task page: edit the estimate": "タスクページで：見積もりを編集",
-  "On a task page: add a task it waits for": "タスクページで：待っているタスクを追加"
+  "On a task page: add a task it waits for": "タスクページで：待っているタスクを追加",
+  "Turn into a project": "プロジェクトにする",
+  "Its subtasks become the project’s tasks": "サブタスクがプロジェクトのタスクになります",
+  "Turned into a project": "プロジェクトにしました"
 }

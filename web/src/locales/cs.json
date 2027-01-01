@@ -9029,5 +9029,8 @@
   "On a task page: set the date": "Na stránce úkolu: nastavit datum",
   "On a task page: set the deadline": "Na stránce úkolu: nastavit termín",
   "On a task page: edit the estimate": "Na stránce úkolu: upravit odhad",
-  "On a task page: add a task it waits for": "Na stránce úkolu: přidat úkol, na který čeká"
+  "On a task page: add a task it waits for": "Na stránce úkolu: přidat úkol, na který čeká",
+  "Turn into a project": "Převést na projekt",
+  "Its subtasks become the project’s tasks": "Jeho podúkoly se stanou úkoly projektu",
+  "Turned into a project": "Převedeno na projekt"
 }

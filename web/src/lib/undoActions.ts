@@ -12,7 +12,7 @@ import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seri
 import { lineageRows } from './lineageRows'
 import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, planParentsCompleted, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
-import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
+import { assignableIn, currentUserId, memberName, membershipMap, scopeOf } from './sharing'
 import type { FilterContext } from './filter'
 import { planRule, ruleParts, type RuleNames } from './rules'
 import type { Due, Membership, Project, Task, View } from './types'
@@ -628,6 +628,31 @@ export async function sectionToTaskUndoable(id: string): Promise<UndoableResult 
   if (!section || !section.name.trim() || changes.length !== 1) return { entry: null, label: '' }
   const task = await planTask({ title: section.name, project_id: section.project_id || null })
   return { ...(await apply([...changes, task.change], t('Turned into a task'))), taskId: task.id }
+}
+
+/** Whether a task can become a project (GitHub issue #1499): it has subtasks, and it is the person's own, outside a shared project. */
+export function canTurnIntoProject(task: Task, children: readonly Task[], memberships: Map<string, Membership>): boolean {
+  return !task.deleted_at && !task.series_id && !task.habit && children.some((c) => !c.deleted_at) && scopeOf(task.project_id, memberships) === 'personal'
+}
+
+/**
+ * Turn a task with subtasks into a project (GitHub issue #1499): a project named as the
+ * task, below the task's project (at the top from the Inbox) and with its notes as the
+ * description; its subtasks become the project's tasks, their own subtasks staying under
+ * them; the task goes to the Trash. One step with Undo.
+ */
+export async function taskToProjectUndoable(id: string, now = Date.now()): Promise<UndoableResult & { projectId?: string }> {
+  const { tasks: [task], all } = await readTicked([id])
+  const children = all.filter((tk) => tk.parent_id === id)
+  if (!task || !task.title.trim() || !canTurnIntoProject(task, children, await membershipMap())) return { entry: null, label: '' }
+  const project = await planProject({ name: task.title, parent_id: task.project_id, description: task.description?.trim() || undefined, ...(task.project_id ? {} : { workspaceId: task.workspace_id ?? null }) })
+  const changes: Change[] = [project.change]
+  for (const d of descendants(id, all)) {
+    const tk = all.find((x) => x.id === d)
+    if (tk) changes.push({ entity: 'task', entityId: d, patch: { project_id: project.id, ...(tk.section_id ? { section_id: null } : {}), ...(tk.parent_id === id ? { parent_id: null } : {}) } })
+  }
+  changes.push({ entity: 'task', entityId: id, patch: { deleted_at: now } })
+  return { ...(await apply(changes, t('Turned into a project'))), projectId: project.id }
 }
 
 /** Delete a label and take it off every task, as one step with Undo (undo-coverage). */

@@ -9029,5 +9029,8 @@
   "On a task page: set the date": "Na página de uma tarefa: definir a data",
   "On a task page: set the deadline": "Na página de uma tarefa: definir o prazo",
   "On a task page: edit the estimate": "Na página de uma tarefa: editar a estimativa",
-  "On a task page: add a task it waits for": "Na página de uma tarefa: adicionar uma tarefa de que depende"
+  "On a task page: add a task it waits for": "Na página de uma tarefa: adicionar uma tarefa de que depende",
+  "Turn into a project": "Transformar em projeto",
+  "Its subtasks become the project’s tasks": "As subtarefas passam a ser as tarefas do projeto",
+  "Turned into a project": "Transformada em projeto"
 }

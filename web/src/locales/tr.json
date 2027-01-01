@@ -9029,5 +9029,8 @@
   "On a task page: set the date": "Bir görev sayfasında: tarihi ayarla",
   "On a task page: set the deadline": "Bir görev sayfasında: son tarihi ayarla",
   "On a task page: edit the estimate": "Bir görev sayfasında: tahmini düzenle",
-  "On a task page: add a task it waits for": "Bir görev sayfasında: beklediği bir görev ekle"
+  "On a task page: add a task it waits for": "Bir görev sayfasında: beklediği bir görev ekle",
+  "Turn into a project": "Projeye dönüştür",
+  "Its subtasks become the project’s tasks": "Alt görevleri projenin görevleri olur",
+  "Turned into a project": "Projeye dönüştürüldü"
 }

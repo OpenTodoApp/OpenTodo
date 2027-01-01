@@ -9029,5 +9029,8 @@
   "On a task page: set the date": "Op een taakpagina: de datum instellen",
   "On a task page: set the deadline": "Op een taakpagina: de deadline instellen",
   "On a task page: edit the estimate": "Op een taakpagina: de schatting bewerken",
-  "On a task page: add a task it waits for": "Op een taakpagina: een taak toevoegen waarop ze wacht"
+  "On a task page: add a task it waits for": "Op een taakpagina: een taak toevoegen waarop ze wacht",
+  "Turn into a project": "Omzetten in een project",
+  "Its subtasks become the project’s tasks": "De subtaken worden de taken van het project",
+  "Turned into a project": "Omgezet in een project"
 }

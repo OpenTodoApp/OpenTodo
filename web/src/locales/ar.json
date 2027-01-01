@@ -9029,5 +9029,8 @@
   "On a task page: set the date": "في صفحة مهمة: تعيين التاريخ",
   "On a task page: set the deadline": "في صفحة مهمة: تعيين الموعد النهائي",
   "On a task page: edit the estimate": "في صفحة مهمة: تعديل التقدير",
-  "On a task page: add a task it waits for": "في صفحة مهمة: إضافة مهمة تنتظرها"
+  "On a task page: add a task it waits for": "في صفحة مهمة: إضافة مهمة تنتظرها",
+  "Turn into a project": "تحويل إلى مشروع",
+  "Its subtasks become the project’s tasks": "تصبح مهامها الفرعية مهام المشروع",
+  "Turned into a project": "حُوّلت إلى مشروع"
 }

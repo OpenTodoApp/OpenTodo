@@ -9029,5 +9029,8 @@
   "On a task page: set the date": "在任务页面：设置日期",
   "On a task page: set the deadline": "在任务页面：设置截止日期",
   "On a task page: edit the estimate": "在任务页面：编辑估计时间",
-  "On a task page: add a task it waits for": "在任务页面：添加它等待的任务"
+  "On a task page: add a task it waits for": "在任务页面：添加它等待的任务",
+  "Turn into a project": "转为项目",
+  "Its subtasks become the project’s tasks": "其子任务成为项目的任务",
+  "Turned into a project": "已转为项目"
 }

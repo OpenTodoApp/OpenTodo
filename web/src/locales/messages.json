@@ -10496,6 +10496,9 @@
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Its subtasks become the project’s tasks": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Its tasks one at a time, in list order": [
     "web/src/app/menus/flowMenu.ts"
   ],
@@ -24306,6 +24309,9 @@
   "Turn features on, and the settings of the focus timer, notes and maps": [
     "web/src/app/settingsSections.ts"
   ],
+  "Turn into a project": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Turn into labels": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -24447,6 +24453,9 @@
   ],
   "Turned away from the colour for errors": [
     "web/src/ui/AccentPicker.tsx"
+  ],
+  "Turned into a project": [
+    "web/src/lib/undoActions.ts"
   ],
   "Turned into a task": [
     "web/src/lib/noteOps.ts",
