@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "Op een taakpagina: een taak toevoegen waarop ze wacht",
   "Turn into a project": "Omzetten in een project",
   "Its subtasks become the project’s tasks": "De subtaken worden de taken van het project",
-  "Turned into a project": "Omgezet in een project"
+  "Turned into a project": "Omgezet in een project",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Naar de sectiekop van de geselecteerde taak: . opent het menu, F2 hernoemt, Alt+↑ / Alt+↓ verplaatsen"
 }

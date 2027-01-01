@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "На сторінці завдання: додати завдання, на яке воно чекає",
   "Turn into a project": "Перетворити на проєкт",
   "Its subtasks become the project’s tasks": "Його підзавдання стануть завданнями проєкту",
-  "Turned into a project": "Перетворено на проєкт"
+  "Turned into a project": "Перетворено на проєкт",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Перейти до заголовка розділу вибраного завдання: . відкриває його меню, F2 перейменовує, Alt+↑ / Alt+↓ переміщують"
 }

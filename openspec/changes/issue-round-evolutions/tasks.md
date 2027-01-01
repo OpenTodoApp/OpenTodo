@@ -30,3 +30,8 @@
 ## 7. Import
 
 - [x] 7.1 Todoist rules keep their time, start and every!. Verify: `go test ./internal/importer -run Todoist`.
+
+## 8. Sections from the keyboard
+
+- [x] 8.1 `#Project/Section` in quick add, web and Go. Verify: `npx vitest run src/lib/nlp/section.test.ts` and `go test ./internal/quickadd -run TestProjectSectionToken`.
+- [x] 8.2 Shift+U focuses the selected task's section heading. Verify: `npx vitest run src/lib/shortcuts`.

@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "På en uppgiftssida: lägg till en uppgift den väntar på",
   "Turn into a project": "Gör om till ett projekt",
   "Its subtasks become the project’s tasks": "Dess deluppgifter blir projektets uppgifter",
-  "Turned into a project": "Omgjord till ett projekt"
+  "Turned into a project": "Omgjord till ett projekt",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Gå upp till den valda uppgiftens sektionsrubrik: . öppnar dess meny, F2 byter namn, Alt+↑ / Alt+↓ flyttar den"
 }

@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "En la página de una tarea: añadir una tarea de la que depende",
   "Turn into a project": "Convertir en proyecto",
   "Its subtasks become the project’s tasks": "Sus subtareas pasan a ser las tareas del proyecto",
-  "Turned into a project": "Convertida en proyecto"
+  "Turned into a project": "Convertida en proyecto",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Subir al encabezado de la sección de la tarea seleccionada: . abre su menú, F2 la renombra, Alt+↑ / Alt+↓ la mueven"
 }

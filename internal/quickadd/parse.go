@@ -19,6 +19,9 @@ type Context struct {
 	RollPastTime *bool     `json:"rollPastTime,omitempty"`
 	Languages    []string  `json:"languages"`
 	Projects     []Project `json:"projects"`
+	// Sections are the projects' sections, for `#Project/Section` (GitHub issue
+	// #3784); without them the token reads as a project path only.
+	Sections []Section `json:"sections,omitempty"`
 	// Labels are the account's labels, for a spoken "label urgent"
 	// (quick-add-spoken-tokens); without them the phrase stays text.
 	Labels        []Label `json:"labels,omitempty"`
@@ -69,8 +72,10 @@ type Result struct {
 	Sector  string `json:"sector,omitempty"`
 	Evening bool   `json:"evening,omitempty"`
 	// DayPart is "morning" or "afternoon" from a part phrase (day-parts D5).
-	DayPart   string   `json:"dayPart,omitempty"`
-	ProjectID string   `json:"projectId,omitempty"`
+	DayPart   string `json:"dayPart,omitempty"`
+	ProjectID string `json:"projectId,omitempty"`
+	// SectionID is the section a `#Project/Section` token names (#3784).
+	SectionID string   `json:"sectionId,omitempty"`
 	Labels    []string `json:"labels"`
 	Priority  int      `json:"priority,omitempty"`
 	// Energy is "deep", "medium", "low" or "minimal" from a `~` token, the last one on
@@ -207,6 +212,8 @@ type parser struct {
 	tokens         []token
 
 	date, deadline, project, rec found
+	// section is the id a `#Project/Section` token named, with project.
+	section string
 	// start is a start phrase's date and startTime its time (quick-add-start).
 	start     found
 	startTime string
@@ -301,6 +308,10 @@ func (p *parser) attribute(i int) (int, bool) {
 	if !p.project.set && len(t.text) > 1 && t.text[0] == '#' {
 		if pr := matchProject(t.text, p.ctx.Projects); pr != nil {
 			p.project = found{pr.ID, one, true}
+			return i + 1, true
+		}
+		if pr, sec := matchSection(t.text, p.ctx.Projects, p.ctx.Sections); pr != nil {
+			p.project, p.section = found{pr.ID, one, true}, sec.ID
 			return i + 1, true
 		}
 	}
@@ -609,7 +620,7 @@ func (p *parser) result(quotes []Span) Result {
 		// The form a 1.0 client reads when one means the same thing (recurrence-1-0-compatible).
 		rule = recurrence.Compatible(rule, due.Date)
 	}
-	out := Result{Due: due, Deadline: p.deadline.value, StartDate: p.start.value, StartTime: p.startTime, Someday: parked, Sector: map[bool]string{true: p.sector.value}[sectored], Evening: p.evening != nil, DayPart: p.dayPart.value, ProjectID: p.project.value,
+	out := Result{Due: due, Deadline: p.deadline.value, StartDate: p.start.value, StartTime: p.startTime, Someday: parked, Sector: map[bool]string{true: p.sector.value}[sectored], Evening: p.evening != nil, DayPart: p.dayPart.value, ProjectID: p.project.value, SectionID: p.section,
 		Priority: p.priority.value, EstimateMinutes: p.estimate.value, SpentMinutes: p.spent, Recurrence: rule, Labels: []string{}, Reminders: []Reminder{},
 		AssigneeID: p.assignee.value}
 	for _, e := range p.energies {

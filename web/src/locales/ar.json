@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "في صفحة مهمة: إضافة مهمة تنتظرها",
   "Turn into a project": "تحويل إلى مشروع",
   "Its subtasks become the project’s tasks": "تصبح مهامها الفرعية مهام المشروع",
-  "Turned into a project": "حُوّلت إلى مشروع"
+  "Turned into a project": "حُوّلت إلى مشروع",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "الانتقال إلى عنوان قسم المهمة المحددة: . يفتح قائمته، F2 يعيد تسميته، Alt+↑ / Alt+↓ ينقلانه"
 }

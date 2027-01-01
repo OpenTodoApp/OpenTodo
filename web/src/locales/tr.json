@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "Bir görev sayfasında: beklediği bir görev ekle",
   "Turn into a project": "Projeye dönüştür",
   "Its subtasks become the project’s tasks": "Alt görevleri projenin görevleri olur",
-  "Turned into a project": "Projeye dönüştürüldü"
+  "Turned into a project": "Projeye dönüştürüldü",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Seçili görevin bölüm başlığına çık: . menüsünü açar, F2 yeniden adlandırır, Alt+↑ / Alt+↓ taşır"
 }

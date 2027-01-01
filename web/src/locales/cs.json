@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "Na stránce úkolu: přidat úkol, na který čeká",
   "Turn into a project": "Převést na projekt",
   "Its subtasks become the project’s tasks": "Jeho podúkoly se stanou úkoly projektu",
-  "Turned into a project": "Převedeno na projekt"
+  "Turned into a project": "Převedeno na projekt",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Přejít na záhlaví sekce vybraného úkolu: . otevře její nabídku, F2 ji přejmenuje, Alt+↑ / Alt+↓ ji přesunou"
 }

@@ -9,6 +9,7 @@ import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
 import { energyLevelsOn, ownEnergy } from '../lib/energy'
 import { useMembershipMap, useUserPrefsRow } from '../lib/localData'
+import { useAllLiveSections } from '../lib/liveData'
 import { createLabel, LabelExistsError } from '../lib/labels'
 import {
   chipAtCaret, type Chip, dismissChip, type LabelRef, loadQuickAddSettings, type MemberRef, onQuickAddSettingsChange, parse,
@@ -144,6 +145,8 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
   const signedIn = !!useMe()
   // An `&name` no member answers to may name someone in People (people-in-quick-add D1).
   const persons = usePersonRefs()
+  // `#Project/Section` adds to that section (#3784).
+  const sections = useAllLiveSections()
   return useCallback(() => {
     if (!settings.enabled) return null
     const langs = preferredLanguages()
@@ -153,6 +156,7 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs),
       weekStart: resolved.weekStart,
       projects,
+      sections,
       // A spoken "label urgent" names one of these (quick-add-spoken-tokens).
       labels,
       dayParts,
@@ -169,7 +173,7 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       // "Keep dates in the title" (#3432): the due date's words stay in the title.
       ...(settings.keepDates ? { keepDates: true } : {}),
     }
-  }, [settings, projects, labels, dtPrefs, resolved, dayParts, energy, energyOwn, sectors, signedIn, projectId, members, persons, day])
+  }, [settings, projects, labels, dtPrefs, resolved, dayParts, energy, energyOwn, sectors, signedIn, projectId, members, persons, day, sections])
 }
 
 /**

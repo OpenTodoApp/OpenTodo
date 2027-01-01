@@ -158,6 +158,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Shift+↓</kbd> | Extend the ticked range down |
 | <kbd>Shift+↑</kbd> | Extend the ticked range up |
 | <kbd>Ctrl+A</kbd> / <kbd>⌘+A</kbd> | Once something is ticked: tick every task in the list |
+| <kbd>Shift+U</kbd> | Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it |
 | <kbd>.</kbd> | Actions for the ticked tasks (or the selected one): complete, priority, labels, date, move, assign, Trash |
 | <kbd>t</kbd> | Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter) |
 | <kbd>Shift+M</kbd> | Move the selected task, or the ticked tasks, to a project (type to find, Enter) |

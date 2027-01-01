@@ -9000,6 +9000,9 @@
   "Go to {page}": [
     "web/src/app/sidebarDestinations.tsx"
   ],
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Goal": [
     "web/src/app/goals/GoalPage.tsx"
   ],

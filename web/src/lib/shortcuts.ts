@@ -255,6 +255,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'list.extend-down', keys: ['Shift+↓'], description: 'Extend the ticked range down', section: 'tasks', scope: 'list' },
   { id: 'list.extend-up', keys: ['Shift+↑'], description: 'Extend the ticked range up', section: 'tasks', scope: 'list' },
   { id: 'list.select-all', keys: ['Ctrl+A', '⌘+A'], description: 'Tick every task in the list', section: 'tasks', scope: 'list', when: 'once something is ticked' },
+  { id: 'list.section-heading', keys: ['Shift+U'], description: 'Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it', section: 'tasks', scope: 'list' },
   { id: 'list.actions', keys: ['.'], description: 'Actions for the ticked tasks (or the selected one): complete, priority, labels, date, move, assign, Trash', section: 'tasks', scope: 'list', overrides: ['global.row-menu'] },
   // Date and project keys (date-and-move-keys, issue #3568): Todoist's T and V; `v` cycles a project's layout here.
   { id: 'list.date', keys: ['t'], description: 'Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)', section: 'tasks', scope: 'list' },

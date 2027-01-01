@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "På en opgaveside: tilføj en opgave, den venter på",
   "Turn into a project": "Lav om til et projekt",
   "Its subtasks become the project’s tasks": "Dens underopgaver bliver projektets opgaver",
-  "Turned into a project": "Lavet om til et projekt"
+  "Turned into a project": "Lavet om til et projekt",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Gå op til den valgte opgaves sektionsoverskrift: . åbner dens menu, F2 omdøber den, Alt+↑ / Alt+↓ flytter den"
 }

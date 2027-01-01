@@ -9032,5 +9032,6 @@
   "On a task page: add a task it waits for": "タスクページで：待っているタスクを追加",
   "Turn into a project": "プロジェクトにする",
   "Its subtasks become the project’s tasks": "サブタスクがプロジェクトのタスクになります",
-  "Turned into a project": "プロジェクトにしました"
+  "Turned into a project": "プロジェクトにしました",
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "選択したタスクのセクション見出しへ移動: . でメニュー、F2 で名前変更、Alt+↑ / Alt+↓ で移動"
 }
