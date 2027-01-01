@@ -40,7 +40,7 @@ Dropped at a line in another day or [part of the day](day-parts.md), a task take
 
 With **Nest subtasks** on, Today and Upcoming nest tasks with their parent in the same group; so do Anytime, Someday and Assigned to me within a project group. Use the fold arrow or <kbd>←</kbd> and <kbd>→</kbd>. A child whose parent is elsewhere keeps its row and names it.
 
-Today's tree also shows open undated and future direct subtasks as context, outside counts, slots and selection.
+Today's tree also shows open undated and future subtasks as context, at every depth, outside counts, slots and selection.
 
 ## Move tasks between project groups
 

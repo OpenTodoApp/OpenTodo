@@ -797,19 +797,27 @@ function todayContextChildren(p: GroupInput): Map<string, Task[]> {
   return children
 }
 
-/** Add leaves after building the regular tree so a contextual task cannot adopt a Today row. */
+/**
+ * Add context after building the regular tree so a contextual task cannot adopt a Today row.
+ * Under each contextual row its own eligible subtasks follow, at every depth (subtasks-every-depth D1).
+ */
 function appendTodayContext(nodes: Map<string, TreeNode<Task>>, context: ReadonlyMap<string, Task[]>): Set<string> {
   const added = new Set<string>()
-  for (const parent of nodes.values()) {
+  const append = (parent: TreeNode<Task>) => {
     const children = context.get(parent.id)
-    if (!children?.length) continue
+    if (!children?.length) return
+    const fresh: TreeNode<Task>[] = []
     for (const task of children) {
-      if (nodes.has(task.id)) continue
-      parent.children.push({ item: task, id: task.id, parent: parent.id, depth: parent.depth + 1, children: [] })
+      if (nodes.has(task.id) || added.has(task.id)) continue
+      const node: TreeNode<Task> = { item: task, id: task.id, parent: parent.id, depth: parent.depth + 1, children: [] }
+      parent.children.push(node)
       added.add(task.id)
+      fresh.push(node)
     }
     parent.children.sort((a, b) => compareByPosition(a.item, b.item))
+    for (const node of fresh) append(node)
   }
+  for (const parent of [...nodes.values()]) append(parent)
   return added
 }
 

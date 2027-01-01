@@ -5,6 +5,7 @@
 // its composer pinned to the bottom) and the facts (TaskFacts). Below 1024 px the
 // facts sit under the notes (below 768 px a phone draws the task with PhoneTaskPage).
 // Esc, Close and Back return to the list.
+import { isWontDo } from '../../lib/wontDo'
 import { useLayoutEffect, useRef, useState, Suspense } from 'react'
 import { roleOf } from '../../lib/sharing'
 import { t } from '../../lib/i18n'
@@ -81,6 +82,13 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
       el.select()
     },
     'task.complete': () => { if (!m.task || readOnly) return false; m.toggle(m.task) },
+    // Won't do (wont-do-key): the task menu's action; on a Won't do task it reopens it, as c does.
+    'task.wont-do': () => {
+      const task = m.task
+      if (!task || readOnly || task.deleted_at) return false
+      if (task.completed_at) { if (!isWontDo(task)) return false; m.toggle(task); return }
+      void import('../bulk/BulkActions').then((b) => b.runBulk([task.id], { kind: 'wont-do' }))
+    },
     'task.date': () => { if (!m.task || locked) return false; dueFocus.request(m.task.id) },
     'task.deadline': () => { if (!m.task || locked) return false; deadlineFocus.request(m.task.id) },
     'task.estimate': () => { if (!m.task || locked) return false; estimateFocus.request(m.task.id) },

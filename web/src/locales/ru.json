@@ -9039,5 +9039,7 @@
   "Turn into a project": "Превратить в проект",
   "Its subtasks become the project’s tasks": "Её подзадачи станут задачами проекта",
   "Turned into a project": "Превращено в проект",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Перейти к заголовку раздела выбранной задачи: . открывает его меню, F2 переименовывает, Alt+↑ / Alt+↓ перемещают"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Перейти к заголовку раздела выбранной задачи: . открывает его меню, F2 переименовывает, Alt+↑ / Alt+↓ перемещают",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "Закрыть выбранную задачу или отмеченные задачи как «Не буду делать»; задачу «Не буду делать» — открыть снова",
+  "On a task page: close the task as Won't do, or reopen it": "На странице задачи: закрыть задачу как «Не буду делать» или открыть снова"
 }

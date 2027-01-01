@@ -9039,5 +9039,7 @@
   "Turn into a project": "Gör om till ett projekt",
   "Its subtasks become the project’s tasks": "Dess deluppgifter blir projektets uppgifter",
   "Turned into a project": "Omgjord till ett projekt",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Gå upp till den valda uppgiftens sektionsrubrik: . öppnar dess meny, F2 byter namn, Alt+↑ / Alt+↓ flyttar den"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Gå upp till den valda uppgiftens sektionsrubrik: . öppnar dess meny, F2 byter namn, Alt+↑ / Alt+↓ flyttar den",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "Stäng den markerade uppgiften, eller de bockade, som ”Görs inte”; öppna en ”Görs inte”-uppgift igen",
+  "On a task page: close the task as Won't do, or reopen it": "På en uppgiftssida: stäng uppgiften som ”Görs inte”, eller öppna den igen"
 }

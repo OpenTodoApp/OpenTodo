@@ -9039,5 +9039,7 @@
   "Turn into a project": "转为项目",
   "Its subtasks become the project’s tasks": "其子任务成为项目的任务",
   "Turned into a project": "已转为项目",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "跳到所选任务的分区标题：. 打开菜单，F2 重命名，Alt+↑ / Alt+↓ 移动"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "跳到所选任务的分区标题：. 打开菜单，F2 重命名，Alt+↑ / Alt+↓ 移动",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "将选中的任务或已勾选的任务关闭为“不做了”；对“不做了”的任务则重新打开",
+  "On a task page: close the task as Won't do, or reopen it": "在任务页面：将任务关闭为“不做了”，或重新打开"
 }

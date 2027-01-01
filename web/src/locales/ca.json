@@ -9039,5 +9039,7 @@
   "Turn into a project": "Converteix en projecte",
   "Its subtasks become the project’s tasks": "Les seves subtasques passen a ser les tasques del projecte",
   "Turned into a project": "Convertida en projecte",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Puja a l’encapçalament de la secció de la tasca seleccionada: . n’obre el menú, F2 la reanomena, Alt+↑ / Alt+↓ la mouen"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Puja a l’encapçalament de la secció de la tasca seleccionada: . n’obre el menú, F2 la reanomena, Alt+↑ / Alt+↓ la mouen",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "Tanca la tasca seleccionada, o les marcades, com a «No es farà»; en una tasca «No es farà», torna-la a obrir",
+  "On a task page: close the task as Won't do, or reopen it": "A la pàgina d’una tasca: tanca-la com a «No es farà» o torna-la a obrir"
 }

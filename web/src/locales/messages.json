@@ -4400,6 +4400,9 @@
   "Close the panel, else back to the Inbox with this task selected": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Close the task panel, else clear the selection; in triage, leave it": [
     "web/src/app/vim/commands.ts"
   ],
@@ -4438,6 +4441,7 @@
   "Collapse subtasks": [
     "web/src/app/TaskRow.tsx",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/task-detail/Subtasks.tsx",
     "web/src/phone/components/PhoneRow.tsx"
   ],
   "Collapse {name}": [
@@ -7734,6 +7738,7 @@
   "Expand subtasks": [
     "web/src/app/TaskRow.tsx",
     "web/src/app/surfaces/listParts.ts",
+    "web/src/app/task-detail/Subtasks.tsx",
     "web/src/phone/components/PhoneRow.tsx"
   ],
   "Expand {name}": [
@@ -14821,6 +14826,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "On a task page: back to the list, with the task selected where it was": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On a task page: close the task as Won't do, or reopen it": [
     "web/src/lib/shortcuts.ts"
   ],
   "On a task page: complete or reopen the task": [

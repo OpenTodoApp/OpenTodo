@@ -87,7 +87,7 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
         description={t('The note leaves the task; Undo puts it back')} onSelect={() => void import('../notes/noteActions').then((a) => a.moveNoteOut(task.id))} data-move-note-out />}
       {!readOnly && <MenuSeparator />}
       {/* Won't do (wont-do D3): closed without counting as done; the bulk path gives its toast and Undo. */}
-      {!readOnly && !done && !task.deleted_at && <MenuItem label={t("Won't do")} icon="minus" description={t('Close it without counting it as done')}
+      {!readOnly && !done && !task.deleted_at && <MenuItem label={t("Won't do")} icon="minus" description={t('Close it without counting it as done')} shortcut={keysOf('list.wont-do')}
         onSelect={() => void import('../bulk/BulkActions').then((b) => b.runBulk([task.id], { kind: 'wont-do' }))} data-wont-do />}
       {!readOnly && <MenuItem label={t('Delete')} icon="trash-2" danger onSelect={m.remove} />}
     </Menu>

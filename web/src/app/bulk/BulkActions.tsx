@@ -337,7 +337,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   const run = (action: BulkAction) => () => runBulk(ids, action)
   const complete: ActionItem = { kind: 'action', id: 'complete', label: reopen ? t('Reopen') : t('Complete'), icon: 'check', shortcut: keysOf('list.complete'), onSelect: run({ kind: 'complete' }) }
   // Won't do (wont-do D3): closed without counting as done, offered while a chosen task is open.
-  const wontDo: ActionItem[] = reopen || !d.tasks.some((task) => canEditTask(task, d.memberships)) ? [] : [{ kind: 'action', id: 'wont-do', label: t("Won't do"), icon: 'minus', onSelect: run({ kind: 'wont-do' }) }]
+  const wontDo: ActionItem[] = reopen || !d.tasks.some((task) => canEditTask(task, d.memberships)) ? [] : [{ kind: 'action', id: 'wont-do', label: t("Won't do"), icon: 'minus', shortcut: keysOf('list.wont-do'), onSelect: run({ kind: 'wont-do' }) }]
   // Skip this occurrence (#4062): beside Complete for one open repeating task, as Shift+K and the panel do.
   const one = n === 1 ? d.tasks[0] : undefined
   const skip: ActionItem[] = one && !one.completed_at && one.recurrence && canEditTask(one, d.memberships)
