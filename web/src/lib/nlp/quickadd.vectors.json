@@ -1262,6 +1262,64 @@
    }
   },
   {
+   "name": "quotes that keep nothing from being read stay in the title (#4069)",
+   "line": "Fix the \"Save\" button",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "title": "Fix the \"Save\" button"
+   }
+  },
+  {
+   "name": "quotes that keep something stay out, others stay in (#4069)",
+   "line": "Watch \"Next Friday\" and \"Dune\" tomorrow",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     }
+    ]
+   },
+   "expect": {
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "title": "Watch Next Friday and \"Dune\""
+   }
+  },
+  {
    "name": "Werktags Zeitung lesen",
    "line": "Werktags Zeitung lesen",
    "ctx": {

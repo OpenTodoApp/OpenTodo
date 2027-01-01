@@ -340,8 +340,13 @@ export default function ShellChannelHost() {
       return () => void s.emits.delete(emit)
     })
     const offFrame = frame(ch, shell()?.capabilities.includes('frame') ?? false)
+    // A page the web view kept and shows again (Back from another origin's sign-in page) would never
+    // say `ready` or `chrome` to the app, which forgot the old page, so every tap would wait: it loads anew (#4198).
+    const restored = (e: PageTransitionEvent) => { if (e.persisted) location.reload() }
+    window.addEventListener('pageshow', restored)
     setChannel(ch)
     return () => {
+      window.removeEventListener('pageshow', restored)
       offFrame()
       // Unmounted with the signed-in app: sign-out, or another account.
       ch.event('signed-out')
