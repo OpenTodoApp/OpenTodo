@@ -469,7 +469,7 @@ test('the image, stable tag and release are published only after every gate', ()
   // Pull requests never publish; a gate skipped by the pull request tier never blocks
   // publishing, a failed or cancelled one always does (ci-speed).
   assert.match(jobs.docker, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && github\.event_name == 'push' \}\}$/m, 'only a push (main or a tag) publishes, and a failed gate stops publishing')
-  assert.match(jobs.release, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && contains\(fromJSON\('\["success", "skipped"\]'\), needs\.android\.result\) && startsWith\(github\.ref, 'refs\/tags\/v'\) \}\}$/m, 'a failed gate stops the release')
+  assert.match(jobs.release, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) \}\}$/m, 'a failed gate stops the release')
   assert.match(jobs.docker, /type=raw,value=stable,/, 'stable moves only in the gated publish job')
 })
 
@@ -857,7 +857,7 @@ test('the official web app keys are published, and the test key is never one of 
 
 test('the Play upload runs only for final tags, after the release, with its secrets in the release environment', () => {
   const play = jobsOf(read('.github/workflows/ci.yml')).play
-  assert.match(play, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && contains\(fromJSON\('\["success", "skipped"\]'\), needs\.android\.result\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(play, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
   assert.match(play, /^ {4}environment: release$/m)
   assert.match(play, /node scripts\/release\/play-upload\.mjs "\$GITHUB_REF_NAME"/)
   assert.match(play, /::warning::PLAY_SERVICE_ACCOUNT_JSON is not set/)
@@ -874,7 +874,7 @@ test('the Play upload runs only for final tags, after the release, with its secr
 
 test('the extension goes to the stores only for final tags, after the release, with its secrets in the release environment', () => {
   const job = jobsOf(read('.github/workflows/ci.yml'))['extension-stores']
-  assert.match(job, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && contains\(fromJSON\('\["success", "skipped"\]'\), needs\.android\.result\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(job, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
   assert.match(job, /^ {4}environment: release$/m)
   assert.match(job, /^ {6}contents: read$/m)
   assert.match(job, /node scripts\/release\/extension-stores\.mjs "\$GITHUB_REF_NAME" dist/)
@@ -890,7 +890,7 @@ test('the extension goes to the stores only for final tags, after the release, w
 // secrets, and the check run after publishing even when a publish job failed or was skipped.
 test('the package managers are published for final tags after the release, each channel with its own secrets', () => {
   const caller = jobsOf(read('.github/workflows/ci.yml')).packages
-  assert.match(caller, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && contains\(fromJSON\('\["success", "skipped"\]'\), needs\.android\.result\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(caller, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
   assert.match(caller, /^ {4}uses: \.\/\.github\/workflows\/packages\.yml$/m)
   assert.match(caller, /^ {4}secrets: inherit$/m)
   const flow = read('.github/workflows/packages.yml')
@@ -953,7 +953,7 @@ test('the package managers are published for final tags after the release, each 
 // job of its own, review submission for final tags only, and never any signing material in the repository.
 test('the TestFlight upload runs for final tags after the release and by hand, with its secrets in the release environment', () => {
   const caller = jobsOf(read('.github/workflows/ci.yml'))['ios-testflight']
-  assert.match(caller, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && contains\(fromJSON\('\["success", "skipped"\]'\), needs\.android\.result\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(caller, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
   assert.match(caller, /^ {4}uses: \.\/\.github\/workflows\/ios-testflight\.yml$/m)
   const flow = read('.github/workflows/ios-testflight.yml')
   assert.match(flow, /^ {2}workflow_call:$/m)
