@@ -30945,7 +30945,8 @@
     "web/src/app/FirstDay.tsx"
   ],
   "{n} of {count}": [
-    "web/src/app/calendar/DayColumn.tsx"
+    "web/src/app/calendar/DayColumn.tsx",
+    "web/src/app/calendar/WeekAgenda.tsx"
   ],
   "{n} of {max}": [
     "web/src/app/CalendarSyncPanel.tsx",

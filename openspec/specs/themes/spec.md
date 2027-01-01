@@ -118,7 +118,7 @@ The accent preference (the eight accent themes and the custom accent) SHALL appl
 - **THEN** `make check` fails naming the seed set, the pair and the ratio
 
 ### Requirement: System bars follow the theme
-The browser and system bar colour SHALL be the active theme's bar colour when it gives one, and otherwise its accent for a light theme and its canvas for a dark theme, following the mode and the operating system live. In a native shell that offers it, the phone's status and navigation bars SHALL take the same colour with icons that stay legible on it, from the first frame of the shell. The install splash screen and the instance's icons SHALL stay neutral.
+The browser and system bar colour SHALL be the active theme's bar colour when it gives one, and otherwise its canvas, light or dark, so an installed app's title bar matches the page (GitHub issue #3996), following the mode and the operating system live. Without a theme, OpenTodo's own look SHALL keep its accent bar in light mode and its canvas in dark mode. In a native shell that offers it, the phone's status and navigation bars SHALL take the same colour with icons that stay legible on it, from the first frame of the shell. The install splash screen and the instance's icons SHALL stay neutral.
 
 #### Scenario: Phone in a dark palette
 - **WHEN** the Android app shows a dark palette whose bar colour is its canvas
@@ -127,6 +127,10 @@ The browser and system bar colour SHALL be the active theme's bar colour when it
 #### Scenario: Older shell
 - **WHEN** a shell without the system bar capability runs a non-default theme
 - **THEN** the page is themed and the shell's bars stay as they were
+
+#### Scenario: A light theme without a bar colour
+- **WHEN** the installed app runs a light theme whose document names no bar colour
+- **THEN** the window's title bar has the theme's canvas, not its accent
 
 ### Requirement: Built-in theme catalogue
 The app SHALL ship, beside OpenTodo Light and OpenTodo Dark, these built-in themes: Solarized Light and Solarized Dark, Gruvbox Light and Gruvbox Dark, Catppuccin Latte and Catppuccin Mocha, Rosé Pine Dawn and Rosé Pine, Tokyo Night Light and Tokyo Night, One Light and One Dark, Nord, and Dracula. Each SHALL be listed only on the side of its kind, set colours only (no font, text size or radius change), and keep a stable id across versions. A built-in theme SHALL be available offline once the app is installed. When the user chooses one theme of a light and dark family for one side and the other side is not that family, Settings SHALL offer to set the other side to its counterpart, writing that op only when the user accepts.

@@ -1,6 +1,6 @@
 ## Why
 
-Small evolutions from the issue round of 1 January 2027: a project that includes its sub-projects lists all their tasks in one run, with no way to see which sub-project each belongs to at a glance (#4064); and a board's columns move only from the section menu or the keyboard, not by dragging them like the cards (#3860); and an installed app keeps a light theme's accent as its title bar, which clashes with the theme's page (#3996); a routine can complete or reopen a task but not close it as Won't do, so a tracker's "won't fix" can't be mirrored (#4202); a habit reminded several times a day stays on the calendar at its first time after each check-in (#3903); a small picture fills a note's whole width (#4114); Search is two taps away on a phone (#3763); a task page answers none of the list's keys (#4022); an existing task can't be linked from a person's page, and With is not in a task's Add (#4236); a Todoist rule loses its time, its start and "every!" on import (#3738); a task that grew into a project can't become one (#1499, the task-to-project half); a phone shows no sum of a Number field (#3791).
+Small evolutions from the issue round of 1 January 2027: a project that includes its sub-projects lists all their tasks in one run, with no way to see which sub-project each belongs to at a glance (#4064); and a board's columns move only from the section menu or the keyboard, not by dragging them like the cards (#3860); and an installed app keeps a light theme's accent as its title bar, which clashes with the theme's page (#3996); a routine can complete or reopen a task but not close it as Won't do, so a tracker's "won't fix" can't be mirrored (#4202); a habit reminded several times a day stays on the calendar at its first time after each check-in (#3903); a small picture fills a note's whole width (#4114); Search is two taps away on a phone (#3763); a task page answers none of the list's keys (#4022); an existing task can't be linked from a person's page, and With is not in a task's Add (#4236); a Todoist rule loses its time, its start and "every!" on import (#3738); a task that grew into a project can't become one (#1499, the task-to-project half); a phone shows no sum of a Number field (#3791); a section heading can't be reached from the list's keys (#3784, the keyboard half).
 
 ## What Changes
 
@@ -15,6 +15,7 @@ Small evolutions from the issue round of 1 January 2027: a project that includes
 - A Todoist rule keeps its time, its start (`starting Jan 5`) and `every!` (after completion) on import, and `every 3 months on the 15th` starts on the next 15th.
 - A task with subtasks offers **Turn into a project**: its subtasks become the project's tasks and the task goes to the Trash, with Undo.
 - On a phone, a project with Number fields ends with **Total · Amount 175**, and each section with a Subtotal line, as the Columns layout sums them.
+- In a list, Shift+U moves focus to the selected task's section heading, where . , F2 and Alt+↑ / Alt+↓ work.
 - A note's image has a width, Small, Medium or Full width, set while it is selected; stored as an image attribute and as the Markdown link title.
 
 ## Impact
