@@ -1,0 +1,1 @@
+- Swiping across a task on Android no longer opens it when swipe actions are off or changes the selection in multi-select mode.

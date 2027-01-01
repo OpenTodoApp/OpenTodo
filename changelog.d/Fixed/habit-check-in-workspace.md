@@ -1,0 +1,1 @@
+- **Habit check-ins stay in their workspace.** Checking in a habit without a daily goal outside the default workspace could leave the circle empty even though the habit had moved on to its next date.

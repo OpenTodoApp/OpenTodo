@@ -1541,6 +1541,42 @@ With Native screens enabled, Android and iOS SHALL keep the native list when swi
 - **THEN** the native list steps aside for the title field and its Save and Cancel controls without waiting for a focus event
 - **AND** closing the editor restores the native list
 
+### Requirement: Configurable Android reminder notification actions
+The Android shell SHALL let the user configure which 1 to 3 action buttons appear on reminder notifications (`Done`, `10 min`, `30 min`, `1 hour`, `3 hours`, `Tomorrow 9:00`, `Snooze until…`, `Dismiss`).
+
+#### Scenario: Choosing custom notification actions
+- **WHEN** the user opens Notification actions from Settings → Notifications and selects up to 3 actions
+- **THEN** subsequent reminder notifications display those exact actions in the selected order
+
+#### Scenario: Tapping a custom snooze action
+- **WHEN** the user taps a configured snooze action such as `1 hour` or `Tomorrow 9:00` on a reminder notification
+- **THEN** the reminder is snoozed to that target time and synced through the web app's op log
+
+### Requirement: Honor absolute snooze targets
+
+A custom snooze SHALL preserve its absolute target across an offline delay and schedule replacement, when the web bundle advertises absolute snooze support. Older bundles SHALL offer only the actions they support.
+
+#### Scenario: Deliver a delayed snooze
+
+- **WHEN** a snooze action arrives after its target
+- **THEN** the original instant is retained
+
+#### Scenario: Replace one slot
+- **WHEN** a person replaces the second button with a fixed delay and the third with Snooze until…
+- **THEN** the first button stays in place and the two snooze actions are available side by side
+
+#### Scenario: Choose a date and time
+- **WHEN** the person confirms a valid future local date and time for a still active reminder
+- **THEN** Android queues that exact instant offline and the engine syncs it through the same reminder operation as a fixed snooze
+
+#### Scenario: No valid choice
+- **WHEN** the picker is cancelled, the time is invalid or the notification has been replaced or withdrawn
+- **THEN** no reminder is rescheduled and no newer notification is dismissed
+
+#### Scenario: One date and time picker
+- **WHEN** a person chooses Snooze until… on a notification
+- **THEN** the signed-in app opens the same editable date and time picker as a reminder card, and only confirmation for the active firing queues a snooze through the same engine operation
+
 ### Requirement: Add task from outside the app opens the native sheet
 
 On Android with native screens on, Add task from the launcher shortcut, the quick settings tile or a widget's "+" SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.
@@ -2111,3 +2147,107 @@ A shell with the `focus` capability SHALL schedule a local notification at the p
 #### Scenario: Exact alarms denied
 - **WHEN** the Android user denied exact alarms
 - **THEN** the session-end notification is scheduled inexactly and the ongoing notification still shows the clock
+
+### Requirement: Habit widget
+The Android app SHALL offer a resizable **Habit** home-screen widget that tracks one chosen habit per widget instance. Adding the widget SHALL ask which habit it tracks (`HabitPickActivity`, also reconfigurable from the launcher), storing the choice on the device only (never synced as an operation, forgotten when the widget is removed or the user signs out). The widget SHALL read only the habits published by the web app through `publishWidget` and stored in private device storage, follow the system light and dark theme, and never make network requests of its own. The widget SHALL adapt its layout to its resized dimensions: a compact 1×1 tile where tapping toggles today's check-in; a wide/medium card with a dedicated check-in toggle button, habit title, streak or daily progress (tapping title/card opens `/habits/<id>` in the app), and a 7-day dot strip when wide enough; and a tall/large card (2×2 and larger) displaying a 4-week (28-day) history grid alongside the header and toggle button. When the publication lists `habit-check` in `actions`, tapping the toggle SHALL immediately reflect the checked or unchecked state locally in the widget, queue the dated action on the phone, and schedule a hidden web run using the saved app even offline. Only the web engine may write check-ins. A server without a habit publication SHALL show an update prompt. Offline check-ins SHALL remain queued until connectivity returns and converge through the op log, and unconfirmed optimistic toggles SHALL expire after 30 minutes. Changes made in the app or synced from other devices SHALL update the widget on the next publication, and the widget SHALL advance today's state at the app's logical day start. While an encrypted account is locked, the web app SHALL publish only each habit's id, checked state and streak without title, unit or day history, and the widget SHALL hide titles, history and toggle actions while asking the user to unlock the app when picking a habit.
+
+#### Scenario: Pick a habit and check in from the home screen
+- **WHEN** the user adds a Habit widget, selects "Meditate", and taps its check button
+- **THEN** the widget immediately shows "Meditate" checked for today with an incremented streak, and the background worker submits the check-in through the op log so other devices see it after sync
+
+#### Scenario: Untick today's check-in from the widget
+- **WHEN** "Meditate" is already checked for today and the user taps its check button in the widget again
+- **THEN** the widget immediately shows it unchecked for today and the background worker submits the cleared state for that date
+
+#### Scenario: Synced change from another device
+- **WHEN** the user checks in "Meditate" on another device and the phone syncs and republishes widget data
+- **THEN** the Habit widget updates to reflect the checked state, streak and history grid
+
+#### Scenario: Offline toggle converges on reconnect
+- **WHEN** the phone is offline and the user toggles a habit in the Habit widget
+- **THEN** the widget reflects the toggle immediately, the phone keeps the dated action in its local queue, and the worker submits it through the op log once the device reconnects
+
+#### Scenario: Resize from 1×1 to 2×2
+- **WHEN** the user resizes a Habit widget from 1×1 to 2×2 on the home screen
+- **THEN** the widget redraws from the compact single-tap tile into the expanded layout showing the title, streak, check toggle button and 4-week history grid
+
+#### Scenario: Locked encrypted account
+- **WHEN** the encrypted account is locked
+- **THEN** the Habit widget shows no habit title, no history dots and no toggle action, and the habit picker asks the user to unlock OpenTodo
+
+#### Scenario: 2×1 horizontal layout preserves readable title and streak
+- **WHEN** the user places a single Habit widget in a 2×1 home-screen slot (`minWidth >= 100dp` and `minHeight < 110dp`)
+- **THEN** the widget uses its horizontal wide layout so the habit title and streak sit cleanly beside the check button without clipping, showing the 7-day dot strip only when width and height allow
+
+#### Scenario: Optional tiny-habit check-in button
+- **WHEN** the user enables the optional Tiny Habit button in `HabitPickActivity` (off by default) and taps it in the single Habit widget
+- **THEN** the widget optimistically records a tiny check-in (`:tiny`) and syncs it through the op log, while tapping the main check button upgrades a tiny check-in to a full check-in
+
+### Requirement: Replay dated widget actions safely
+
+A widget action SHALL survive background interruption, preserve its original date and apply once on retry. A retry SHALL use the same amount target published by the engine.
+
+#### Scenario: Check in before midnight
+
+- **WHEN** the worker resumes after midnight
+- **THEN** the check-in is applied to its original day
+
+### Requirement: Confirm the dated habit action
+
+A habit widget worker SHALL accept only a receipt matching the queued habit, logical day, action and optional amount. The web engine SHALL confirm an already satisfied request or a successful local write for that day. A refresh while the worker is saving SHALL preserve the action. Offline, the app SHALL keep the operation locally and retry sync on reconnect without replaying a confirmed action. The widget and other devices SHALL converge through the ordinary op log.
+
+#### Scenario: An earlier publication finishes last
+- **WHEN** a newer handover has confirmed the check and an older unlocked snapshot arrives
+- **THEN** the widget keeps the newer check
+
+#### Scenario: The action completes before the observer loads
+- **WHEN** a dated check has been saved before the worker starts waiting for its result
+- **THEN** the app acknowledges that check without waiting for the timeout
+
+#### Scenario: A different or unavailable habit
+- **WHEN** the worker receives a receipt for a different check or its engine cannot save the requested day
+- **THEN** the worker leaves the request unconfirmed
+
+#### Scenario: A stale weekly series
+- **WHEN** a person checks a habit whose previous due day is earlier than the day shown on the widget
+- **THEN** the check applies to the day shown even when the previous due day is still open
+
+#### Scenario: An answered reminder
+- **WHEN** a shell supports dated withdrawals and a widget checks in the habit
+- **THEN** the app hands over the answered reminders before the background page closes
+
+### Requirement: Habit widgets change with the current cycle
+
+The engine SHALL tell the widget when a check or progress lasts beyond the logical day and which day holds a completed cycle’s check. The Android widget SHALL redraw from its private copy at the configured day start, when added or restored, and after restart, app update or a clock or time zone change. Rollover SHALL work offline without writing, moving or clearing a record. The widget SHALL calculate the date again on tap, keep an undo on the day of the displayed check and accept synced corrections on the next publication. The usual dated operations SHALL converge through the op log. A locked publication SHALL reveal no cycle dates or actions.
+
+#### Scenario: An offline morning
+- **WHEN** a daily habit or amount was checked yesterday and the logical day begins with no connection
+- **THEN** the check and today’s amount reset, yesterday’s record stays on yesterday, and the next tap checks the new day
+
+#### Scenario: Week and month boundaries
+- **WHEN** a once-weekly or once-monthly habit has been checked
+- **THEN** the check remains through the last logical day of the configured week or calendar month and clears on the first day of the next cycle, including after a refresh
+
+#### Scenario: Several check-ins in one period
+- **WHEN** one day of a three-day weekly target has been recorded
+- **THEN** the next logical day offers a new check with the count still at one, the third check holds through the week, and the next week starts at zero
+
+#### Scenario: Correcting a carried check
+- **WHEN** the person undoes a weekly check on a later day of that week
+- **THEN** the action names the day actually checked and leaves the other days alone
+
+#### Scenario: A late redraw
+- **WHEN** a clock change, reboot or app update passes a day start before a new publication arrives
+- **THEN** the widget shows the current cycle from local data and schedules the following day
+
+#### Scenario: An older tiny check
+- **WHEN** a tiny check still covers the current cycle and the history grid no longer contains its date
+- **THEN** it remains a tiny check and upgrading it targets the original date
+
+#### Scenario: Travelling to an earlier date
+- **WHEN** a time zone change moves the local date back while a check is still within its cycle
+- **THEN** the widget keeps checks made on or before that date and hides future checks
+
+#### Scenario: An older widget publication
+- **WHEN** an app update finds an unlocked habit publication without cycle dates
+- **THEN** it redraws locally and requests one connected refresh so the engine can restore checks from earlier in the current cycle

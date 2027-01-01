@@ -223,6 +223,8 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                             val lifts = on && item.section in together
                             val indent = ((item.row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
                             Box(m.fillMaxWidth().clip(rowShape(item.first, item.last))
+                                // A horizontal drag must not toggle selection. A held row still moves with the group.
+                                .draggable(rememberDraggableState { }, Orientation.Horizontal, enabled = drag.key != item.key)
                                 .graphicsLayer { alpha = if (drag.moving && drag.key == item.key) 0.3f else 1f }
                                 .background(if (on || drag.key == item.key) kit.color("selected") else cardColor())
                                 .padding(start = indent)) {
@@ -390,7 +392,6 @@ private fun ShellRowView.accessibleActions(): List<ShellRowAction> {
 internal class RowSwipes(private val row: ShellRowView) {
     private val left = row.choices(row.swipeLeft, "schedule")
     private val right = row.choices(row.swipeRight, "complete")
-    val enabled = left.isNotEmpty() || right.isNotEmpty()
     fun side(distance: Float) = if (distance > 0) right else left
     private fun configured(distance: Float) = if (distance > 0) row.swipeRight else row.swipeLeft
     fun asks(distance: Float): Boolean {
@@ -451,6 +452,7 @@ private fun SwipeRow(
                 val distance = travel[0]
                 travel[0] = 0f
                 if (drag is DragInteraction.Stop) release(distance)
+                if (offset.floatValue == 0f) return@collect
                 settle[0] = scope.launch {
                     animate(offset.floatValue, 0f, animationSpec = tween(Tokens.Duration.UI)) { v, _ -> offset.floatValue = v }
                 }
@@ -482,7 +484,8 @@ private fun SwipeRow(
                     if (!reduced) offset.floatValue = travel[0]
                 },
                 Orientation.Horizontal,
-                enabled = swipes.enabled && !held,
+                // Consume horizontal drags even with both sides off, or the row gets a tap.
+                enabled = !held,
                 interactionSource = drags,
                 onDragStarted = { settle[0]?.cancel(); travel[0] = offset.floatValue },
             ),
