@@ -94,6 +94,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      # A re-run of an older release's run (possible for 30 days) would publish it over a newer
+      # one (`stable`, the plugins) without anyone's yes: a tag's run runs again only while the
+      # tag is the newest release tag. Its first attempt is not limited, so a patch for an older
+      # line can still be released.
+      - name: A release tag runs again only while it is the newest
+        if: startsWith(github.ref, 'refs/tags/v') && github.run_attempt != '1'
+        run: |
+          newest=$(git -c versionsort.suffix=-rc tag -l 'v[0-9]*' --sort=-v:refname | head -n 1)
+          if [ "$GITHUB_REF_NAME" != "$newest" ]; then
+            echo "::error::$GITHUB_REF_NAME is not the newest release tag ($newest): it is not run again"
+            exit 1
+          fi
       # The path filter's table of cases, the shared Go toolchain and the compose
       # defaults (OpenSpec release-hygiene).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

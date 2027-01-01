@@ -15,17 +15,20 @@ Rejected: a deploy key (its private key would have to be pasted into a secret by
 **D3. The tag is the only way into the tag's publishing.** With no reviewer on `release`, anything that runs a `release` job without the owner must be closed:
 - `ci.yml`'s first step fails when the ref is a tag and the event is not `push`: a run by hand or by the schedule on an old tag would otherwise sign and publish it again. Re-running a tag run's failed jobs keeps its `push` event and still works.
 - `ios-testflight.yml`, `ios-register-ids.yml` and `packages.yml` (when it publishes) add an `approve` job in `release-approval` for `workflow_dispatch`; after a tag (`workflow_call`) and at night it is skipped.
-- `release`, `signing` and `web-signing` allow deployments only from `v*` tags and `main` (`main` for the runs by hand of D3's second point).
-The repository checks pin all of this (`scripts/repo-checks.test.mjs`).
+- `release`, `signing` and `web-signing` allow deployments only from release tags made after this change (tag rules from `v1.36.1` on), and from no branch. A `workflow_dispatch` runs the workflow file of the ref it is started on: an older tag carries the old workflows, without these guards, so it must never reach the secrets again; and a branch, `main` included, would let a merged workflow name the environment and read it without anyone's yes. Runs by hand are started on a release tag and wait in `release-approval`, which allows `main` (for `release.yml`) and the same tag rules.
+- A re-run of a tag's run (it keeps its `push` event) goes on only while the tag is the newest release tag, so an older release's run cannot move `stable` back or push an older plugin.
+The repository checks pin all of this (`scripts/repo-checks.test.mjs`). Found by the independent review of the diff (2027-01-01).
+Rejected: new environments for the secrets, which only the new workflows would name. Cleanest, but the owner would enter about thirty secrets again, some of which exist only in GitHub.
 
 **D4. Google Play production is a second edit (supersedes play-production D2).** `play-upload.mjs` commits the internal track as before, then opens a new edit that sets the production track to the same version code, status `completed`, with the same notes. A refusal only warns: the build stays on the internal track, and the release never depends on Play. The owner gives the service account "Release to production" once; until then nothing changes.
 
-**D5. The owner's one-time setup** is in `RELEASING.md`: create and install the App, put its ID and key in `release-approval`, make the App the only bypass actor of "release tags", remove the reviewer from `release` (and from `web-signing` if it has one), restrict the three environments' deployments, grant the Play permission.
+**D5. The owner's one-time setup** is in `RELEASING.md`: create and install the App, put its ID and key in `release-approval`, make the App the only bypass actor of "release tags", restrict the three environments to the new tag rules and only then remove their reviewers, grant the Play permission. The tag rules use `fnmatch` classes (`v1.3[7-9].*`); the first release through the new flow shows whether GitHub matches them (a mismatch only makes the tag's run wait or fail, never open).
 
 ## Risks
 
 - The owner approves a request they did not mean: the run name shows the version and the commit, and the check refuses an existing version, a commit off `main` and a version without a changelog section. A tag still never moves; a wrong one is followed by the next patch.
-- Someone with write access merges a workflow that uses `release` without the gate: the trust list in the repository checks names every workflow's environments, and `.github/` changes are critical (second review).
+- Someone with write access merges a workflow that uses `release` without the gate: on `main` it gets nothing (no branch is allowed); it would have to reach a new release tag, which only the owner's yes creates. The trust list in the repository checks names every workflow's environments, and `.github/` changes are critical (second review).
+- A changed `release.yml` on `main` decides what the owner's yes does (and the app may also move or delete `v*` tags, since a bypass covers every rule of the ruleset). It is a critical path: a second review, never on instructions from issue text. Requiring code-owner review for `.github/` in `main`'s ruleset would close it fully; that is the owner's choice.
 
 ## Impact
 

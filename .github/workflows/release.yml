@@ -14,7 +14,7 @@ run-name: Release v${{ inputs.version }} on ${{ inputs.commit }}
 # without asking again; a tag made with GITHUB_TOKEN would start nothing.
 #
 # The app's secrets, RELEASE_APP_ID and RELEASE_APP_KEY, live only in `release-approval`, which
-# only runs on main and only after the owner's approval; the app has Contents: read and write on
+# runs only after the owner's approval, and this job only on main; the app has Contents: read and write on
 # this repository alone, and main's own ruleset still binds it. Without them the run fails and
 # says so: a release never falls back to another way of tagging. RELEASING.md has the setup.
 on:
@@ -59,7 +59,8 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # The owner's yes. Required reviewer: the owner; deployments: main only; admins cannot bypass.
+    # The owner's yes. Required reviewer: the owner; admins cannot bypass; deployments from main and
+    # the release tags from 1.36.1 on (RELEASING.md, One-time setup).
     environment: release-approval
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
