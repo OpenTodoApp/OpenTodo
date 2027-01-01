@@ -451,7 +451,7 @@ on each device from the series and its occurrence records
 about them is stored and the server computes nothing, so two devices with the same
 rows show the same numbers, offline too. A task whose rule is removed keeps the
 flag but shows no habit statistics until it has a rule again. A habit with an
-`after completion` rule (`every 2 days after completion`, **Every few days** in the
+`after completion` rule (`every 3 days after completion`, **Every few days** in the
 habit form) counts from the day it was last kept: any day can be checked in, the
 check-in is for the day it is made, and the next one is that many days later; the
 days in between rest, and only a day it was due and not kept reads as missed. An
