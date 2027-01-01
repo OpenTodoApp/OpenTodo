@@ -1,0 +1,1 @@
+- **The Day calendar shows every time block of its day.** A block was missing from Day, from Week and from the sidebar's Schedule when the task's last block was on a day outside the one shown.
