@@ -9006,5 +9006,9 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "コードでサインインしたデバイスは、ほかのアプリ、デバイス、トークンをサインアウトできません。"
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "コードでサインインしたデバイスは、ほかのアプリ、デバイス、トークンをサインアウトできません。",
+  "Every few days": "数日おき",
+  "days after the last time": "日後（前回から）",
+  "Choose how many days, from 1 to {max}.": "日数を1〜{max}で選んでください。",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, other {前回から#日後}}"
 }

@@ -9006,5 +9006,9 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz.",
+  "Every few days": "Birkaç günde bir",
+  "days after the last time": "son seferden sonra gün",
+  "Choose how many days, from 1 to {max}.": "Kaç gün olacağını seç, 1 ile {max} arası.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Son seferden sonra her gün} other {Son seferden # gün sonra}}"
 }

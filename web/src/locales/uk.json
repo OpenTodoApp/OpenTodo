@@ -9006,5 +9006,9 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Пристрій, що ввійшов за кодом, не може виходити з інших застосунків, пристроїв чи токенів."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Пристрій, що ввійшов за кодом, не може виходити з інших застосунків, пристроїв чи токенів.",
+  "Every few days": "Раз на кілька днів",
+  "days after the last time": "дн. після минулого разу",
+  "Choose how many days, from 1 to {max}.": "Виберіть, скільки днів, від 1 до {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Через # день після минулого разу} few {Через # дні після минулого разу} many {Через # днів після минулого разу} other {Через # дня після минулого разу}}"
 }

@@ -156,6 +156,25 @@ export const Form: StoryObj = {
   render: () => <ByTitle title="Read" render={(id, task) => <HabitFormDialog req={{ taskId: id }} task={task} />} />,
 }
 
+/** Stretch every 2 days after the last time (habit-gap), kept on the 2nd, the 4th and early on the 7th, due on the 9th and not kept since. */
+async function seedGap(): Promise<void> {
+  await mutate('user_prefs', 'me', { habits: 'on' })
+  const id = await habit('Stretch', 'every 2 days after completion', '2026-10-02', { day_part: 'morning' })
+  for (const d of ['2026-10-02', '2026-10-04', '2026-10-07']) await checkIn(id, false, { today: d })
+}
+
+/** A habit every few days (habit-gap): the days in between rest, the 9th missed, today due. */
+export const EveryFewDaysPage: StoryObj = {
+  ...withSeed(seedGap),
+  render: () => <div className="-m-4 bg-canvas"><ByTitle title="Stretch" render={(id) => <HabitPage id={id} />} /></div>,
+}
+
+/** The form of a habit every few days (habit-gap D4): Every few days with its days. */
+export const EveryFewDaysForm: StoryObj = {
+  ...withSeed(seedGap),
+  render: () => <ByTitle title="Stretch" render={(id, task) => <HabitFormDialog req={{ taskId: id }} task={task} />} />,
+}
+
 function ByTitle({ title, render }: { title: string; render: (id: string, task: NonNullable<ReturnType<typeof useLiveTasks>>[number]) => React.ReactNode }) {
   const task = useLiveTasks()?.find((x) => x.title === title && !x.series_id)
   return task ? <>{render(task.id, task)}</> : null

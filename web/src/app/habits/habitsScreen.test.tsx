@@ -303,18 +303,21 @@ describe('the New habit form', () => {
     await r.unmount()
   })
 
-  it('From a one-off task it proposes Every day; from a completion-relative one it asks for a calendar rule', async () => {
+  it('From a one-off task it proposes Every day; from a completion-relative one Every few days, with its days', async () => {
     const once = await createTask({ title: 'Stretch' })
     const r = await render(<HabitFormDialog req={{ taskId: once }} task={(await db.tasks.get(once))!} />)
     expect(document.querySelector<HTMLElement>('[data-habit-often] [aria-checked="true"], [data-habit-often] [aria-pressed="true"]')?.textContent ?? 'Every day').toBe('Every day')
     await r.unmount()
     const water = await createTask({ title: 'Water the plants', due: { date: '2026-11-11' }, recurrence: 'every 3 days after completion' })
     const r2 = await render(<HabitFormDialog req={{ taskId: water }} task={(await db.tasks.get(water))!} />)
-    expect(document.body.textContent).toContain('A habit repeats on the calendar.')
-    const before = await db.outbox.count()
+    expect(document.querySelector('[data-habit-often-option="gap"]')?.getAttribute('aria-checked')).toBe('true')
+    expect(document.querySelector<HTMLInputElement>('[data-habit-gap]')?.value).toBe('3')
+    expect(document.body.textContent).not.toContain('A habit repeats on the calendar.')
     await click(document.querySelector('[data-habit-save]')!)
-    expect(await db.outbox.count()).toBe(before)
-    expect((await db.tasks.get(water))!.habit).toBeFalsy()
+    await waitFor(async () => !!(await db.tasks.get(water))?.habit, 'the habit')
+    const made = (await db.tasks.get(water))!
+    expect(made.habit).toBe(true)
+    expect(made.recurrence).toBe('every 3 days after completion')
     await r2.unmount()
   })
 })

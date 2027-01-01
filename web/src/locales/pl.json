@@ -9006,5 +9006,9 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Urządzenie zalogowane kodem nie może wylogować innych aplikacji, urządzeń ani tokenów."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Urządzenie zalogowane kodem nie może wylogować innych aplikacji, urządzeń ani tokenów.",
+  "Every few days": "Co kilka dni",
+  "days after the last time": "dni po ostatnim razie",
+  "Choose how many days, from 1 to {max}.": "Wybierz, ile dni, od 1 do {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {# dzień po ostatnim razie} few {Co # dni po ostatnim razie} many {Co # dni po ostatnim razie} other {Co # dnia po ostatnim razie}}"
 }

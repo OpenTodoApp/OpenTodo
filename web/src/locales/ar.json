@@ -9006,5 +9006,9 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "لا يمكن لجهاز سُجّل دخوله برمز أن يسجّل خروج تطبيقات أو أجهزة أو رموز أخرى."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "لا يمكن لجهاز سُجّل دخوله برمز أن يسجّل خروج تطبيقات أو أجهزة أو رموز أخرى.",
+  "Every few days": "كل بضعة أيام",
+  "days after the last time": "أيام بعد آخر مرة",
+  "Choose how many days, from 1 to {max}.": "اختر عدد الأيام، من 1 إلى {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, zero {بعد آخر مرة} one {كل يوم بعد آخر مرة} two {كل يومين بعد آخر مرة} few {كل # أيام بعد آخر مرة} many {كل # يومًا بعد آخر مرة} other {كل # يوم بعد آخر مرة}}"
 }

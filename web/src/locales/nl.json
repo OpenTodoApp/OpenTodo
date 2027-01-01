@@ -9006,5 +9006,9 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden.",
+  "Every few days": "Om de paar dagen",
+  "days after the last time": "dagen na de vorige keer",
+  "Choose how many days, from 1 to {max}.": "Kies hoeveel dagen, van 1 tot {max}.",
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": "{n, plural, one {Elke dag na de vorige keer} other {Om de # dagen na de vorige keer}}"
 }

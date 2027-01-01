@@ -4117,6 +4117,9 @@
   "Choose how P1 and P2 look in task lists and details.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Choose how many days, from 1 to {max}.": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "Choose how many times, from 1 to {max}.": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -7458,6 +7461,9 @@
   ],
   "Every device, plus your API tokens and app passwords.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Every few days": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Every few months": [
     "web/src/app/people/words.ts"
@@ -27152,6 +27158,9 @@
     "web/src/app/RemindersField.tsx",
     "web/src/app/habits/partners/PartnerMessages.tsx"
   ],
+  "days after the last time": [
+    "web/src/app/habits/HabitForm.tsx"
+  ],
   "deactivated": [
     "web/src/app/UsersPanel.tsx"
   ],
@@ -30276,6 +30285,9 @@
   ],
   "{n, plural, one {Day reopened, # task back in Today} other {Day reopened, # tasks back in Today}}": [
     "web/src/lib/review.ts"
+  ],
+  "{n, plural, one {Every day after the last time} other {Every # days after the last time}}": [
+    "web/src/app/habits/habitRule.ts"
   ],
   "{n, plural, one {Fill # choice first} other {Fill # choices first}}": [
     "web/src/app/routines/Starters.tsx"

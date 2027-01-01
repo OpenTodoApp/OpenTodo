@@ -2,8 +2,9 @@
 // habits-assistant, design D2): Set a past day (habits-home D6) and the routine
 // step Log a habit on a device, the same writes as the server's log_habit
 // (internal/habits PlanLog). Pure functions of the local rows.
-import { habitDays, habitGoal, habitRule, habitTarget, isAvoidHabit, isOpenHabit, pieceFor, editableDay, scheduled } from './habits'
+import { habitDays, habitGoal, habitRule, habitTarget, isAvoidHabit, isGapHabit, isOpenHabit, pieceFor, editableDay, recordsByDate, scheduled } from './habits'
 import { lineageOf } from './lineage'
+import { nextAfterCompletion } from './recurrence'
 import { occurrenceId } from './ids'
 import type { Change } from './ops'
 import { moveDates, occurrenceFields, recordDate } from './recurring'
@@ -39,6 +40,7 @@ export function planPastDay(series: Task, tasks: readonly Task[], date: string, 
  * does, so the habit is due today again wherever it was completed from (#3912).
  */
 export function planSetDay(series: Task, tasks: readonly Task[], date: string, choice: DayChoice, now: number, today: string): Change[] | null {
+  if (isGapHabit(series)) return planGapDay(series, tasks, date, choice, now, today)
   const due = series.due?.date
   if (choice !== 'clear' && due === date && date < today && !habitTarget(series) && habitGoal(series) <= 0) {
     // `date` as the plan's today: the occurrence is acted on as on its own day, not caught up to today.
@@ -48,6 +50,27 @@ export function planSetDay(series: Task, tasks: readonly Task[], date: string, c
   }
   const changes = planPastDay(series, tasks, date, choice, now, today)
   if (changes && choice === 'clear' && date === today && !isAvoidHabit(series)) return [...changes, ...planBackToToday(series, tasks, today)]
+  return changes
+}
+
+/**
+ * Setting a day of a habit counted from its last check-in (habit-gap D3): any day up to
+ * today can be set, its record written or cleared like a past day; then the series is
+ * due the rule's days after the latest done, tiny or skipped day, or today when none is
+ * left. Null when nothing changes.
+ */
+export function planGapDay(series: Task, tasks: readonly Task[], date: string, choice: DayChoice, now: number, today: string): Change[] | null {
+  const rule = habitRule(series)
+  if (!rule || date > today) return null
+  const changes = planPastDay(series, tasks, date, choice, now, today)
+  if (!changes) return null
+  const records = recordsByDate(series.id, tasks)
+  if (choice === 'clear') records.delete(date)
+  else records.set(date, choice === 'skipped' ? 'skipped' : choice === 'tiny' ? 'tiny' : 'done')
+  let last = ''
+  for (const [d, m] of records) if (m !== 'open' && m !== 'slipped' && d > last) last = d
+  const next = last ? nextAfterCompletion(rule, last) : today
+  if (series.due && series.due.date !== next) changes.push({ entity: 'task', entityId: series.id, patch: moveDates(series, next, today) })
   return changes
 }
 
@@ -70,6 +93,10 @@ export function planLog(series: Task, tasks: readonly Task[], date: string, stat
   const withNote = (cs: Change[], recordId: string) => {
     if (note) for (const c of cs) if (c.entityId === recordId) c.patch.description = note
     return cs
+  }
+  if (!avoid && isGapHabit(series)) {
+    const cs = planGapDay(series, tasks, date, state, now, today)
+    return cs ? withNote(cs, occurrenceId(series.id, date)) : 'invalid_input'
   }
   if (!avoid && due && (date === due || (date === today && due < today))) {
     // An overdue habit's own day is acted on as on that day, as planSetDay does (overdue-habit-past-days).
@@ -94,6 +121,10 @@ export function planLog(series: Task, tasks: readonly Task[], date: string, stat
  */
 export function planUncheck(series: Task, tasks: readonly Task[], today: string, now: number): Change[] | null {
   if (!isOpenHabit(series) || habitGoal(series) > 0) return null
+  if (isGapHabit(series)) {
+    const mark = recordsByDate(series.id, tasks).get(today)
+    return mark === 'done' || mark === 'tiny' ? planGapDay(series, tasks, today, 'clear', now, today) : null
+  }
   const piece = pieceFor(series, tasks, today)
   const id = occurrenceId(piece.id, today)
   const record = tasks.find((x) => x.id === id && !x.deleted_at)
@@ -121,7 +152,7 @@ export function planBackToToday(series: Task, tasks: readonly Task[], today: str
  * too, for the check-in its day's amount reaches (#4144).
  */
 export function isOverdueToday(series: Task, today: string, amount = false): boolean {
-  if (!series.habit || series.completed_at || series.deleted_at || habitTarget(series) || (!amount && habitGoal(series) > 0)) return false
+  if (!series.habit || series.completed_at || series.deleted_at || habitTarget(series) || (!amount && habitGoal(series) > 0) || isGapHabit(series)) return false
   const rule = habitRule(series)
   return !!rule && !!series.due && series.due.date < today && scheduled(rule, series.due.date, today)
 }
