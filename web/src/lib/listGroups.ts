@@ -406,6 +406,16 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
   }
 }
 
+/** A group's heading on its parent project's page: the path below the project ("Website › Launch"), the project's own name for its tasks. */
+function subProjectHeading(heading: string, own: Project | undefined, projects: readonly Project[]): string {
+  if (!own) return heading
+  let depth = 1
+  const byId = new Map(projects.map((x) => [x.id, x]))
+  for (let up = own.parent_id ? byId.get(own.parent_id) : undefined; up && depth < 64; up = up.parent_id ? byId.get(up.parent_id) : undefined) depth++
+  const parts = heading.split(' › ')
+  return parts.length > depth ? parts.slice(depth).join(' › ') : parts[parts.length - 1]
+}
+
 /** A patched list in id order, noted as made from `prev` so the tree that follows it can patch too. */
 function linked(prev: Task[], out: { list: Task[]; changes: TaskChange[] }): Task[] {
   noteChanges(prev, out.list, out.changes)
@@ -855,6 +865,18 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     return [...groups.map((g): ListGroup => ({
       key: g.key, heading: g.heading, count: g.tasks.filter((task) => !task.completed_at).length, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
       ...(groupByKey === 'label' && g.key !== 'none' ? { named: true as const } : {}),
+    })), ...later(), ...archivedSections(p, order)]
+  }
+  if (p.tree && p.view === 'project' && groupByKey === 'project' && p.display?.subProjects && p.projectId) {
+    // A project with its sub-projects, grouped by project (GitHub issue #4064): its own tasks first, then each sub-project in sidebar order.
+    const roots = sortedRoots(unarchivedRoots(p, p.tree.roots), order)
+    const byId = new Map(roots.map((n) => [n.id, n]))
+    const own = p.projects.find((x) => x.id === p.projectId)
+    const groups = groupTasks(roots.map((n) => n.item), 'project', { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    return [...groups.map((g): ListGroup => ({
+      key: `project:${g.key}`, heading: subProjectHeading(g.heading, own, p.projects), count: g.tasks.filter((task) => !task.completed_at).length,
+      rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
+      ...(g.key !== 'inbox' && g.key !== 'unknown' ? { project: g.key } : {}),
     })), ...later(), ...archivedSections(p, order)]
   }
   if (p.buckets && p.sectionCount > 0 && groupByKey !== 'none') {

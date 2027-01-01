@@ -20,7 +20,7 @@ Project lists and label pages have **Display options**, the button at the right 
 
 Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups end with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
 
-**Include sub-projects** adds every sub-project's open tasks, each naming its project.
+**Include sub-projects** adds every sub-project's open tasks, each naming its project. With it on, **Group by** also offers **Project**: the project's own tasks first, then each sub-project in the sidebar's order.
 
 ## Order by
 
