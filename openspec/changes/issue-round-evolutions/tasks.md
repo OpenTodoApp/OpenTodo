@@ -18,3 +18,7 @@
 ## 5. Notes
 
 - [x] 5.1 Small, Medium or Full width for a note's image. Verify: `npx vitest run src/lib/richtextBlocks.test.ts`.
+
+## 6. Phone
+
+- [x] 6.1 Search as a place of the tab bar. Verify: `npx vitest run src/lib/tabBar.test.ts src/app/TabBar.test.tsx`.
