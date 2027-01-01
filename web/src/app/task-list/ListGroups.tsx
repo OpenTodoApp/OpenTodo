@@ -196,7 +196,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           assigneeOthers={peopleNames(r.task, c.memberMap, c.userId)?.names.slice(1)}
           assignedToMe={!!c.userId && taskPeople(r.task)[0] === c.userId}
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
-            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
+            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf && !r.implied?.project)}
           logbook={c.view === 'completed'}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}
