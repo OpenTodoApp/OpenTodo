@@ -26,23 +26,26 @@ import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
 import type { Span } from './nlp'
 import { has } from './shell'
+import type { HabitUrlEntry } from './shellWidgetHabit'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
 import { onSyncStatus, syncSnapshot } from './sync'
 import { createStore } from './store'
 
+export const pendingSnooze = createStore<{ id: string; at: number } | null>('pendingSnooze', null)
+
 /** The task a complete link asks about (complete-link D2), answered by the app's CompleteLinkConfirm. */
 export const pendingCompleteLink = createStore<string | null>('pendingCompleteLink', null)
 
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
-
 export type ShellUrlAction =
-  | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
-  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; tomorrow?: string[] }
+  | { kind: 'reminder'; id: string; action: ReminderAction; at?: number; until?: number }
+  | { kind: 'complete'; ids: string[]; on?: Record<string, string>; tomorrow?: string[]; habits?: string[] }
   | { kind: 'add'; text: string; id?: string; list?: AddList }
   | { kind: 'focus'; action: FocusAction }
+  | { kind: 'pick-snooze'; id: string; at: number }
   | { kind: 'ask-complete'; id: string }
   | null
 
@@ -70,10 +73,19 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   }
   const id = p.get('reminder')
   const action = p.get('action')
+  if (id && action === 'pick-snooze') {
+    const at = Number(p.get('at'))
+    return Number.isSafeInteger(at) && at > 0 ? { kind: 'pick-snooze', id, at } : null
+  }
   if (id && (action === 'snooze' || action === 'dismiss' || action === 'done')) {
     // The firing the notification showed (#2183); the Android app adds it, a location reminder's is the crossing.
     const at = Number(p.get('at'))
-    return Number.isSafeInteger(at) && at > 0 ? { kind: 'reminder', id, action, at } : { kind: 'reminder', id, action }
+    const until = Number(p.get('until'))
+    return {
+      kind: 'reminder', id, action,
+      ...(Number.isSafeInteger(at) && at > 0 ? { at } : {}),
+      ...(action === 'snooze' && Number.isSafeInteger(until) && until > 0 ? { until } : {}),
+    }
   }
   // One run carries every tick queued since the last one: `?complete=a&complete=b`;
   // `a@2026-10-23` is the occurrence due that day (android-upcoming-calendar-widgets D6).
@@ -89,8 +101,16 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   // Tomorrow from a widget (iphone-widgets-glance D3), in the same run as the ticks.
   const tomorrow: string[] = []
   for (const id of p.getAll('tomorrow')) if (id && !ids.includes(id) && !tomorrow.includes(id) && tomorrow.length < 50) tomorrow.push(id)
-  if (ids.length || tomorrow.length) {
-    return { kind: 'complete', ids, ...(Object.keys(on).length ? { on } : {}), ...(tomorrow.length ? { tomorrow } : {}) }
+  // Keep the dated entry parser and habit operations out of the web app's first load.
+  const habits = p.getAll('habit')
+  if (ids.length || tomorrow.length || habits.length) {
+    return {
+      kind: 'complete',
+      ids,
+      ...(Object.keys(on).length ? { on } : {}),
+      ...(tomorrow.length ? { tomorrow } : {}),
+      ...(habits.length ? { habits } : {}),
+    }
   }
   if (pathname === '/focus' && !id && (action === 'pause' || action === 'resume')) return { kind: 'focus', action }
   // `add` may be empty: the widget's button opens quick add (Android widgets hold no text field).
@@ -107,7 +127,6 @@ const TASK_PATH = /^\/task\/([^/]+)\/?$/
 
 /** A widget tick naming its occurrence: `<taskId>@<YYYY-MM-DD>`. */
 const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
-
 /**
  * Writes a notification button's operation: Snooze 10 min or Dismiss, as `push-sw.js`
  * does, or Done, which completes the reminder's task through completeTask (a repeating
@@ -124,8 +143,8 @@ const OCCURRENCE = /^(.+)@(\d{4}-\d{2}-\d{2})$/
  * already answered it. False when Done found neither the reminder nor its task on the device,
  * so the shell tries it again later; true when it wrote its operation or had nothing left to do.
  */
-export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now(), at?: number): Promise<boolean> {
-  if (action === 'snooze') await snoozeReminder(id, '10m', now)
+export async function applyReminderAction(id: string, action: ReminderAction, now = Date.now(), at?: number, until?: number): Promise<boolean> {
+  if (action === 'snooze') await snoozeReminder(id, until ?? '10m', now)
   else if (action === 'dismiss') await dismissReminder(id, now)
   else {
     const r = await db.reminders.get(id)
@@ -237,7 +256,13 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { pendingAdd = null; added = []; stopped = false })
+let storedHabits: HabitUrlEntry[] = []
+resettable('shellActions', () => { pendingAdd = null; applied = 0; failed = 0; added = []; storedHabits = []; stopped = false })
+
+/** The dated check-ins stored by this page, including exact amount targets. */
+export function widgetHabitsStored(): readonly HabitUrlEntry[] {
+  return storedHabits
+}
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -286,8 +311,12 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   const action = shellUrlAction(search, loc.pathname)
   if (!action) return null
   const p = new URLSearchParams(search)
-  for (const k of ['reminder', 'action', 'add', 'complete', 'tomorrow']) p.delete(k)
-  if (action.kind === 'reminder') p.delete('at')
+  for (const k of ['reminder', 'action', 'add', 'complete', 'tomorrow', 'habit']) p.delete(k)
+  if (action.kind === 'pick-snooze') p.delete('at')
+  if (action.kind === 'reminder') {
+    p.delete('at')
+    if (action.action === 'snooze') p.delete('until')
+  }
   // Strip preset fields before loading their reader. Plain Add opens synchronously.
   let preset = false
   if (action.kind === 'add') {
@@ -302,12 +331,14 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
+    // Absolute targets are sent by the private notification worker, never by a public link.
+    if (action.until != null && !has('background')) return action
     await counted(async () => {
       if (action.action === 'done') {
         await synced()
         if (stopped) return false
       }
-      return applyReminderAction(action.id, action.action, Date.now(), action.at)
+      return applyReminderAction(action.id, action.action, Date.now(), action.at, action.until)
     })
   }
   else if (action.kind === 'complete') {
@@ -317,11 +348,17 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
         let ok = true
         for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
         if (action.tomorrow) await applyWidgetTomorrow(action.tomorrow).catch(() => { ok = false })
-        return ok
+        if (!action.habits) return ok
+        // Load the handler during the first exchange. Only a live run may write after it.
+        const [, { storeHabits }] = await Promise.all([synced(), import('./shellWidgetHabit')])
+        return !stopped && await storeHabits(action.habits, storedHabits) && ok
       })
     }
   }
   else if (action.kind === 'focus') await applyFocusAction(action.action)
+  else if (action.kind === 'pick-snooze') {
+    if (!has('background')) pendingSnooze.set({ id: action.id, at: action.at })
+  }
   else if (action.kind === 'ask-complete') {
     // The visible app only, once the task can be on the device; a background run never completes from it.
     if (!has('background')) {

@@ -107,14 +107,14 @@ export function isAvoidHabit(task: Pick<Task, 'habit_mode'> | null | undefined):
 
 // ---- day numbers ----
 
-const DAY_MS = 86_400_000
+export const DAY_MS = 86_400_000
 
-function dayOf(iso: string): number {
+export function dayOf(iso: string): number {
   const [y, m, d] = iso.split('-').map(Number)
   return Math.round(Date.UTC(y, m - 1, d) / DAY_MS)
 }
 
-function isoOf(z: number): string {
+export function isoOf(z: number): string {
   return new Date(z * DAY_MS).toISOString().slice(0, 10)
 }
 
@@ -240,7 +240,7 @@ export type RecordMark = 'done' | 'tiny' | 'partial' | 'skipped' | 'slipped' | '
 /** Done, tiny, partial and skipped days; an open record is not (yet) a record of its day. */
 const marks = (r: RecordMark | undefined): r is 'done' | 'tiny' | 'partial' | 'skipped' => r === 'done' || r === 'tiny' || r === 'partial' || r === 'skipped'
 /** A kept day: done, or its tiny version or a partial amount, which count as done everywhere. */
-const kept = (r: RecordMark | undefined): boolean => r === 'done' || r === 'tiny' || r === 'partial'
+export const kept = (r: RecordMark | undefined): boolean => r === 'done' || r === 'tiny' || r === 'partial'
 
 // ---- targets and amounts (habit-targets) ----
 
@@ -317,7 +317,7 @@ function measureOf(series: Task, tasks: Iterable<Task>, opts?: HabitOptions): Me
   return m
 }
 
-function scheduleOf(series: Task, tasks: Iterable<Task>): Measure | null {
+export function scheduleOf(series: Task, tasks: Iterable<Task>): Measure | null {
   const rule = habitRule(series)
   if (!rule) return null
   const list = [...tasks]

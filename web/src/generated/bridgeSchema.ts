@@ -3915,9 +3915,131 @@ export const DEFS: Record<string, Node> = {
     "enum": [
       "complete",
       "complete-on",
-      "tomorrow"
+      "tomorrow",
+      "habit-check"
     ],
     "x-since": 0
+  },
+  "ShellWidgetHabitHistoryDayState": {
+    "type": "string",
+    "enum": [
+      "blank",
+      "done",
+      "tiny",
+      "partial",
+      "skipped",
+      "missed",
+      "rest",
+      "pending",
+      "upcoming"
+    ],
+    "x-since": 6
+  },
+  "ShellWidgetHabitHistoryDay": {
+    "type": "object",
+    "properties": {
+      "day": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "state": {
+        "$ref": "#/$defs/ShellWidgetHabitHistoryDayState"
+      }
+    },
+    "required": [
+      "day",
+      "state"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabitHistoryState": {
+    "type": "string",
+    "enum": [
+      "kept",
+      "due",
+      "later"
+    ],
+    "x-since": 6
+  },
+  "ShellWidgetHabitHistory": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string"
+      },
+      "checked": {
+        "type": "boolean"
+      },
+      "cycleEnd": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "checkedOn": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "checkedTiny": {
+        "type": "boolean"
+      },
+      "state": {
+        "$ref": "#/$defs/ShellWidgetHabitHistoryState"
+      },
+      "streak": {
+        "type": "integer"
+      },
+      "best": {
+        "type": "integer"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "goal": {
+        "type": "number"
+      },
+      "nextAmount": {
+        "type": "number"
+      },
+      "step": {
+        "type": "number"
+      },
+      "unit": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "target": {
+        "type": "integer"
+      },
+      "period": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "kept": {
+        "type": "integer"
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "days": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabitHistoryDay"
+        },
+        "maxItems": 28
+      }
+    },
+    "required": [
+      "id",
+      "checked",
+      "streak"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
   },
   "ShellWidgetData": {
     "type": "object",
@@ -3951,6 +4073,10 @@ export const DEFS: Record<string, Node> = {
       "today": {
         "type": "string",
         "maxLength": 10
+      },
+      "snoozeUntil": {
+        "type": "boolean",
+        "x-since": 6
       },
       "dayStart": {
         "type": "integer"
@@ -3994,6 +4120,14 @@ export const DEFS: Record<string, Node> = {
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellWidgetWorkspace"
+        },
+        "maxItems": 50
+      },
+      "habitHistory": {
+        "x-since": 6,
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabitHistory"
         },
         "maxItems": 50
       },

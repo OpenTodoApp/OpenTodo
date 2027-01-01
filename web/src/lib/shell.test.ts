@@ -1,6 +1,7 @@
 // The native shell bridge (OpenSpec change native-shells, "The bridge is optional and versioned").
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { allowMicrophone, biometricRead, biometricStore, has, needsLightIcons, NO_FOCUS, olderThan, openExternal, publishFocus, publishWidget, scheduleReminders, setSystemBars, shell, shellOutdated, testNotification, type OpenTodoShell } from './shell'
+import { allowMicrophone, biometricRead, biometricStore, has, needsLightIcons, NO_FOCUS, olderThan, openExternal, publishFocus, setSystemBars, shell, shellOutdated, testNotification, type OpenTodoShell } from './shell'
+import { publishWidget, scheduleReminders } from './shellPublication'
 
 const g = globalThis as unknown as { window?: { opentodoShell?: OpenTodoShell } }
 
