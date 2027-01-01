@@ -145,7 +145,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
             data-column-drop={columnDrag.drop?.key === col.key ? columnDrag.drop.side : undefined}
             className="ui-column relative flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col sm:w-72 sm:max-w-72"
           >
-            {columnDrag.drop?.key === col.key && <span aria-hidden data-column-drop-line className={`pointer-events-none absolute inset-y-0 w-0.5 rounded-full bg-accent ${columnDrag.drop.side === 'before' ? '-left-[7px]' : '-right-[7px]'}`} />}
+            {columnDrag.drop?.key === col.key && <span aria-hidden data-column-drop-line className={`pointer-events-none absolute inset-y-0 w-0.5 rounded-full bg-accent ${columnDrag.drop.side === 'before' ? '-start-[7px]' : '-end-[7px]'}`} />}
             <div data-drag-id="board-column" className={editable && col.section ? 'cursor-grab active:cursor-grabbing' : undefined} data-column-handle={editable && col.section ? col.key : undefined}
               onPointerDown={editable && col.section ? (e) => columnDrag.start(e, col.section!.id, name) : undefined}>
             <SectionHeader
