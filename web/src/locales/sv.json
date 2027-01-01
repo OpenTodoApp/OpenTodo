@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Länka ”{title}”",
   "closes as Won't do": "stänger som ”Görs inte”",
   "Image size": "Bildstorlek",
-  "Full width": "Full bredd"
+  "Full width": "Full bredd",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "På en uppgiftssida: redigera titeln (Enter sparar, Esc avbryter)",
+  "On a task page: complete or reopen the task": "På en uppgiftssida: slutför eller öppna uppgiften igen",
+  "On a task page: set the date": "På en uppgiftssida: ange datum",
+  "On a task page: set the deadline": "På en uppgiftssida: ange deadline",
+  "On a task page: edit the estimate": "På en uppgiftssida: redigera uppskattningen",
+  "On a task page: add a task it waits for": "På en uppgiftssida: lägg till en uppgift den väntar på"
 }

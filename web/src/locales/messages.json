@@ -14791,7 +14791,19 @@
   "On a schedule": [
     "web/src/app/rules/RuleFields.tsx"
   ],
+  "On a task page: add a task it waits for": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "On a task page: back to the list, with the task selected where it was": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On a task page: complete or reopen the task": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On a task page: edit the estimate": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On a task page: edit the title (Enter saves, Esc cancels)": [
     "web/src/lib/shortcuts.ts"
   ],
   "On a task page: open the next task of the list it was opened from": [
@@ -14801,6 +14813,12 @@
     "web/src/lib/shortcuts.ts"
   ],
   "On a task page: open the previous task of that list": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On a task page: set the date": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "On a task page: set the deadline": [
     "web/src/lib/shortcuts.ts"
   ],
   "On all your devices": [
@@ -18723,6 +18741,7 @@
     "web/src/app/completed/CompletedBar.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/routines/pickers.tsx",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/phone/components/PhonePageHeader.tsx",
     "web/src/ui/patterns/Sidebar.tsx"
   ],

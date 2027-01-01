@@ -9023,5 +9023,11 @@
   "Link “{title}”": "اربط \"{title}\"",
   "closes as Won't do": "يغلقها كـ«لن أفعلها»",
   "Image size": "حجم الصورة",
-  "Full width": "بعرض كامل"
+  "Full width": "بعرض كامل",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "في صفحة مهمة: تعديل العنوان (Enter للحفظ، Esc للإلغاء)",
+  "On a task page: complete or reopen the task": "في صفحة مهمة: إكمال المهمة أو إعادة فتحها",
+  "On a task page: set the date": "في صفحة مهمة: تعيين التاريخ",
+  "On a task page: set the deadline": "في صفحة مهمة: تعيين الموعد النهائي",
+  "On a task page: edit the estimate": "في صفحة مهمة: تعديل التقدير",
+  "On a task page: add a task it waits for": "في صفحة مهمة: إضافة مهمة تنتظرها"
 }

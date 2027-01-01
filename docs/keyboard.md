@@ -174,6 +174,12 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>k</kbd> | On a task page: open the previous task of that list |
 | <kbd>Esc</kbd> | On a task page: back to the list, with the task selected where it was |
 | <kbd>u</kbd> | On a task page: open the parent task |
+| <kbd>F2</kbd> | On a task page: edit the title (Enter saves, Esc cancels) |
+| <kbd>c</kbd> | On a task page: complete or reopen the task |
+| <kbd>t</kbd> | On a task page: set the date |
+| <kbd>d</kbd> | On a task page: set the deadline |
+| <kbd>e</kbd> | On a task page: edit the estimate |
+| <kbd>b</kbd> | On a task page: add a task it waits for |
 | <kbd>f</kbd> | In Today: put the selected task in today's focus, or take it out |
 
 ### Board and timeline

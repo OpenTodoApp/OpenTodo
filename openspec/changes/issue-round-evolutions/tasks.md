@@ -22,3 +22,4 @@
 ## 6. Phone
 
 - [x] 6.1 Search as a place of the tab bar. Verify: `npx vitest run src/lib/tabBar.test.ts src/app/TabBar.test.tsx`.
+- [x] 6.2 The list's keys on a task page. Verify: `npx vitest run src/app/taskPage.test.tsx src/lib/shortcuts`.

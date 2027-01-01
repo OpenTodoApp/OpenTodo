@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Прив’язати «{title}»",
   "closes as Won't do": "закриває як «Не робитиму»",
   "Image size": "Розмір зображення",
-  "Full width": "На всю ширину"
+  "Full width": "На всю ширину",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "На сторінці завдання: змінити назву (Enter зберігає, Esc скасовує)",
+  "On a task page: complete or reopen the task": "На сторінці завдання: виконати або знову відкрити завдання",
+  "On a task page: set the date": "На сторінці завдання: задати дату",
+  "On a task page: set the deadline": "На сторінці завдання: задати крайній строк",
+  "On a task page: edit the estimate": "На сторінці завдання: змінити оцінку",
+  "On a task page: add a task it waits for": "На сторінці завдання: додати завдання, на яке воно чекає"
 }

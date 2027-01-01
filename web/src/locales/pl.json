@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Połącz „{title}”",
   "closes as Won't do": "zamyka jako „Nie zrobię”",
   "Image size": "Rozmiar obrazu",
-  "Full width": "Pełna szerokość"
+  "Full width": "Pełna szerokość",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "Na stronie zadania: edytuj tytuł (Enter zapisuje, Esc anuluje)",
+  "On a task page: complete or reopen the task": "Na stronie zadania: ukończ lub otwórz ponownie zadanie",
+  "On a task page: set the date": "Na stronie zadania: ustaw datę",
+  "On a task page: set the deadline": "Na stronie zadania: ustaw termin",
+  "On a task page: edit the estimate": "Na stronie zadania: edytuj szacunek",
+  "On a task page: add a task it waits for": "Na stronie zadania: dodaj zadanie, na które czeka"
 }

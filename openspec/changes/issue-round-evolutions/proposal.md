@@ -1,6 +1,6 @@
 ## Why
 
-Small evolutions from the issue round of 1 January 2027: a project that includes its sub-projects lists all their tasks in one run, with no way to see which sub-project each belongs to at a glance (#4064); and a board's columns move only from the section menu or the keyboard, not by dragging them like the cards (#3860); and an installed app keeps a light theme's accent as its title bar, which clashes with the theme's page (#3996); a routine can complete or reopen a task but not close it as Won't do, so a tracker's "won't fix" can't be mirrored (#4202); a habit reminded several times a day stays on the calendar at its first time after each check-in (#3903); a small picture fills a note's whole width (#4114); Search is two taps away on a phone (#3763).
+Small evolutions from the issue round of 1 January 2027: a project that includes its sub-projects lists all their tasks in one run, with no way to see which sub-project each belongs to at a glance (#4064); and a board's columns move only from the section menu or the keyboard, not by dragging them like the cards (#3860); and an installed app keeps a light theme's accent as its title bar, which clashes with the theme's page (#3996); a routine can complete or reopen a task but not close it as Won't do, so a tracker's "won't fix" can't be mirrored (#4202); a habit reminded several times a day stays on the calendar at its first time after each check-in (#3903); a small picture fills a note's whole width (#4114); Search is two taps away on a phone (#3763); a task page answers none of the list's keys (#4022).
 
 ## What Changes
 
@@ -10,6 +10,7 @@ Small evolutions from the issue round of 1 January 2027: a project that includes
 - A rule's, a routine's and a column's Status offers **Won't do** (`"wont-do"`): closed as Won't do as in the app, a repeating task skipping its occurrence; Reopen clears it. Server and device planners share the plan fixture.
 - A habit with a daily amount and later reminder times is drawn at its next time after each logged step, until the goal; only the drawing moves.
 - The phone's tab bar can hold **Search**: its tab opens the search palette. The touch tablet's rail keeps its own Search button.
+- On a task page, F2, c, t, d, e and b act on the open task as they do on a list's selected task.
 - A note's image has a width, Small, Medium or Full width, set while it is selected; stored as an image attribute and as the Markdown link title.
 
 ## Impact

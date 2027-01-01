@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Ligar «{title}»",
   "closes as Won't do": "fecha como \"Não vou fazer\"",
   "Image size": "Tamanho da imagem",
-  "Full width": "Largura total"
+  "Full width": "Largura total",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "Na página de uma tarefa: editar o título (Enter guarda, Esc cancela)",
+  "On a task page: complete or reopen the task": "Na página de uma tarefa: concluir ou reabrir a tarefa",
+  "On a task page: set the date": "Na página de uma tarefa: definir a data",
+  "On a task page: set the deadline": "Na página de uma tarefa: definir o prazo",
+  "On a task page: edit the estimate": "Na página de uma tarefa: editar a estimativa",
+  "On a task page: add a task it waits for": "Na página de uma tarefa: adicionar uma tarefa de que depende"
 }

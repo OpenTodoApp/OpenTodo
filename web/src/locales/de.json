@@ -9023,5 +9023,11 @@
   "Link “{title}”": "„{title}“ verknüpfen",
   "closes as Won't do": "schließt als „Wird nicht erledigt“",
   "Image size": "Bildgröße",
-  "Full width": "Volle Breite"
+  "Full width": "Volle Breite",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "Auf einer Aufgabenseite: den Titel bearbeiten (Enter speichert, Esc bricht ab)",
+  "On a task page: complete or reopen the task": "Auf einer Aufgabenseite: die Aufgabe erledigen oder wieder öffnen",
+  "On a task page: set the date": "Auf einer Aufgabenseite: das Datum setzen",
+  "On a task page: set the deadline": "Auf einer Aufgabenseite: die Frist setzen",
+  "On a task page: edit the estimate": "Auf einer Aufgabenseite: die Schätzung bearbeiten",
+  "On a task page: add a task it waits for": "Auf einer Aufgabenseite: eine Aufgabe hinzufügen, auf die sie wartet"
 }

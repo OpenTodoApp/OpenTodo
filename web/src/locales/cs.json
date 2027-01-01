@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Propojit „{title}“",
   "closes as Won't do": "uzavře jako „Neudělám“",
   "Image size": "Velikost obrázku",
-  "Full width": "Plná šířka"
+  "Full width": "Plná šířka",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "Na stránce úkolu: upravit název (Enter uloží, Esc zruší)",
+  "On a task page: complete or reopen the task": "Na stránce úkolu: dokončit nebo znovu otevřít úkol",
+  "On a task page: set the date": "Na stránce úkolu: nastavit datum",
+  "On a task page: set the deadline": "Na stránce úkolu: nastavit termín",
+  "On a task page: edit the estimate": "Na stránce úkolu: upravit odhad",
+  "On a task page: add a task it waits for": "Na stránce úkolu: přidat úkol, na který čeká"
 }

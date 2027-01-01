@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Collega “{title}”",
   "closes as Won't do": "la chiude come «Non lo faccio»",
   "Image size": "Dimensione dell'immagine",
-  "Full width": "Larghezza intera"
+  "Full width": "Larghezza intera",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "Nella pagina di un'attività: modifica il titolo (Invio salva, Esc annulla)",
+  "On a task page: complete or reopen the task": "Nella pagina di un'attività: completa o riapri l'attività",
+  "On a task page: set the date": "Nella pagina di un'attività: imposta la data",
+  "On a task page: set the deadline": "Nella pagina di un'attività: imposta la scadenza",
+  "On a task page: edit the estimate": "Nella pagina di un'attività: modifica la stima",
+  "On a task page: add a task it waits for": "Nella pagina di un'attività: aggiungi un'attività che aspetta"
 }

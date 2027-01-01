@@ -9023,5 +9023,11 @@
   "Link “{title}”": "「{title}」をリンク",
   "closes as Won't do": "「やらない」で閉じる",
   "Image size": "画像のサイズ",
-  "Full width": "全幅"
+  "Full width": "全幅",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "タスクページで：タイトルを編集（Enterで保存、Escで取消）",
+  "On a task page: complete or reopen the task": "タスクページで：タスクを完了または再開",
+  "On a task page: set the date": "タスクページで：日付を設定",
+  "On a task page: set the deadline": "タスクページで：締め切りを設定",
+  "On a task page: edit the estimate": "タスクページで：見積もりを編集",
+  "On a task page: add a task it waits for": "タスクページで：待っているタスクを追加"
 }

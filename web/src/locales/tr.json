@@ -9023,5 +9023,11 @@
   "Link “{title}”": "“{title}” görevini bağla",
   "closes as Won't do": "\"Yapılmayacak\" olarak kapatır",
   "Image size": "Görsel boyutu",
-  "Full width": "Tam genişlik"
+  "Full width": "Tam genişlik",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "Bir görev sayfasında: başlığı düzenle (Enter kaydeder, Esc iptal eder)",
+  "On a task page: complete or reopen the task": "Bir görev sayfasında: görevi tamamla veya yeniden aç",
+  "On a task page: set the date": "Bir görev sayfasında: tarihi ayarla",
+  "On a task page: set the deadline": "Bir görev sayfasında: son tarihi ayarla",
+  "On a task page: edit the estimate": "Bir görev sayfasında: tahmini düzenle",
+  "On a task page: add a task it waits for": "Bir görev sayfasında: beklediği bir görev ekle"
 }

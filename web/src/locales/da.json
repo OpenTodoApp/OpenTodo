@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Knyt “{title}”",
   "closes as Won't do": "lukker som «Gøres ikke»",
   "Image size": "Billedstørrelse",
-  "Full width": "Fuld bredde"
+  "Full width": "Fuld bredde",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "På en opgaveside: rediger titlen (Enter gemmer, Esc annullerer)",
+  "On a task page: complete or reopen the task": "På en opgaveside: fuldfør eller genåbn opgaven",
+  "On a task page: set the date": "På en opgaveside: angiv datoen",
+  "On a task page: set the deadline": "På en opgaveside: angiv fristen",
+  "On a task page: edit the estimate": "På en opgaveside: rediger estimatet",
+  "On a task page: add a task it waits for": "På en opgaveside: tilføj en opgave, den venter på"
 }

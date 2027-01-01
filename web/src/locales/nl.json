@@ -9023,5 +9023,11 @@
   "Link “{title}”": "„{title}” koppelen",
   "closes as Won't do": "sluit als ‘Niet doen’",
   "Image size": "Afbeeldingsgrootte",
-  "Full width": "Volledige breedte"
+  "Full width": "Volledige breedte",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "Op een taakpagina: de titel bewerken (Enter bewaart, Esc annuleert)",
+  "On a task page: complete or reopen the task": "Op een taakpagina: de taak afronden of heropenen",
+  "On a task page: set the date": "Op een taakpagina: de datum instellen",
+  "On a task page: set the deadline": "Op een taakpagina: de deadline instellen",
+  "On a task page: edit the estimate": "Op een taakpagina: de schatting bewerken",
+  "On a task page: add a task it waits for": "Op een taakpagina: een taak toevoegen waarop ze wacht"
 }

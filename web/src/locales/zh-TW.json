@@ -9023,5 +9023,11 @@
   "Link “{title}”": "連結「{title}」",
   "closes as Won't do": "以「不做了」關閉",
   "Image size": "圖片大小",
-  "Full width": "全寬"
+  "Full width": "全寬",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "在任務頁面：編輯標題（Enter 儲存，Esc 取消）",
+  "On a task page: complete or reopen the task": "在任務頁面：完成或重新開啟任務",
+  "On a task page: set the date": "在任務頁面：設定日期",
+  "On a task page: set the deadline": "在任務頁面：設定截止日期",
+  "On a task page: edit the estimate": "在任務頁面：編輯預估時間",
+  "On a task page: add a task it waits for": "在任務頁面：新增它等待的任務"
 }

@@ -277,6 +277,12 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'task.prev', keys: ['k'], description: 'On a task page: open the previous task of that list', section: 'tasks', scope: 'view', views: ['task'] },
   { id: 'task.escape', keys: ['Esc'], description: 'On a task page: back to the list, with the task selected where it was', section: 'tasks', scope: 'view', views: ['task'] },
   { id: 'task.parent', keys: ['u'], description: 'On a task page: open the parent task', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.rename', keys: ['F2'], description: 'On a task page: edit the title (Enter saves, Esc cancels)', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.complete', keys: ['c'], description: 'On a task page: complete or reopen the task', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.date', keys: ['t'], description: 'On a task page: set the date', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.deadline', keys: ['d'], description: 'On a task page: set the deadline', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.estimate', keys: ['e'], description: 'On a task page: edit the estimate', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.blocked-by', keys: ['b'], description: 'On a task page: add a task it waits for', section: 'tasks', scope: 'view', views: ['task'] },
   { id: 'list.archive-offer', keys: ['Enter'], description: 'Archive the project after completing its last task; any other key dismisses the offer', section: 'trash', scope: 'list', when: 'archive offered', overrides: ['list.open'] },
 
   // ---- board
@@ -547,7 +553,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'vim.last', keys: ['Shift+G'], description: 'Select the last task; 4G selects the fourth', section: 'vim', scope: 'vim' },
   { id: 'vim.move-down', keys: ['Shift+J'], description: 'Move the selected task down one place (with a count, that many; manually ordered views only)', section: 'vim', scope: 'vim' },
   { id: 'vim.move-up', keys: ['Shift+K'], description: 'Move the selected task up one place', section: 'vim', scope: 'vim', overrides: ['list.skip', 'panel.skip'] },
-  { id: 'vim.delete', keys: ['d d'], label: 'Delete task', description: 'Delete the selected task (d alone does nothing after 1 s)', section: 'vim', scope: 'vim', overrides: ['list.deadline'] },
+  { id: 'vim.delete', keys: ['d d'], label: 'Delete task', description: 'Delete the selected task (d alone does nothing after 1 s)', section: 'vim', scope: 'vim', overrides: ['list.deadline', 'task.deadline'] },
   { id: 'vim.complete', keys: ['x'], description: 'Complete / reopen the selected task (same as c); Space ticks', section: 'vim', scope: 'vim', overrides: ['list.tick'] },
   { id: 'vim.open-below', keys: ['o'], description: 'Quick add; in project lists and the Inbox the new task lands after the selection', section: 'vim', scope: 'vim', overrides: ['dashboard.open-view'] },
   { id: 'vim.insert', keys: ['i'], description: 'Open the selected task and edit its title (Insert mode)', section: 'vim', scope: 'vim' },

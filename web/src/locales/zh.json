@@ -9023,5 +9023,11 @@
   "Link “{title}”": "关联“{title}”",
   "closes as Won't do": "以“不做了”关闭",
   "Image size": "图片大小",
-  "Full width": "全宽"
+  "Full width": "全宽",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "在任务页面：编辑标题（Enter 保存，Esc 取消）",
+  "On a task page: complete or reopen the task": "在任务页面：完成或重新打开任务",
+  "On a task page: set the date": "在任务页面：设置日期",
+  "On a task page: set the deadline": "在任务页面：设置截止日期",
+  "On a task page: edit the estimate": "在任务页面：编辑估计时间",
+  "On a task page: add a task it waits for": "在任务页面：添加它等待的任务"
 }

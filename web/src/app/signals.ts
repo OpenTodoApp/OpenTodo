@@ -60,6 +60,9 @@ function channel() {
 /** `e` on a selected row: the detail panel for that task focuses its estimate input. */
 export const estimateFocus = channel()
 
+/** `t` on a task page: the page opens its date field (GitHub issue #4022). */
+export const dueFocus = channel()
+
 /** `d` on a selected row: the detail panel for that task opens its deadline field (deadlines). */
 export const deadlineFocus = channel()
 

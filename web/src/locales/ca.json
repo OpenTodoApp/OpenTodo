@@ -9023,5 +9023,11 @@
   "Link “{title}”": "Enllaça «{title}»",
   "closes as Won't do": "la tanca com a «No es farà»",
   "Image size": "Mida de la imatge",
-  "Full width": "Amplada completa"
+  "Full width": "Amplada completa",
+  "On a task page: edit the title (Enter saves, Esc cancels)": "A la pàgina d'una tasca: edita el títol (Retorn desa, Esc cancel·la)",
+  "On a task page: complete or reopen the task": "A la pàgina d'una tasca: completa o reobre la tasca",
+  "On a task page: set the date": "A la pàgina d'una tasca: posa la data",
+  "On a task page: set the deadline": "A la pàgina d'una tasca: posa la data límit",
+  "On a task page: edit the estimate": "A la pàgina d'una tasca: edita l'estimació",
+  "On a task page: add a task it waits for": "A la pàgina d'una tasca: afegeix una tasca de la qual depèn"
 }
