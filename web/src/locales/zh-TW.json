@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}，含子任務",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV 匯出的 ZIP）",
   "Main tasks": "主任務",
-  "{tracked} with subtasks": "{tracked}（含子任務）"
+  "{tracked} with subtasks": "{tracked}（含子任務）",
+  "Find a task": "尋找任務",
+  "Tasks found": "找到的任務",
+  "Link a task that exists": "連結現有任務",
+  "Link “{title}”": "連結「{title}」"
 }

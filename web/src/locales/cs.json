@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}, s podúkoly",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP s exportem CSV)",
   "Main tasks": "Hlavní",
-  "{tracked} with subtasks": "{tracked} s podúkoly"
+  "{tracked} with subtasks": "{tracked} s podúkoly",
+  "Find a task": "Najít úkol",
+  "Tasks found": "Nalezené úkoly",
+  "Link a task that exists": "Propojit existující úkol",
+  "Link “{title}”": "Propojit „{title}“"
 }

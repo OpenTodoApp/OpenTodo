@@ -8132,6 +8132,9 @@
   "Find a snippet…": [
     "web/src/app/task-detail/BillingGroup.tsx"
   ],
+  "Find a task": [
+    "web/src/app/calendar/PlanPanel.tsx"
+  ],
   "Find a task this one waits for…": [
     "web/src/app/task-detail/Facets.tsx"
   ],
@@ -11216,6 +11219,9 @@
     "web/src/lib/fields.ts",
     "web/src/ui/AccentPicker.tsx"
   ],
+  "Link a task that exists": [
+    "web/src/app/calendar/EventTasks.tsx"
+  ],
   "Link address": [
     "web/src/app/LinkDialog.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx"
@@ -11252,6 +11258,9 @@
   ],
   "Link {name}": [
     "web/src/app/SsoPanel.tsx"
+  ],
+  "Link “{title}”": [
+    "web/src/app/calendar/EventTasks.tsx"
   ],
   "Linked accounts": [
     "web/src/lib/settingsCopy.ts"
@@ -13472,6 +13481,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "No open task matches.": [
+    "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/focus/FocusPicker.tsx",
     "web/src/app/task-detail/Facets.tsx"
@@ -21208,6 +21218,9 @@
   ],
   "Tasks for today’s focus": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Tasks found": [
+    "web/src/app/calendar/PlanPanel.tsx"
   ],
   "Tasks from": [
     "web/src/app/CalendarSyncDialogs.tsx"

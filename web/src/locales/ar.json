@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}، مع المهام الفرعية",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ملف ZIP لتصدير CSV)",
   "Main tasks": "الرئيسية",
-  "{tracked} with subtasks": "{tracked} مع المهام الفرعية"
+  "{tracked} with subtasks": "{tracked} مع المهام الفرعية",
+  "Find a task": "ابحث عن مهمة",
+  "Tasks found": "المهام التي وُجدت",
+  "Link a task that exists": "اربط مهمة موجودة",
+  "Link “{title}”": "اربط \"{title}\""
 }

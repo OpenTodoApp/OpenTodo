@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}, z podzadaniami",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP z eksportem CSV)",
   "Main tasks": "Główne",
-  "{tracked} with subtasks": "{tracked} z podzadaniami"
+  "{tracked} with subtasks": "{tracked} z podzadaniami",
+  "Find a task": "Znajdź zadanie",
+  "Tasks found": "Znalezione zadania",
+  "Link a task that exists": "Połącz istniejące zadanie",
+  "Link “{title}”": "Połącz „{title}”"
 }

@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}、サブタスクを含む",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV エクスポートの ZIP）",
   "Main tasks": "親タスク",
-  "{tracked} with subtasks": "{tracked}（サブタスク含む）"
+  "{tracked} with subtasks": "{tracked}（サブタスク含む）",
+  "Find a task": "タスクを探す",
+  "Tasks found": "見つかったタスク",
+  "Link a task that exists": "既存のタスクをリンク",
+  "Link “{title}”": "「{title}」をリンク"
 }

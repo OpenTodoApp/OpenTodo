@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}, alt görevlerle",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (CSV dışa aktarma ZIP'i)",
   "Main tasks": "Ana görevler",
-  "{tracked} with subtasks": "alt görevlerle {tracked}"
+  "{tracked} with subtasks": "alt görevlerle {tracked}",
+  "Find a task": "Görev bul",
+  "Tasks found": "Bulunan görevler",
+  "Link a task that exists": "Var olan bir görevi bağla",
+  "Link “{title}”": "“{title}” görevini bağla"
 }

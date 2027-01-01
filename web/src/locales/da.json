@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}, med underopgaver",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP med CSV-eksporten)",
   "Main tasks": "Hovedopgaver",
-  "{tracked} with subtasks": "{tracked} med underopgaver"
+  "{tracked} with subtasks": "{tracked} med underopgaver",
+  "Find a task": "Find en opgave",
+  "Tasks found": "Fundne opgaver",
+  "Link a task that exists": "Knyt en eksisterende opgave",
+  "Link “{title}”": "Knyt “{title}”"
 }

@@ -9016,5 +9016,9 @@
   "{tracked}, with subtasks": "{tracked}, med deluppgifter",
   "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP med CSV-exporten)",
   "Main tasks": "Huvuduppgifter",
-  "{tracked} with subtasks": "{tracked} med deluppgifter"
+  "{tracked} with subtasks": "{tracked} med deluppgifter",
+  "Find a task": "Hitta en uppgift",
+  "Tasks found": "Hittade uppgifter",
+  "Link a task that exists": "Länka en befintlig uppgift",
+  "Link “{title}”": "Länka ”{title}”"
 }
