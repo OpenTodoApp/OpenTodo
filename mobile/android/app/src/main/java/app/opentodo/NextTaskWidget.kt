@@ -84,12 +84,11 @@ class NextTaskWidget : AppWidgetProvider() {
 
         /**
          * One widget's views (D1): the title is always the largest text; a narrow cell keeps the
-         * Tomorrow button as an arrow, a short one or large text drops the project line first.
+         * Tomorrow button as an arrow, a low one or large text drops the project line first.
          */
         internal fun draw(context: Context, v: RemoteViews, id: Int, face: Face, model: WidgetModel?, width: Int, height: Int, large: Boolean) {
-            // A 2×2 cell (under 250 dp) keeps Tomorrow as an arrow; under 200 dp high three title lines would run under the buttons.
+            // A 2×2 cell (under 250 dp) keeps Tomorrow as an arrow; under 200 dp high only two title lines and no project fit above the buttons.
             val narrow = width in 1 until 250
-            val short = height in 1 until 150
             val lowish = height in 1 until 200
             val row = (face as? Face.Task)?.row
             WidgetTheme.applyNextTask(v, Prefs(context).widgetLook(id), colour(row?.projectColor))
@@ -106,7 +105,7 @@ class NextTaskWidget : AppWidgetProvider() {
                     v.setTextViewText(R.id.next_label, label)
                     v.setTextViewText(R.id.next_title, title)
                     v.setInt(R.id.next_title, "setMaxLines", if (lowish || large) 2 else 3)
-                    val project = face.row.project?.takeIf { !short && !large }
+                    val project = face.row.project?.takeIf { !lowish && !large }
                     v.setTextViewText(R.id.next_detail, project ?: "")
                     v.setViewVisibility(R.id.next_details, if (project == null) View.GONE else View.VISIBLE)
                     v.setViewVisibility(R.id.next_dot, if (colour(face.row.projectColor) == null) View.GONE else View.VISIBLE)
