@@ -65,4 +65,4 @@ What they do today, and why it falls short.
 
 ## 4. Hand it over
 
-Show the person the exact title and text, with [the page that opens a new idea](https://github.com/OpenTodoApp/OpenTodo/discussions/new?category=ideas). They paste it and post it themselves: an idea is a conversation in their name, and they get the replies.
+Show the person the exact title and text, with [the page that opens a new idea](https://github.com/OpenTodoApp/OpenTodo/discussions/new?category=ideas). The page is a form: say which app to choose, and give the text field by field, with the open questions at the end of "What would you like to happen?". They paste it and post it themselves: an idea is a conversation in their name, and they get the replies.
