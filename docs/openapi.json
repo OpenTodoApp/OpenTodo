@@ -55632,7 +55632,8 @@
                   "sector": null,
                   "series_id": "00000000-0000-4000-8000-000000000021",
                   "skipped": false,
-                  "title": "Water the plants and the herbs"
+                  "title": "Water the plants and the herbs",
+                  "workspace_id": null
                 }
               }
             },
@@ -55706,7 +55707,8 @@
                   "sector": null,
                   "series_id": "00000000-0000-4000-8000-000000000021",
                   "skipped": false,
-                  "title": "Water the plants"
+                  "title": "Water the plants",
+                  "workspace_id": null
                 }
               }
             },
@@ -55780,7 +55782,8 @@
                   "sector": null,
                   "series_id": "00000000-0000-4000-8000-000000000021",
                   "skipped": true,
-                  "title": "Water the plants"
+                  "title": "Water the plants",
+                  "workspace_id": null
                 }
               }
             },
@@ -56504,7 +56507,8 @@
                     "date": "2026-11-25",
                     "series": "00000000-0000-4000-8000-000000000025"
                   },
-                  "title": "Study with Ada"
+                  "title": "Study with Ada",
+                  "workspace_id": null
                 }
               }
             },
