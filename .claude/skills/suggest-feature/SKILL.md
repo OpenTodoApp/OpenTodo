@@ -20,7 +20,6 @@ Pass `-R OpenTodoApp/OpenTodo` to every `gh` command, even inside the clone: wit
 
 ```sh
 gh issue list -R OpenTodoApp/OpenTodo --state all --search "<two or three key words>" --limit 20
-grep -in "<key word>" ROADMAP.md
 ls openspec/changes
 ```
 
@@ -36,11 +35,11 @@ Its state and its **last** comment say where it stands. Early comments are histo
 |---|---|
 | Closed as done | Tell the person it shipped and in which release; post nothing |
 | Open, same idea | Comment only if they add something it lacks; otherwise tell them to react with 👍 |
-| On `ROADMAP.md` or an open `openspec/changes/<name>` | Tell them it's planned; link it |
+| An open `openspec/changes/<name>` | Tell them it's being worked on, without a date; link it |
 | Closed as not planned | Tell them why it was declined before writing a new one |
 | Nothing | A new issue |
 
-The issue's state wins over `ROADMAP.md` and `openspec/changes`, which can lag behind a release.
+The issue's state wins over `openspec/changes`, which can lag behind a release.
 
 ## 3. Draft in their scope, with the template's headings
 

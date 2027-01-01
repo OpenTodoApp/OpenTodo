@@ -285,27 +285,6 @@ Each page SHALL name the commands it relies on, and each command SHALL be a targ
 - **WHEN** the `Makefile` renames `i18n-check` and a contributor page still says `make i18n-check`
 - **THEN** the repository check fails and names the page
 
-### Requirement: Public roadmap page
-The documentation SHALL include a roadmap page, generated at docs build from the milestone tables of `ROADMAP.md` and the OpenSpec state of each named change. Each change SHALL be shown with one of these statuses:
-- "Shipped in x.y" when archived, with the oldest release of the changelog that names it, or else the last release on the first release date on or after the change's archive date;
-- "Shipped" when archived after the last release;
-- "In progress (n of m)" when its tasks are partly checked;
-- "Planned" otherwise.
-
-The page SHALL be on the docs website and in the in-app Help under an "About" group of the full guide list. The status SHALL be text, never colour alone. The docs check SHALL fail when the generated page is stale.
-
-#### Scenario: A change ships
-- **WHEN** `time-sectors` is archived and the 0.21.0 changelog section names it
-- **THEN** after the next docs build the roadmap page shows "Shipped in 0.21" for it
-
-#### Scenario: Stale page
-- **WHEN** a pull request checks tasks in `openspec/changes/plan-objectives/tasks.md` without rebuilding the docs
-- **THEN** the docs check fails because the generated roadmap is stale
-
-#### Scenario: Offline Help
-- **WHEN** the installed app is offline and the user opens Help, then About, then Roadmap
-- **THEN** the roadmap of the version the app runs is shown from the bundled help
-
 ### Requirement: Back from a guide
 The back link of a guide in the Help view SHALL return to the page the guide was opened from: named "Settings" when that is a Settings page, which SHALL be the same section and sub-page, and "Back" for any other page. Following links from guide to guide SHALL keep that page. A guide chosen in Help itself, opened by its address or shown after a reload SHALL go back to Help's landing. The page SHALL be kept in memory only. This works offline.
 
@@ -320,3 +299,14 @@ The back link of a guide in the Help view SHALL return to the page the guide was
 #### Scenario: From Help
 - **WHEN** the user opens Help, chooses a guide and activates the back link
 - **THEN** Help's landing is shown
+
+### Requirement: What comes next page
+The documentation SHALL include a page "What comes next", on the docs website at the address of the former roadmap page and in the in-app Help under the "About" group of the full guide list. It SHALL link the public board of requests, the changelog, the plan for how the project is run and where to ask for something. It SHALL NOT list planned features or give dates. `ROADMAP.md` SHALL stay in the repository as a short page with the same links, so links from older releases and posts keep working.
+
+#### Scenario: Someone looks for the roadmap
+- **WHEN** a person opens the former roadmap address on the docs website, or `ROADMAP.md` in the repository
+- **THEN** they read that there is no long-term feature roadmap and find the links to the board and the changelog
+
+#### Scenario: Offline Help
+- **WHEN** the installed app is offline and the user opens Help, then About, then What comes next
+- **THEN** the page is shown from the bundled help

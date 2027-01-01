@@ -31,14 +31,14 @@ When in doubt, open an issue first and ask.
 
 A change folder holds:
 
-- `proposal.md`: why, what changes, what is out of scope, the `ROADMAP.md` row it advances.
+- `proposal.md`: why, what changes, what is out of scope, the issue it answers, if there is one.
 - `specs/<capability>/spec.md`: the delta. Requirements use SHALL; each has at least one `#### Scenario:` with WHEN and THEN.
 - `design.md`: decisions with the alternatives rejected, data model impact, size impact, the interface budget for a screen.
 - `tasks.md`: small steps, each naming the test or command that verifies it.
 
 The rules every artifact follows are in `openspec/config.yaml`. Check the whole tree with `make openspec-validate`.
 
-Archiving merges the delta into `openspec/specs/` and moves the folder to `openspec/changes/archive/<date>-<name>/`. It happens in the pull request that finishes the change, together with the changelog entry (`changelog.d/<Section>/<change-name>.md`, see [changelog.d/README.md](../../changelog.d/README.md)) and the **Shipped** mark in `ROADMAP.md`. The [roadmap page](../roadmap.md) dates a shipped change by the oldest release whose changelog section names it, else by its archive date; a change archived in a later release than the one it shipped in records that release as `shipped_in: x.y.z` in its `.openspec.yaml`.
+Archiving merges the delta into `openspec/specs/` and moves the folder to `openspec/changes/archive/<date>-<name>/`. It happens in the pull request that finishes the change, together with the changelog entry (`changelog.d/<Section>/<change-name>.md`, see [changelog.d/README.md](../../changelog.d/README.md)).
 
 ## Umbrella changes and rolling-wave plans
 

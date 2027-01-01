@@ -209,7 +209,7 @@ Read the docs with screenshots and search at **[open-todo.app/docs](https://open
 - **Start here:** [getting started](docs/getting-started.md) · [all user guides](docs/README.md#using-opentodo)
 - **Self-hosting:** [handbook](docs/self-hosting/README.md) · [configuration](docs/self-hosting/configuration.md) · [backups](docs/backups.md)
 - **Build on it:** [REST API](docs/api.md) · [OpenAPI description](docs/openapi.json) · [CLI](docs/cli.md) · [AI and agents](docs/ai-and-agents.md) · [stability](docs/stability.md)
-- **Project:** [changelog](CHANGELOG.md) · [roadmap](ROADMAP.md) · [security](SECURITY.md) · [contributing](CONTRIBUTING.md)
+- **Project:** [changelog](CHANGELOG.md) · [plan for 2027](PLAN.md) · [security](SECURITY.md) · [contributing](CONTRIBUTING.md)
 
 ## Build your own client
 
@@ -241,11 +241,11 @@ The same file is [`docs/openapi.json`](docs/openapi.json) and an asset of every 
 
 More in [architecture](docs/architecture.md), [the sync protocol](docs/sync.md) and the [architecture tour](docs/contributing/architecture-tour.md), which follows one edit from the click to the other device.
 
-## Roadmap
+## What comes next
 
 **One release a week, every Monday**, no new official apps until at least July 2027, and polls on the big decisions: [the plan for 2027](PLAN.md).
 
-The original roadmap is complete, and 1.x only grows: nothing you rely on is removed or renamed ([stability](docs/stability.md)). What is being built now and what comes next is in [ROADMAP.md](ROADMAP.md); what shipped is in the [changelog](CHANGELOG.md).
+1.x only grows: nothing you rely on is removed or renamed ([stability](docs/stability.md)). OpenTodo grows from what people ask for, so there is no long-term feature roadmap: what is being worked on is on the [board of community requests](https://github.com/orgs/OpenTodoApp/projects/1), and what shipped is in the [changelog](CHANGELOG.md).
 
 ## Join the community
 

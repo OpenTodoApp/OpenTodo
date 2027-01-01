@@ -23,7 +23,7 @@ context: |
 
 rules:
   proposal:
-    - State explicitly what is out of scope and which ROADMAP.md item(s) the change advances
+    - State explicitly what is out of scope and which issue(s) the change answers, if any
     - Flag any new mandatory environment variable or breaking change to the op log format as **BREAKING**
   specs:
     - Every requirement that touches data must state offline behavior and convergence behavior
