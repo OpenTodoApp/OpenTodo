@@ -152,7 +152,7 @@ export function FocusDetails({ task, subtasks }: { task: Task; subtasks: readonl
       </Button>
       {open && (
         <div id={body} className="mt-4 w-full space-y-4 text-start">
-          {task.due && <p className="text-meta text-muted" data-focus-due>{t('Due {date}', { date: formatDueLong(task.due, zone) })}</p>}
+          {task.due && <p className="text-meta text-muted" data-focus-due>{t('Do on {date}', { date: formatDueLong(task.due, zone) })}</p>}
           {task.description?.trim()
             ? (
               <div className="text-body" data-focus-notes>

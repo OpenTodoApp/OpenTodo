@@ -338,8 +338,8 @@ describe('WhenControl', () => {
     const add = seg('reminders').querySelector('button[aria-label="Add reminder"]') as HTMLButtonElement
     expect(document.activeElement).toBe(add)
     await click(add)
-    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((i) => i.textContent?.includes('At due time')), 'the reminder menu')
-    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((i) => i.textContent?.includes('At due time'))!)
+    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((i) => i.textContent?.includes('At the do time')), 'the reminder menu')
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((i) => i.textContent?.includes('At the do time'))!)
     await waitFor(async () => (await db.reminders.where('task_id').equals(id).count()) === 1, 'the reminder stored')
     expect(await queuedFields(id, from)).toEqual({})
     const reminders = (await db.outbox.toArray()).slice(from).filter((o) => o.entity === 'reminder')

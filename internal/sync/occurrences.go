@@ -252,12 +252,17 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 		"completed_at":    json.RawMessage("null"),
 		"skipped":         json.RawMessage("false"),
 		"project_id":      json.RawMessage("null"),
+		// Re-checking after a move can revive a record in its old workspace (#4011).
+		"workspace_id": json.RawMessage("null"),
 		// Whoever created the series created its records and pieces too
 		// (task-created-by D5); null when unknown, never the writer's id.
 		"created_by": json.RawMessage("null"),
 	}
 	if by := StringOf(row["created_by"]); by != "" {
 		rec["created_by"] = JSONOf(by)
+	}
+	if ws := StringOf(row["workspace_id"]); ws != "" && StringOf(row["project_id"]) == "" && StringOf(row["parent_id"]) == "" {
+		rec["workspace_id"] = JSONOf(ws)
 	}
 	encrypted := e2ee.IsCiphertextJSON(row["title"])
 	for _, f := range []string{"title", "description", "project_id", "parent_id", "priority", "labels", "position", "estimate_minutes"} {
@@ -358,10 +363,16 @@ func PlanActOn(id string, row Entity, date string, action OccurrenceAction, task
 	if !ok {
 		return ActPlan{}, ErrNotAnOccurrence
 	}
+	// A build habit counted from its last check-in acts on the day it is done,
+	// early or late, and moves on from that day (habit-gap D3, web gapDay).
+	gap := date == "" && string(row["habit"]) == "true" && s.rule.AfterCompletion() && StringOf(row["habit_mode"]) != "avoid" && (action.Kind == "complete" || action.Kind == "skip")
+	if gap {
+		date = today
+	}
 	if date == "" {
 		date = current
 	}
-	if ok, err := s.actionable(date, current, tasks, today); err != nil || !ok {
+	if ok, err := s.actionable(date, current, tasks, today); !gap && (err != nil || !ok) {
 		if err == nil {
 			err = ErrNotAnOccurrence
 		}
@@ -384,7 +395,7 @@ func PlanActOn(id string, row Entity, date string, action OccurrenceAction, task
 	plan.Record = occurrenceRecord(at, id, current, date, now)
 	maps.Copy(plan.Record, state)
 	plan.Open = IsNull(plan.Record["completed_at"])
-	if date != current {
+	if date != current && !gap {
 		return plan, nil
 	}
 	b := s.budget(tasks, date, today)
@@ -405,7 +416,7 @@ func PlanActOn(id string, row Entity, date string, action OccurrenceAction, task
 		}
 		return ActPlan{}, ErrNotAnOccurrence
 	}
-	plan.Series = MovedDates(at, date, next)
+	plan.Series = MovedDates(at, current, next)
 	// A plain series' skip of its current occurrence writes no record (D3).
 	if action.Kind == "skip" && string(row["habit"]) != "true" {
 		plan.Record, plan.RecordID, plan.Open = nil, "", false

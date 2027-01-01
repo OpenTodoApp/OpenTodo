@@ -6,7 +6,7 @@ import { addDaysISO, daysBetweenISO, hhmmOfMinutes, localDueOf } from './dates'
 import { archivedIds, listed } from './dayLists'
 import { formatMinutes, MAX_ESTIMATE_MINUTES } from './duration'
 import type { CalendarEvent, CalendarWhen, Due, Project, Task, TimeBlock } from './types'
-import { allBlocks } from './timeBlocks'
+import { allBlocks, hasTimeBlocks } from './timeBlocks'
 import { spanClip, spanOf } from './span'
 
 export const SLOT_MINUTES = 15
@@ -235,7 +235,7 @@ export function allDayEvents(events: readonly CalendarEvent[], date: string): Ca
 }
 
 /**
- * Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded.
+ * Live tasks due in [from, to], with a time block in it, or spans covering a day of it, optionally including completed work; archived projects stay excluded.
  * A skipped occurrence shows only with completed work, marked Skipped rather than struck through (#3489), so Reopen can bring it back.
  */
 export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], from: string, to: string, showCompleted = false): Task[] {
@@ -244,6 +244,8 @@ export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Pr
   const inRange = (t: Task) => {
     if (!t.due) return false
     if (t.due.date >= from && t.due.date <= to) return true
+    // The due is the last block; an earlier one is on screen on its own day (task-time-blocks D4).
+    if (hasTimeBlocks(t) && allBlocks(t).some((b) => b.date >= from && b.date <= to)) return true
     const span = spanOf(t)
     return !!span && spanClip(span, from, to) !== null
   }
@@ -438,16 +440,19 @@ export function validPlanDays(n: unknown): n is number {
   return typeof n === 'number' && Number.isInteger(n) && n >= MIN_PLAN_DAYS && n <= MAX_PLAN_DAYS
 }
 
+/** Latest grid end hour (24 + max 6h from `user_prefs.day_start` = 06:00 next day). */
+export const MAX_END_HOUR = 30
+
 /** Coerce a stored value into valid preferences; anything missing or invalid takes its default. */
 export function normalizeGridPrefs(raw: unknown): GridPrefs {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const int = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : null)
   let startHour = int(r.startHour, 0, 23) ?? DEFAULT_GRID_PREFS.startHour
-  let endHour = int(r.endHour, 1, 24) ?? DEFAULT_GRID_PREFS.endHour
+  let endHour = int(r.endHour, 1, MAX_END_HOUR) ?? DEFAULT_GRID_PREFS.endHour
   if (endHour <= startHour) {
     // Keep whichever was stored and repair the other.
-    if (int(r.startHour, 0, 23) !== null && int(r.endHour, 1, 24) === null) endHour = Math.min(24, startHour + 1)
-    else if (int(r.endHour, 1, 24) !== null && int(r.startHour, 0, 23) === null) startHour = Math.max(0, endHour - 1)
+    if (int(r.startHour, 0, 23) !== null && int(r.endHour, 1, MAX_END_HOUR) === null) endHour = Math.min(MAX_END_HOUR, Math.max(24, startHour + 1))
+    else if (int(r.endHour, 1, MAX_END_HOUR) !== null && int(r.startHour, 0, 23) === null) startHour = Math.max(0, Math.min(23, endHour - 1))
     else ({ startHour, endHour } = DEFAULT_GRID_PREFS)
   }
   const dayLength = int(r.dayLength, SLOT_MINUTES, DAY_MINUTES) ?? DEFAULT_GRID_PREFS.dayLength

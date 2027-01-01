@@ -287,7 +287,7 @@
    "hue-slate-soft": "oklch(0.8783 0.0057 257.42)",
    "hue-slate-text": "oklch(0.377 0.0277 257.42)"
   },
-  "bar": "#85523c",
+  "bar": "#dedede",
   "adjusted": [
    "accent",
    "danger",
@@ -493,7 +493,7 @@
    "hue-slate-soft": "oklch(0.8938 0.0057 257.42)",
    "hue-slate-text": "oklch(0.377 0.0277 257.42)"
   },
-  "bar": "#006a92",
+  "bar": "#e4e4e4",
   "adjusted": [
    "accent",
    "danger",
@@ -705,7 +705,7 @@
    "hue-slate-soft": "oklch(0.8783 0.0057 257.42)",
    "hue-slate-text": "oklch(0.377 0.0277 257.42)"
   },
-  "bar": "#00658c",
+  "bar": "#dedede",
   "adjusted": [
    "accent",
    "danger",
@@ -921,7 +921,7 @@
    "hue-slate-soft": "oklch(0.8783 0.0057 257.42)",
    "hue-slate-text": "oklch(0.377 0.0277 257.42)"
   },
-  "bar": "#a93900",
+  "bar": "#dedede",
   "adjusted": [
    "accent",
    "danger",
@@ -1030,7 +1030,7 @@
    "hue-slate-soft": "oklch(0.8783 0.0057 257.42)",
    "hue-slate-text": "oklch(0.377 0.0277 257.42)"
   },
-  "bar": "#00677c",
+  "bar": "#dedede",
   "adjusted": [
    "accent",
    "danger",

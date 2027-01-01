@@ -1,4 +1,5 @@
 import { useFeatures } from '../lib/features'
+import { useSharing } from '../lib/sharingFeature'
 import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
 import { reportFrameDrawer } from '../lib/surfaceRequests'
@@ -14,7 +15,7 @@ import { useNoteComposer } from './notes/noteComposer'
 import { takeRecordLaunch, useVoiceNote } from './notes/voiceNote'
 import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
 import { useCommandBar } from './palette/useCommandBar'
-import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
 import type { User } from '../lib/types'
 import { useSpacePositionKeys } from './SpaceSwitch'
@@ -32,7 +33,7 @@ import { preloadSubtaskInput } from './task-list/TaskListRow'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
 import { AppLinkConfirm } from './AppLinkConfirm'
-import { pendingCompleteLink } from '../lib/shellActions'
+import { pendingCompleteLink, pendingSnooze } from '../lib/shellActions'
 import { FramesHost } from './calendar/framesRequest'
 import { FocusPickerHost } from './focus/focusRequest'
 import { useConsentPending } from './OAuthConsentHost'
@@ -42,11 +43,12 @@ import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
 import { closePanelIfStale, panelTaskId, usePanel, usePanelCovering } from './panel'
 import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
 import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar, TabletRail, type ScreenAdd } from './TabBar'
-import { useFrameState } from './nativeFrame'
+import { drawerWaits, useFrameState } from './nativeFrame'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
 import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAddSheet'
+import { QuickAddPanel } from './QuickAddPanel'
 import { PanelHost, preloadTaskDetail } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
 import { useTabletUi } from './tablet'
@@ -182,6 +184,12 @@ const PeopleScreen = lazy(() => import('./people/PeopleScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
 // The question of a complete link (complete-link D2), loaded when a link asks.
 const CompleteLinkConfirm = lazy(() => import('./CompleteLinkConfirm'))
+const SnoozeLink = lazy(() => import('./SnoozeLink'))
+function SnoozeLinkHost() {
+  const request = pendingSnooze.use()
+  return request ? <PanelBoundary><Suspense fallback={null}><SnoozeLink key={request.id + request.at} {...request} /></Suspense></PanelBoundary> : null
+}
+
 function CompleteLinkHost() {
   const id = pendingCompleteLink.use()
   return id ? <PanelBoundary><Suspense fallback={null}><CompleteLinkConfirm key={id} id={id} /></Suspense></PanelBoundary> : null
@@ -422,13 +430,13 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const frame = useRef<HTMLElement>(null)
   // Folded to icons while a docked panel needs the room (tablet-layouts D2).
   const { sidebar, toggle: toggleSidebar } = useRoomFold(frame), noneShown = useAllWorkspacesNone(route.view)
-  const on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
+  const sharing = useSharing(), on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
   // Off means off (habits-home D2, daily-notes D5): `g Shift+H` and `g j` do nothing unless Habits or Daily notes is on (habitsOn, dailyOn above).
   const habitForm = useHabitForm()
   useSpacePositionKeys()
   useShortcutScope('global', {
     'go.inbox': go({ view: 'inbox' }), 'go.today': go({ view: 'today' }), 'go.upcoming': go({ view: 'upcoming' }), 'go.someday': go({ view: 'someday' }),
-    'go.anytime': go({ view: 'anytime' }), 'go.completed': go({ view: 'completed' }), 'go.assigned': go({ view: 'assigned' }), 'go.labels': go({ view: 'labels' }), 'go.projects': go({ view: 'projects' }),
+    'go.anytime': go({ view: 'anytime' }), 'go.completed': go({ view: 'completed' }), 'go.assigned': () => (sharing.anywhere ? navigate({ view: 'assigned' }) : false), 'go.labels': go({ view: 'labels' }), 'go.projects': go({ view: 'projects' }),
     'go.views': go({ view: 'views' }), 'go.start': () => { void openStartView() }, 'go.day': go({ view: 'day' }), 'go.week': go({ view: 'week' }), 'go.month': go({ view: 'month' }), 'go.quarter': go({ view: 'quarter' }), 'go.plan': go({ view: 'plan' }), 'go.filter': go({ view: 'filter' }), 'go.settings': go({ view: 'settings' }),
     'go.trash': go({ view: 'trash' }), 'go.triage': go({ view: 'triage' }), 'go.feed': go({ view: 'feed' }), 'go.ask': go({ view: 'ask' }), 'go.import': go({ view: 'import' }), 'go.help': go({ view: 'help' }),
     // Weekly review and Statistics (stats-and-review).
@@ -485,7 +493,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:mt-[max(0.5rem,var(--safe-top))] md:mb-2 md:me-2 md:overflow-hidden md:rounded-surface md:border md:border-default md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} style={framed.insetStart || framed.insetEnd ? { marginInlineStart: framed.insetStart, marginInlineEnd: framed.insetEnd } : undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
-        <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} />
+        <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} /><QuickAddPanel />
         {/* relative: the containing block of absolutely positioned content (every
             .sr-only label), which would otherwise be the page and stretch the
             document below the frame (issue #95). */}
@@ -579,7 +587,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <BreakReminder />
       <ActionToasts />
       <TemplateDialogHost />
-      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost />
+      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost /><SnoozeLinkHost />
       <FramesHost /><FocusPickerHost />
     </div>
   )
@@ -591,8 +599,9 @@ function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject
   // In the native frame the native list may stay in view behind the phone's drawer (#3642).
   const hosted = useFrameState().hosted
   useEffect(() => { reportFrameDrawer(hosted); return () => reportFrameDrawer(false) }, [hosted])
+  useLayoutEffect(drawerWaits, [])
   // Drawn only while the drawer is open: the phone's, and the touch tablet's (calm-mobile).
-  return <div className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
+  return <div data-drawer-scrim className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
 }
 
 /**

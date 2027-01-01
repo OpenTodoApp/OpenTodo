@@ -11,12 +11,12 @@ import type { Workspace } from './types'
 import { ALL_WORKSPACES, type WorkspaceState } from './workspaces'
 
 /** The switchable features, in Settings order. */
-export const FEATURES = ['notes', 'calendar', 'habits', 'time-tracking', 'focus', 'routines', 'reviews', 'locations'] as const
+export const FEATURES = ['notes', 'calendar', 'habits', 'time-tracking', 'focus', 'routines', 'reviews', 'locations', 'sharing'] as const
 export type FeatureId = (typeof FEATURES)[number]
 
 const NAMES: Record<FeatureId, string> = {
   notes: msg('Notes'), calendar: msg('Calendar'), habits: msg('Habits'), 'time-tracking': msg('Time tracking'),
-  focus: msg('Focus'), routines: msg('Routines'), reviews: msg('Reviews'), locations: msg('Locations'),
+  focus: msg('Focus'), routines: msg('Routines'), reviews: msg('Reviews'), locations: msg('Locations'), sharing: msg('Sharing'),
 }
 
 /** A feature's name in the interface language. */
@@ -25,12 +25,13 @@ export const featureName = (id: FeatureId): string => t(NAMES[id])
 /**
  * The order the setup and the footer sheet show the tiles in when each
  * carries its line (start-guide-discovery D1): the features people most often did
- * not know about first (#2750), then the rest.
+ * not know about first (#2750), then the rest. Sharing is not among them: it is on
+ * from the start, so it is nothing to discover, only to switch off (sharing-switch D2).
  */
 export const FEATURE_DISCOVERY_ORDER: readonly FeatureId[] = ['notes', 'habits', 'routines', 'calendar', 'focus', 'reviews', 'time-tracking', 'locations']
 
 // Everyday words only: no method vocabulary (first-run "Plain words in the setup").
-const LINES: Record<FeatureId, string> = {
+const LINES: Partial<Record<FeatureId, string>> = {
   notes: msg('Ideas, lists and daily notes'),
   habits: msg('Keep a streak, like reading daily'),
   routines: msg('Rules that run steps for you'),
@@ -42,7 +43,7 @@ const LINES: Record<FeatureId, string> = {
 }
 
 /** What a feature is for, in one line in the interface language (start-guide-discovery D1). */
-export const featureLine = (id: FeatureId): string => t(LINES[id])
+export const featureLine = (id: FeatureId): string => t(LINES[id] ?? '')
 
 /** Whether the workspace allows the feature: anything but an explicit `false` is on. */
 export function featureOn(ws: Pick<Workspace, 'features'> | null | undefined, id: FeatureId): boolean {

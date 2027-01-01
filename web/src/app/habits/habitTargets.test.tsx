@@ -63,9 +63,12 @@ describe('the New habit form (3.1)', () => {
     await type(document.querySelector<HTMLInputElement>('[data-habit-goal]')!, '8')
     await type(document.querySelector<HTMLInputElement>('[data-habit-unit]')!, 'glasses')
     await click(document.querySelector<HTMLInputElement>('[data-habit-ask]')!)
+    // Off by default; ticked, the habit asks how it went (habit-note-ask).
+    expect(document.querySelector<HTMLInputElement>('[data-habit-ask-note]')!.checked).toBe(false)
+    await click(document.querySelector<HTMLInputElement>('[data-habit-ask-note]')!)
     await click(document.querySelector('[data-habit-save]')!)
     await waitFor(async () => (await db.tasks.filter((x) => x.title === 'Water').count()) === 1, 'Water')
-    expect(await db.tasks.filter((x) => x.title === 'Water').first()).toMatchObject({ recurrence: 'every day', habit_amount: 8, habit_unit: 'glasses', habit_step: 1, habit_ask: true, habit_target: 0 })
+    expect(await db.tasks.filter((x) => x.title === 'Water').first()).toMatchObject({ recurrence: 'every day', habit_amount: 8, habit_unit: 'glasses', habit_step: 1, habit_ask: true, habit_ask_note: true, habit_target: 0 })
     await r2.unmount()
   })
 })

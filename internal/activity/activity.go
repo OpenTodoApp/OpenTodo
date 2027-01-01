@@ -281,6 +281,9 @@ func finish(g *group, parentTask map[string]string) (Event, bool) {
 			ev.TaskID = ev.EntityID
 		}
 		switch {
+		// An occurrence record written already completed is a completion, not a new task (#4203).
+		case has("created_at") && has("series_id") && has("completed_at") && !isNull("completed_at") && !isNull("series_id"):
+			ev.Kind = KindCompleted
 		case has("created_at"):
 			ev.Kind = KindCreated
 		case has("completed_at"):

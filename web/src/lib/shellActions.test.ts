@@ -7,7 +7,10 @@ import { db } from './db'
 import { occurrenceId } from './ids'
 import { completeTask, createTask, mutate, resetDeviceId } from './ops'
 import { addReminder } from './reminders'
-import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
+import { afterFirstSync, applyReminderAction, handleShellUrl, pendingCompleteLink, pendingSnooze, reminderActionsApplied, reminderActionsFailed, shellUrlAction, takeQuickAddDraft } from './shellActions'
+import { applyWidgetHabit } from './shellWidgetHabit'
+import { createHabit } from './habitActions'
+import { addDaysISO, logicalToday } from './dates'
 import type { Op } from './types'
 
 beforeEach(async () => {
@@ -17,6 +20,31 @@ beforeEach(async () => {
 })
 
 describe('shell address actions', () => {
+  it('opens the snooze picker without writing a reminder', async () => {
+    history.replaceState(null, '', '/?reminder=r1&action=pick-snooze&at=100')
+    await handleShellUrl(() => false)
+    expect(location.search).toBe('')
+    expect(pendingSnooze.get()).toEqual({ id: 'r1', at: 100 })
+    pendingSnooze.set(null)
+    expect(await db.reminders.count()).toBe(0)
+  })
+
+  it('retains the original snooze instant after delayed background delivery', async () => {
+    const until = Date.UTC(2026, 9, 20, 10)
+    history.replaceState(null, '', `/?reminder=late-snooze&action=snooze&at=100&until=${until}`)
+    const link = location.href
+    await handleShellUrl(() => false)
+    expect(await db.reminders.get('late-snooze')).toBeUndefined()
+    history.replaceState(null, '', link)
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.0.0', capabilities: ['background'] }
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(until + 60_000)
+    try {
+      await handleShellUrl(() => false)
+      expect(location.search).toBe('')
+    } finally { clock.mockRestore(); delete window.opentodoShell }
+    expect((await db.reminders.get('late-snooze'))?.fire_at).toBe(until)
+  })
+
   it('reads the actions and ignores anything else', () => {
     expect(shellUrlAction('?reminder=r1&action=snooze')).toEqual({ kind: 'reminder', id: 'r1', action: 'snooze' })
     expect(shellUrlAction('?reminder=r1&action=delete')).toBeNull()
@@ -84,6 +112,17 @@ describe('shell address actions', () => {
     expect(shellUrlAction('?complete=a%40soon')).toEqual({ kind: 'complete', ids: ['a@soon'] })
   })
 
+  it('a widget\'s Tomorrow is read beside the ticks (iphone-widgets-glance D3)', () => {
+    expect(shellUrlAction('?tomorrow=t1')).toEqual({ kind: 'complete', ids: [], tomorrow: ['t1'] })
+    expect(shellUrlAction('?complete=a&tomorrow=b&tomorrow=b&tomorrow=')).toEqual({ kind: 'complete', ids: ['a'], tomorrow: ['b'] })
+    // A task ticked and moved in one run is ticked only.
+    expect(shellUrlAction('?complete=a&tomorrow=a')).toEqual({ kind: 'complete', ids: ['a'] })
+    expect(shellUrlAction('?tomorrow=')).toBeNull()
+    expect(shellUrlAction('?complete=a&tomorrow=b&habit=h@2026-10-22:check')).toEqual({
+      kind: 'complete', ids: ['a'], tomorrow: ['b'], habits: ['h@2026-10-22:check'],
+    })
+  })
+
   describe('the widget\'s completion (android-widget-list D2)', () => {
     const replaced: string[] = []
     const hist = { state: null, replaceState: (_s: unknown, _t: string, url: string) => void replaced.push(url) } as unknown as History
@@ -116,6 +155,25 @@ describe('shell address actions', () => {
         expect((await db.tasks.get(id))!.completed_at).toBeNull()
         await handleShellUrl(() => false, at(`?complete=${id}@2026-10-23`), hist)
         expect((await db.tasks.get(id))!.completed_at).not.toBeNull()
+      } finally { delete window.opentodoShell }
+    })
+
+    it('Tomorrow moves an open task to tomorrow and keeps its time, in a background run only (iphone-widgets-glance D3)', async () => {
+      const { logicalToday } = await import('./dates')
+      const { addDaysISO } = await import('./dates')
+      const today = logicalToday()
+      shellWith(['reminders', 'widgets', 'share'])
+      try {
+        const id = await createTask({ title: 'Call the plumber', due: { date: today, time: '09:00' } })
+        await handleShellUrl(() => false, at(`?tomorrow=${id}`), hist)
+        expect((await db.tasks.get(id))!.due).toMatchObject({ date: today, time: '09:00' })
+        expect(replaced.at(-1)).toBe('/')
+        shellWith(['reminders', 'widgets', 'background'])
+        const done = await createTask({ title: 'Water the plants', due: { date: today } })
+        await completeTask(done)
+        await handleShellUrl(() => false, at(`?tomorrow=${id}&tomorrow=${done}&tomorrow=gone`), hist)
+        expect((await db.tasks.get(id))!.due).toMatchObject({ date: addDaysISO(today, 1), time: '09:00' })
+        expect((await db.tasks.get(done))!.due).toMatchObject({ date: today })
       } finally { delete window.opentodoShell }
     })
 
@@ -366,5 +424,55 @@ describe('shell address actions', () => {
     expect(takeQuickAddDraft()).toBeNull()
     expect(location.search).toBe('')
     expect(await db.tasks.count()).toBe(0)
+  })
+
+  it('undoes a carried check on the original date and leaves the new day alone', async () => {
+    const today = logicalToday()
+    const yesterday = addDaysISO(today, -1)
+    const { id } = (await createHabit({ title: 'Read', rule: 'every week', tiny: '', anchor: '', part: null }))!
+    await mutate('task', id, { due: { date: yesterday } })
+    expect(await applyWidgetHabit(id, yesterday, 'check')).toBe(true)
+    expect((await db.tasks.get(occurrenceId(id, yesterday)))?.completed_at).toBeTruthy()
+    expect(await applyWidgetHabit(id, yesterday, 'uncheck')).toBe(true)
+    expect(await applyWidgetHabit(id, yesterday, 'uncheck')).toBe(true)
+    const records = await db.tasks.where('series_id').equals(id).toArray()
+    expect(records.filter(r => !r.deleted_at && r.completed_at)).toEqual([])
+    expect(await db.tasks.get(occurrenceId(id, today))).toBeUndefined()
+  })
+
+  it('habit toggle checks in and unchecks today only in a background run (android-habit-widget D3)', async () => {
+    const today = logicalToday()
+    const created = await createHabit({ title: 'Meditate', rule: 'every day', tiny: '', anchor: '', part: null })
+    const id = created!.id
+    // Visible app ignores habit toggles (any app could open the address).
+    history.replaceState(null, '', `/?habit=${id}@${today}:check`)
+    await handleShellUrl(() => false)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).length).toBe(0)
+
+    // Background run checks in, then unchecks idempotently.
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '0.25.0', capabilities: ['background'] }
+    history.replaceState(null, '', `/?habit=${id}@${today}:check`)
+    const run = () => handleShellUrl(() => false, location, history, async () => undefined)
+    const checkAction = await run()
+    expect(checkAction).toEqual({ kind: 'complete', ids: [], habits: [`${id}@${today}:check`] })
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && r.completed_at != null)).toBe(true)
+
+    history.replaceState(null, '', `/?habit=${id}@${today}:uncheck`)
+    await run()
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
+
+    // A delayed action cannot backdate a newly-created habit.
+    history.replaceState(null, '', `/?habit=${id}@2020-01-01:check`)
+    await run()
+    expect(await db.tasks.get(occurrenceId(id, '2020-01-01'))).toBeUndefined()
+    const yesterday = addDaysISO(today, -1)
+    await mutate('task', id, { due: { date: yesterday } })
+    // Log the original date and advance the occurrence that was due when the widget was tapped.
+    history.replaceState(null, '', `/?habit=${id}@${yesterday}:check`)
+    await run()
+    expect((await db.tasks.get(occurrenceId(id, yesterday)))?.completed_at).toBeTruthy()
+    expect((await db.tasks.get(id))?.due?.date).toBe(today)
+    expect((await db.tasks.where('series_id').equals(id).toArray()).some((r) => r.occurrence_date === today && !r.deleted_at && r.completed_at != null)).toBe(false)
+    delete (window as { opentodoShell?: unknown }).opentodoShell
   })
 })

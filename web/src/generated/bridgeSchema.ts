@@ -3372,6 +3372,11 @@ export const DEFS: Record<string, Node> = {
       "project": {
         "type": "string"
       },
+      "projectColor": {
+        "type": "string",
+        "maxLength": 7,
+        "x-since": 6
+      },
       "priority": {
         "type": "integer"
       },
@@ -3414,6 +3419,11 @@ export const DEFS: Record<string, Node> = {
       },
       "project": {
         "type": "string"
+      },
+      "projectColor": {
+        "type": "string",
+        "maxLength": 7,
+        "x-since": 6
       },
       "priority": {
         "type": "integer"
@@ -3790,13 +3800,246 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellWidgetHabits": {
+    "type": "object",
+    "properties": {
+      "kept": {
+        "type": "integer"
+      },
+      "due": {
+        "type": "integer"
+      },
+      "weekStart": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabit"
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "kept",
+      "due"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabit": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7
+      },
+      "today": {
+        "$ref": "#/$defs/ShellWidgetHabitDay"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "goal": {
+        "type": "number"
+      },
+      "step": {
+        "type": "number"
+      },
+      "week": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabitDay"
+        },
+        "maxItems": 7
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "today"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabitDay": {
+    "type": "string",
+    "enum": [
+      "done",
+      "partial",
+      "open",
+      "rest",
+      "none"
+    ],
+    "x-since": 6
+  },
+  "ShellWidgetEvent": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "start": {
+        "type": "string",
+        "maxLength": 5
+      },
+      "end": {
+        "type": "string",
+        "maxLength": 5
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7
+      }
+    },
+    "required": [
+      "title",
+      "start",
+      "end"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
   "ShellWidgetAction": {
     "type": "string",
     "enum": [
       "complete",
-      "complete-on"
+      "complete-on",
+      "tomorrow",
+      "habit-check"
     ],
     "x-since": 0
+  },
+  "ShellWidgetHabitHistoryDayState": {
+    "type": "string",
+    "enum": [
+      "blank",
+      "done",
+      "tiny",
+      "partial",
+      "skipped",
+      "missed",
+      "rest",
+      "pending",
+      "upcoming"
+    ],
+    "x-since": 6
+  },
+  "ShellWidgetHabitHistoryDay": {
+    "type": "object",
+    "properties": {
+      "day": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "state": {
+        "$ref": "#/$defs/ShellWidgetHabitHistoryDayState"
+      }
+    },
+    "required": [
+      "day",
+      "state"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
+  },
+  "ShellWidgetHabitHistoryState": {
+    "type": "string",
+    "enum": [
+      "kept",
+      "due",
+      "later"
+    ],
+    "x-since": 6
+  },
+  "ShellWidgetHabitHistory": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string"
+      },
+      "checked": {
+        "type": "boolean"
+      },
+      "cycleEnd": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "checkedOn": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "checkedTiny": {
+        "type": "boolean"
+      },
+      "state": {
+        "$ref": "#/$defs/ShellWidgetHabitHistoryState"
+      },
+      "streak": {
+        "type": "integer"
+      },
+      "best": {
+        "type": "integer"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "goal": {
+        "type": "number"
+      },
+      "nextAmount": {
+        "type": "number"
+      },
+      "step": {
+        "type": "number"
+      },
+      "unit": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "target": {
+        "type": "integer"
+      },
+      "period": {
+        "type": "string",
+        "maxLength": 10
+      },
+      "kept": {
+        "type": "integer"
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "days": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabitHistoryDay"
+        },
+        "maxItems": 28
+      }
+    },
+    "required": [
+      "id",
+      "checked",
+      "streak"
+    ],
+    "additionalProperties": false,
+    "x-since": 6
   },
   "ShellWidgetData": {
     "type": "object",
@@ -3830,6 +4073,10 @@ export const DEFS: Record<string, Node> = {
       "today": {
         "type": "string",
         "maxLength": 10
+      },
+      "snoozeUntil": {
+        "type": "boolean",
+        "x-since": 6
       },
       "dayStart": {
         "type": "integer"
@@ -3876,6 +4123,14 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 50
       },
+      "habitHistory": {
+        "x-since": 6,
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetHabitHistory"
+        },
+        "maxItems": 50
+      },
       "labels": {
         "x-since": 5,
         "type": "array",
@@ -3889,6 +4144,18 @@ export const DEFS: Record<string, Node> = {
       },
       "badge": {
         "$ref": "#/$defs/ShellWidgetBadge"
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetEvent"
+        },
+        "maxItems": 30,
+        "x-since": 6
+      },
+      "habits": {
+        "$ref": "#/$defs/ShellWidgetHabits",
+        "x-since": 6
       }
     },
     "required": [

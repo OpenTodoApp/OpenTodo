@@ -3,7 +3,7 @@
 // creating or turning a task into a habit. The planners are pure functions of the
 // local rows; the actions apply them as one batch with one Undo, locally first, so
 // everything works offline and converges as ordinary field operations.
-import { addDaysISO, logicalToday } from './dates'
+import { addDaysISO, formatDate, logicalToday } from './dates'
 import { db, tableOf } from './db'
 import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isAvoidHabit, isGraduated, scheduled, type HabitMode } from './habits'
 import { planAmount, type AmountChange } from './habitAmounts'
@@ -113,6 +113,8 @@ export interface HabitInput {
   target?: { count: number; period: 'week' | 'month' } | null
   /** A daily amount with its unit and step (habit-targets D2); null for none; left out keeps the stored one. */
   amount?: { goal: number; unit: string; step: number; /** The check button asks how much (habit-ask-amount D1). */ ask?: boolean } | null
+  /** A check-in opens "How did it go?" (habit-note-ask D1); left out keeps the stored one. */
+  askNote?: boolean
   /** Remind me at (habits-complete D6): "HH:MM" sets the due time and the reminder, null clears them, left out keeps both. */
   remindAt?: string | null
   /** More times the same day, after Remind me's (GitHub issue #2459): "HH:MM" each, at most MAX_REMIND_ALSO; left out keeps them. */
@@ -205,11 +207,15 @@ export function planRemind(taskId: string, due: Due, remindAt: string | null, re
   return { due: next, changes: [{ entity: 'reminder', entityId: id, patch }] }
 }
 
-/** Why a habit cannot be made from a rule: none (ok), not a valid rule, or a completion-relative rule. */
-export function habitRuleProblem(rule: string): 'invalid' | 'after-completion' | null {
+/**
+ * Why a habit cannot be made from a rule: none (ok), not a valid rule, or a
+ * completion-relative rule for an avoidance habit, whose clean days follow the
+ * calendar (habit-gap D1: a build habit may count from its last check-in).
+ */
+export function habitRuleProblem(rule: string, avoid = false): 'invalid' | 'after-completion' | null {
   const p = parseRule(rule)
   if (!p.ok) return 'invalid'
-  return p.rule.afterCompletion ? 'after-completion' : null
+  return avoid && p.rule.afterCompletion ? 'after-completion' : null
 }
 
 /** The habit fields of the form, as a task patch. */
@@ -220,6 +226,7 @@ function habitPatch(input: HabitInput): Record<string, unknown> {
     evening: input.part === 'evening', day_part: input.part === 'morning' || input.part === 'afternoon' ? input.part : null,
     ...(input.mode !== undefined ? { habit_mode: input.mode } : {}),
     ...(input.color !== undefined ? { habit_color: input.color } : {}),
+    ...(input.askNote !== undefined ? { habit_ask_note: input.askNote } : {}),
     ...(input.target !== undefined ? { habit_target: !avoid && input.target ? Math.min(31, Math.max(1, Math.floor(input.target.count))) : 0, habit_period: !avoid ? (input.target?.period ?? '') : '' } : {}),
     ...(input.amount !== undefined ? {
       habit_amount: !avoid && input.amount && input.amount.goal > 0 ? input.amount.goal : 0,
@@ -231,11 +238,11 @@ function habitPatch(input: HabitInput): Record<string, unknown> {
 
 /**
  * Make it a habit (D9): the task keeps its calendar rule, or gets the form's; the flag,
- * tiny version, anchor and part of the day in the same batch. Null for a
- * completion-relative or invalid rule (the form asks for a calendar rule first).
+ * tiny version, anchor and part of the day in the same batch. Null for an invalid
+ * rule, or a completion-relative one for an avoidance habit (habitRuleProblem).
  */
 export function planMakeHabit(task: Task, input: HabitInput, today: string, reminders: readonly Reminder[] = [], now = Date.now()): Change[] | null {
-  if (habitRuleProblem(input.rule)) return null
+  if (habitRuleProblem(input.rule, input.mode === 'avoid')) return null
   const p = parseRule(input.rule)
   if (!p.ok) return null
   const patch: Record<string, unknown> = { ...habitPatch(input), title: input.title.trim() || task.title }
@@ -276,6 +283,12 @@ async function apply(changes: Change[], label: string) {
 export async function asksAmount(seriesId: string): Promise<boolean> {
   const series = await db.tasks.get(seriesId)
   return !!series?.habit_ask && habitGoal(series) > 0
+}
+
+/** Whether a check-in of the habit opens "How did it go?" (habit-note-ask D1): only one that asks. */
+export async function asksNote(seriesId: string): Promise<boolean> {
+  const series = await db.tasks.get(seriesId)
+  return !!series?.habit_ask_note
 }
 
 /**
@@ -371,7 +384,7 @@ export async function resume(seriesId: string, now = Date.now(), today = logical
 
 /** Create a habit from the form (D9): one task, one batch, one Undo. */
 export async function createHabit(input: HabitInput) {
-  if (habitRuleProblem(input.rule)) return null
+  if (habitRuleProblem(input.rule, input.mode === 'avoid')) return null
   const planned = await planTask({ title: input.title, recurrence: input.rule, project_id: input.projectId ?? null })
   const patch: Record<string, unknown> = { ...planned.change.patch, ...habitPatch(input) }
   const extra: Change[] = []
@@ -399,6 +412,24 @@ export async function uncheckToday(seriesId: string, now = Date.now(), today = l
   if (!series) return null
   const changes = planUncheck(series, await lineageRows(seriesId), today, now)
   return changes ? apply(changes, t('Check-in taken back')) : null
+}
+
+/**
+ * Not today (#3816): a habit with a weekly or monthly target leaves Today until its next
+ * scheduled day after today, nothing counted: no record is written, only the series' date
+ * moves, so the target, the period's check-ins, the streak and strength stay as they are.
+ * Null when the habit has no target or is not offered today.
+ */
+export async function notToday(seriesId: string, opts: { today?: string } = {}) {
+  const series = await db.tasks.get(seriesId)
+  const today = opts.today ?? logicalToday()
+  if (!series?.due || !series.recurrence || !habitTarget(series) || series.due.date > today) return null
+  const rule = parseRule(series.recurrence)
+  if (!rule.ok) return null
+  const tomorrow = addDaysISO(today, 1)
+  const next = firstOccurrence(rule.rule, tomorrow)
+  const label = next === tomorrow ? t('Not today: back tomorrow') : t('Not today: back {date}', { date: formatDate(next, 'long') })
+  return apply([{ entity: 'task', entityId: seriesId, patch: { due: { ...series.due, date: next } } }], label)
 }
 
 /** Skip today (habits-complete D5): the current occurrence skipped as a repeating task's Skip does, with an Undo offer. For an avoidance habit, writes today's skipped record without moving the series. */

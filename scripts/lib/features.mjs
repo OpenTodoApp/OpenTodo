@@ -3,7 +3,7 @@
 // them all on first, through the same PATCH as Settings → Workspaces → Features.
 // `api(method, path, body)` is the script's own signed-in JSON caller.
 export const ALL_FEATURES = Object.freeze({
-  notes: true, calendar: true, habits: true, 'time-tracking': true, focus: true, routines: true, reviews: true, locations: true,
+  notes: true, calendar: true, habits: true, 'time-tracking': true, focus: true, routines: true, reviews: true, locations: true, sharing: true,
 })
 
 /** Turns every feature on in the caller's default workspace. */

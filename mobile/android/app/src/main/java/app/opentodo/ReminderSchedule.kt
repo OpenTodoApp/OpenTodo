@@ -54,6 +54,13 @@ object ReminderSchedule {
     fun checkAt(list: List<ShellReminder>, now: Long): Long? =
         list.asSequence().map { it.fireAt - CHECK_LEAD_MS }.filter { it > now + GRACE_MS }.minOrNull()
 
+    /** android-withdraw-without-push D6: how often the web app syncs while a reminder shows, and for how long after it fired. */
+    const val SHOWN_CHECK_MS = 15L * 60 * 1000
+    const val SHOWN_CHECK_FOR_MS = 12L * 60 * 60 * 1000
+
+    /** When to sync next for the showing reminders that fired at [shown], or null when none is recent. */
+    fun shownCheckAt(shown: List<Long>, now: Long): Long? = (now + SHOWN_CHECK_MS).takeIf { shown.any { at -> now - at < SHOWN_CHECK_FOR_MS } }
+
     fun toJson(list: List<ShellReminder>): String {
         val arr = JSONArray()
         for (r in list) arr.put(org.json.JSONObject().apply {
@@ -70,8 +77,8 @@ object ReminderSchedule {
     /**
      * android-withdraw-without-push D2: which of the [shown] reminder notifications (a reminder's id
      * and its firing time) the web app's withdrawals make out of date: a listed reminder's that fired
-     * at or before the completion of its task. The next occurrence of a repeating task fires later
-     * and stays. A withdrawal that does not parse is skipped.
+     * at or before its `before`. The next occurrence of a repeating task fires later and stays. A
+     * withdrawal that does not parse is skipped.
      */
     fun withdrawn(json: String, shown: List<Pair<String, Long>>): Set<String> {
         val arr = try { JSONArray(json) } catch (e: Exception) { return emptySet() }
@@ -84,9 +91,11 @@ object ReminderSchedule {
         return shown.filter { (id, firedAt) -> before[id]?.let { firedAt <= it } == true }.map { it.first }.toSet()
     }
 
+    private const val SHOWN_MAX = 200
     private const val SHOWN_KEEP_MS = 24L * 60 * 60 * 1000
     private const val SHOWN_SAME_MS = 60_000L
-    private const val SHOWN_MAX = 200
+
+    fun sameFiring(at: Long, fireAt: Long): Boolean = kotlin.math.abs(at - fireAt) < SHOWN_SAME_MS
 
     /**
      * shell-push D4: whether the reminder [id] was already shown for this fire time, by its
@@ -97,7 +106,7 @@ object ReminderSchedule {
         val o = try { org.json.JSONObject(shown) } catch (e: Exception) { return false }
         if (!o.has(id)) return false
         val at = o.optLong(id, -1)
-        return at >= 0 && kotlin.math.abs(at - fireAt) < SHOWN_SAME_MS
+        return at >= 0 && sameFiring(at, fireAt)
     }
 
     /** [shown] with [id] shown for [fireAt]; firings older than a day are dropped, and all but the latest [SHOWN_MAX]. */

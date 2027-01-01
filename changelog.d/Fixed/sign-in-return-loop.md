@@ -1,1 +1,0 @@
-- **Signing in to the OpenTodo app or an AI app no longer reloads in a loop.** With an expired session and a slow or failing server, the browser went back and forth between the confirmation's address and the web app. It now waits for the server's answer and shows the sign-in screen.

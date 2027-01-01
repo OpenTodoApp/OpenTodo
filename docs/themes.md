@@ -190,7 +190,7 @@ A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**,
 | `kind` | yes | `light` or `dark`. A theme is one side; a light and dark pair is two files. |
 | `seeds` | yes | `canvas`, `surface`, `text` and `accent`, and optionally `success`, `warning`, `danger` and `info`. |
 | `tokens` | no | Explicit values for any token of the list below. A name this app does not know is kept and ignored. |
-| `bar` | no | The browser and phone bar colour. By default the accent of a light theme and the canvas of a dark one. |
+| `bar` | no | The browser and phone bar colour. By default the theme's canvas, so an installed app's title bar matches the page. |
 | `notes` | no | `adapted`, the published colour each adjusted token replaced, and `text`, up to 500 characters. |
 | `shape.radius` | no | Corner radii in whole pixels, 0 to 20: `chip`, `control`, `card`, `surface`, `popover`. A step left out keeps OpenTodo's proportion to the nearest given step. |
 | `type.family` | no | `inter` (the bundled typeface, the default), `system`, `serif`, `mono`, or `{ "local": "Font name" }` for a font installed on the device (letters, digits, spaces and hyphens). Never a font from another host. |

@@ -218,6 +218,17 @@ test('Gmail message: subject, From line, email origin', async () => {
   assert.equal(share.searchParams.get('url'), gmailTab.url)
 })
 
+test('the new Outlook message: subject from the reading pane, a selected subject not repeated', () => {
+  const tab = { id: 3, url: 'https://outlook.cloud.microsoft/mail/inbox/id/AAQkExample%3D', title: 'Mail - Anne-Marie Dupont - Outlook' }
+  const mail = recognizeMail({ url: tab.url, title: tab.title, header: { name: 'Billing Team', email: 'billing@supplier.example', subject: 'Invoice 42' } })
+  const p = prefill(captureFromTab(tab, 'Invoice 42'), mail)
+  assert.equal(p.line, 'Invoice 42')
+  assert.equal(p.text, 'From: Billing Team <billing@supplier.example>')
+  assert.deepEqual(p.mailOrigin, { kind: 'email', provider: 'outlook', id: 'AAQkExample=', url: tab.url, title: 'Invoice 42' })
+  // a selection that is not the subject stays in the description
+  assert.equal(prefill(captureFromTab(tab, 'the quote'), mail).text, 'From: Billing Team <billing@supplier.example>\n\nthe quote')
+})
+
 test('Outlook list view: filled like any page', () => {
   const listTab = { url: 'https://outlook.office.com/mail/inbox', title: 'Mail - Anne-Marie Dupont - Outlook' }
   const p = prefill(captureFromTab(listTab, ''), recognizeMail({ url: listTab.url, title: listTab.title, header: null }))

@@ -80,7 +80,7 @@ name "Oldest in Work", trigger {"kind":"schedule","at":"09:00","weekdays":[1]}, 
 var draftHelp = map[string]string{
 	"find_tasks":            "finds tasks by a filter query, a saved view or a condition (open tasks); never tasks in the Trash",
 	"create_tasks":          "creates one task per line of text, or one task with a title",
-	"change_tasks":          `changes tasks: "set" holds add_labels, remove_labels (label ids), priority (1-4), due and deadline ("today", "tomorrow", "next-week", "clear" or {"in_days": n}; deadline only "clear" or in_days), start ("someday", "clear"), state ("complete", "reopen"), section ({"project_id", "section_id" or null}), assignee ("me", "clear"), energy ("deep", "medium", "low", "minimal", "clear"), trash (true)`,
+	"change_tasks":          `changes tasks: "set" holds add_labels, remove_labels (label ids), priority (1-4), due and deadline ("today", "tomorrow", "next-week", "clear" or {"in_days": n}; deadline only "clear" or in_days), start ("someday", "clear"), state ("complete", "reopen", "wont-do"), section ({"project_id", "section_id" or null}), assignee ("me", "clear"), energy ("deep", "medium", "low", "minimal", "clear"), trash (true)`,
 	"add_comment":           "comments on a task",
 	"find_project":          "finds a project by its name",
 	"project_of":            "the project of a task",

@@ -17,7 +17,7 @@ import { useMarkProjectSeen } from '../../lib/feed'
 import { dayOrderRows, dayOrderSiblings, flatRow, isTodayProjectGroup, sectionOfRows, type ListGroup, type ListRow } from '../../lib/listGroups'
 import { useDayOrderDrop } from './useDayOrderDrop'
 import type { TodayListDrop } from './useListDrag'
-import { taskStepEdges, type Step } from '../../lib/move'
+import { taskStepEdges, treeStepEdges, type Step } from '../../lib/move'
 import type { ViewPlacement } from '../../lib/viewOrder'
 import type { OrderHost } from '../../lib/viewOrderMove'
 import { dropInView, reorderInView, stepInView } from '../viewOrderActions'
@@ -30,7 +30,7 @@ import { TrackedLink } from './TrackedLink'
 import { setListDisplay } from '../../lib/listDisplay'
 import { nextViewMode, saveListColumns, saveViewMode, type ProjectViewMode } from '../../lib/sections'
 import { parentReadyToComplete } from '../../lib/subtasks'
-import type { AccountRole, Task } from '../../lib/types'
+import type { AccountRole, Section, Task } from '../../lib/types'
 import type { Tree } from '../../lib/tree'
 import { parentUndoable } from '../../lib/undoActions'
 import { act } from '../actionError'
@@ -212,14 +212,18 @@ function useOwnOrder(route: ListRoute, rows: ListRow[], groups: ListGroup[], boa
 }
 
 /** The row menu's Reorder items (accessibility-aa D3): the keyboard move's writes, from a pointer; null without a manual order. */
-function useListReorder(manual: boolean, ownOrder: Pick<NonNullable<ReturnType<typeof useOwnOrder>>, 'step' | 'edges' | 'todayDrop'> | null, onReorder: (() => void) | undefined, add?: ListReorder['add'], nest?: ListReorder['nest']): ListReorder | null {
+function useListReorder(manual: boolean, ownOrder: Pick<NonNullable<ReturnType<typeof useOwnOrder>>, 'step' | 'edges' | 'todayDrop'> | null, onReorder: (() => void) | undefined, add?: ListReorder['add'], nest?: ListReorder['nest'], shown?: { tree: Tree<Task> | null; sections: Map<string, Section> }): ListReorder | null {
+  const tree = shown?.tree ?? null
+  const sections = shown?.sections
   return useMemo<ListReorder | null>(() => (!manual ? null : {
     move: (id, step) => { if (ownOrder) act(ownOrder.step(id, step)); else { onReorder?.(); act(stepRowWithUndo(id, step)) } },
-    edges: ownOrder?.edges ?? taskStepEdges,
+    // The list's own tree answers at once; reading the whole project again for one row's menu
+    // held a big project's menu for a second (#4191). A row it does not hold reads the project.
+    edges: ownOrder?.edges ?? ((id) => (tree && sections && tree.nodes.has(id) ? Promise.resolve(treeStepEdges(tree, id, sections)) : taskStepEdges(id))),
     contextActions: ownOrder?.todayDrop?.contextActions,
     add,
     nest,
-  }), [manual, ownOrder, onReorder, add, nest])
+  }), [manual, ownOrder, onReorder, add, nest, tree, sections])
 }
 
 /**
@@ -334,7 +338,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const toggleCompleteRef = useRef<(id: string, completed: boolean) => Promise<void>>(async () => {})
   const { toggleSection, moveToSection } = useBoardMoves(m.sectionHome, collapsedSections, sectionMap, toggleCompleteRef)
   // Manual ordering (manual-ordering): projects (editors and above) and the Inbox by positions; a label page by its own order (view-manual-order); Today and Upcoming by the day order (day-manual-order).
-  const { dayOrder, dayOrderIds } = useDayOrderPage(route, m.display?.groupBy, m.dayParts, selection.ticked, upcomingCal.groups), projectManual = (route.view === 'project' && m.projectEditable) || route.view === 'inbox', ownOrder = useOwnOrder(route, rows, upcomingCal.groups, board, route.view === 'today' && m.display?.groupBy === 'project', m.nested, taskMap, dayOrder), manual = projectManual || !!ownOrder, listReorder = useListReorder(manual, ownOrder, m.listDisplay.onReorder, useListAdd(projectManual && m.treeView && !board, ui, m.toggleCollapsed), useListNest(projectManual && m.treeView && !board, rows, m.tree, m.toggleCollapsed))
+  const { dayOrder, dayOrderIds } = useDayOrderPage(route, m.display?.groupBy, m.dayParts, selection.ticked, upcomingCal.groups), projectManual = (route.view === 'project' && m.projectEditable) || route.view === 'inbox', ownOrder = useOwnOrder(route, rows, upcomingCal.groups, board, route.view === 'today' && m.display?.groupBy === 'project', m.nested, taskMap, dayOrder), manual = projectManual || !!ownOrder, listReorder = useListReorder(manual, ownOrder, m.listDisplay.onReorder, useListAdd(projectManual && m.treeView && !board, ui, m.toggleCollapsed), useListNest(projectManual && m.treeView && !board, rows, m.tree, m.toggleCollapsed), projectManual ? { tree: m.tree, sections: sectionMap } : undefined)
   const sectionOfRow = useMemo(() => sectionOfRows(board, dataColumns, upcomingCal.groups), [board, dataColumns, upcomingCal.groups])
   const [selectDropped, wasDropped] = useDropSelect(selectedId, setSelectedId)
   const drag = useListDrag({ manual, onReorder: ownOrder ? undefined : m.listDisplay.onReorder, source: { rows, groups: upcomingCal.groups, sectionOfRow, tree: m.tree, board, sectionMap, ticked: selection.ticked, onHold: (task) => { if (!contextIds.has(task.id)) holdSelect(task.id, selection, setSelectMode) }, openRowMenu: rowMenu.open, reorder: ownOrder?.reorder, groupOf: ownOrder?.groupOf, across: ownOrder?.across, readOnly: isReadOnly, today: ownOrder?.todayDrop, project: projectId }, moveToSection, onDropped: selectDropped, onDragStart: rowMenu.dismiss })

@@ -576,6 +576,11 @@ export function useReminderRows(taskId: string | null | undefined): Reminder[] {
   return useLiveQuery(() => (taskId ? db.reminders.where('task_id').equals(taskId).toArray() : NO_REMINDERS), [taskId], NO_REMINDERS)
 }
 
+/** The reminder rows of several tasks (`ids` comma-joined, so the query keeps while they do), deleted ones too. */
+export function useRemindersOf(ids: string): Reminder[] {
+  return useLiveQuery(() => (ids ? db.reminders.where('task_id').anyOf(ids.split(',')).toArray() : NO_REMINDERS), [ids], NO_REMINDERS)
+}
+
 /** A task's reminder rows once read (undefined before), for a form that starts from them (habits-complete D6). */
 export function useLoadedReminderRows(taskId: string | null): { taskId: string | null; rows: Reminder[] } | undefined {
   return useLiveQuery(async () => ({ taskId, rows: taskId ? await db.reminders.where('task_id').equals(taskId).toArray() : NO_REMINDERS }), [taskId])

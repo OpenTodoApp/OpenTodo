@@ -102,6 +102,8 @@ func parseRecurrence(text, dueDate string) (string, error) {
 	if d, err := time.Parse("2006-01-02", strings.TrimSpace(dueDate)[:min(10, len(strings.TrimSpace(dueDate)))]); err == nil {
 		ref = d // an "ending Dec 29" without a year reads in the due date's year
 	}
+	// The due date comes with the task here: only the rule's words are kept (#3738).
+	low, _, _ = todoistEnglishParts(low, ref)
 	low = todoistEnglishRule(low, ref)
 	low = strings.TrimSpace(clockSuffix.ReplaceAllString(low, ""))
 	if v, ok := spellings[low]; ok {

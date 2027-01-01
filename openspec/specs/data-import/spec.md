@@ -393,7 +393,7 @@ A Todoist task SHALL keep the priority level the user saw in Todoist (Todoist's 
 - **THEN** it is imported with priority p1
 
 ### Requirement: Todoist dates
-A Todoist date string SHALL become the task's due date. Date strings are written in the language named by the row (for example `21 Okt.` in German) and may omit the year, which SHALL be taken from the export date. Every bundled language SHALL be read with its accented letters as written (for example `12 października` in Polish or `3 Şubat` in Turkish), folded as the quick-add vocabulary folds them on the device. Recurring strings SHALL become recurrence rules where the rule grammar can express them. A string that cannot be read SHALL leave the task without a due date and add a warning quoting it.
+A Todoist date string SHALL become the task's due date. Date strings are written in the language named by the row (for example `21 Okt.` in German) and may omit the year, which SHALL be taken from the export date. Every bundled language SHALL be read with its accented letters as written (for example `12 października` in Polish or `3 Şubat` in Turkish), folded as the quick-add vocabulary folds them on the device. Recurring strings SHALL become recurrence rules where the rule grammar can express them, keeping the rule's time of day (`at 11:30am`) as the due time, a `starting` date as its first date, Todoist's `every!` as `after completion` where the grammar allows it, and a day of the month with an interval (`every 3 months on the 15th`) as the interval from the next such day. A string that cannot be read SHALL leave the task without a due date and add a warning quoting it.
 
 #### Scenario: Localised date without a year
 - **WHEN** a backup exported on 2026-09-19 has a task dated `21 Okt.` with date language `de`
@@ -406,6 +406,10 @@ A Todoist date string SHALL become the task's due date. Date strings are written
 #### Scenario: Recurring date string
 - **WHEN** a task's date is `every monday`
 - **THEN** it is imported as a recurring task with the rule `every monday` and its next Monday as due date
+
+#### Scenario: A rule's time and start
+- **WHEN** on Thursday 2026-12-31 a task's date is `every 2 fridays at 11:30am`, and another's is `every 2 weeks starting Jan 5`
+- **THEN** the first repeats every 2 weeks on Friday, due 2027-01-01 at 11:30, and the second every 2 weeks, due 2027-01-05
 
 ### Requirement: TickTick structure
 A TickTick CSV backup SHALL be recognised despite the preamble before its header, whose quoted values may span several lines. Lists SHALL become projects with folders as parent projects, the board column name SHALL become the section, and checklist items SHALL become subtasks. Each checklist item SHALL become its own subtask, also when several items share a line of the file. Text of a checklist task that belongs to no item SHALL be the task's description. The items of a completed or abandoned task SHALL be imported completed, at the task's completion time. The import SHALL write these tasks through the operation log like every other import, so offline devices receive them on their next sync and converge.
@@ -1277,3 +1281,10 @@ A task the importer creates from another app's file SHALL get the importing pers
 #### Scenario: Unauthenticated request
 - **WHEN** a request without a session or token calls `POST /api/v1/import/jobs/{id}/reminders`
 - **THEN** it is refused with 401 and nothing is written
+
+### Requirement: Loop Habit Tracker habits
+The import SHALL read Loop Habit Tracker's CSV export, a ZIP with `Habits.csv` and a folder of `Checkmarks.csv` per habit, as the `loop-habits` format, recognised without choosing it. Each habit SHALL become a habit with its description, its frequency as a rule or a target per week or month, its amount and unit when measurable, graduated when archived. Done days SHALL become check-ins, skipped days skips, measurable days their amounts, and notes the day's note; days marked not done or automatic SHALL bring nothing, and a note on such a day SHALL be named in the preview, as SHALL a frequency or a goal that cannot be kept. A habit already imported from Loop SHALL be skipped. The file SHALL be read within the import's limits, with no outside program or request.
+
+#### Scenario: A Loop export
+- **WHEN** the person imports Loop's export with a habit done twice and skipped once
+- **THEN** the habit has two done days and one skipped day, and importing again skips it

@@ -64,6 +64,9 @@ func (s *Server) handleListConnectedApps(w http.ResponseWriter, r *http.Request)
 // handleDisconnectApp ends one of the caller's grants. Another person's grant,
 // a revoked one and an unknown id are all 404.
 func (s *Server) handleDisconnectApp(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	u := userFrom(r.Context())
 	g, err := s.mcpOAuth.GrantByID(r.Context(), r.PathValue("id"))
 	if errors.Is(err, mcpoauth.ErrNotFound) || (err == nil && (g.UserID != u.ID || g.Revoked())) {

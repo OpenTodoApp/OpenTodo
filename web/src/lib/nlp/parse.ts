@@ -27,6 +27,8 @@ export interface Chip {
 }
 
 export interface ParseContext {
+  /** Internal: a second reading that only asks which words a pair of quotes keeps from being read. */
+  probe?: boolean
   /** Reference local date, YYYY-MM-DD (the viewer's logical today, `logicalToday()`). */
   today: string
   /** Reference local wall-clock time, HH:MM; used by "in N hours" and by a time already past today. */
@@ -350,6 +352,22 @@ function keptSpoken(spoken: readonly SpokenHit[], titleEnd: number, project: { i
   return project
 }
 
+/**
+ * The quote pairs that keep something from being read (quick-add "Never parse some text"):
+ * the line read again without a pair's quotes gives a chip inside them. The others are
+ * ordinary characters of the title (#4069). Pairs come in order, opening then closing.
+ */
+function protectingQuotes(line: string, quoteSpans: readonly Span[], ctx: ParseContext): Span[] {
+  const out: Span[] = []
+  for (let k = 0; k + 1 < quoteSpans.length; k += 2) {
+    const open = quoteSpans[k], close = quoteSpans[k + 1]
+    const probe = line.slice(0, open.start) + ' ' + line.slice(open.end, close.start) + ' ' + line.slice(close.end)
+    const inside = parse(probe, { ...ctx, probe: true }).chips.some((c) => c.spans.some((sp) => sp.start >= open.start && sp.end <= close.end))
+    if (inside) out.push(open, close)
+  }
+  return out
+}
+
 export function parse(line: string, ctx: ParseContext): ParseResult {
   const vocabs = vocabulariesFor(ctx.languages)
   const dctx: DateContext = {
@@ -568,20 +586,20 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   const chips: Chip[] = []
   const chip = (kind: AttributeKind, spans: Span[], value: Chip['value']) => chips.push({ kind, key: `${kind}:${spans[0].start}`, spans, value })
   attributeChips(chip, { due, dueSpans: [date?.span, time?.span], recurrence, reminders, evening, dayPart, someday: parked ? someday : null, sector: sectored ? sector : null, deadline, start, project, labels, priority, energies, estimate, spent, assignee, person })
-  const kept = keptLinks(line, chips.flatMap((c) => c.spans), quoteSpans, links)
+  const quotes = ctx.probe ? quoteSpans : protectingQuotes(line, quoteSpans, ctx) // only quotes that keep words from being read stay out of the title (#4069)
+  const kept = keptLinks(line, chips.flatMap((c) => c.spans), quotes, links)
   for (const l of kept) chip('link', [l.span], l.url)
   chips.sort((a, b) => a.spans[0].start - b.spans[0].start)
 
   // With "Keep dates in the title" the due date's words are not cut from the title (#3432).
   const cut = chips.filter((c) => !(ctx.keepDates && c.kind === 'due')).flatMap((c) => c.spans)
   return {
-    title: segmented ? joinedTitle(line, cut, quoteSpans) : stripSpans(line, cut, quoteSpans),
+    title: segmented ? joinedTitle(line, cut, quotes) : stripSpans(line, cut, quotes),
     due,
     dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,
     start: parked ? 'someday' : null,
-    startDate: start?.value.date ?? null,
-    startTime: start?.value.time ?? null,
+    startDate: start?.value.date ?? null, startTime: start?.value.time ?? null,
     sector: sectored && sector ? sector.value : null,
     evening: !!evening,
     dayPart: dayPart?.value ?? null,

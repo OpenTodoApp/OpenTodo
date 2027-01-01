@@ -162,6 +162,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
 | `workspace-feature-switches` | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | Shipped in 1.8 |
+| `sharing-switch` | A Sharing switch beside the other features: off hides Share, Assign, Assigned to me and publishing for people who work alone; what is shared stays shared and visible | Shipped in 1.35 |
 | `workspace-calendars` | Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | Shipped in 1.21 |
 | `workspace-fields` | Fields a workspace's owner defines once for every project of the workspace | Shipped in 1.10 |
 | `global-fields` | Fields a person defines once for every project of theirs, in every workspace | Shipped in 1.17 |
@@ -259,6 +260,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `notes-shelve` | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | Shipped in 1.20 |
 | `live-task-lines` | Task lines: a line that is only a task link shows the circle and ticks the task | Shipped in 1.20 |
 | `notes-resurface` | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | Shipped in 1.20 |
+| `resurface-inline-edit` | Edit a note in place in Weekly review and Resurface, keeping the queue and its decisions | Shipped in 1.36 |
 | `capture-to-note` | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | Shipped in 1.20 |
 | `notes-assistant` | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | Shipped in 1.20 |
 | `notes-statistics` | A year of notes: a heatmap of notes written in Statistics | Shipped in 1.20 |

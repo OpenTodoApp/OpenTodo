@@ -914,3 +914,47 @@ The app SHALL show every push of these kinds it receives, and the changes of a s
 #### Scenario: Silenced on its own
 - **WHEN** Ana turns off the "Activity from others" channel in Android's settings
 - **THEN** reminders still ring, and activity pushes show nothing
+
+### Requirement: A reminder typed as a time of day keeps that time
+A relative reminder made in quick add from a time of day on a task with a due date ("remind me at 14:00") SHALL keep that time of day: when the task's due date or time changes, the device or server that writes the due SHALL write the reminder's offset and firing time again so that it fires at that time, on the same day counted from the due as before. A reminder written as a distance from the due SHALL keep following the due. A reminder set again by hand, or one an app without this rule has moved, SHALL follow the due as before. Reminders saved before this rule SHALL not change.
+
+#### Scenario: The due gets a time
+- **WHEN** "Tax office on 2 January, remind me at 14:00" is saved and the task later gets a due time of 10:00
+- **THEN** the reminder still fires on 2 January at 14:00
+
+#### Scenario: The date moves
+- **WHEN** that task is moved to 5 January at 16:30
+- **THEN** the reminder fires on 5 January at 14:00
+
+#### Scenario: A distance follows the due
+- **WHEN** the same task also has "1 hour before" and its due time becomes 10:00
+- **THEN** that reminder fires at 09:00
+
+#### Scenario: Set by hand
+- **WHEN** the 14:00 reminder is changed by hand to "30 minutes before"
+- **THEN** it follows the due from then on
+
+#### Scenario: Another device moves it later
+- **WHEN** an older app moves the task's date after the time was kept
+- **THEN** the reminder fires at 14:00 on the new day
+
+### Requirement: The server works out dates in the person's named zone
+
+A device SHALL send its named time zone (IANA, such as `Europe/Rome`) with its zone offset when it syncs. The server SHALL keep the name only when it knows the zone and the zone's offset at that moment equals the offset sent with it, and SHALL then work out the person's dates in that zone, each date with its own season's offset: firing times it computes for reminders, logical today, digests and routines. A sync that sends only an offset SHALL keep the stored name while its offset agrees and SHALL drop it otherwise; without a kept name the server SHALL use the last reported offset, as before (GitHub issue #3706).
+
+#### Scenario: A summer date written in winter
+
+- **GIVEN** the person's app synced in January from `Europe/Rome` with offset +60
+- **WHEN** an assistant gives a task a due of 1 July at 09:00 with a reminder at due time
+- **THEN** the server sets the reminder to 07:00 UTC, 09:00 Rome summer time
+
+#### Scenario: A name that disagrees with its offset
+
+- **WHEN** a sync sends `tz` `America/New_York` with offset +60
+- **THEN** the server keeps no name and uses the offset +60
+
+#### Scenario: An older app after a trip
+
+- **GIVEN** the server keeps `Europe/Rome`
+- **WHEN** a sync sends only offset −300
+- **THEN** the server drops the name and uses −300

@@ -79,6 +79,27 @@ export function FieldColumnsTotalRow({ defs, tasks, section = false }: { defs: r
   return section ? row : <div role="rowgroup" data-columns-totals>{row}</div>
 }
 
+/**
+ * The same sums where the Columns layout can't show, on a phone (GitHub issue #3791):
+ * one quiet line, "Total · Cost 1,240 · Hours 32"; hidden when no task has a value.
+ * `section`: a section's subtotal, under its tasks.
+ */
+export function FieldTotalsLine({ defs, tasks, section = false }: { defs: readonly FieldDef[]; tasks: readonly Task[]; section?: boolean }) {
+  const { resolved } = useDateTimeFormat()
+  const totals = numberTotals(defs, tasks)
+  if (!totals.size) return null
+  return (
+    <p className={`flex flex-wrap gap-x-1.5 px-2 text-meta text-muted ${section ? 'pt-1' : 'mt-2 border-t border-soft pt-2'}`} data-field-totals={section ? 'section' : 'list'}>
+      <span className="font-medium">{section ? t('Subtotal') : t('Total')}</span>
+      {defs.filter((d) => totals.has(d.id)).map((d) => (
+        <span key={d.id} className="min-w-0" data-total={d.id}>
+          <span aria-hidden="true">· </span><span className="user-text">{d.name}</span> <span className="tabular-nums text-default">{formatValue(d, totals.get(d.id)!, resolved)}</span>
+        </span>
+      ))}
+    </p>
+  )
+}
+
 /** One row of the table: the list row as the first cell, then the values. */
 export function FieldColumnsRow({ task, defs, row }: { task: Task; defs: readonly FieldDef[]; row: ReactNode }) {
   const { resolved } = useDateTimeFormat()

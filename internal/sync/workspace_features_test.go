@@ -139,7 +139,7 @@ func TestWorkspaceFeaturesMatchWeb(t *testing.T) {
 }
 
 // The core map new accounts start with names only known features, all off, and
-// leaves Calendar on (issue #2746).
+// leaves Calendar and Sharing on (issue #2746, sharing-switch).
 func TestCoreFeaturesAreKnown(t *testing.T) {
 	var m map[string]*bool
 	if err := json.Unmarshal([]byte(store.CoreFeatures), &m); err != nil {
@@ -153,7 +153,9 @@ func TestCoreFeaturesAreKnown(t *testing.T) {
 			t.Fatalf("%s is on in the core map", id)
 		}
 	}
-	if _, ok := m["calendar"]; ok || len(m) != len(WorkspaceFeatures)-1 {
-		t.Fatalf("core map = %v, want every feature but calendar off", m)
+	_, calendar := m["calendar"]
+	_, sharing := m["sharing"]
+	if calendar || sharing || len(m) != len(WorkspaceFeatures)-2 {
+		t.Fatalf("core map = %v, want every feature but calendar and sharing off", m)
 	}
 }

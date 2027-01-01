@@ -64,5 +64,7 @@ export function SpaceSwitch({ space, collapsed }: { space: Space; collapsed: boo
     )
   }
   // The row's width in every space (sidebar-edge-toggle D1); the selected space's name beside its icon (habits-space D1).
-  return <SegmentedControl options={options} value={space} onChange={(s) => chooseSpace(s, space)} label={t('Space')} labels="selected" className="mb-2 w-full" data-space-switch />
+  // With two spaces a click anywhere on the switch flips it, so the pointer can stay put (#4087).
+  const other = spaces.length === 2 ? spaces.find((s) => s !== space) : undefined
+  return <SegmentedControl options={options} value={space} onChange={(s) => chooseSpace(s, space)} onReselect={other ? () => chooseSpace(other, space) : undefined} label={t('Space')} labels="selected" className="mb-2 w-full" data-space-switch />
 }

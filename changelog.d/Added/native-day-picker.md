@@ -1,1 +1,0 @@
-- **Pick any day without leaving the iPhone's quick sheet.** With Native screens on, Choose… opens a month calendar in the sheet, starting on your first day of the week; More options still opens the full date sheet for a time or a repeat. Needs the next iPhone app.

@@ -10,9 +10,10 @@ import { DateField } from './datetime/DateField'
 import { TimeField } from './datetime/TimeField'
 
 /** The date and time to snooze to, from the next full hour; a moment already past is refused. */
-export default function SnoozeUntil({ onSnooze, onCancel, now = Date.now }: {
+export default function SnoozeUntil({ onSnooze, onCancel, firing, now = Date.now }: {
   onSnooze: (at: number) => void
   onCancel: () => void
+  firing?: number
   now?: () => number
 }) {
   const [moment, setMoment] = useState(() => snoozeUntilStart(now()))
@@ -21,7 +22,7 @@ export default function SnoozeUntil({ onSnooze, onCancel, now = Date.now }: {
   const save = () => {
     const at = fromLocalParts(moment.date, moment.time)
     if (at === null) return setError(t('Pick a date and time.'))
-    if (at <= now()) return setError(t('Pick a time after now.'))
+    if (at <= now() || (firing != null && Math.abs(at - firing) < 60_000)) return setError(t('Pick a time after now.'))
     onSnooze(at)
   }
 

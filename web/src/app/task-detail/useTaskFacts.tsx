@@ -11,6 +11,8 @@ import { canAddBlock } from '../../lib/timeBlockEdits'
 import { addNextBlock } from './TimeBlocksLine'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFeature } from '../../lib/features'
+import { taskPeople } from '../../lib/people'
+import { useSharing } from '../../lib/sharingFeature'
 import type { FacetPart } from '../../lib/facets'
 import { t } from '../../lib/i18n'
 import { ReadAs, type IconName } from '../../ui'
@@ -21,6 +23,8 @@ import { OPTIONAL, type PropertiesProps, useFacetParts, usePartEditor } from './
 import type { FactOffer } from './AddFactMenu'
 import type { Optional } from './usePropertyEditing'
 import { usePropertiesModel } from './usePropertiesModel'
+import { useWithOffered } from './WithLine'
+import { withPick } from '../signals'
 import { dayPartOf, dayPartWord } from '../../lib/dayParts'
 import { energyLevelsOn } from '../../lib/energy'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
@@ -71,6 +75,7 @@ export function useTaskFacts(props: PropertiesProps) {
   const energyOn = energyLevelsOn(useUserPrefsRow())
   // Locations off in the current workspace: a set location still shows, none is offered (workspace-feature-switches D4).
   const locationsOn = useFeature('locations')
+  const sharing = useSharing().inProject(task.project_id)
   const sectorsOn = useTimeSectors()
   const dt = useDateTimeFormat()
   const due = text('due')
@@ -96,7 +101,10 @@ export function useTaskFacts(props: PropertiesProps) {
       value: isNoPriority(task.priority) ? null : <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`h-3 w-3 rounded-full border-2 ${RING[task.priority] ?? 'border-p4'}`} /><ReadAs label={priorityAccessibleName(task.priority)}>{priorityName(task.priority)}</ReadAs></span> },
     { id: 'estimate', label: t('Estimate'), icon: 'clock', value: tracked !== undefined && task.estimate_minutes ? <ReadAs label={trackedLabel(tracked, task.estimate_minutes)}><TrackedPair tracked={tracked} estimate={task.estimate_minutes} /></ReadAs> : text('estimate'), empty: t('Add an estimate') },
     { id: 'energy', label: t('Energy'), icon: 'zap', value: text('energy'), empty: t('Set energy'), onlySet: !energyOn },
-    ...(userId ? [{ id: 'assignee', label: t('Assignee'), icon: 'user-check' as const, value: text('assignee'), empty: m.solo ? t('Assign to me') : t('Assign') }] : []),
+    // Sharing off on a personal task: who it waits on, not whom it is assigned to (sharing-switch D3).
+    ...(userId ? [m.solo && !sharing && !taskPeople(task).length
+      ? { id: 'assignee', label: t('Waiting on'), icon: 'user-round' as const, value: text('assignee'), empty: t('Waiting on someone') }
+      : { id: 'assignee', label: t('Assignee'), icon: 'user-check' as const, value: text('assignee'), empty: m.solo ? t('Assign to me') : t('Assign') }] : []),
     { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', value: text('blocked-by'), empty: t('Add a blocker') },
     { id: 'blocks', label: t('Blocks'), icon: 'arrow-right', value: text('blocks'), empty: '', onlySet: true },
     { id: 'location', label: t('Location'), icon: 'map-pin', value: text('location'), empty: t('Add a place'), onlySet: !locationsOn },
@@ -116,6 +124,7 @@ export function useTaskFacts(props: PropertiesProps) {
   // The person's layout (task-fields D4): with one stored, its Always fields are rows
   // on every task they may change, its Hidden ones are not offered, and the order is theirs.
   const layout = useTaskFields()
+  const withOffered = useWithOffered(task)
   const pinned = layout.chosen ? alwaysParts(layout) : new Set<string>()
   /** A row: a fact with a value, one whose editor is open (from Add or a list key), or an Always one that applies. */
   const shows = (f: Fact) => f.value !== null || (!readOnly && (pe.open === f.id || (OPTIONAL.has(f.id) && ed.revealed(f.id as Optional)) || (pinned.has(f.id) && !f.onlySet)))
@@ -124,7 +133,9 @@ export function useTaskFacts(props: PropertiesProps) {
   const offers = [
     // A second block of the same work (task-time-blocks D6); with several, the facts list them.
     { title: t('Schedule'), offers: [...offer(schedule), ...(!readOnly && canAddBlock(task) && !hasTimeBlocks(task) ? [{ id: 'time-block', label: t('Time block'), icon: 'calendar-clock' as const }] : [])] },
-    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown || !offeredPart(layout, 'labels') ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }])] },
+    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown || !offeredPart(layout, 'labels') ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }]),
+      // People linked to the task (#4236): the With line's picker, while nobody is linked yet.
+      ...(readOnly || !withOffered ? [] : [{ id: 'with', label: t('With'), icon: 'user-round' as const }])] },
     { title: t('Project'), offers: offer(where) },
   ]
   /** With a stored layout, the shown facts in the person's order, Labels in its place (`null` without one). */
@@ -132,7 +143,7 @@ export function useTaskFacts(props: PropertiesProps) {
     ? sortParts(layout, [...schedule, ...details, ...(labelsShown ? ['labels' as const] : []), ...where].filter((f) => f === 'labels' || shows(f)), (f) => (f === 'labels' ? f : f.id))
     : null
   /** Add › a fact: its row appears with its editor open; an optional one leaves again if closed empty. */
-  const add = (id: string) => (id === 'time-block' ? addNextBlock(task) : OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
+  const add = (id: string) => (id === 'with' ? withPick.request(task.id) : id === 'time-block' ? addNextBlock(task) : OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
   // When an editor closes without a value its row goes; if focus went with it (a fact
   // that is not optional, such as Do or Priority, has no reveal to settle it), it goes back to Add.
   const last = useRef(pe.open)

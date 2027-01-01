@@ -224,7 +224,9 @@ function finish(g: Group, parentTask: Map<string, string>): ActivityEvent | null
     return finishTime(ev, g, changed, parentTask)
   } else {
     if (ev.entity === 'task') ev.taskId = ev.entityId
-    if (has('created_at')) kind = 'created'
+    // An occurrence record written already completed is a completion, not a new task (#4203).
+    if (has('created_at') && has('series_id') && has('completed_at') && !isNull('completed_at') && !isNull('series_id')) kind = 'completed'
+    else if (has('created_at')) kind = 'created'
     else if (has('completed_at')) kind = isNull('completed_at') ? 'reopened' : 'completed'
     else if (has('deleted_at')) kind = isNull('deleted_at') ? 'restored' : 'deleted'
     else if (has('due')) kind = 'rescheduled'
@@ -537,7 +539,7 @@ export function describeEvent(ev: ActivityEvent, name: (id: string) => string, p
     case 'reopened': return t('reopened')
     case 'deleted': return isProject ? t('deleted the project') : merged?.(ev.entityId) ? t('merged a duplicate') : t('deleted the task')
     case 'restored': return isProject ? t('restored the project') : t('restored the task')
-    case 'rescheduled': return to('due') ? t('moved the due date to {date}', { date: dueText(to('due')) }) : t('removed the due date')
+    case 'rescheduled': return to('due') ? t('moved the do date to {date}', { date: dueText(to('due')) }) : t('removed the do date')
     case 'assigned': {
       const id = String(to('assignee_id'))
       return t('{whom, select, self {assigned to {name}} other {assigned to {name}}}', { whom: isMe?.(id) ? 'self' : 'other', name: name(id) })

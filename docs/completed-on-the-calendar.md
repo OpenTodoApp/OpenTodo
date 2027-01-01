@@ -19,7 +19,7 @@ Completed tasks are hidden by default. This device remembers your choice across 
 
 ## Read the schedule
 
-A finished task appears on its scheduled due date and time, rather than the date it was completed. A task planned for Monday at 09:00 stays there even if you complete it on Tuesday. Date-only tasks appear in their day's Unscheduled lane or list.
+A finished task appears on its scheduled do date and time, rather than the date it was completed. A task planned for Monday at 09:00 stays there even if you complete it on Tuesday. Date-only tasks appear in their day's Unscheduled lane or list.
 
 Completed tasks do not add to the day's remaining planned time, tasks without estimates or future repeating-task projections. [Counted meetings](place-tasks-on-the-calendar.md#see-whether-the-day-fits) stay in the total when you show or hide completed tasks. Deleted tasks, undated tasks and tasks in archived projects stay out of the calendar.
 

@@ -8,6 +8,7 @@ import type { OnDropRule } from './types'
 import { redoBatch, topUndo, undoBatch } from './undo'
 import { completedAtUndoable } from './completedAtUndo'
 import { assigneeUndoable, calendarEditUndoable, deadlineUndoable, dropOnPanel, dropUndoable, estimateUndoable, eveningUndoable, parkUndoable, priorityUndoable, unparkUndoable } from './undoActions'
+import { taskToProjectUndoable } from './taskToProject'
 
 let n = 0
 beforeEach(() => {
@@ -779,5 +780,28 @@ describe('completeUndoable names the task', () => {
     } finally {
       await applyLanguagePreference('en', ['en-US'])
     }
+  })
+})
+
+describe('taskToProjectUndoable (#1499)', () => {
+  it('makes a project below the task’s project, its subtasks the project’s tasks, the task in the Trash; Undo puts it back', async () => {
+    const home = await createProject({ name: 'Home' })
+    const trip = await createTask({ title: 'Plan the trip', project_id: home, description: 'Summer' })
+    const book = await createTask({ title: 'Book the flights', project_id: home, parent_id: trip })
+    const seats = await createTask({ title: 'Pick the seats', project_id: home, parent_id: book })
+    const r = await taskToProjectUndoable(trip)
+    const project = (await db.projects.get(r.projectId!))!
+    expect([project.name, project.parent_id, project.description]).toEqual(['Plan the trip', home, 'Summer'])
+    const [b, s] = [(await db.tasks.get(book))!, (await db.tasks.get(seats))!]
+    expect([b.project_id, b.parent_id, s.project_id, s.parent_id]).toEqual([project.id, null, project.id, book])
+    expect((await db.tasks.get(trip))!.deleted_at).toBeTruthy()
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(trip))!.deleted_at ?? null).toBeNull()
+    expect([(await db.tasks.get(book))!.parent_id, (await db.tasks.get(book))!.project_id]).toEqual([trip, home])
+  })
+
+  it('changes nothing for a task without subtasks', async () => {
+    const id = await createTask({ title: 'Alone' })
+    expect((await taskToProjectUndoable(id)).entry).toBeNull()
   })
 })

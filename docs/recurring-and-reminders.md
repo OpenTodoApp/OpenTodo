@@ -38,7 +38,7 @@ Turn on **Track as a habit** under **Repeat** (for rules like `every day`, not `
 
 ## Add a reminder
 
-Open a task and select **+ Add reminder** under **Reminders**: at the due time, a set time before or after it, relative to the deadline, or at a fixed date and time. A task can have several reminders, and relative ones move with the due date. See [Task reminders](task-reminders.md#add-a-reminder).
+Open a task and select **+ Add reminder** under **Reminders**: at the do time, a set time before or after it, relative to the deadline, or at a fixed date and time. A task can have several reminders, and relative ones move with the do date. See [Task reminders](task-reminders.md#add-a-reminder).
 
 ## When a reminder goes off
 
@@ -51,5 +51,5 @@ Reminders are personal. On a task in a shared project, your reminders are yours 
 ## Tips
 
 - For bills, use a day-of-month rule (`every 1st`) plus a **1 day before** reminder.
-- A reminder on a task without a time fires at 09:00 for "at due time". Give the task a time if you need it earlier.
+- A reminder on a task without a time fires at 09:00 for "at do time". Give the task a time if you need it earlier.
 - Deleted tasks don't remind you. If you restore one, its reminders come back.

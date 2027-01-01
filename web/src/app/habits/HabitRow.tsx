@@ -14,7 +14,7 @@ import type { Task } from '../../lib/types'
 import { Icon, Tooltip, type HueName, ActionMenu, type ActionItem } from '../../ui'
 import { formatDate, logicalToday } from '../../lib/dates'
 import { act } from '../actionError'
-import { checkInWithUndo, pickDay, skipWithUndo, stepAmount, uncheckWithUndo } from './habitUndo'
+import { checkInWithUndo, notTodayWithUndo, pickDay, skipWithUndo, stepAmount, uncheckWithUndo } from './habitUndo'
 import { navigate } from '../router'
 import { addStepName, measureText } from './habitText'
 import { Thread } from './Thread'
@@ -73,6 +73,8 @@ export function checkInItems(series: Task, state: CheckState, today: string): Ac
     { kind: 'action', id: 'done', label: t('Check in'), icon: 'check', shortcut: 'Space', onSelect: () => checkInWithUndo(series.id, false) },
     { kind: 'action', id: 'tiny', label: series.habit_tiny ? t('Log the tiny version: {tiny}', { tiny: series.habit_tiny }) : t('Log the tiny version'), icon: 'circle', shortcut: keysOf('habits.tiny'), onSelect: () => checkInWithUndo(series.id, true) },
     ...(state === 'due' && !habitTarget(series) ? [{ kind: 'action' as const, id: 'skip', label: t('Skip this day'), icon: 'arrow-right' as const, onSelect: () => skipWithUndo(series.id) }] : []),
+    // A target habit can leave Today for the day, nothing counted (#3816).
+    ...(state === 'due' && habitTarget(series) ? [{ kind: 'action' as const, id: 'not-today', label: t('Not today'), icon: 'arrow-right' as const, onSelect: () => notTodayWithUndo(series.id) }] : []),
   ]
 }
 

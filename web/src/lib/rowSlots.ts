@@ -14,7 +14,7 @@ import type { RowProperty, Task } from './types'
 /** The column's slots, then the row's end: `origin` is the trailing group, which takes no width when no row has an origin (list-alignment D4). */
 export type RowSlot = 'project' | 'labels' | 'estimate' | 'date' | 'assignee' | 'origin'
 
-type SlotFields = Pick<Task, 'id' | 'project_id' | 'labels' | 'estimate_minutes' | 'due' | 'sector' | 'start' | 'evening' | 'day_part' | 'assignee_id'> & Partial<Pick<Task, 'origin'>>
+type SlotFields = Pick<Task, 'id' | 'project_id' | 'labels' | 'estimate_minutes' | 'due' | 'sector' | 'start' | 'evening' | 'day_part' | 'assignee_id'> & Partial<Pick<Task, 'origin' | 'co_assignees'>>
 
 export interface SlotOptions {
   /** The label whose view is open: its chip is left out of every row. */
@@ -45,16 +45,21 @@ const ALL: readonly RowSlot[] = ['project', 'labels', 'estimate', 'date', 'assig
 /**
  * The list's unused slots as the row's `slotsOff` value, space separated ("" when every
  * slot is used). `tracked` says whether some row shows tracked time in its estimate slot.
+ * The value also carries `others` when a row has more than one person: the assignee slot
+ * then widens for the whole list, so "MP +1" never runs into the date beside it.
  */
 export function unusedSlots(tasks: Iterable<SlotFields>, opts: SlotOptions & { tracked?: boolean } = {}): string {
   const used = new Set<RowSlot>()
   if (opts.tracked) used.add('estimate')
+  let others = false
   for (const task of tasks) {
     for (const slot of filled(task, opts.omitLabel, opts.dateShown)) used.add(slot)
     if (opts.links?.has(task.id)) used.add('origin')
-    if (used.size === ALL.length) break
+    others ||= !!task.assignee_id && !!task.co_assignees?.some((id) => id && id !== task.assignee_id)
+    if (used.size === ALL.length && others) break
   }
-  return ALL.filter((s) => !used.has(s) || opts.hidden?.includes(s)).join(' ')
+  const off = ALL.filter((s) => !used.has(s) || opts.hidden?.includes(s))
+  return (others && !off.includes('assignee') ? [...off, 'others'] : off).join(' ')
 }
 
 /** `unusedSlots` for a smaller list that does not follow tracked time: its estimate slot always stays. */

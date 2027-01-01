@@ -292,7 +292,7 @@ export function describe(c: ProposedChange, local: Record<string, unknown> | und
       case 'task': {
         if (p.series_id && p.occurrence_date) return checkIn(p, names)
         const lines: string[] = []
-        if (p.due) lines.push(t('Due {date}', { date: dueWords(p.due) }))
+        if (p.due) lines.push(t('Do on {date}', { date: dueWords(p.due) }))
         if (p.priority && p.priority !== 4) lines.push(priorityName(p.priority as number))
         if (Array.isArray(p.labels) && p.labels.length) lines.push(t('Labels: {labels}', { labels: p.labels.map((id) => names.labels.get(String(id)) ?? t('a label')).join(', ') }))
         if (p.parent_id) lines.push(t('Subtask of “{task}”', { task: clip(names.tasks.get(String(p.parent_id)) ?? t('a task'), 50) }))

@@ -160,6 +160,46 @@ class ListScreenUiTest {
     }
 
     @Test
+    fun swipingWithBothSidesOffDoesNotOpenTheTask() {
+        show()
+        val data = JSONObject(seeded)
+        val task = data.getJSONArray("sections").getJSONObject(1).getJSONArray("rows").getJSONObject(1)
+        for (side in listOf("swipeLeft", "swipeRight")) task.put(side, JSONObject("""{"more":[]}"""))
+        compose.runOnIdle { surface.received(data) }
+        val row = compose.onNodeWithContentDescription("Water the plants", substring = true)
+        row.performTouchInput { swipeLeft() }
+        row.performTouchInput { swipeRight() }
+        compose.waitForIdle()
+        assertTrue(intents("task").isEmpty())
+        assertTrue(intents("navigate").isEmpty())
+
+        row.performTouchInput { down(center); up() }
+        compose.waitForIdle()
+        assertEquals(task.getString("route"), intents("navigate").single().getJSONObject("args").getString("route"))
+    }
+
+    @Test
+    fun swipingWhileSelectingDoesNotToggleTheRow() {
+        show()
+        val data = JSONObject(seeded).put("select", JSONObject("""{"title":"{count} selected","done":"Done","actions":[]}"""))
+        compose.runOnIdle {
+            surface.received(data)
+            surface.select(true)
+            surface.tick("plain")
+        }
+        val row = compose.onNodeWithContentDescription("Water the plants", substring = true)
+        row.performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        assertEquals(setOf("plain"), surface.ticked)
+        assertTrue(intents("task").isEmpty())
+        assertTrue(intents("navigate").isEmpty())
+
+        row.performTouchInput { down(center); up() }
+        compose.waitForIdle()
+        assertEquals(emptySet<String>(), surface.ticked)
+    }
+
+    @Test
     fun fullSwipeWithDeleteFirstNeedsAnExplicitTap() {
         show()
         val data = JSONObject(seeded)

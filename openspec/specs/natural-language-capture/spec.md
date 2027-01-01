@@ -135,11 +135,11 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** every row produces the same title, due, recurrence and reminder as the web parser
 
 ### Requirement: Live preview chips
-While the user types, the client SHALL show each recognised attribute (due, project, label, priority, estimate, recurrence, reminder) and the title as it will be saved, and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
+While the user types, the client SHALL show each recognised attribute (due, project, label, priority, estimate, recurrence, reminder) and the title as it will be saved (under the list's line only when the line has no title left, since the field shows it), and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
 
 #### Scenario: Chips appear as tokens are typed
 - **WHEN** the user has typed `Buy milk tomorrow p2`
-- **THEN** a due chip reading tomorrow's date and a priority chip reading `P2` are shown, the title preview reads `Buy milk`, and in the field `tomorrow` carries the due tint and `p2` the priority tint
+- **THEN** a due chip reading tomorrow's date and a priority chip reading `P2` are shown, the task will be saved as `Buy milk`, and in the field `tomorrow` carries the due tint and `p2` the priority tint
 
 #### Scenario: Chips disappear when text changes
 - **WHEN** the user deletes `p2` from the line
@@ -151,7 +151,7 @@ While the user types, the client SHALL show each recognised attribute (due, proj
 
 #### Scenario: Recurrence and reminder chips
 - **WHEN** today is Friday 2026-10-09 and the user has typed `Water plants every Monday remind me at 8`
-- **THEN** a recurrence chip reads `every monday · Mon 12 Oct`, a reminder chip reads `1 hour before`, and the title preview reads `Water plants`
+- **THEN** a recurrence chip reads `every monday · Mon 12 Oct`, a reminder chip reads `1 hour before`, and the task will be saved as `Water plants`
 
 #### Scenario: Dismissing the recurrence chip keeps the text
 - **WHEN** the user dismisses the recurrence chip, or presses Backspace twice with the caret at the end of `Water plants every Monday`
@@ -174,7 +174,7 @@ While the user types, the client SHALL show each recognised attribute (due, proj
 - **THEN** the three tasks have the same title, due date, priority and estimate
 
 ### Requirement: Dismiss and escape parsed tokens
-The user SHALL be able to reject an interpretation: activating a chip's dismiss control, or pressing Backspace when the caret is at the end of the line and the last chip is highlighted, SHALL keep that text literally in the title and SHALL suppress re-parsing of that span until the span's text changes. While the caret directly follows an attribute token (`#project`, `@label`, `p1`–`p4`, `+duration`, `spent/estimate`, `~energy`) or a link (`https://…`) with no whitespace after it, the token is being typed: Backspace SHALL delete a character and SHALL neither highlight nor dismiss its chip. Text inside double quotes SHALL never be parsed, and the quotes SHALL be removed from the saved title.
+The user SHALL be able to reject an interpretation: activating a chip's dismiss control, or pressing Backspace when the caret is at the end of the line and the last chip is highlighted, SHALL keep that text literally in the title and SHALL suppress re-parsing of that span until the span's text changes. While the caret directly follows an attribute token (`#project`, `@label`, `p1`–`p4`, `+duration`, `spent/estimate`, `~energy`) or a link (`https://…`) with no whitespace after it, the token is being typed: Backspace SHALL delete a character and SHALL neither highlight nor dismiss its chip. Text inside double quotes SHALL never be parsed. The quotes SHALL be removed from the saved title when they keep something from being read, and SHALL stay in it as ordinary characters when the words inside would not be read as anything (#4069).
 
 #### Scenario: Dismiss a false positive
 - **WHEN** the user types `Review "may" report`, or types `Review may report` and dismisses the due chip for May
@@ -195,6 +195,14 @@ The user SHALL be able to reject an interpretation: activating a chip's dismiss 
 #### Scenario: A finished token is dismissed as before
 - **WHEN** the user types `Buy milk @errand ` (with the space) and presses Backspace twice
 - **THEN** the first press highlights the label chip and the second dismisses it, leaving the text unchanged
+
+#### Scenario: Quotes that protect nothing stay in the title
+- **WHEN** the user types `Fix the "Save" button`
+- **THEN** the title is `Fix the "Save" button`, quotes included
+
+#### Scenario: Only the protecting quotes are removed
+- **WHEN** the user types `Watch "Next Friday" and "Dune" tomorrow`
+- **THEN** the due date is tomorrow and the title is `Watch Next Friday and "Dune"`
 
 ### Requirement: Deterministic and offline parsing
 Parsing SHALL be a pure function of the line, the reference date and time, the active languages and the project list, with no network access or randomness, so every device gets the same result. The task, its rule and its reminders SHALL be written as one local operation set, visible at once, synced when online and converging per field like any edit; a relative reminder in it SHALL carry the firing time computed from the due date in the same set.
@@ -1592,3 +1600,31 @@ The parser SHALL bundle Latvian independently of interface catalogs. It SHALL ac
 #### Scenario: Existing offline creation and sync
 - **WHEN** a Latvian line is parsed offline and the user saves it
 - **THEN** the existing task writer stores resolved fields locally through ops and syncs those fields on reconnect, without parsing the original line again
+
+### Requirement: Chinese reminders and Traditional forms
+Quick add SHALL read Chinese reminders when `zh` is among the active languages: 提前 followed by an offset and 提醒 (提前1小时提醒, 提前15分钟提醒, 提前半小时提醒, 提前1天提醒), an offset followed by 前提醒 or 前提醒我 (1小时前提醒我), 准时提醒, 到期时提醒 and 到点提醒 as a reminder at the due time, and a moment written either way round (明天9点提醒我, 提醒我明天9点). The recognised words SHALL leave the title, and the reminder SHALL resolve against the due date as in every other language. Traditional Chinese forms of the phrases already read SHALL parse as their Simplified forms do (每週一, 下週五, 12月5號, 後天, 兩個小時後), with the title keeping the user's own characters.
+
+#### Scenario: Reminder before a meeting
+- **WHEN** Chinese is active and the user types `明天下午3点开会提前1小时提醒`
+- **THEN** the task is titled 开会, is due tomorrow at 15:00, and has a reminder one hour before
+
+#### Scenario: Reminder at a moment
+- **WHEN** the user types `买牛奶明天9点提醒我`
+- **THEN** the task is titled 买牛奶 with a reminder tomorrow at 09:00
+
+#### Scenario: Traditional repeat
+- **WHEN** the user types `每週一買菜`
+- **THEN** the task 買菜 repeats every Monday
+### Requirement: A reminder time on a date-only due reads as that time
+
+When the quick add line gives a reminder time and the task's due has a date and no time, the reminder chip SHALL read that time ("Remind at 14:00"), with its day when the day is not the due day, and never an offset from the 09:00 anchor. The task page SHALL name such a reminder by the moment it fires. The reminder SHALL still be stored as an offset from 09:00 on the due day, so it fires at the typed time on the due day and keeps that time when the due date moves. A chip's tooltip SHALL open under the chip, never over the line being typed.
+
+#### Scenario: A time on a dated task
+
+- **WHEN** the person types "Call the tax office on 2 Jan 2027 remind me at 14:00"
+- **THEN** the reminder chip reads "Remind at 14:00", and the reminder fires at 14:00 on 2 January
+
+#### Scenario: The due moves
+
+- **WHEN** that task's due date moves to 5 January
+- **THEN** the reminder fires at 14:00 on 5 January

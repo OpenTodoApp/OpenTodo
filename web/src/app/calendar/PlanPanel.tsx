@@ -10,11 +10,12 @@ import { applyPanelWidth, closePanel, openPanel, panelOccupant, panelPage, PLAN_
 import { PanelFrame } from '../PanelFrame'
 import { PanelResizeHandle } from '../sidePanel'
 import { useViewData } from '../useViews'
-import { planContext, planSourceGroups, planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
+import { planContext, planSearchTasks, planSourceGroups, planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
 import { useTimeSectors } from '../../lib/sectorPrefs'
 import { PlanGroups, PlanRow, SectorGroups } from './SectorGroups'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { useTapToPlace } from './tapPlace'
+import { composing } from '../../lib/composeKey'
 
 const KIND_ICON: Record<PlanSourceKind, IconName> = { list: 'inbox', project: 'folder', label: 'tag', view: 'filter' }
 const LIST_ICON: Record<string, IconName> = { inbox: 'inbox', nodate: 'calendar-days', overdue: 'hourglass', [SECTORS_SOURCE]: 'calendar-range' }
@@ -162,8 +163,12 @@ export function PlanPanel() {
   const contextOf = useMemo(() => {
     const byProject = new Map(projects.map((p) => [p.id, p]))
     const byTask = new Map(tasks.map((x) => [x.id, x]))
-    return (task: Task, nested = false) => planContext(task, { projects: byProject, tasks: byTask, source: chosen, nested })
+    return (task: Task, nested = false, source: PlanSource = chosen) => planContext(task, { projects: byProject, tasks: byTask, source, nested })
   }, [projects, tasks, chosen])
+  // Find a task anywhere, whatever the source (#3439).
+  const [query, setQuery] = useState('')
+  const found = useMemo(() => (query.trim() ? planSearchTasks(query, { projects, tasks }) : null), [query, projects, tasks])
+  const searchSource = useMemo<PlanSource>(() => ({ kind: 'list', key: 'search', label: '' }), [])
   const group: Record<PlanSourceKind, string> = { list: t('Lists'), project: t('Projects'), label: t('Labels'), view: t('Saved views') }
   // Plan from this frame (calendar-frames D4): the frame's source when it exists, the
   // current one otherwise; the frame's occurrence is the placement target while open.
@@ -219,7 +224,15 @@ export function PlanPanel() {
           <Button variant="ghost" size="sm" icon="x" aria-label={t('Stop placing into the frame')} onClick={() => frameTarget.set(null)} />
         </p>
       )}
-      {chosen.key === SECTORS_SOURCE ? <SectorGroups tasks={tasks} projects={projects} sections={ctx.sections ?? []} today={ctx.today} actions={current} /> : groups ? (
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('Find a task')} placeholder={t('Find a task')} data-plan-search
+        onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Escape' && query) { e.stopPropagation(); setQuery('') } }}
+        className="mb-2 min-h-9 w-full rounded-control border border-default bg-surface px-2.5 text-body text-strong placeholder:text-faint focus-visible:outline-2 focus-visible:outline-focus" />
+      {found ? (
+        <ul className="space-y-0.5" aria-label={t('Tasks found')} data-plan-found>
+          {found.length === 0 && <li><EmptyState compact title={t('No open task matches.')} /></li>}
+          {found.map((task) => <li key={task.id}><PlanRow task={task} actions={current} context={contextOf(task, false, searchSource)} /></li>)}
+        </ul>
+      ) : chosen.key === SECTORS_SOURCE ? <SectorGroups tasks={tasks} projects={projects} sections={ctx.sections ?? []} today={ctx.today} actions={current} /> : groups ? (
         <PlanGroups groups={groups} actions={current} contextOf={contextOf} />
       ) : (
         <ul className="space-y-0.5" aria-label={t('Tasks to plan')}>

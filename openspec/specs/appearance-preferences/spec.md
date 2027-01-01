@@ -125,7 +125,7 @@ Each user SHALL have a density preference, `comfortable` (default) or `compact`,
 - **THEN** a row with a one-line title is 44 px tall, as in 1.0, and its check and its open control are each at least 44 px tall
 
 ### Requirement: Sidebar destinations preference
-Each user SHALL have a synced list of promoted destinations, shown after the six primary sidebar items. Any of these can be promoted: Completed, Updates, Trash, New view, Focus and Review. A promoted Review SHALL keep its due marker and tooltip (`weekly-review` "Rhythm markers") among the primary items, and SHALL be left out of the primary items and of the Appearance list while the workspace has the Reviews feature off, as Focus is with Focus off; the stored entry SHALL be kept. The default is empty. Settings → Appearance SHALL offer one switch per destination, in every "How you work" mode. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me, Habits) SHALL be ignored the same way and kept; Anytime is a primary destination, Habits is a sidebar space (`app-shell` "Sidebar spaces"), and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
+Each user SHALL have a synced list of promoted and hidden sidebar items stored in `sidebar_destinations`. Inbox stays always visible; any of the other five default-primary destinations (Today, Upcoming, Anytime, Calendar and Views) starts shown in the primary sidebar items and MAY be hidden, and any of the six More destinations (Completed, Updates, Trash, New view, Focus and Review) starts in More and MAY be promoted to the primary items. A hidden default-primary destination SHALL leave the primary items and appear in More instead, so it stays reachable. The bottom Schedule box (`SidebarSchedule`, shown while the Calendar feature is on) starts shown and MAY be hidden via `-schedule` in `sidebar_destinations`, removing it from the sidebar completely instead of only collapsing it. A promoted Review SHALL keep its due marker and tooltip (`weekly-review` "Rhythm markers") among the primary items, and SHALL be left out of the primary items and of the Appearance list while the workspace has the Reviews feature off, as Focus is with Focus off and Calendar is with Calendar off; the stored entry SHALL be kept. The default is empty (all six default-primary destinations and the Schedule box shown, none promoted, none hidden). Settings → Appearance SHALL offer one switch per optional destination (all except Inbox) and a Schedule switch while Calendar is on, in every "How you work" mode. Changes SHALL be written offline through the op log and converge by last-writer-wins on `sidebar_destinations`. A client SHALL ignore unknown entries and keep the stored value unchanged. An entry written before this version for a place that is no longer a destination (Loop home, Next, Anytime, Waiting, Someday, Assigned to me, Habits) SHALL be ignored the same way and kept; Anytime is a default-primary destination, Habits is a sidebar space (`app-shell` "Sidebar spaces"), and a promoted Waiting, Someday or Assigned to me SHALL be shown in the Favourites group as a pinned built-in view (`custom-views` "Built-in views") until it is unpinned, which removes that entry from the list.
 
 #### Scenario: Promote Someday
 - **WHEN** the user opens Settings → Appearance after this change
@@ -162,6 +162,18 @@ Each user SHALL have a synced list of promoted destinations, shown after the six
 #### Scenario: Reviews off
 - **WHEN** Review is promoted and the workspace turns the Reviews feature off
 - **THEN** Review is neither among the primary items nor in the Appearance list, and the stored promotion is kept for when Reviews is on again
+
+#### Scenario: Hide Anytime, Views and the Schedule box
+- **WHEN** the user turns off Anytime, Views and Schedule in Settings → Appearance → Sidebar
+- **THEN** Anytime and Views leave the primary sidebar items and appear in More, the bottom Schedule box is removed from the sidebar, and turning any of them back on restores it on this device at once and on the user's other devices after sync
+
+#### Scenario: Hide offline and converge
+- **WHEN** device A hides Anytime while offline and device B later syncs
+- **THEN** device A hides Anytime immediately through the outbox and device B hides Anytime after sync without a reload; concurrent edits to `sidebar_destinations` converge by last-writer-wins
+
+#### Scenario: Older client receives a hidden destination
+- **WHEN** a client that predates this change receives `-anytime` in `sidebar_destinations`
+- **THEN** it ignores `-anytime`, keeps showing Anytime as before, and keeps `-anytime` in the stored value unchanged
 
 ### Requirement: Favourites preference
 Each user SHALL have a synced, ordered list of favourites, each an entry naming a kind (project, label, saved filter or standalone note) and an id, stored and synced like the promoted destinations as an additive preference; the default is empty. A client SHALL ignore entries of an unknown kind or whose item is missing, archived or deleted, and keep the stored value unchanged. A saved filter whose own pinned flag is set SHALL be treated as a favourite even when the list does not name it, after the listed entries.
@@ -304,13 +316,13 @@ Each user SHALL have a synced sidebar counts preference: "Inbox and Today" (the 
 - **THEN** this client shows the default and keeps the stored value unchanged
 
 ### Requirement: Primary destination order
-Each user SHALL have a synced order of the primary sidebar destinations. Settings → Appearance SHALL list the destinations that can be primary in that order: Inbox, Today, Upcoming, Anytime, Calendar and Views, and the promotable ones with their "Show in sidebar" switch. Each row SHALL have a drag handle and Move up and Move down in its menu, and Alt+↑ and Alt+↓ SHALL move the focused row.
+Each user SHALL have a synced order of the primary sidebar destinations. Settings → Appearance SHALL list every destination that can be primary in that order: Inbox (always visible), Today, Upcoming, Anytime, Calendar, Views, Completed, Updates, Trash, New view, Focus and Review, with a switch on every destination except Inbox to show or hide it among the primary items. Each row SHALL have a drag handle and Move up and Move down in its menu, and Alt+↑ and Alt+↓ SHALL move the focused row.
 
 The sidebar SHALL list the primary destinations that are shown in this order:
 - destinations missing from it follow in the default order;
 - ids a client does not know, and ids of places that are no longer destinations, are ignored and kept.
 
-The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. Unless the person chose the tab bar's places ("Tab bar places"), on a phone the tab bar lists Inbox, Today and Upcoming in this order, then Projects. The drawer lists the primary destinations in the stored order and does not repeat those the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
+The order is an additive field of the user's preferences row, separate from the promotion and hide list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. Unless the person chose the tab bar's places ("Tab bar places"), on a phone the tab bar lists Inbox, Today and Upcoming in this order, then Projects. The drawer lists the primary destinations in the stored order and does not repeat those the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
 
 #### Scenario: Move Today first
 - **WHEN** the user moves Today above Inbox with Move up in Settings → Appearance
@@ -339,6 +351,10 @@ The order is an additive field of the user's preferences row, separate from the 
 #### Scenario: Older client
 - **WHEN** a client that predates this change syncs a stored order
 - **THEN** it shows its default order and keeps the field unchanged, and a later promotion from that client does not remove it
+
+#### Scenario: Optional destinations have switches in Settings
+- **WHEN** the user opens Settings → Appearance → Layout
+- **THEN** Inbox has no hide switch, Today, Upcoming, Anytime, Calendar and Views have switches on by default, the six More destinations have switches off by default, and Schedule has a switch on by default while Calendar is on
 
 ### Requirement: Custom accent colour
 The user SHALL be able to pick one colour as their accent from the Custom tile of Settings › Appearance, in a picker that offers curated swatches as a keyboard-operable radio group and a field for a hex colour (`rgb` or `rrggbb`, with or without `#`, stored as lowercase `#rrggbb`), with no native colour input. The picker SHALL preview the result in light and in dark (a primary button, a link, a selected row and a soft chip) while the user chooses, without writing anything. Picking a swatch, or committing a valid hex with Enter or by leaving the field, SHALL write the theme `custom` and the custom colour in one batch and apply at once; an invalid hex SHALL show an inline error and write nothing. Choosing a built-in theme afterwards SHALL keep the stored custom colour, and the Custom tile SHALL show it. The device SHALL derive from the picked colour the light accent, the dark-mode accent text, the text colour on the accent (white) and, when needed, a dark-mode button value, keeping the picked hue and moving only its lightness (and its chroma to stay displayable) until every contrast pair the design system measures for an accent passes in both modes. It SHALL also keep the accent at least as far from the danger and priority-1 colours as the built-in Rose theme is, turning the hue away by the least amount when needed. When the colour was adjusted, the picker SHALL say so and show the picked and the used colour together. The derivation SHALL be deterministic, so every device of the user shows the same accent from the same stored colour, and SHALL run on the device only. The theme SHALL change only the accent, as every theme does; under the high-contrast presentation the accent SHALL be that presentation's black or white, as for every theme.
@@ -488,7 +504,7 @@ Settings → Appearance SHALL offer a Background picture row. The person SHALL b
 - **THEN** the file replaces it and the tile for one's own picture is marked
 
 ### Requirement: Tab bar places
-Each user SHALL be able to choose the four places of the phone's tab bar, in order, in Settings → Appearance → Layout under **Tab bar**, shown on a phone, on a touch tablet and in the native frame. Each of the four rows SHALL offer Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes and Habits (each of the last three only while its feature is on in the current workspace), the person's saved views and their open projects; choosing a place another row holds SHALL swap the two. Each row SHALL have Move up and Move down, and **Reset** SHALL return to the default once the bar differs from it. The tab bar, the touch tablet's rail and the native frames SHALL show the chosen places in that order.
+Each user SHALL be able to choose the four places of the phone's tab bar, in order, in Settings → Appearance → Layout under **Tab bar**, shown on a phone, on a touch tablet and in the native frame. Each of the four rows SHALL offer Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes and Habits (each of the last three only while its feature is on in the current workspace), Search, the person's saved views and their open projects; choosing a place another row holds SHALL swap the two. Each row SHALL have Move up and Move down, and **Reset** SHALL return to the default once the bar differs from it. The tab bar, the touch tablet's rail and the native frames SHALL show the chosen places in that order. Search is not a screen: its tab SHALL open the search palette and is never the current tab, and the touch tablet's rail, which has its own Search button, SHALL leave it out.
 
 The choice is an additive field of the user's preferences row: written offline through the outbox, converging by last-writer-wins on the whole list, and included in the export. Without a stored choice the bar SHALL be the default of "Phone navigation". On read, a stored place that is unknown, repeated, a saved view or project that no longer exists or is archived, or a feature that is off SHALL be shown as the first default place the bar does not hold, and the stored value SHALL stay unchanged. The bar reads the choice from the local preferences row, so it is right offline and follows a change from another device after sync.
 
@@ -523,6 +539,10 @@ The choice is an additive field of the user's preferences row: written offline t
 #### Scenario: Older client
 - **WHEN** a client that predates this change syncs a stored choice
 - **THEN** it shows its own bar and keeps the field unchanged
+
+#### Scenario: Search in the bar
+- **WHEN** the person chooses Search in the fourth row of Tab bar on a phone and taps that tab
+- **THEN** the search palette opens over the current screen, and the tab is not marked as current
 
 ### Requirement: Task fields preference
 Each user SHALL be able to lay out the fields of a task in Settings → Appearance → Layout → Task details under **Fields**: Do, Time sector, Start, Deadline, Reminder, Repeat, Priority, Estimate, Energy, Assignee, Blocked by, Location, Labels, Project, Section and Parent task, in the person's order, each **Always**, **If set** or **Hidden**. Each row SHALL have a drag handle that Alt+↑ and Alt+↓ move, announcing the new position, and Move up and Move down in its menu; **Reset** SHALL return to the default once the layout differs from it. Every field SHALL be listed whatever features the current workspace has on. The default SHALL be Do, Reminder and Project Always and every other field If set, in the order above. The side panel, the task page and the phone's task page SHALL follow the layout (see `web-app` "Task facts: what is set, and Add", "Task panel facets" and `phone-ui` "What a task could have, in one Add row").

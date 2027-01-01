@@ -68,6 +68,12 @@ final class NavStack<P: AnyObject> {
     /// Lets every picture go (`memory-low`, a lock, a sign-out).
     func forgetPictures() { screens.forEach(forget) }
 
+    /// A place of the bar was chosen (#4197, as android-back-tab-start-over): only the top screen
+    /// stays, so the edge at its root opens the menu instead of going back to the place left.
+    func startOver() {
+        while screens.count > 1 { forget(screens.removeFirst()) }
+    }
+
     /// Starts over (a new document): no screens, no pictures.
     func clear() {
         forgetPictures()
@@ -94,6 +100,17 @@ final class NavStack<P: AnyObject> {
         case .pop: return .pop
         default: return .none
         }
+    }
+
+    /// How long after a press of the bar its place's `navigated` still starts the history over.
+    static var startOverWait: TimeInterval { 1.5 }
+
+    /// Whether a screen reached after a press of the bar starts the history over (#4197): a new
+    /// screen of a place of the bar, soon after a plain press. A hold, which can open a task, never does.
+    static func startsOver(pressedAt: TimeInterval?, now: TimeInterval, step: ShellNavStep?, depth: Int, barPlace: Bool) -> Bool {
+        guard let pressedAt else { return false }
+        let since = now - pressedAt
+        return since >= 0 && since <= startOverWait && step == .push && depth == 0 && barPlace
     }
 
     /// The frame draws the chrome with the setting on, on an iPhone, over the server's own pages (native-chrome-ios D1).

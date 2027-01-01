@@ -6,14 +6,7 @@ Every item is an [OpenSpec](https://github.com/Fission-AI/OpenSpec) change: a pr
 
 To pick something up, read the change, comment on its issue and open a pull request. A new idea starts as an [issue](https://github.com/OpenTodoApp/OpenTodo/issues), then `/opsx:propose "<idea>"` ([the workflow](docs/contributing/openspec.md)). After editing this file, run `make docs`.
 
-## Principles that do not change
-
-- **The device is the source of truth.** The server syncs. Nothing should require the network to work, and each feature works offline, on end-to-end encrypted accounts and through the API, `ot` and MCP, or says clearly where it degrades.
-- **One container, one volume, no mandatory configuration.**
-- **Calm by default.** Every new primitive is an opt-in. Someone who wants a simple list never meets it.
-- **You approve every change.** Re-planning, the assistant and rules propose; you confirm, and one Undo takes it back. No autopilot.
-- **No enterprise bloat.** No story points, velocity charts or permission matrices.
-- **Free forever.** No telemetry, no paid tier, AGPL forever. The only default outbound destination is the map provider (OpenStreetMap-based), which the owner can change or turn off.
+How the project is run and the principles that do not change are in [the plan for 2027](PLAN.md).
 
 ## Milestones
 
@@ -174,6 +167,7 @@ Phones, Apple, Obsidian and voice.
 | [`away-periods`](openspec/changes/archive/2026-11-20-away-periods/) | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | [#805](https://github.com/OpenTodoApp/OpenTodo/issues/805) |
 | [`workspace-activity`](openspec/changes/archive/2026-11-20-workspace-activity/) | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | [#1443](https://github.com/OpenTodoApp/OpenTodo/issues/1443) |
 | [`workspace-feature-switches`](openspec/changes/archive/2026-11-24-workspace-feature-switches/) | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | [#1637](https://github.com/OpenTodoApp/OpenTodo/issues/1637) |
+| [`sharing-switch`](openspec/changes/archive/2026-12-31-sharing-switch/) | **Shipped.** A Sharing switch beside the other features: off hides Share, Assign, Assigned to me and publishing for people who work alone; what is shared stays shared and visible | [#3743](https://github.com/OpenTodoApp/OpenTodo/issues/3743) |
 | [`workspace-calendars`](openspec/changes/archive/2026-12-14-workspace-calendars/) | **Shipped.** Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | part of [#2101](https://github.com/OpenTodoApp/OpenTodo/issues/2101) |
 | [`workspace-fields`](openspec/changes/archive/2026-11-25-workspace-fields/) | Fields a workspace's owner defines once for every project of the workspace | [#2029](https://github.com/OpenTodoApp/OpenTodo/issues/2029) |
 | [`global-fields`](openspec/changes/archive/2026-12-05-global-fields/) | Fields a person defines once for every project of theirs, in every workspace | [#2029](https://github.com/OpenTodoApp/OpenTodo/issues/2029) |
@@ -286,6 +280,7 @@ Notes that link to each other, a calm home for them, and a picture of what is co
 | [`notes-shelve`](openspec/changes/archive/2026-12-12-notes-shelve/) | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | |
 | [`live-task-lines`](openspec/changes/archive/2026-12-12-live-task-lines/) | Task lines: a line that is only a task link shows the circle and ticks the task | |
 | [`notes-resurface`](openspec/changes/archive/2026-12-12-notes-resurface/) | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | |
+| [`resurface-inline-edit`](openspec/changes/archive/2027-01-01-resurface-inline-edit/) | Edit a note in place in Weekly review and Resurface, keeping the queue and its decisions | |
 | [`capture-to-note`](openspec/changes/archive/2026-12-12-capture-to-note/) | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | |
 | [`notes-assistant`](openspec/changes/archive/2026-12-12-notes-assistant/) | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | |
 | [`notes-statistics`](openspec/changes/archive/2026-12-12-notes-statistics/) | A year of notes: a heatmap of notes written in Statistics | |

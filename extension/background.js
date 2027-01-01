@@ -4,6 +4,8 @@
 // screenshot entry opens the server's /share screen as before. No fetch here: the
 // only network code is api.js, used by the popup in Quick save mode.
 import { PENDING_KEY, captureFromMenu, captureFromTab, descriptionOf } from './capture.js'
+import { mailOf } from './mail.js'
+import { prefill } from './popup-state.js'
 import { MAX_TEXT, buildShareUrl, encodePending, filesMessage, isWebUrl, originPattern, screenshotName, sidebarPanel } from './share-url.js'
 
 // Firefox exposes promise-based `browser`, Chromium promise-based `chrome`.
@@ -81,8 +83,12 @@ async function selectionOf(tab) {
 /** Open the capture screen window, or the options page first when no server is set. */
 async function capture(tab, ready) {
   const c = ready ?? captureFromTab(tab, await selectionOf(tab))
+  // A message open in Gmail or Outlook on the web: the subject is the line and
+  // "From: …" leads the text, as in the popup (Clip to note included).
+  const mail = !c.imageUrl && c.url === tab?.url ? await mailOf(ext, tab) : null
+  const p = prefill({ title: c.title, text: c.text, url: c.url, imageUrl: c.imageUrl }, mail)
   // An image's address leads the text, as in the popup.
-  const page = { title: c.title, url: c.url, text: descriptionOf({ imageUrl: c.imageUrl, text: c.text, keepUrl: false }), ...(c.kind === 'note' ? { kind: 'note' } : {}) }
+  const page = { title: p.line, url: c.url, text: descriptionOf({ imageUrl: c.imageUrl, text: p.text, keepUrl: false }), ...(c.kind === 'note' ? { kind: 'note' } : {}) }
   const { server } = await ext.storage.sync.get('server')
   if (!server) {
     // First run: the options page carries the capture in its own URL (never stored)

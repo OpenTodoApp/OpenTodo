@@ -2382,6 +2382,10 @@
       "502",
       "listed"
     ],
+    "device_refused": [
+      "403",
+      "listed"
+    ],
     "email_disabled": [
       "409",
       "listed"
@@ -3215,6 +3219,7 @@
         "workspace_id": "nullable_string"
       },
       "reminders": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -3309,6 +3314,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -4969,6 +4975,7 @@
       "undated": "string"
     },
     "reminder": {
+      "at_time": "nullable_clock",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "delivered_at": "nullable_number",
@@ -5063,6 +5070,7 @@
       "habit_amount": "number",
       "habit_anchor": "string",
       "habit_ask": "bool",
+      "habit_ask_note": "bool",
       "habit_color": "string",
       "habit_graduated_at": "nullable_number",
       "habit_mode": "string",
@@ -6850,6 +6858,7 @@
       "response": {
         "app_sign_in": "boolean",
         "app_sso": "boolean",
+        "device_sign_in": "boolean",
         "status": "string",
         "version": "string"
       },
@@ -7221,6 +7230,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },
@@ -8263,6 +8273,30 @@
         "200"
       ]
     },
+    "GET /api/v1/push/apple/notices": {
+      "policy": "public",
+      "response": {
+        "more": "number",
+        "notices": "array",
+        "notices[].actorName": "string",
+        "notices[].at": "number",
+        "notices[].completed": "boolean|null",
+        "notices[].count": "number",
+        "notices[].others": "number",
+        "notices[].projectId": "string",
+        "notices[].ruleId": "string",
+        "notices[].runId": "string",
+        "notices[].taskId": "string",
+        "notices[].taskIds": "array",
+        "notices[].text": "string",
+        "notices[].title": "string",
+        "notices[].titles": "array",
+        "notices[].type": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/push/apple/status": {
       "policy": "signed-in.session-only",
       "response": {
@@ -8331,6 +8365,7 @@
       "policy": "signed-in",
       "response": {
         "reminders": "array",
+        "reminders[].at_time": "nullable_clock",
         "reminders[].created_at": "number",
         "reminders[].deleted_at": "nullable_number",
         "reminders[].delivered_at": "nullable_number",
@@ -8348,6 +8383,7 @@
     "GET /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -9067,6 +9103,7 @@
         "tasks[].habit_amount": "number",
         "tasks[].habit_anchor": "string",
         "tasks[].habit_ask": "bool",
+        "tasks[].habit_ask_note": "bool",
         "tasks[].habit_color": "string",
         "tasks[].habit_graduated_at": "nullable_number",
         "tasks[].habit_mode": "string",
@@ -9141,6 +9178,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -10554,6 +10592,7 @@
     "PATCH /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -10567,6 +10606,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -10662,6 +10702,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -10732,6 +10773,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -11729,6 +11771,50 @@
         "201"
       ]
     },
+    "POST /api/v1/device/sign-in": {
+      "policy": "public",
+      "request": {
+        "device": "string",
+        "scope": "string",
+        "workspaces": "array?"
+      },
+      "response": {
+        "device_code": "string",
+        "expires_in": "number",
+        "interval": "number",
+        "user_code": "string",
+        "verification_uri": "string",
+        "verification_uri_complete": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/device/sign-out": {
+      "policy": "public",
+      "request": {
+        "refresh_token": "string"
+      }
+    },
+    "POST /api/v1/device/token": {
+      "policy": "public",
+      "request": {
+        "device_code": "string",
+        "grant_type": "string",
+        "refresh_token": "string"
+      },
+      "response": {
+        "access_token": "string",
+        "expires_in": "number",
+        "refresh_token": "string",
+        "scope": "string",
+        "token_type": "string",
+        "workspaces": "array"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "POST /api/v1/email-inbox/rotate": {
       "policy": "signed-in.full-tokens",
       "response": {
@@ -12576,6 +12662,38 @@
         "message": "string",
         "ok": "boolean",
         "status": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/me/device-sign-in": {
+      "policy": "signed-in.session-only.recent",
+      "request": {
+        "code": "string",
+        "scope": "string|null?",
+        "workspaces": "array?"
+      }
+    },
+    "POST /api/v1/me/device-sign-in/cancel": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "code": "string"
+      }
+    },
+    "POST /api/v1/me/device-sign-in/lookup": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "code": "string"
+      },
+      "response": {
+        "code": "string",
+        "device": "string",
+        "expires_in": "number",
+        "scope": "string",
+        "workspaces": "array",
+        "workspaces[].id": "string",
+        "workspaces[].name": "string"
       },
       "statuses": [
         "200"
@@ -13652,7 +13770,15 @@
         "registration.deviceId": "string",
         "registration.expiresAt": "number",
         "registration.id": "string",
-        "registration.includeContent": "boolean"
+        "registration.includeContent": "boolean",
+        "registration.notify": "object",
+        "registration.notify.assigned": "boolean",
+        "registration.notify.mentioned": "boolean",
+        "registration.notify.page": "boolean",
+        "registration.notify.reminder": "boolean",
+        "registration.notify.routine": "boolean",
+        "registration.notify.status": "boolean",
+        "registration.notify.unblocked": "boolean"
       },
       "statuses": [
         "201"
@@ -13767,6 +13893,7 @@
     "POST /api/v1/reminders": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -13780,6 +13907,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -14338,6 +14466,7 @@
         "ops[].seq": "number",
         "ops[].ts": "number",
         "ops[].value": "string",
+        "tz": "string|null?",
         "tzOffset": "number|null?"
       },
       "response": {
@@ -14435,6 +14564,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -14505,6 +14635,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -15279,6 +15410,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },
@@ -15456,6 +15588,37 @@
       "policy": "signed-in.full-tokens",
       "response": {
         "leftOut": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/push/apple/{id}/notify": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "assigned": "boolean",
+        "mentioned": "boolean|null?",
+        "page": "boolean|null?",
+        "reminder": "boolean|null?",
+        "routine": "boolean|null?",
+        "status": "boolean",
+        "unblocked": "boolean|null?"
+      },
+      "response": {
+        "registration": "object",
+        "registration.createdAt": "number",
+        "registration.deviceId": "string",
+        "registration.expiresAt": "number",
+        "registration.id": "string",
+        "registration.includeContent": "boolean",
+        "registration.notify": "object",
+        "registration.notify.assigned": "boolean",
+        "registration.notify.mentioned": "boolean",
+        "registration.notify.page": "boolean",
+        "registration.notify.reminder": "boolean",
+        "registration.notify.routine": "boolean",
+        "registration.notify.status": "boolean",
+        "registration.notify.unblocked": "boolean"
       },
       "statuses": [
         "200"

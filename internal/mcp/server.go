@@ -381,11 +381,19 @@ func (s *Server) initialize(c agenttools.Caller, params json.RawMessage) (any, e
 	}, nil
 }
 
+// CustomInstructionsIntro stands between the server's instructions and the
+// user's own (mcp-custom-instructions D3).
+const CustomInstructionsIntro = "The user wrote these conventions for every AI app connected to their OpenTodo. Follow them when you use these tools:"
+
 func instructions(c agenttools.Caller) string {
+	text := Instructions
 	if c.CanWrite() {
-		return WriteInstructions
+		text = WriteInstructions
 	}
-	return Instructions
+	if c.Instructions != "" {
+		text += "\n\n" + CustomInstructionsIntro + "\n" + c.Instructions
+	}
+	return text
 }
 
 // ---- tools/call ----

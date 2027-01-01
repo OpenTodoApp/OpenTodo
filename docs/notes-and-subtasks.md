@@ -28,19 +28,21 @@ To add a subtask:
 
 Subtasks appear indented under their parent, which shows a ring and its progress (**1/3**). You can nest subtasks; each level counts its own.
 
-These lines understand [quick add](quick-add.md); a subtask keeps its parent's project.
+These lines understand [quick add](quick-add.md).
 
-To add several at once, paste a list (up to 100 lines) into the empty **Add subtask** line and confirm **Add 3 subtasks**. Markers such as `-` and `1.` are removed as in [quick add](quick-add.md#paste-a-list); the lines are not read for dates. One **Undo** removes them all.
+To add several at once, paste a list (up to 100 lines) into the empty **Add subtask** line and confirm **Add 3 subtasks**; [markers](quick-add.md#paste-a-list) such as `-` are removed and one **Undo** removes them all.
 
 To turn an existing task into a subtask, select it and press <kbd>Tab</kbd>: it moves under the task above it. <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back out. Or pick a **Parent task** in the panel. <kbd>←</kbd> and <kbd>→</kbd> fold and unfold subtasks.
 
-Completing a parent completes its open subtasks too ([or keeps them](keep-open-subtasks.md)). Ticking the last open subtask asks whether to complete the parent too (<kbd>Enter</kbd> for yes). Completed subtasks fold into **3 completed**; **Show** lists them.
+Completing a parent completes its open subtasks too ([or keeps them](keep-open-subtasks.md)). Ticking the last open subtask asks whether to complete the parent too (<kbd>Enter</kbd> for yes). Completed subtasks fold into **3 completed**.
+
+**⋯** → **Turn into a project** makes a project of a task, under its project, with its subtasks as tasks; **Undo** puts it back.
 
 In a terminal: [`ot` subtasks](cli.md#subtasks).
 
 ## Wait for another task
 
-Some tasks can't start until another is done: flights wait for confirmed dates. Open the task, choose **Add › Blocked by** (in a list: <kbd>b</kbd> or **Blocked by…** in its menu) and pick the tasks it waits for. The list offers open tasks you can link: the task itself, tasks that already wait for it and tasks shared differently are left out, so you can't make two tasks wait for each other.
+Some tasks can't start until another is done: flights wait for confirmed dates. Open the task, choose **Add › Blocked by** (in a list: <kbd>b</kbd> or **Blocked by…** in its menu) and pick the tasks it waits for. The list offers open tasks you can link, never one that already waits for it or is shared differently. Above the search, its blockers open with a click.
 
 While at least one of those tasks is open, the task is **blocked**: its row is dimmed and shows a lock with the number it's waiting for, on boards too, and in Today it moves to a folded **Blocked** group at the end. As soon as the last one is completed (or deleted), the task is ready again, on every device. You can still open, edit and complete a blocked task; completing it doesn't touch the tasks it waited for. A repeating task keeps blocking until its series ends, and **Blocked by** says "repeats" next to it.
 

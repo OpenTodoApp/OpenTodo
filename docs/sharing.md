@@ -16,7 +16,7 @@ Share a project with people on your OpenTodo server, such as your partner or a [
 
 ## Share a project
 
-1. Open the project and select **Share** at the top (or press <kbd>Shift</kbd>+<kbd>S</kbd>).
+1. Open the project and select **Share** at the top (or <kbd>Shift</kbd>+<kbd>S</kbd>).
 2. Type the person's email address.
 3. Pick a role and select **Share**.
 
@@ -26,7 +26,7 @@ It reaches their devices at their next sync, with its tasks; new contacts [accep
 
 **Include sub-projects**, on by default, gives the same role on every sub-project you may share; an invitation keeps it. Higher roles stay, private sub-projects stay private, and one added later stays private until shared.
 
-Email works only for people with an account on your server; anyone else gets an invite link (next section).
+Email works only for people with an account on your server; anyone else gets [an invite link](#invite-with-a-link).
 
 ## Invite with a link
 
@@ -66,6 +66,7 @@ Every task has a comment thread under **Comments**, with @mentions, replies and 
 
 ## Things to know
 
+- **Working alone?** [Hide sharing](workspace-features.md#hide-sharing).
 - **Labels and reminders stay personal.** Only you see the labels and reminders you add to a shared task.
 - **Moving a task out of a shared project** to your own project or Inbox makes a copy there and removes the original for everyone.
 - **Only the owner deletes a shared project.** It disappears for every member; its open tasks go to the owner's Inbox.

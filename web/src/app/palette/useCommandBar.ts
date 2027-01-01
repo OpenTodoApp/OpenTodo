@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react'
 import { overlayDepth } from '../../ui'
 import { listState } from '../listActions'
+import { openQuickAddPanel } from '../QuickAddPanel'
 import { useShortcutScope } from '../shortcuts'
 import { logWinRequest } from '../signals'
 
@@ -25,7 +26,7 @@ export function useCommandBar() {
   const [text, setText] = useState<string | undefined>()
   const show = (m: 'search' | 'add', asWin = false, with_?: string) => { setMode(m); setWin(asWin); setText(with_); setLoaded(true); setOpen(true) }
   // `q` and the sidebar's Add task (add-task-button D1): the list's own quick add, with its view's defaults, else the bar in Add mode.
-  const quickAdd = () => { if (!listState()?.focusQuickAdd(null)) show('add') }
+  const quickAdd = () => { if (!listState()?.focusQuickAdd(null) && !openQuickAddPanel()) show('add') }
   useEffect(() => logWinRequest.subscribe(() => { logWinRequest.take(); show('add', true) }), [])
   const [warm, setWarm] = useState(false)
   // Once the page has been left alone for a moment (no key or press), so the work

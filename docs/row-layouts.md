@@ -18,7 +18,7 @@ Task rows come in two layouts:
 
 The date stays on the row in both layouts. By default, a one-line row shows priority bars (three for priority 1, two for priority 2, one for priority 3) after the title, and screen readers read "Priority 1".
 
-In desktop lists a faint line separates each top-level task and its subtasks from the next; **Detailed** keeps the lines in narrow panes too.
+On desktop, **One line** and **Detailed** keep a faint line between task groups even when the details panel narrows the list. Each task and its visible subtasks stay together.
 
 ## For every list
 

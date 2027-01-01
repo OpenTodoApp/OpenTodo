@@ -142,6 +142,8 @@ async function taskOpen(p, base, value) {
 async function unfold(p, button) { if ((await button.getAttribute('aria-expanded')) === 'false') { await button.click(); await settle(p, 300) } }
 async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
+  // The projects arrive with the first sync: wait for the tree before looking for a folded parent.
+  await sidebar(p).getByRole('button', { name: /^(Expand|Collapse) / }).first().waitFor({ timeout: 15000 }).catch(() => {})
   if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click()
   // A sub-project's heading is named "Project path" (project-ancestors-path), so match its text.
   await link.click(); await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
@@ -1555,6 +1557,15 @@ const shots = [
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 350 }
   } },
+  // The confirmation of a device sign-in (device-sign-in D7), opened with the link a device shows.
+  // The code is a new one each time, so the picture shows the example of docs/api.md.
+  { name: 'device-sign-in', server: P, async run(p, { ctx }) {
+    const res = await ctx.request.post(`${plainBase}/api/v1/device/sign-in`, { data: { device: 'Kitchen', scope: 'full' } })
+    await p.goto(`${plainBase}/device?code=${(await res.json()).user_code}`)
+    const d = p.getByRole('dialog', { name: 'Sign in a device' }); await d.waitFor()
+    await d.locator('[data-device-code]').evaluate((el) => { el.textContent = 'WDJB-MJHT' }); await settle(p, 500)
+    return clipOf(p, d, 16)
+  }, async after(p) { await p.keyboard.press('Escape') } },
   // The custom accent picker (accent-colour D5): a pale yellow typed, previewed and adjusted for contrast.
   { name: 'custom-accent', server: P, async run(p) {
     await go(p, plainBase, '/settings/appearance', () => p.locator('[data-theme-tile="custom"]').waitFor())

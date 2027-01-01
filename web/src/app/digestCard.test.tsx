@@ -30,6 +30,8 @@ function server(get: Partial<EmailDigest> | 'offline') {
 }
 
 beforeEach(() => {
+  // The next send is in October 2026: a date of the current year reads without its year, whatever today is.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 20, 12) })
   // Dates are written in the date locale; without one Intl follows the host's
   // language, so these English assertions would fail on a non-English machine.
   setDateLocale('en-US')
@@ -42,6 +44,7 @@ beforeEach(() => {
 afterEach(() => {
   setDateLocale(undefined)
   vi.restoreAllMocks()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 

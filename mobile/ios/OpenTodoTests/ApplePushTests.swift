@@ -352,4 +352,35 @@ final class NotifyTests: XCTestCase {
         XCTAssertEqual(point, "com.apple.usernotifications.service")
         XCTAssertTrue(FileManager.default.fileExists(atPath: appex.appendingPathComponent("PrivacyInfo.xcprivacy").path))
     }
+
+    // MARK: Notices other than reminders (iphone-notices)
+
+    func testANoticeShowsWhoDidWhatAndOpensItsTask() {
+        let answer = DueNotices.parse(Data(#"{"notices":[{"type":"assigned","taskId":"t1","actorName":"Kim","title":"Call the bank","at":1}],"more":0}"#.utf8))
+        let content = DueNotices.content(answer)
+        XCTAssertTrue(content.title.contains("Kim"))
+        XCTAssertEqual(content.body, "Call the bank")
+        XCTAssertEqual(content.userInfo["task"] as? String, "t1")
+        XCTAssertNil(content.userInfo["reminder"], "no reminder buttons")
+    }
+
+    func testSeveralNoticesSayHowManyMore() {
+        let answer = DueNotices.Answer(notices: [.init(type: "mentioned", taskId: "t1", actorName: "Kim"), .init(type: "unblocked", taskId: "t2")], more: 3)
+        let content = DueNotices.content(answer)
+        XCTAssertTrue(content.body.contains("4"))
+    }
+
+    func testANoticeWithoutTitlesOrAnswerIsGeneric() {
+        XCTAssertEqual(DueNotices.content(DueNotices.parse(Data("<html>".utf8))).title, DueNotices.generic().title)
+        XCTAssertNotEqual(DueNotices.generic().body, "PUSH_NOTICE_BODY", "translated")
+        let bare = DueNotices.content(.init(notices: [.init(type: "assigned", taskId: "t1")]))
+        XCTAssertFalse(bare.title.isEmpty)
+        XCTAssertEqual(bare.body, "")
+    }
+
+    func testTheNoticesAddressIsTheServersOwn() {
+        let delivery = DueDelivery(token: "tok", origin: "https://todo.example.com", address: "ab")
+        XCTAssertEqual(DueNotices.request(delivery)?.url?.absoluteString, "https://todo.example.com/api/v1/push/apple/notices")
+        XCTAssertEqual(DueNotices.request(delivery)?.value(forHTTPHeaderField: "Authorization"), "Bearer tok")
+    }
 }

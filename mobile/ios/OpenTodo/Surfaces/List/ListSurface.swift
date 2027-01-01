@@ -60,6 +60,9 @@ final class ListSurface: ObservableObject {
     /// A task row's quick sheet (native-task-sheet D3): true when the frame opened it, so the
     /// row's page does not open too; nil or false on a tablet and with a web app without it.
     var sheetWanted: ((ShellRowView) -> Bool)?
+    /// The menu button's way to the web app's menu, set by the frame: it waits for the page's
+    /// chrome as a tab does (#4198). Nil outside a frame: straight to the channel.
+    var drawerWanted: (() -> Void)?
 
     let overlay: ListOverlay
     private var channel: SurfaceChannel?
@@ -337,6 +340,7 @@ final class ListSurface: ObservableObject {
 
     /// The header's menu button: the web app opens its menu of places, as the frame's edge swipe does.
     func drawer() {
+        if let drawerWanted { return drawerWanted() }
         channel?.intent(Self.drawerIntent) { _ in }
     }
 

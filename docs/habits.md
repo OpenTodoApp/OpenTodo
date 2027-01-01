@@ -36,7 +36,7 @@ Three tiles open the screen: **Today**, **Last 7 days** and your longest **Strea
 
 ## Habits in Today
 
-Today starts with a pill per habit due today: a ring and its name. The ring checks in (again undoes), the pill opens it (right-click for actions); kept pills take its colour. Hover for its measure, such as **5 of last 7**. A phone shows one **Habits** row. They take no [Today limit](today-limit.md) slot.
+Today starts with a pill per habit due today: a ring, its time if it has one, and its name. The ring checks in (again undoes), the pill opens it (right-click for actions); kept pills take its colour. Hover for its measure, such as **5 of last 7**. A phone shows one **Habits** row. They take no [Today limit](today-limit.md) slot.
 
 ## A habit's page
 
@@ -45,7 +45,7 @@ A habit's page shows **Check in**, its streak, best, strength, last 30 days and 
 ## Notes
 
 - **The habit's note** is its task note: why you keep it.
-- **How did it go?** After a check-in, one line opens under it. `Enter` keeps it as that day's note; `Escape` writes nothing. On a touch screen it is **Add a note** first.
+- **How did it go?** With **Ask how it went after each check-in** ticked, a line opens after each check-in. `Enter` keeps the day's note; `Escape` or **×** skips.
 - **A past day**: in the month history, choose it, then **Note**.
 - A day with a note has a small mark, read as "with a note"; **Check-ins with a note** lists them newest first.
 
@@ -53,6 +53,6 @@ A day's note is an ordinary task note: [linked](note-links.md), searchable, offl
 
 ## Start a habit
 
-**New habit**, **Make it a habit** (in a task's menu) and **Edit** (on a habit's page) open one side panel: the title, **Habit type** (**Build** or **Avoid**), how often, the tiny version, the routine trigger, the part of the day, **Remind me** (up to six times a day) and the colour. **Avoid** habits count unlogged scheduled days as clean and only log slips (**Log slip** / **Clear slip**), never going overdue. **Make habits** turns a note's check-list lines into habits ([Notes to tasks](notes-to-tasks.md)).
+**New habit**, **Make it a habit** (in a task's menu) and **Edit** (on a habit's page) open one side panel: the title, **Habit type** (**Build** or **Avoid**), how often, the tiny version, the routine trigger, the part of the day, **Remind me** (up to six a day; on the calendar an amount habit moves to its next time per step) and the colour. **Avoid** habits count unlogged days as clean and only log slips. **Make habits** turns a note's check-list lines into habits ([Notes to tasks](notes-to-tasks.md)).
 
 More: [A habit's days](habit-days.md), [Targets and amounts](habit-targets.md), [Habit partners](habit-partners.md) and [Habits on a phone](habits-phone.md).

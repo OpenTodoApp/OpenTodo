@@ -11,7 +11,7 @@ import { takeRowMenuRequest, takeRowPickerRequest, takeSelectRequest, reportList
 import { withoutLate } from '../../lib/briefing'
 import { DONE_OPEN_KEY, subProjectLead } from '../../lib/listGroups'
 import { LOGBOOK_PAGE } from '../../lib/logbook'
-import { canEditTasks, roleOf } from '../../lib/sharing'
+import { canEditTasks, roleOf, useMe } from '../../lib/sharing'
 import type { AccountRole } from '../../lib/types'
 import { hueFor, PageHeader, useMediaQuery } from '../../ui'
 import { BulkActionsMenu, ListReorderContext, SelectionBar } from '../../app/bulk/BulkActions'
@@ -106,8 +106,9 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   const isToday = route.view === 'today'
   const late = (() => { const e = groups.find((g) => g.key === 'earlier'); return e ? e.count ?? e.rows.length : 0 })()
   // The day's numbers for the tiles' ring in the bar (phone-delight D1, D9); the time does not change them. Hidden tiles take the ring with them (phone-today-tiles-option D1).
-  const day = useMemo(() => isToday && m.tilesShown ? glanceOf(s.listedTasks, m.allTasks, late, today, 0) : null, [isToday, m.tilesShown, s.listedTasks, m.allTasks, late, today])
-  const doneNow = useMemo(() => isToday ? doneToday(m.allTasks, today) : 0, [isToday, m.allTasks, today])
+  const me = useMe()
+  const day = useMemo(() => isToday && m.tilesShown ? glanceOf(s.listedTasks, m.allTasks, late, today, 0, me) : null, [isToday, m.tilesShown, s.listedTasks, m.allTasks, late, today, me])
+  const doneNow = useMemo(() => isToday ? doneToday(m.allTasks, today, me) : 0, [isToday, m.allTasks, today, me])
   const openNow = isToday ? s.listedTasks.filter((x) => !x.completed_at).length : 0
   useDayClosed(isToday && s.ready, openNow, doneNow)
 
@@ -173,7 +174,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
             : subProjectLead(taskGroups) ? null
             : <div data-phone-empty><EmptyState view={route.view} waiting={groups.find((g) => g.key === 'blocked')?.count ?? 0} readOnly={m.projectReadOnly} completed={hiddenDone} onShowCompleted={showCompleted} /></div>)}
 
-          <GroupedList groups={groups} view={route.view} project={currentProject} fieldColumns={false} projectFieldDefs={m.projectFieldDefs} siblingPos={m.treeView || m.nested ? m.siblingPos : undefined} reveal={selectedId}
+          <GroupedList groups={groups} view={route.view} project={currentProject} fieldColumns={false} fieldTotals={m.fieldTotals} projectFieldDefs={m.projectFieldDefs} siblingPos={m.treeView || m.nested ? m.siblingPos : undefined} reveal={selectedId}
             todayDropTarget={ownOrder?.todayDrop?.canEdit} activeTodayDrop={drag.dropGroup} contextualDrag={!!drag.draggingId && contextIds.has(drag.draggingId)}
             editable={m.projectEditable} canEdit={(id) => canEditTasks(roleOf(id, m.memberMap))} renderRow={renderRow} addingTo={addingTo} setAddingTo={ui.setAddingTo} onToggleSection={s.toggleSection}
             doneBySection={m.showCompleted ? NO_DONE : m.doneBySection} revealed={revealed}

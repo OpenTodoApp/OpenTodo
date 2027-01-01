@@ -29,13 +29,25 @@ object WidgetStore {
         val model = WidgetModel.parse(json) ?: return
         val prefs = Prefs(context)
         val before = prefs.widget
+        val now = System.currentTimeMillis()
+        // A refresh in another WebView can finish after the tap's final publication.
+        // Always honour a lock and allow the device clock to have moved back.
+        if (!model.locked && before != null && model.updatedAt > 0) {
+            val last = runCatching { org.json.JSONObject(before).optLong("updatedAt") }.getOrDefault(0)
+            if (model.updatedAt < last && last <= now) return
+        }
         prefs.widget = json
         // android-widget-list D2: a completion the publication confirms (the row is gone) is done.
         val pending = WidgetPending.parse(prefs.widgetPending)
-        val pruned = WidgetPending.prune(pending, model, System.currentTimeMillis())
+        val pruned = WidgetPending.prune(pending, model, now)
         prefs.widgetPending = WidgetPending.toJson(pruned)
+        // android-habit-widget D3: prune habit toggles confirmed by the publication.
+        val habitModel = HabitModel.parse(json)
+        val habitPending = HabitPending.parse(prefs.habitPending)
+        val habitPruned = HabitPending.prune(habitPending, habitModel, now)
+        prefs.habitPending = HabitPending.toJson(habitPruned)
         // The web app republishes on every local change; the same content within the minute shown changes no pixel.
-        if (pruned == pending && sameWithinAMinute(before, json)) return
+        if (pruned == pending && habitPruned == habitPending && sameWithinAMinute(before, json)) return
         redraw(context)
     }
 
@@ -53,10 +65,13 @@ object WidgetStore {
         val prefs = Prefs(context)
         prefs.widget = null
         prefs.widgetPending = null
+        prefs.habitPending = null
         prefs.clearCalendarOffsets()
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()
         prefs.clearWidgetQuickAdds()
+        prefs.clearWidgetHabits()
+        HiddenRun.clearHabits(context)
         redraw(context)
     }
 
@@ -88,9 +103,64 @@ object WidgetStore {
         if (calendar.isNotEmpty()) CalendarWidget.draw(context, m, calendar)
         val quickAdd = m.getAppWidgetIds(ComponentName(context, QuickAddWidget::class.java))
         if (quickAdd.isNotEmpty()) QuickAddWidget.draw(context, m, quickAdd)
-        // Day headings, the calendar's ring and the rows' deadline countdowns move at the start of the
-        // app's next day (D7, widget-rows-like-app D2).
-        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty()) CalendarWidget.scheduleNextDay(context)
+        val next = m.getAppWidgetIds(ComponentName(context, NextTaskWidget::class.java))
+        if (next.isNotEmpty()) NextTaskWidget.draw(context, m, next)
+        val habit = m.getAppWidgetIds(ComponentName(context, HabitWidget::class.java))
+        if (habit.isNotEmpty()) HabitWidget.draw(context, m, habit, scheduleDay = false)
+        // Day headings, the calendar's ring, habit check-in state and the rows' deadline countdowns move at the start of the
+        // app's next day (D7, widget-rows-like-app D2, android-habit-widget D4).
+        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty() || next.isNotEmpty() || habit.isNotEmpty()) {
+            CalendarWidget.scheduleNextDay(context)
+        }
+        // The next task changes as its time passes (android-next-task-widget D2).
+        if (next.isNotEmpty()) NextTaskWidget.scheduleNextChange(context)
+    }
+
+    /**
+     * Habit widget toggle (android-habit-widget D3): optimistically flips the displayed check-in
+     * and queues the action for the web app in a background run. Never writes ops here.
+     */
+    fun toggleHabit(context: Context, habitId: String, allowUpgradeFromTiny: Boolean = false) {
+        val prefs = Prefs(context)
+        val model = HabitModel.parse(prefs.widget) ?: return
+        val habit = model.habit(habitId) ?: return
+        if (!model.canCheck || model.locked) return
+        val now = System.currentTimeMillis()
+        val today = model.logicalToday()
+        val pending = HabitPending.parse(prefs.habitPending)
+        val effective = HabitPending.apply(habit, today, pending, now)
+        val date = effective.actionDate(today)
+        val op = HabitPending.nextOp(effective, allowUpgradeFromTiny)
+        val amount = if (habit.isAmount && op == HabitPending.OP_CHECK) {
+            // Wait for the next published target before another increment. After rollover the first step is the target.
+            if (effective.amount != habit.amount && effective.amount != 0.0) return
+            if (effective.amount == 0.0) habit.step ?: return else habit.nextAmount ?: return
+        } else null
+        prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, date, op, habit.isAmount, now, amount))
+        val wire = HabitPending.wireEntry(habitId, date, op)
+        val entry = if (amount != null) "$wire~$amount" else wire
+        HiddenRun.enqueueHabit(context, entry)
+        redraw(context)
+    }
+
+    /**
+     * Tiny-habit check-in button on a single-Habit widget: logs the tiny version for the displayed day
+     * (or unchecks an existing tiny check) and queues it for the web app.
+     */
+    fun toggleHabitTiny(context: Context, habitId: String) {
+        val prefs = Prefs(context)
+        val model = HabitModel.parse(prefs.widget) ?: return
+        val habit = model.habit(habitId) ?: return
+        if (!model.canCheck || model.locked || habit.isAmount) return
+        val now = System.currentTimeMillis()
+        val today = model.logicalToday()
+        val pending = HabitPending.parse(prefs.habitPending)
+        val effective = HabitPending.apply(habit, today, pending, now)
+        val date = effective.actionDate(today)
+        val op = HabitPending.nextTinyOp(effective)
+        prefs.habitPending = HabitPending.toJson(HabitPending.record(pending, habitId, date, op, false, now))
+        HiddenRun.enqueueHabit(context, HabitPending.wireEntry(habitId, date, op))
+        redraw(context)
     }
 
     /**
@@ -119,7 +189,28 @@ object WidgetStore {
     fun takeCompletePath(context: Context): String? = Prefs(context).takeWidgetQueue().takeIf { it.isNotEmpty() }?.let { completePath(it) }
 
     fun completePath(taskIds: List<String>): String =
-        "/?" + taskIds.joinToString("&") { "complete=" + java.net.URLEncoder.encode(it, "UTF-8") }
+        "/?" + taskIds.joinToString("&") { entry ->
+            // A queued Tomorrow (android-next-task-widget D3) is `tomorrow:<id>`, as on the iPhone.
+            val tomorrow = entry.startsWith(TOMORROW_PREFIX)
+            (if (tomorrow) "tomorrow=" else "complete=") + java.net.URLEncoder.encode(if (tomorrow) entry.removePrefix(TOMORROW_PREFIX) else entry, "UTF-8")
+        }
+
+    const val TOMORROW_PREFIX = "tomorrow:"
+
+    /**
+     * The Next task widget's Tomorrow (android-next-task-widget D3): hide the row now, as a tick does,
+     * and queue the move for the web app beside the ticks, which moves the task as the app's own
+     * Tomorrow does. Nothing when the web app cannot move it or does not list it in Today.
+     */
+    fun tomorrow(context: Context, taskId: String) {
+        val prefs = Prefs(context)
+        val model = WidgetModel.parse(prefs.widget) ?: return
+        if (!model.canTomorrow || model.rows.none { it.id == taskId }) return
+        prefs.widgetPending = WidgetPending.toJson(WidgetPending.add(WidgetPending.parse(prefs.widgetPending), taskId, System.currentTimeMillis()))
+        prefs.queueWidgetCompletion(TOMORROW_PREFIX + taskId)
+        redraw(context)
+        HiddenRun.enqueueWidgetRun(context)
+    }
 
     /** The completions hidden now. */
     fun pending(context: Context): Set<String> =
@@ -703,6 +794,8 @@ sealed interface WidgetAction {
     data class Open(val path: String) : WidgetAction
     /** [date]: the Upcoming day the row was ticked under, null in Today (android-upcoming-calendar-widgets D3). */
     data class Complete(val taskId: String, val date: String? = null) : WidgetAction
+    /** The Next task widget's Tomorrow (android-next-task-widget D3). */
+    data class Tomorrow(val taskId: String) : WidgetAction
 
     companion object {
         const val EXTRA_KIND = "kind"
@@ -714,6 +807,7 @@ sealed interface WidgetAction {
         const val KIND_OPEN_INBOX = "inbox"
         const val KIND_OPEN_PROJECT = "project"
         const val KIND_COMPLETE = "complete"
+        const val KIND_TOMORROW = "tomorrow"
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
         /** `open` opens the task over [list], or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id]; `complete` needs a task; anything else is nothing. */
@@ -723,6 +817,7 @@ sealed interface WidgetAction {
             KIND_OPEN_INBOX -> Open("/inbox")
             KIND_OPEN_PROJECT -> if (id.isNullOrEmpty()) null else Open(projectPath(id))
             KIND_COMPLETE -> if (id.isNullOrEmpty()) null else Complete(id, date?.takeIf { DATE.matches(it) })
+            KIND_TOMORROW -> if (id.isNullOrEmpty()) null else Tomorrow(id)
             else -> null
         }
 
@@ -765,6 +860,7 @@ class WidgetActionActivity : Activity() {
         when (val action = WidgetAction.route(intent?.getStringExtra(WidgetAction.EXTRA_KIND), intent?.getStringExtra(WidgetAction.EXTRA_ID), intent?.getStringExtra(WidgetAction.EXTRA_DATE), intent?.getStringExtra(WidgetAction.EXTRA_LIST))) {
             is WidgetAction.Open -> startActivity(WidgetStore.openIntent(this, action.path))
             is WidgetAction.Complete -> WidgetStore.complete(this, action.taskId, action.date)
+            is WidgetAction.Tomorrow -> WidgetStore.tomorrow(this, action.taskId)
             null -> {}
         }
         finish()
