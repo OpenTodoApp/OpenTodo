@@ -586,8 +586,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   const chips: Chip[] = []
   const chip = (kind: AttributeKind, spans: Span[], value: Chip['value']) => chips.push({ kind, key: `${kind}:${spans[0].start}`, spans, value })
   attributeChips(chip, { due, dueSpans: [date?.span, time?.span], recurrence, reminders, evening, dayPart, someday: parked ? someday : null, sector: sectored ? sector : null, deadline, start, project, labels, priority, energies, estimate, spent, assignee, person })
-  // Quotes stay in the title when they keep nothing from being read (#4069): "Fix the "Save" button" keeps them.
-  const quotes = ctx.probe ? quoteSpans : protectingQuotes(line, quoteSpans, ctx)
+  const quotes = ctx.probe ? quoteSpans : protectingQuotes(line, quoteSpans, ctx) // only quotes that keep words from being read stay out of the title (#4069)
   const kept = keptLinks(line, chips.flatMap((c) => c.spans), quotes, links)
   for (const l of kept) chip('link', [l.span], l.url)
   chips.sort((a, b) => a.spans[0].start - b.spans[0].start)
@@ -600,8 +599,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     dueTimeOnly: !!due && !date && !!time && !time.date && !recurrence && deadline?.value !== ctx.today,
     deadline: deadline?.value ?? null,
     start: parked ? 'someday' : null,
-    startDate: start?.value.date ?? null,
-    startTime: start?.value.time ?? null,
+    startDate: start?.value.date ?? null, startTime: start?.value.time ?? null,
     sector: sectored && sector ? sector.value : null,
     evening: !!evening,
     dayPart: dayPart?.value ?? null,
