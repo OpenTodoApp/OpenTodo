@@ -1,0 +1,1 @@
+- **iPhone: no more fighting bars when native screens can't start.** If the page never connects to the app's native screens, the app now steps aside after a few seconds and lets the page's own bar and Back work alone, instead of jumping screens and a glitchy Back swipe.
