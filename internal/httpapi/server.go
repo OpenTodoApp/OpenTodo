@@ -150,6 +150,8 @@ type Server struct {
 	pushTestLimiter *rateLimiter
 	// appleDueLimiter caps the due route per iPhone registration (ios-push-relay D8).
 	appleDueLimiter *rateLimiter
+	// appleNoticeLimiter caps the notices route per registration (iphone-notices).
+	appleNoticeLimiter *rateLimiter
 	// appleDueMissLimiter caps failed due-token lookups per address, and
 	// appleRegisterLimiter registrations per user (ios-push-relay).
 	appleDueMissLimiter, appleRegisterLimiter *rateLimiter
@@ -183,6 +185,8 @@ type Server struct {
 	push *push.Service
 	// tzOffsets caches each user's last reported zone offset (minutes east of UTC).
 	tzOffsets sync.Map
+	// tzNames caches each user's kept zone name ("" when none; server-zone-name).
+	tzNames sync.Map
 	// inbox serves in-app notifications (OpenSpec `task-assignment`).
 	inbox *notify.InApp
 	// oidc is single sign-on (OpenSpec `oidc-login`); oidcLimiter guards its

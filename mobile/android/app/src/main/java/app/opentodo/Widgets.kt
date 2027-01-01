@@ -88,9 +88,13 @@ object WidgetStore {
         if (calendar.isNotEmpty()) CalendarWidget.draw(context, m, calendar)
         val quickAdd = m.getAppWidgetIds(ComponentName(context, QuickAddWidget::class.java))
         if (quickAdd.isNotEmpty()) QuickAddWidget.draw(context, m, quickAdd)
+        val next = m.getAppWidgetIds(ComponentName(context, NextTaskWidget::class.java))
+        if (next.isNotEmpty()) NextTaskWidget.draw(context, m, next)
         // Day headings, the calendar's ring and the rows' deadline countdowns move at the start of the
         // app's next day (D7, widget-rows-like-app D2).
-        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty()) CalendarWidget.scheduleNextDay(context)
+        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty() || next.isNotEmpty()) CalendarWidget.scheduleNextDay(context)
+        // The next task changes as its time passes (android-next-task-widget D2).
+        if (next.isNotEmpty()) NextTaskWidget.scheduleNextChange(context)
     }
 
     /**
@@ -119,7 +123,28 @@ object WidgetStore {
     fun takeCompletePath(context: Context): String? = Prefs(context).takeWidgetQueue().takeIf { it.isNotEmpty() }?.let { completePath(it) }
 
     fun completePath(taskIds: List<String>): String =
-        "/?" + taskIds.joinToString("&") { "complete=" + java.net.URLEncoder.encode(it, "UTF-8") }
+        "/?" + taskIds.joinToString("&") { entry ->
+            // A queued Tomorrow (android-next-task-widget D3) is `tomorrow:<id>`, as on the iPhone.
+            val tomorrow = entry.startsWith(TOMORROW_PREFIX)
+            (if (tomorrow) "tomorrow=" else "complete=") + java.net.URLEncoder.encode(if (tomorrow) entry.removePrefix(TOMORROW_PREFIX) else entry, "UTF-8")
+        }
+
+    const val TOMORROW_PREFIX = "tomorrow:"
+
+    /**
+     * The Next task widget's Tomorrow (android-next-task-widget D3): hide the row now, as a tick does,
+     * and queue the move for the web app beside the ticks, which moves the task as the app's own
+     * Tomorrow does. Nothing when the web app cannot move it or does not list it in Today.
+     */
+    fun tomorrow(context: Context, taskId: String) {
+        val prefs = Prefs(context)
+        val model = WidgetModel.parse(prefs.widget) ?: return
+        if (!model.canTomorrow || model.rows.none { it.id == taskId }) return
+        prefs.widgetPending = WidgetPending.toJson(WidgetPending.add(WidgetPending.parse(prefs.widgetPending), taskId, System.currentTimeMillis()))
+        prefs.queueWidgetCompletion(TOMORROW_PREFIX + taskId)
+        redraw(context)
+        HiddenRun.enqueueWidgetRun(context)
+    }
 
     /** The completions hidden now. */
     fun pending(context: Context): Set<String> =
@@ -703,6 +728,8 @@ sealed interface WidgetAction {
     data class Open(val path: String) : WidgetAction
     /** [date]: the Upcoming day the row was ticked under, null in Today (android-upcoming-calendar-widgets D3). */
     data class Complete(val taskId: String, val date: String? = null) : WidgetAction
+    /** The Next task widget's Tomorrow (android-next-task-widget D3). */
+    data class Tomorrow(val taskId: String) : WidgetAction
 
     companion object {
         const val EXTRA_KIND = "kind"
@@ -714,6 +741,7 @@ sealed interface WidgetAction {
         const val KIND_OPEN_INBOX = "inbox"
         const val KIND_OPEN_PROJECT = "project"
         const val KIND_COMPLETE = "complete"
+        const val KIND_TOMORROW = "tomorrow"
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
         /** `open` opens the task over [list], or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id]; `complete` needs a task; anything else is nothing. */
@@ -723,6 +751,7 @@ sealed interface WidgetAction {
             KIND_OPEN_INBOX -> Open("/inbox")
             KIND_OPEN_PROJECT -> if (id.isNullOrEmpty()) null else Open(projectPath(id))
             KIND_COMPLETE -> if (id.isNullOrEmpty()) null else Complete(id, date?.takeIf { DATE.matches(it) })
+            KIND_TOMORROW -> if (id.isNullOrEmpty()) null else Tomorrow(id)
             else -> null
         }
 
@@ -765,6 +794,7 @@ class WidgetActionActivity : Activity() {
         when (val action = WidgetAction.route(intent?.getStringExtra(WidgetAction.EXTRA_KIND), intent?.getStringExtra(WidgetAction.EXTRA_ID), intent?.getStringExtra(WidgetAction.EXTRA_DATE), intent?.getStringExtra(WidgetAction.EXTRA_LIST))) {
             is WidgetAction.Open -> startActivity(WidgetStore.openIntent(this, action.path))
             is WidgetAction.Complete -> WidgetStore.complete(this, action.taskId, action.date)
+            is WidgetAction.Tomorrow -> WidgetStore.tomorrow(this, action.taskId)
             null -> {}
         }
         finish()

@@ -175,6 +175,28 @@ func (s *Service) sendTask(ctx context.Context, uid string, wants func(Notify) b
 		}
 		return q
 	}, topicFor(p.TaskID))
+	s.keepNotice(ctx, uid, wants, p, c)
+}
+
+// keepNotice keeps the event for the user's iPhones that chose its kind
+// (iphone-notices), unless the user is away. The texts are kept readable or
+// not at all; the notices route leaves them out where titles are not allowed.
+func (s *Service) keepNotice(ctx context.Context, uid string, wants func(Notify) bool, p TaskPayload, c content) {
+	p.Title, p.Text = readable(c.title), readable(c.text)
+	s.keepNoticePayload(ctx, uid, wants, p)
+}
+
+// keepNoticePayload keeps a payload whose texts are already readable or empty.
+func (s *Service) keepNoticePayload(ctx context.Context, uid string, wants func(Notify) bool, p any) {
+	if s.notices == nil {
+		return
+	}
+	if quiet, err := s.awayQuiet(ctx, uid, s.now()); err != nil || quiet {
+		return
+	}
+	if err := s.notices.Notice(ctx, uid, wants, p); err != nil {
+		s.log.Warn("push: keep iPhone notice", "err", err)
+	}
 }
 
 // sendToDevices pushes the payload build makes to every enabled subscription

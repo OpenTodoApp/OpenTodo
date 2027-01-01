@@ -8999,11 +8999,12 @@
   "Only see everything in these workspaces": "Only see everything in these workspaces",
   "Only see everything in your account": "Only see everything in your account",
   "See and change everything in these workspaces": "See and change everything in these workspaces",
-  "See and change everything in your account and sign out your other apps, devices and API tokens, but not your password or passkeys": "Voir et modifier tout ton compte et déconnecter tes autres apps, appareils et jetons d’API, mais pas ton mot de passe ni tes clés d’accès",
+  "See and change everything in your account, except your sign-in settings": "Voir et modifier tout ton compte, sauf tes réglages de connexion",
   "Sign in a device": "Sign in a device",
   "The device can’t read the content: your account is end-to-end encrypted.": "The device can’t read the content: your account is end-to-end encrypted.",
   "This device asks for a workspace you are not in, so you can’t approve it.": "This device asks for a workspace you are not in, so you can’t approve it.",
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
-  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings."
+  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Un appareil connecté avec un code ne peut pas déconnecter d’autres apps, appareils ou jetons."
 }

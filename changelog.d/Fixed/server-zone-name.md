@@ -1,0 +1,1 @@
+- **Reminders and routines keep summer time.** The app now tells the server the name of your time zone, not only today's offset, so a reminder the server works out for a date in another season (from the API, a calendar app or an assistant) rings at the right hour, and routines follow the change of clocks without waiting for a device to sync (#3706).

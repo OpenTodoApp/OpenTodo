@@ -554,6 +554,9 @@ func (s *Server) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteToken(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	userID, id := userFrom(r.Context()).ID, r.PathValue("id")
 	// A connected app's access token: its grant ends with it (connected-apps-list).
 	grant, lookup := s.mcpOAuth.GrantByToken(r.Context(), id)

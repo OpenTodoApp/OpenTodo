@@ -591,3 +591,25 @@ func (s *Server) handleDeviceCancel(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
+
+// deviceRefused answers 403 device_refused when the request comes with a
+// signed-in device's token: a device never signs out the person's other apps,
+// devices, API tokens, agents and their tokens, app passwords or trusted
+// devices (device-no-revoke).
+// It reports whether it answered.
+func (s *Server) deviceRefused(w http.ResponseWriter, r *http.Request) bool {
+	t := tokenFrom(r.Context())
+	if t.ID == "" {
+		return false
+	}
+	_, err := s.mcpOAuth.DeviceGrantByToken(r.Context(), t.ID)
+	if errors.Is(err, mcpoauth.ErrNotFound) {
+		return false
+	}
+	if err != nil {
+		s.internal(w, err)
+		return true
+	}
+	writeError(w, http.StatusForbidden, "device_refused", "a signed-in device cannot sign out other apps, devices or tokens")
+	return true
+}
