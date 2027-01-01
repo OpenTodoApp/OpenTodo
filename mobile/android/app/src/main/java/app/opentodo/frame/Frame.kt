@@ -259,6 +259,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         sidebar.changed = { update() }
         // A pick in the drawer closes it.
         sidebar.opening = { capture(force = true); if (drawerOpen) closeDrawer() }
+        root.addView(behind, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        behind.translationZ = 11 * dp
+        behind.visibility = View.GONE
+        // Over the page only until the page is raised: no tap reaches what the picture hides meanwhile.
+        behind.isClickable = true
         root.addView(over, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         root.addView(addLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -268,11 +273,6 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
         // A locked account or an older web app: the web sheet, as before (D4, D5).
         quickAdd.fallback = { intent("open-quick-add") }
-        root.addView(behind, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        behind.translationZ = 11 * dp
-        behind.visibility = View.GONE
-        // Over the page only until the page is raised: no tap reaches what the picture hides meanwhile.
-        behind.isClickable = true
         // The layers sit inside the root's padding (the system bars), as the page does.
         under.visibility = View.GONE
         over.visibility = View.GONE
@@ -410,6 +410,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** A new document loads: what the last one was asked to leave out went with it. A list it covered stays away until the new one is `ready`. */
     fun pageStarted() {
+        // The first document has nothing to end, and the launch may still hold the page back.
+        if (!loaded && !covered) return
         coveredBefore = covered
         // Whoever signs in there may be someone else: what the lists last showed is not theirs.
         if (covered) forgetLists()
