@@ -7,9 +7,19 @@ Extends `task-assignment` so a task owner can assign their own active agent acco
 ## MODIFIED Requirements
 
 ### Requirement: Assignee field
-*(Existing: In a shared project the assignee MUST be a current member; in the Inbox or an unshared project it MUST be the owner or empty.)*
+A task SHALL have an optional assignee, stored as the id of an account. In a shared project the assignee MUST be a current member; in an unshared project it MUST be the owner or empty. In a projectless scope (`project_id = null`, including Inbox and dated/scheduled projectless tasks), the assignee MUST be empty, the task owner, or an active (non-disabled) agent account owned by the task owner, and the same rule SHALL apply to `co_assignees`. Only the task owner MAY assign or co-assign a projectless task to an active agent account (an agent account SHALL NOT assign or co-assign a projectless task to another agent account). Assigning a projectless task to another human user, another user's agent account, or a disabled agent account SHALL be rejected with reason `not_a_member`. The field SHALL be written and synced as an ordinary operation, so assigning works offline from the cached directory and concurrent assignments converge to the one with the greater timestamp.
 
-In a shared project, the assignee MUST be a current member. In a projectless scope (`project_id = null`, including Inbox and dated/scheduled projectless tasks), the assignee MUST be empty, the task owner, or an active (non-disabled) agent account owned by the task owner; the same rule SHALL apply to `co_assignees`. Either the task owner or a currently assigned/co-assigned active agent (when the owner's AI write switches allow writes) MAY set `assignee_id` or `co_assignees` within that set. Assigning a projectless task to another human user, another user's agent account, or a disabled agent account SHALL be rejected with reason `not_a_member`. The field SHALL continue to be written and synced as an ordinary operation, so assigning works offline from the cached directory and concurrent assignments converge to the one with the greater timestamp.
+#### Scenario: Assign to a member
+- **WHEN** an editor assigns a task in a shared project to Bob, a member
+- **THEN** every member's devices show Bob as the assignee after sync
+
+#### Scenario: Assign to a non-member
+- **WHEN** a device submits an assignment to an account that is not a member of the task's project
+- **THEN** the operation is rejected with reason `not_a_member`, the task keeps its previous assignee everywhere, and the submitting device restores that value
+
+#### Scenario: Concurrent assignments
+- **WHEN** Alice assigns a task to Bob offline and Carol assigns the same task to Dan offline, and both sync
+- **THEN** every device shows the assignee written with the greater timestamp
 
 #### Scenario: Owner assigns a projectless task to their own active agent
 - **WHEN** Alice assigns a projectless task in her Inbox (or scheduled for Today) to her active agent account "Triage"
@@ -22,10 +32,6 @@ In a shared project, the assignee MUST be a current member. In a projectless sco
 #### Scenario: Offline assignment to an agent that is disabled before sync
 - **WHEN** Alice assigns a projectless task to her agent "Triage" offline, disables "Triage" from another device, and then reconnects
 - **THEN** the offline assignment op is rejected with reason `not_a_member` and Alice's device converges to unassigned
-
-#### Scenario: Assigned agent delegates a projectless task to another agent of the same owner
-- **WHEN** Alice assigns a projectless task to her active orchestrator agent "PM" (with writes enabled), and "PM" assigns or co-assigns the task to Alice's active specialist agent "Developer"
-- **THEN** the assignment op is accepted, "Developer" gains visibility to that task, and per `a2a-dispatch` this agent-authored assignment does not auto-queue an A2A delegation
 
 ---
 

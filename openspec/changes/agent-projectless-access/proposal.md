@@ -42,12 +42,12 @@ Advances `agent-accounts`, `task-assignment`, and `a2a-dispatch` capabilities (I
 
 ### Modified Capabilities
 - `task-assignment`: Allow `project_id = null` tasks to be assigned to the owner's active agent accounts, and unassign via server-authored ops if moved into an inaccessible project.
-- `agent-accounts`: Extend agent read/write visibility to `project_id = null` tasks assigned to the agent, show the owner's active agents in the projectless assignee picker, and enforce immediate revocation + E2EE A2A guards.
+- `agent-accounts`: Extend agent read/write visibility to `project_id = null` tasks assigned to the agent, show the owner's active agents in the projectless assignee picker, and enforce immediate revocation.
 - `comments`: Allow `@mention` completion and stored mentions for active agents already assigned/co-assigned to a `project_id = null` task (dropping unassigned mentions; never granting visibility via `@mention`).
 - `rich-text-editing`: Allow `@mention` completion and `note_mentions` retention in task notes for active agents already assigned/co-assigned to a `project_id = null` task (matching `comments`).
 
 ## Impact
 
-- **Backend:** `internal/sync` (op validation for `project_id = null` `assignee_id` / `co_assignees`; server-authored unassign on move into inaccessible project), `internal/agenttools` & `internal/httpapi` (agent task/comment queries and mutations scoped to `assignee_id` / `co_assignees` on `project_id = null`), `internal/a2a` (E2EE check on personal/encrypted scope and cancellation on unassign/move).
+- **Backend:** `internal/sync` (op validation for `project_id = null` `assignee_id` / `co_assignees`; server-authored unassign on move into inaccessible project), `internal/agenttools` & `internal/httpapi` (agent task/comment queries and mutations scoped to `assignee_id` / `co_assignees` on `project_id = null`), `internal/a2a` (cancellation on unassign/move).
 - **Frontend:** `web/src/app` (include owner's active agent accounts in the assignee picker for projectless tasks, visibly badged as agents).
 - **Docs:** `docs/` agent accounts and task assignment documentation.

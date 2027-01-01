@@ -40,12 +40,11 @@ If maintainers prefer a symmetric off-by-default switch (to keep Inbox assignee 
 - **New (`agent-accounts`):** Agent REST/MCP routes additionally allow a `project_id = null` task if and only if `task.owner_id == agent.owner_id` AND (`task.assignee_id == agent.user_id` OR `agent.user_id IN task.co_assignees`) AND `agent.disabled_at IS NULL`.
 - **New (`comments` & `rich-text-editing`):** On `project_id = null` tasks, `@mention` completion and server-side mention retention (`mentions` on comments and `note_mentions` on task notes) allow active agents owned by `task.owner_id` that are currently in `assignee_id` or `co_assignees`; other mentions on `project_id = null` tasks are dropped as before, and `@mention` never grants task visibility.
 
-### D3. Task movement, revocation, and E2EE
+### D3. Task movement and revocation
 
 - **Moving a projectless task into a project:** When a `project_id = null` task assigned to an agent is moved (`project_id` set to `P`), the server checks if the agent is an effective member of `P` (not excluded and not under `"Keep away from AI assistants"`). If not, the server writes `assignee_id = null` / removes the agent from `co_assignees` (`device: server`) and cancels any open A2A delegation for that task.
 - **Unassign / Disable / Delete:** Unassigning the agent immediately revokes visibility (`not_found`) and cancels any open A2A delegation. Disabling or deleting the agent already triggers server-authored unassignment (`agent-accounts`) and revokes tokens (`401 unauthorized`).
 - **Offline convergence:** Assignments are ordinary `assignee_id` / `co_assignees` ops. Offline assignment to a cached active agent succeeds locally and syncs via LWW. If the agent was disabled or deleted before sync, the server rejects the op (`not_a_member`) and the client converges to the server state.
-- **E2EE guard:** Consistent with `a2a-dispatch`, if the owner's account/scope is end-to-end encrypted, assigning an agent to a projectless task may be stored locally, but no A2A delegation is queued or sent (`"not sent: encrypted project"`).
 
 ### Data-Model, Dependency & Interface Budget Impact
 
