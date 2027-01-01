@@ -10,6 +10,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { TESTS } from './ci-tested.mjs'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -372,11 +373,11 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   assert.match(jobs.changes, /full: \$\{\{ steps\.filter\.outputs\.full \}\}/)
   assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
   assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
-  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n {6}- id: tested\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
   // ci-pr-visual: a pull request that changes `ui` paths compares the screenshots; the workbench's accessibility waits for the queue.
-  assert.match(jobs['ui-storybook'], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, 'ui-storybook runs on every event that changes the interface, pull requests included')
-  assert.match(jobs['ui-visual'], /^ {4}if: needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.light == 'true'$/m, 'ui-visual runs wherever the interface changed, but not again in a run by hand for the heavy jobs')
-  assert.match(jobs['ui-a11y'], /^ {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.ui == 'true'$/m, 'ui-a11y runs in the merge queue, not on pull requests')
+  assert.match(jobs['ui-storybook'], /^ {4}if: needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.tested != 'true'$/m, 'ui-storybook runs on every event that changes the interface, pull requests included')
+  assert.match(jobs['ui-visual'], /^ {4}if: needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.light == 'true' && needs\.changes\.outputs\.tested != 'true'$/m, 'ui-visual runs wherever the interface changed, but not again in a run by hand for the heavy jobs')
+  assert.match(jobs['ui-a11y'], /^ {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.tested != 'true'$/m, 'ui-a11y runs in the merge queue, not on pull requests')
   for (const id of ['ui-storybook', 'ui-visual']) assert.ok(needsOf(jobs.result).includes(id), `CI result, the required check, must need ${id}`)
   assert.doesNotMatch(jobs.changes, /DRAFT/, 'a draft is no longer a tier of its own')
   for (const id of ['layout', 'cli']) assert.match(jobs[id], /fromJSON\(needs\.changes\.outputs\.full != 'true' && /, `${id} runs its full matrix only when full`)
@@ -411,6 +412,24 @@ test('the CI result passes only when every job succeeded or was skipped', () => 
   for (const bad of ['failure', 'cancelled', 'abandoned', 'timed_out']) assert.ok(!passes(`success ${bad} skipped`), `${bad} fails the result`)
 })
 
+// ci-tested-files: what a green run on the same files may skip, and what it never may.
+test('a green run of the same files skips the tests alone, only on main, tags and the schedule', () => {
+  const ci = read('.github/workflows/ci.yml')
+  const jobs = jobsOf(ci)
+  const skipped = Object.keys(jobs).filter((id) => /needs\.changes\.outputs\.tested != 'true'/.test(jobs[id].match(/^ {4}if: .*$/m)?.[0] ?? ''))
+  assert.deepEqual(skipped.sort(), Object.keys(TESTS).sort(), 'scripts/ci-tested.mjs asks a run for exactly the jobs it lets skip')
+  for (const [id, prefix] of Object.entries(TESTS)) {
+    const name = jobs[id].match(/^ {4}name: (.*)$/m)[1]
+    assert.ok(name.startsWith(prefix), `${id}: named ${name}`)
+    for (const [other, block] of Object.entries(jobs)) if (other !== id) assert.ok(!block.match(/^ {4}name: (.*)$/m)[1].startsWith(prefix), `${prefix} names ${id} alone, not ${other}`)
+  }
+  assert.equal((ci.match(/outputs\.tested/g) ?? []).length, skipped.length + 1, 'nothing else reads the answer')
+  assert.match(jobs.changes, /- id: tested\n {8}if: github\.event_name == 'push' \|\| github\.event_name == 'schedule'\n/, 'never on a pull request or by hand')
+  // No artifact of a skipped job is part of a release, and the tag's own build, scan and signatures stay.
+  for (const id of ['checks', 'go-checks', 'web-build', 'web-sign', 'image', 'cli', 'linux-packages', 'android-sign', 'site-bundle', 'docker', 'release']) assert.ok(jobs[id] && !skipped.includes(id), `${id} always runs for a release`)
+  assert.match(jobs['android-sign'], /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) \}\}$/m, 'signs when the tests were skipped, never when they failed')
+})
+
 // ci-less-waste: a run by hand with a base runs only what the pull request left out.
 test('a run by hand with a base runs only the heavy jobs and never reports as the required check', () => {
   const jobs = jobsOf(read('.github/workflows/ci.yml'))
@@ -440,7 +459,8 @@ test('the image, stable tag and release are published only after every gate', ()
   assert.deepEqual(needsOf(jobs.packages), ['release'], 'the package managers are published only after the release')
   assert.deepEqual(needsOf(jobs['extension-stores']), ['release'], 'the extension goes to the stores only after the release')
   assert.match(jobs['ios-testflight'], /^ {4}secrets: inherit$/m, 'the called TestFlight workflow gets the release secrets')
-  const gates = Object.keys(jobs).filter((j) => !publishing.includes(j))
+  // main-alert only reports a full run of main; it never runs on a tag.
+  const gates = Object.keys(jobs).filter((j) => !publishing.includes(j) && j !== 'main-alert')
   for (const g of gates) {
     assert.ok(needsOf(jobs.docker).includes(g), `the docker (publish) job must need ${g}`)
     assert.ok(needsOf(jobs.release).includes(g), `the release job must need ${g}`)
@@ -745,7 +765,7 @@ test('release tags prove the Android build reproducible, and anyone can run it o
   const android = jobsOf(read('.github/workflows/ci.yml'))['android-sign']
   const step = android.split(/\n(?= {6}- )/).find((s) => s.includes('scripts/android-repro.sh'))
   assert.ok(step, 'the android-sign job runs scripts/android-repro.sh')
-  assert.match(android, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m, 'on every release tag')
+  assert.match(android, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) \}\}$/m, 'on every release tag')
   assert.match(step, /REPRO_CLEAN_CACHE: "1"/, 'the second build has no Gradle cache')
   assert.match(step, /--require-hashes -r scripts\/release\/requirements-repro\.txt/, 'apksigcopier pinned by hash')
   assert.ok(android.indexOf('scripts/android-repro.sh') > android.indexOf('Signed release APK and AAB'), 'after the signed build, before the upload')
@@ -1458,7 +1478,7 @@ test('no two importable web modules differ only in letter case', () => {
 const workflowTrust = {
   'ci.yml': {
     secrets: ['AMO_JWT_ISSUER', 'AMO_JWT_SECRET', 'ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD', 'CHROME_WEBSTORE_PUBLISHER_ID', 'CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON', 'CLAUDE_PLUGIN_DEPLOY_KEY', 'GITHUB_TOKEN', 'OBSIDIAN_DEPLOY_KEY', 'PLAY_SERVICE_ACCOUNT_JSON', 'PLAY_UPLOAD_KEYSTORE_BASE64', 'PLAY_UPLOAD_KEYSTORE_PASSWORD', 'PLAY_UPLOAD_KEY_ALIAS', 'PLAY_UPLOAD_KEY_PASSWORD', 'WEB_SIGNING_KEY'],
-    write: ['docker:id-token', 'docker:packages', 'release:attestations', 'release:contents', 'release:id-token'],
+    write: ['docker:id-token', 'docker:packages', 'main-alert:issues', 'release:attestations', 'release:contents', 'release:id-token'],
     environments: ['release', 'signing', 'web-signing'],
     // ios-testflight and packages: the called workflows read their own secrets, listed below.
     inherit: 2,

@@ -13,9 +13,11 @@ on:
   # The merge queue: the whole path tier, the heavy jobs included, on the
   # pull request merged onto the queue's base. Its "CI result" is the gate to main.
   merge_group:
-  # The full matrix every night and on demand; pushes to main run the path tier without the heavy jobs.
+  # The full matrix on main three times a day and on demand, so that a break is found the same
+  # day and a release starts from a commit already tested (GitHub starts a schedule up to some
+  # hours late); pushes to main run the path tier without the heavy jobs.
   schedule:
-    - cron: "41 2 * * *"
+    - cron: "41 2,10,18 * * *"
   workflow_dispatch:
     inputs:
       base:
@@ -63,6 +65,10 @@ jobs:
     name: Changed paths
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the runs scripts/ci-tested.mjs looks up
+      pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
       go: ${{ steps.filter.outputs.go }}
@@ -79,6 +85,9 @@ jobs:
       full: ${{ steps.filter.outputs.full }}
       # The jobs a pull request runs: false only in a run by hand for the heavy ones.
       light: ${{ github.event_name != 'workflow_dispatch' || inputs.base == '' || inputs.whole }}
+      # A recent green run tested exactly these files (ci-tested-files): the test jobs do not
+      # run again. Everything a release ships is still built, scanned and signed here.
+      tested: ${{ steps.tested.outputs.tested }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,6 +157,14 @@ jobs:
           # visual comparison when `ui` paths changed (ci-pr-visual). The browser,
           # accessibility and phone jobs run in the merge queue.
           ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
+      - id: tested
+        if: github.event_name == 'push' || github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+        run: node scripts/ci-tested.mjs
 
   # The web app is built in its own job (ci-speed): the server, layout and binary
   # jobs need only web-dist, so they start while the unit tests still run. On a pull
@@ -235,7 +252,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true' && needs.changes.outputs.tested != 'true'
     # The unit tests in three shards: on one runner they took 5.5 to 8.5 minutes,
     # the longest step of every pull request. Typecheck and lint run in the first shard.
     strategy:
@@ -276,7 +293,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true' && needs.changes.outputs.tested != 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -317,7 +334,7 @@ jobs:
     timeout-minutes: 25
     needs: [changes, web-build]
     # web-build is skipped on pull requests; this job then builds the web app itself.
-    if: ${{ !cancelled() && !failure() && needs.web-build.result != 'cancelled' && needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true' }}
+    if: ${{ !cancelled() && !failure() && needs.web-build.result != 'cancelled' && needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true' && needs.changes.outputs.tested != 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -390,7 +407,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     needs: [changes, web-build]
-    if: needs.changes.outputs.layout == 'true'
+    if: needs.changes.outputs.layout == 'true' && needs.changes.outputs.tested != 'true'
     strategy:
       fail-fast: false
       # A pull request and a push to main run three legs side by side: Chromium at every width in
@@ -472,7 +489,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     needs: [changes, web-build]
-    if: needs.changes.outputs.a11y == 'true'
+    if: needs.changes.outputs.a11y == 'true' && needs.changes.outputs.tested != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -527,7 +544,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: changes
-    if: needs.changes.outputs.docs == 'true' && needs.changes.outputs.light == 'true'
+    if: needs.changes.outputs.docs == 'true' && needs.changes.outputs.light == 'true' && needs.changes.outputs.tested != 'true'
     # The pinned Playwright image, like the layout check.
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
@@ -615,7 +632,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: changes
-    if: needs.changes.outputs.ui == 'true'
+    if: needs.changes.outputs.ui == 'true' && needs.changes.outputs.tested != 'true'
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     outputs:
       stories: ${{ steps.affected.outputs.stories }}
@@ -657,7 +674,7 @@ jobs:
     timeout-minutes: 30
     needs: [changes, ui-storybook]
     # Not on pull requests, which run the visual comparison only (ci-pr-visual).
-    if: github.event_name != 'pull_request' && needs.changes.outputs.ui == 'true'
+    if: github.event_name != 'pull_request' && needs.changes.outputs.ui == 'true' && needs.changes.outputs.tested != 'true'
     # Split in two like the visual comparison (ci-speed); every part must pass.
     strategy:
       fail-fast: false
@@ -687,7 +704,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changes, ui-storybook]
-    if: needs.changes.outputs.ui == 'true' && needs.changes.outputs.light == 'true'
+    if: needs.changes.outputs.ui == 'true' && needs.changes.outputs.light == 'true' && needs.changes.outputs.tested != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -954,7 +971,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: changes
-    if: needs.changes.outputs.mobile == 'true'
+    if: needs.changes.outputs.mobile == 'true' && needs.changes.outputs.tested != 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -1078,7 +1095,8 @@ jobs:
   # keystore can live in the `signing` environment, which the owner approves.
   android-sign:
     name: Android app (signed release)
-    if: startsWith(github.ref, 'refs/tags/v')
+    # The tests are skipped when a green run had them on these same files (ci-tested-files).
+    if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: [android]
@@ -1169,7 +1187,7 @@ jobs:
     runs-on: xcode-27  # the iOS 27 SDK: the app fills an iPhone Duo's inner screen
     timeout-minutes: 40
     needs: [changes]
-    if: needs.changes.outputs.ios == 'true'
+    if: needs.changes.outputs.ios == 'true' && needs.changes.outputs.tested != 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1404,6 +1422,27 @@ jobs:
         run: |
           echo "$RESULTS"
           for r in $RESULTS; do case "$r" in success|skipped) ;; *) echo "::error::A job ended as $r"; exit 1 ;; esac; done
+
+  # Reports a red full run of main as one issue, closed by the next green one, as the nightly
+  # does for its own checks (scripts/nightly-alert.sh).
+  main-alert:
+    name: Report the full run of main
+    if: ${{ always() && github.event_name == 'schedule' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [changes, web-build, web-sign, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result]
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LABEL: ci-main
+          TITLE: The full tests of main are failing
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: ./scripts/nightly-alert.sh
 
   # Publishes the multi-arch image (main and v* tags), only after every gate above
   # passed (OpenSpec ci-release-gates): `stable`, `latest` and the version tags never
