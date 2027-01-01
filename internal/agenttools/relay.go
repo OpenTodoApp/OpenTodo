@@ -214,8 +214,10 @@ func (r *Registry) relayRead(ctx context.Context, c Caller, name string, rawArgs
 
 // relayEncrypt has the device encrypt every plaintext content value of the
 // planned changes, bound to its entity, id and field, and puts the envelopes
-// in place. An envelope already in the plan is kept as given.
-func relayEncrypt(ctx context.Context, c Caller, name string, cs ChangeSet) error {
+// in place. An envelope already in the plan is kept as given. after, when not
+// 0, is a field's current timestamp from a stale_ciphertext refusal: the
+// device stamps past it (e2ee-rollback D3).
+func relayEncrypt(ctx context.Context, c Caller, name string, cs ChangeSet, after int64) error {
 	type ref struct {
 		change int
 		field  string
@@ -244,7 +246,7 @@ func relayEncrypt(ctx context.Context, c Caller, name string, cs ChangeSet) erro
 			default:
 				continue // numbers and booleans of custom fields stay plaintext
 			}
-			items = append(items, relay.Item{Entity: ch.Entity, ID: ch.EntityID, Field: field, Value: plain})
+			items = append(items, relay.Item{Entity: ch.Entity, ID: ch.EntityID, Field: field, Value: plain, After: after})
 			refs = append(refs, ref{i, field})
 		}
 	}
@@ -287,4 +289,32 @@ func relayToolErr(err error) error {
 		return toolErr(re.Code, "this call needs too many values from the user's device; ask for fewer items")
 	}
 	return toolErr(re.Code, "the user's device could not answer")
+}
+
+// staleCurrentTs is the latest currentTs of a stale_ciphertext tool error.
+func staleCurrentTs(err error) (int64, bool) {
+	te, ok := errors.AsType[*ToolError](err)
+	if !ok || te.Code != opsync.ReasonStaleCiphertext {
+		return 0, false
+	}
+	items, _ := te.Data["items"].([]any)
+	var cur int64
+	for _, it := range items {
+		if m, ok := it.(map[string]any); ok {
+			if v, ok := m["currentTs"].(int64); ok {
+				cur = max(cur, v)
+			}
+		}
+	}
+	return cur, cur > 0
+}
+
+// copyPatches keeps the planned values before the device seals them, for a
+// second round after a stale_ciphertext refusal.
+func copyPatches(cs ChangeSet) []map[string]json.RawMessage {
+	out := make([]map[string]json.RawMessage, len(cs))
+	for i, ch := range cs {
+		out[i] = maps.Clone(ch.Patch)
+	}
+	return out
 }

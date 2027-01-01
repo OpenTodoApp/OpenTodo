@@ -87,6 +87,9 @@ func wantedMembers(ctx context.Context, tx *sql.Tx, projectID, ownerID string) (
 		return nil, err
 	}
 	put(ownerID, RoleOwner, "")
+	if err := putWorkspaceAccessAgents(ctx, tx, projectID, ownerID, want, put); err != nil {
+		return nil, err
+	}
 	for _, e := range want {
 		sort.Strings(e.via)
 	}

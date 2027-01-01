@@ -130,8 +130,30 @@ enum FrameSide: Equatable {
 enum FrameBar {
     static let room: CGFloat = 72
     static let gap: CGFloat = 2
-    /// The strip the bar takes on the side of an iPhone Duo's outer display, besides its safe area.
+    /// The least strip the bar takes on the side of an iPhone Duo's outer display: the system's own
+    /// column there (its safe area, under the status bar's items) when that is wider.
     static let strip: CGFloat = 80
+}
+
+/// Where the bar stands in its host: at the foot. On the side (duo-side-bar) its strip is the
+/// system's own column beside the status bar's items, which is all safe area: the host offers
+/// the bar only what is left (nothing, at the column's leading edge), and `ignoresSafeArea`
+/// cannot widen that. So the bar is given the whole strip's width and moved back over the safe
+/// area on its leading side (iPhone Duo simulator, iOS 27.3).
+struct FrameBarPlacement: ViewModifier {
+    @ObservedObject var ui: FrameUi
+
+    func body(content: Content) -> some View {
+        GeometryReader { geo in
+            let vertical = ui.side.vertical
+            let lead = vertical ? geo.safeAreaInsets.leading : 0
+            let width = geo.size.width + (vertical ? geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing : 0)
+            content
+                .frame(width: width, height: geo.size.height, alignment: .bottom)
+                .offset(x: -lead)
+        }
+        .ignoresSafeArea(.keyboard)
+    }
 }
 
 /// The native tab bar (app-shell "Phone navigation", as `web/src/app/TabBar.tsx` and the Android
@@ -157,29 +179,31 @@ struct FrameTabBar: View {
         let entries = ui.entries
         let outer = vertical ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
         let inner = vertical ? AnyLayout(VStackLayout(spacing: FrameBar.gap)) : AnyLayout(HStackLayout(spacing: FrameBar.gap))
-        outer {
-            inner {
-                ForEach(entries) { e in
-                    let tab = e.tab
-                    FrameTab(entry: e, count: ui.count(of: e), minimised: minimised, vertical: vertical,
-                             onTap: { if let tab { onTap(tab) } else { onItem(e.id) } },
-                             onHold: tab == .inbox || tab == .today ? { onHold(tab!) } : nil)
+        FrameGlassGroup {
+            outer {
+                inner {
+                    ForEach(entries) { e in
+                        let tab = e.tab
+                        FrameTab(entry: e, count: ui.count(of: e), minimised: minimised, vertical: vertical,
+                                 onTap: { if let tab { onTap(tab) } else { onItem(e.id) } },
+                                 onHold: tab == .inbox || tab == .today ? { onHold(tab!) } : nil)
+                    }
                 }
-            }
-            .padding(4)
-            .background(Capsule().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.9)))
-            .overlay(Capsule().strokeBorder(kit.color("borderSoft"), lineWidth: 1))
-            .clipShape(Capsule())
-            .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.12), radius: 8, y: 2)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text("Primary destinations"))
-            .accessibilityIdentifier("frame-tab-bar")
-            if ui.add && !minimised {
-                FrameAddButton(onAdd: onAdd)
+                .padding(4)
+                .modifier(FrameMaterial())
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text("Primary destinations"))
+                .accessibilityIdentifier("frame-tab-bar")
+                if ui.add && !minimised {
+                    FrameAddButton(onAdd: onAdd)
+                }
             }
         }
         .padding(.horizontal, vertical ? 0 : 12)
         .padding(.bottom, 8)
+        .background(alignment: .bottom) {
+            if FrameGlass.on && !vertical { FrameEdgeFade() }
+        }
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
 
@@ -247,13 +271,13 @@ private struct FrameTab: View {
             .renderingMode(.template)
             .resizable()
             .frame(width: 22, height: 22)
-            .foregroundColor(kit.color(active ? "accent" : "muted"))
+            .foregroundColor(kit.color(active ? FrameGlass.currentTint : "muted"))
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             .overlay(alignment: .topTrailing) {
                 if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
             }
             .frame(maxWidth: vertical ? 56 : .infinity, minHeight: minimised ? 40 : 56, maxHeight: minimised ? 40 : 56)
-            .background(active ? Capsule().fill(kit.color("raised")).shadow(color: .black.opacity(kit.dark ? 0.3 : 0.1), radius: 2, y: 1) : nil)
+            .background(active ? FrameCurrentPill(shape: Capsule()) : nil)
             .contentShape(Capsule())
             .onTapGesture(perform: onTap)
             .onLongPressGesture(minimumDuration: 0.5) {
@@ -281,8 +305,7 @@ private struct FrameAddButton: View {
                 .frame(width: 24, height: 24)
                 .foregroundColor(kit.color("onAccent"))
                 .frame(width: 64, height: 64)
-                .background(Circle().fill(kit.color("accent")))
-                .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
+                .modifier(FrameAddMaterial())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Add task"))
@@ -326,7 +349,7 @@ struct FrameTabletRail: View {
             ForEach(ui.entries) { e in
                 let count = ui.count(of: e)
                 RailButton(icon: e.icon, name: e.spokenName(count: count), id: "frame-rail-\(e.id)",
-                           tint: kit.color(e.active ? "accent" : "muted"), tab: true, active: e.active, dot: count > 0) {
+                           tint: kit.color(e.active ? FrameGlass.currentTint : "muted"), tab: true, active: e.active, dot: count > 0) {
                     if let tab = e.tab { onTap(tab) } else { onItem(e.id) }
                 }
             }
@@ -335,10 +358,7 @@ struct FrameTabletRail: View {
         }
         .padding(6)
         .frame(width: across ? nil : FrameRail.width, height: across ? FrameRail.width : nil)
-        .background(Capsule().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.9)))
-        .overlay(Capsule().strokeBorder(kit.color("borderSoft"), lineWidth: 1))
-        .clipShape(Capsule())
-        .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.12), radius: 8, y: 2)
+        .modifier(FrameMaterial())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Primary destinations"))
         .accessibilityIdentifier("frame-rail")
@@ -383,13 +403,133 @@ private struct RailButton: View {
                     if dot { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
                 }
                 .frame(width: 48, height: 48)
-                .background(fill.map { Circle().fill($0) } ?? (active ? Circle().fill(kit.color("raised")) : nil))
-                .shadow(color: .black.opacity(active ? (kit.dark ? 0.3 : 0.1) : 0), radius: 2, y: 1)
+                .background {
+                    if let fill { Circle().fill(fill) } else if active { FrameCurrentPill(shape: Circle()) }
+                }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(name))
         .accessibilityAddTraits(tab && active ? [.isSelected] : [])
         .accessibilityIdentifier(id)
+    }
+}
+
+/// The material of the bar and the rail (ios-liquid-glass-bar): Apple's Liquid Glass from iOS 26,
+/// which reacts to a touch and takes the colours of the page under it; before, the capsule of the
+/// Android and web bars, a little see-through, with a soft border and shadow.
+private struct FrameMaterial: ViewModifier {
+    @Environment(\.kit) private var kit
+
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            capsule(content)
+        }
+        #else
+        capsule(content)
+        #endif
+    }
+
+    private func capsule(_ content: Content) -> some View {
+        content
+            .background(Capsule().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.9)))
+            .overlay(Capsule().strokeBorder(kit.color("borderSoft"), lineWidth: 1))
+            .clipShape(Capsule())
+            .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.12), radius: 8, y: 2)
+    }
+}
+
+/// The add button's material: the accent as tinted Liquid Glass from iOS 26, else a filled circle.
+private struct FrameAddMaterial: ViewModifier {
+    @Environment(\.kit) private var kit
+
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.tint(kit.color("accent")).interactive(), in: Circle())
+        } else {
+            filled(content)
+        }
+        #else
+        filled(content)
+        #endif
+    }
+
+    private func filled(_ content: Content) -> some View {
+        content
+            .background(Circle().fill(kit.color("accent")))
+            .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
+    }
+}
+
+/// The pill under the current place: on glass a faint wash, as the system's tab bar marks its
+/// current tab; before iOS 26 the raised pill of the Android and web bars.
+private struct FrameCurrentPill<S: Shape>: View {
+    let shape: S
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        if FrameGlass.on {
+            shape.fill(kit.dark ? Color.white.opacity(0.14) : Color.black.opacity(0.07))
+        } else {
+            shape.fill(kit.color("raised")).shadow(color: .black.opacity(kit.dark ? 0.3 : 0.1), radius: 2, y: 1)
+        }
+    }
+}
+
+/// Whether the bar is drawn in Liquid Glass: iOS 26 and later, built with an SDK that has it.
+enum FrameGlass {
+    static var on: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { return true }
+        #endif
+        return false
+    }
+
+    /// The current place's icon: on glass the accent's text tone, which the dark themes lighten so the
+    /// icon stands out on the wash; before iOS 26 the accent, as on Android and the web.
+    static var currentTint: String { on ? "accentText" : "accent" }
+}
+
+/// Groups the bar and the add button so their glass blends and morphs as one, as Apple's own bars do.
+private struct FrameGlassGroup<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: 8) { content() }
+        } else {
+            content()
+        }
+        #else
+        content()
+        #endif
+    }
+}
+
+/// What scrolls under the glass bar fades into the page's background (ios-liquid-glass-bar D4), as
+/// the system's bars soften the scroll edge: without it a row's text reads through the clear glass.
+/// It starts a little above the bar and is the page's colour from the bar's top edge down, across the
+/// whole width (also between the bar and the add button); it takes no
+/// touches and is not read by VoiceOver.
+private struct FrameEdgeFade: View {
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        let canvas = kit.color("canvas")
+        LinearGradient(stops: [
+            .init(color: canvas.opacity(0), location: 0),
+            .init(color: canvas.opacity(0.7), location: 0.16),
+            .init(color: canvas, location: 0.3),
+        ], startPoint: .top, endPoint: .bottom)
+            // Full strength from about the bar's top edge: the glass bends in what lies just beyond it.
+            .padding(.top, -36)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

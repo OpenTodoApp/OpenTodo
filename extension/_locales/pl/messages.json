@@ -135,7 +135,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Otwórz ekran przechwytywania",
+    "message": "Sprawdź w OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -185,12 +185,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Ekran przechwytywania",
-    "description": "The Capture screen mode."
+    "message": "Sprawdź w OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Zapisz otwiera ekran przechwytywania twojego serwera, gdzie sprawdzasz i zapisujesz zadanie. Rozszerzenie nie przechowuje tokenu i samo niczego nie wysyła.",
-    "description": "What the Capture screen mode does."
+    "message": "Zapisz otwiera OpenTodo na twoim serwerze, gdzie sprawdzasz i zapisujesz zadanie. Rozszerzenie nie przechowuje tokenu i samo niczego nie wysyła.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Szybkie zapisywanie",

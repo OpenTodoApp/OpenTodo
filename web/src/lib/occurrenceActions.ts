@@ -11,7 +11,7 @@ import { memberSet } from './rotation'
 import { lineageRows } from './lineageRows'
 import { dueFromView, logicalToday } from './dates'
 import { getDeviceId, liveSubtree, mutateMany, planReopenSubtasks, type Change } from './ops'
-import { planActOn, type OccurrenceAction } from './seriesPlan'
+import { planActOn, type ActPlan, type OccurrenceAction } from './seriesPlan'
 import type { Due } from './types'
 import { applyBatch } from './undo'
 import { t } from './i18n'
@@ -44,6 +44,10 @@ async function plan(seriesId: string, date: string | null, action: OccurrenceAct
   return p ? { series, p } : null
 }
 
+/** The row to show after an action: the record, or the series when none was written (a plain task's skip only moves the series). */
+const shownAfter = (seriesId: string, p: ActPlan): string =>
+  p.existed || p.changes.some((c) => c.entity === 'task' && c.entityId === p.recordId) ? p.recordId : seriesId
+
 /**
  * Act on the occurrence of `date` (the current one when null) with an Undo
  * offer. Returns null when the date cannot be acted on (not an occurrence, a
@@ -73,7 +77,7 @@ export async function actOnOccurrenceUndoable(
   }
   const label = labelOf(action, !!series.habit)
   const entry = await applyBatch(proposed, { source: 'action', label })
-  return { entry, label, recordId: p.recordId }
+  return { entry, label, recordId: shownAfter(seriesId, p) }
 }
 
 /** The same without an Undo offer (keyboard and panel edits that save per field). */
@@ -84,7 +88,7 @@ export async function actOnOccurrence(seriesId: string, date: string | null, act
   await getDeviceId()
   if (planned.p.end) return null
   await mutateMany(planned.p.changes as Change[])
-  return planned.p.recordId
+  return shownAfter(seriesId, planned.p)
 }
 
 /**

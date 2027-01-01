@@ -15,9 +15,9 @@ import android.view.Window
 object Snapshot {
     const val SCALE = 0.5f
 
-    fun capture(window: Window, view: View, done: (Bitmap?) -> Unit) {
-        val w = (view.width * SCALE).toInt()
-        val h = (view.height * SCALE).toInt()
+    fun capture(window: Window, view: View, scale: Float = SCALE, done: (Bitmap?) -> Unit) {
+        val w = (view.width * scale).toInt()
+        val h = (view.height * scale).toInt()
         if (w <= 0 || h <= 0 || !view.isAttachedToWindow) return done(null)
         val at = IntArray(2).also { view.getLocationInWindow(it) }
         val bitmap = try { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) } catch (e: OutOfMemoryError) { return done(null) }

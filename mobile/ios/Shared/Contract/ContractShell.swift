@@ -35,10 +35,19 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case withdrawReminders = "withdraw-reminders"
     case listReorder = "list-reorder"
     case listMove = "list-move"
+    case listSelect = "list-select"
     case rowDetails = "row-details"
     case capture
     case batterySettings = "battery-settings"
     case workspaceLists = "workspace-lists"
+    case addTile = "add-tile"
+    case addWidget = "add-widget"
+    case applePush = "apple-push"
+    case projectsNative = "projects-native"
+    case dayPicker = "day-picker"
+    case search
+    case boardNative = "board-native"
+    case frameDrawer = "frame-drawer"
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.
@@ -95,6 +104,18 @@ public enum ShellQuickAddState: String, Codable, CaseIterable, Sendable {
     case on
     case off
     case denied
+}
+
+/// What `addToPhone` asks the system to add (fastest-capture D3): the Add task quick settings tile (`add-tile`) or the Quick add widget (`add-widget`).
+public enum ShellPlace: String, Codable, CaseIterable, Sendable {
+    case tile
+    case widget
+}
+
+/// The answer of `addToPhone`: `not-added` when the person refused or the system could not ask.
+public enum ShellPlaced: String, Codable, CaseIterable, Sendable {
+    case added
+    case notAdded = "not-added"
 }
 
 /// Where a capture was made (apple-shortcuts D1).

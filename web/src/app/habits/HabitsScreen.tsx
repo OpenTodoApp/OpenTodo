@@ -103,13 +103,14 @@ export default function HabitsScreen({ id, partner }: { id?: string; partner?: s
       <GoalTrackerStrip today={today} scope="habits" />
       <InvitationsSection views={views} />
       {!board && <TogetherSection views={views} together={together} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} />}
-      {board ? groups.length > 0 && <HabitBoard groups={groups} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} /> : groups.map(({ g, items }) => (
+      {board ? groups.length > 0 && <HabitBoard groups={groups} rowsOf={model.rowsOf} hue={hue} today={today} opts={opts} move={model.move} /> : groups.map(({ g, items }) => (
         <section key={g} aria-label={GROUP_TITLE[g]()} data-habit-group={g}>
           <ListGroupHeader title={GROUP_TITLE[g]()} />
           <ul className="space-y-0.5">
             {items.map((x) => {
               const rows = model.rowsOf(x)
-              return <HabitRow key={x.id} series={x} rows={rows} stats={habitStats(x, rows, today, opts)} hue={hue(x)} today={today} opts={opts} />
+              return <HabitRow key={x.id} series={x} rows={rows} stats={habitStats(x, rows, today, opts)} hue={hue(x)} today={today} opts={opts}
+                place={{ part: items.map((y) => y.id), move: model.move }} />
             })}
           </ul>
         </section>

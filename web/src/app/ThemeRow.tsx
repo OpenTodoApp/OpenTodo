@@ -15,7 +15,9 @@ import { canAddTheme, customiseDocument, deleteCustomThemeUndoable, duplicateDoc
 import { downloadTheme } from '../lib/theme/files'
 import { builtinDocument } from '../lib/theme/load'
 import { effectiveSide } from '../lib/appearance'
+import { useDeviceColours, withDeviceColours } from '../lib/deviceColours'
 import { useUserPrefsRow } from '../lib/localData'
+import type { UserPrefs } from '../lib/types'
 import { showUndoToast } from './bulk/toastStore'
 import { openDraft } from './themes/openEditor'
 import { hasPendingThemeLink } from '../lib/theme/pendingLink'
@@ -94,7 +96,7 @@ export default function ThemeSettings({ mode, catalogue, author = '' }: ThemeSet
   const list = custom ?? NO_THEMES
   const prefs = useUserPrefsRow()
   const inst = useInstanceThemes()
-  const choices = readThemeChoices(prefs, known, custom ? knownCustom(list) : null, inst)
+  const choices = readThemeChoices(withDeviceColours<Partial<UserPrefs>>(prefs ?? {}, useDeviceColours()), known, custom ? knownCustom(list) : null, inst)
   const sides: Side[] = mode === 'system' ? ['light', 'dark'] : [mode]
   const [offerFor, setOfferFor] = useState<{ side: Side; id: string } | null>(null)
   const other = (s: Side): Side => (s === 'light' ? 'dark' : 'light')

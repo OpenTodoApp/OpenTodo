@@ -9,10 +9,10 @@ import { raisesKeyboard, touchOnly } from '../../lib/keyboardLikely'
 import { useSeriesRecords } from '../../lib/localData'
 import { Suspense, type KeyboardEvent, type RefObject, useEffect, useRef, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { dueFromView, localDueOf, logicalToday, quickChoices, weekday } from '../../lib/dates'
+import { dueFromView, localDueOf, logicalToday, quickChoices } from '../../lib/dates'
 
-import { parseRule } from '../../lib/recurrence'
 import { ruleWords } from '../../lib/recurrenceWords'
+import { currentPreset, repeatPresets } from '../../lib/repeatPresets'
 import type { WhenSegmentId } from '../../lib/facets'
 import type { Task } from '../../lib/types'
 import { Button, Icon, type IconName, SegmentedControl, Switch } from '../../ui'
@@ -149,7 +149,7 @@ export function TimeOfDay({ task, readOnly, zone, viewer }: { task: Task; readOn
       {view && (picking || !!time) && (
         <div ref={line} className="flex min-h-9 flex-wrap items-center gap-1" data-due-time>
           {/* Emptying the time keeps the part the row shows (or Any time), as choosing it would. */}
-          <TimeField label={t('Due time')} hideLabel value={time} inputClassName="w-24" disabled={readOnly}
+          <TimeField label={t('Do time')} hideLabel value={time} inputClassName="w-24" disabled={readOnly}
             onChange={(tm) => { if (!tm) setPicking(false); write(tm ? { time: tm } : { part: shownPart }) }} />
           {!time && !readOnly && TIME_SUGGESTIONS.map((tm) => (
             <button key={tm} type="button" data-time-suggestion={tm}
@@ -212,7 +212,7 @@ function DoOn({ task, readOnly }: { task: Task; readOnly: boolean }) {
   const setDate = (date: string | null) => act(setDueWithUndo(task.id, dueFromView(task.due, date ? { date, ...(view?.time ? { time: view.time } : {}) } : null, zone)))
   return (
     <div className="space-y-3">
-      <DatePicker compact label={t('Due date')} value={view?.date ?? null} choices={quickChoices('due')} emptyText={t('tomorrow 3pm, next fri')}
+      <DatePicker compact label={t('Do date')} value={view?.date ?? null} choices={quickChoices('due')} emptyText={t('tomorrow 3pm, next fri')}
         onChange={setDate} onChangeTimed={(date, time) => act(doOnWithUndo(task.id, { date, time }, zone))} />
       {!readOnly && <SlotChoices task={task} />}
       <TimeOfDay task={task} readOnly={readOnly} zone={zone} viewer={viewer} />
@@ -243,9 +243,6 @@ function SlotChoices({ task }: { task: Task }) {
   )
 }
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`
-
 /**
  * The Repeat segment (task-panel-polish D4): the rule in words, then presets built
  * from the due date (today without one), then Custom…, the full rule editor. A preset
@@ -254,22 +251,14 @@ const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 =
 function RepeatPresets({ task, onOpen }: { task: Task; onOpen?: (id: string) => void }) {
   const dt = useDateTimeFormat()
   const zone = useViewerZone()
-  const base = localDueOf(task.due, zone)?.date ?? logicalToday()
-  const day = Number(base.slice(8))
-  const wd = new Date(Number(base.slice(0, 4)), Number(base.slice(5, 7)) - 1, day).getDay()
-  const presets = [
-    { id: 'daily', label: t('Every day'), rule: 'every day' },
-    { id: 'weekdays', label: t('Every weekday'), rule: 'every weekday' },
-    { id: 'weekly', label: t('Every week on {weekday}', { weekday: weekday(base) }), rule: `every ${WEEKDAYS[wd]}` },
-    { id: 'monthly', label: t('Every month on day {day}', { day }), rule: `every ${ordinal(day)}` },
-    { id: 'yearly', label: t('Every year on {date}', { date: dt.formatDate(base, 'compact') }), rule: 'every year' },
-  ].map((p) => ({ ...p, canonical: (() => { const r = parseRule(p.rule); return r.ok ? r.canonical : p.rule })() }))
-  const current = presets.find((p) => p.canonical === task.recurrence)?.id ?? null
+  const presets = repeatPresets(task, zone, dt.resolved)
+  const current = currentPreset(task, presets)
   const [custom, setCustom] = useState(false)
   useResetOnChange([task.id], () => setCustom(false))
   const showCustom = custom || (!!task.recurrence && !current)
+  // The sentence of Custom… is the rule in words already (repeat-rule-pickers), so the line above goes while it shows.
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 has-[[data-repeat-sentence]]:[&_[data-rule-words]]:hidden">
       {task.recurrence && <p className="text-body text-default" data-rule-words>{ruleWords(task.recurrence)}</p>}
       <div role="radiogroup" aria-label={t('Repeat')} className="flex flex-col gap-1" data-repeat-presets>
         {presets.map((p) => (
@@ -344,7 +333,7 @@ export function WhenControl({ task, readOnly = false, focus = 'due', segment, on
         {!task.start && <p className="mb-2 text-meta text-muted" data-start-empty>{t('No start date')}</p>}
         <DatePicker label={t('Start date')} value={task.start && task.start !== 'someday' ? task.start : null} choices={quickChoices('start')}
           chosen={task.start === 'someday' ? 'someday' : undefined} emptyText={t('No start date')}
-          validate={(iso) => (local && iso > local.date ? t('The start must be on or before the due date.') : null)}
+          validate={(iso) => (local && iso > local.date ? t('The start must be on or before the do date.') : null)}
           onChoice={(c) => { if (c.date === 'someday') act(task.start === 'someday' ? unparkWithUndo(task.id) : parkWithUndo(task.id)) }}
           onChange={(start) => act(calendarEditUndoable(task.id, { start: start ?? null }))} />
         {/* The time the start day begins at (start-time D3): only beside a start date. */}

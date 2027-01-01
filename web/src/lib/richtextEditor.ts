@@ -24,9 +24,10 @@ import { Decoration, type EditorView } from 'prosemirror-view'
 import type * as Y from 'yjs'
 import { LINK_REL, safeHref } from './markdown'
 import { APP_HREF, canOpenAppLink, isAppLink } from './appLinks'
-import { MAX_DOC_CHARS, parseMarkdown, toModel, updateBody, type Marks, type RNode, type Run } from './richtext'
+import { imageAttrs, MAX_DOC_CHARS, parseMarkdown, toModel, updateBody, type Marks, type RNode, type Run } from './richtext'
 import { suggestPlugin, type SuggestBridge } from './editorSuggest'
 import { noteTitle, readableNote, refOf, titleOf } from './noteLinks'
+import { t } from './i18n'
 import { noteText } from './noteList'
 import { sectionOf } from './noteSection'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
@@ -90,9 +91,10 @@ export const schema = new Schema({
     })),
     // An image names an attachment of the task; the bytes are never part of the note (design D5).
     image: {
-      group: 'block', atom: true, selectable: true, draggable: true, attrs: { id: { default: '' }, alt: { default: '' } },
-      parseDOM: [{ tag: 'figure[data-attachment]', getAttrs: (d) => ({ id: (d as HTMLElement).getAttribute('data-attachment') ?? '', alt: (d as HTMLElement).getAttribute('data-alt') ?? '' }) }],
-      toDOM: (n) => ['figure', { 'data-attachment': n.attrs.id, 'data-alt': n.attrs.alt, class: 'note-image' }],
+      // Its width (GitHub issue #4114): '' the note's full width, or small or medium.
+      group: 'block', atom: true, selectable: true, draggable: true, attrs: { id: { default: '' }, alt: { default: '' }, width: { default: '' } },
+      parseDOM: [{ tag: 'figure[data-attachment]', getAttrs: (d) => ({ id: (d as HTMLElement).getAttribute('data-attachment') ?? '', alt: (d as HTMLElement).getAttribute('data-alt') ?? '', width: (d as HTMLElement).getAttribute('data-width') ?? '' }) }],
+      toDOM: (n) => ['figure', { 'data-attachment': n.attrs.id, 'data-alt': n.attrs.alt, ...(n.attrs.width ? { 'data-width': n.attrs.width } : {}), class: 'note-image' }],
     },
     text: { group: 'inline' },
     // An internal link (note-links D1, D2): editor-only, never stored as a node. The
@@ -141,7 +143,9 @@ export const schema = new Schema({
         if (isAppLink(href)) {
           return ['a', { [APP_HREF]: href, title: href, 'data-app-link': canOpenAppLink(href) ? 'open' : 'text' }, 0]
         }
-        return ['a', { href: safeHref(href) ?? (/^\?task=[\w-]+$/.test(href) ? href : undefined), title: href, rel: LINK_REL, target: '_blank' }, 0]
+        // While writing, a plain click places the caret: the tooltip says how to open it (#4113).
+        const hint = t('Ctrl-click or ⌘-click to open')
+        return ['a', { href: safeHref(href) ?? (/^\?task=[\w-]+$/.test(href) ? href : undefined), title: refOf(href) ? hint : `${href}\n${hint}`, rel: LINK_REL, target: '_blank' }, 0]
       },
     },
     strong: { parseDOM: [{ tag: 'strong' }, { tag: 'b' }], toDOM: () => ['strong', 0] },
@@ -219,7 +223,7 @@ function textblockAttrs(n: PMNode): Record<string, unknown> {
 function nodeToModel(n: PMNode): RNode {
   const type = n.type.name as RNode['type']
   if (n.isTextblock) return { type, attrs: textblockAttrs(n), runs: runsOfBlock(n) }
-  if (type === 'image') return { type, attrs: { id: n.attrs.id, alt: n.attrs.alt } }
+  if (type === 'image') return { type, attrs: imageAttrs(n.attrs) }
   const content: RNode[] = []
   n.forEach((c) => content.push(nodeToModel(c)))
   const attrs = type === 'ordered_list' ? { order: n.attrs.order } : type === 'list_item' ? { checked: n.attrs.checked } : {}
@@ -279,7 +283,7 @@ function modelToNode(n: RNode): PMNode | null {
     case 'table':
       return tableToNode(n)
     case 'image':
-      return schema.nodes.image.create({ id: String(n.attrs.id ?? ''), alt: String(n.attrs.alt ?? '') })
+      return schema.nodes.image.create({ width: '', ...imageAttrs(n.attrs) })
     default:
       return schema.nodes.paragraph.create(null, inline(n.runs))
   }

@@ -136,7 +136,7 @@ func New(t testing.TB, start time.Time, keys ...pushrelay.SealKey) *Env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.Relay = pushrelay.New(pushrelay.Options{Keys: ring, APNs: apns, Now: e.Clock.Now,
+	e.Relay = pushrelay.New(pushrelay.Options{Keys: ring, APNs: apns, Now: e.Clock.Now, Development: true,
 		ClientIP: func(*http.Request) string { return e.IP.Load().(string) }})
 	e.Server = httptest.NewServer(e.Relay)
 	t.Cleanup(e.Server.Close)

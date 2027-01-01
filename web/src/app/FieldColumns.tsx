@@ -29,6 +29,14 @@ export function FieldColumnsTable({ defs, children }: { defs: readonly FieldDef[
   )
 }
 
+/** How many decimals a number is written with: 2 for 10.25, 0 for 3. */
+function decimalPlaces(v: number): number {
+  const s = String(v)
+  const e = s.match(/e-(\d+)$/)
+  if (e) return Number(e[1]) + (s.split('e')[0].split('.')[1]?.length ?? 0)
+  return s.split('.')[1]?.length ?? 0
+}
+
 /** The sums of the Number fields over the given tasks; a field with no matching value is left out. */
 function numberTotals(defs: readonly FieldDef[], tasks: readonly Task[]): Map<string, number> {
   const totals = new Map<string, number>()
@@ -36,11 +44,13 @@ function numberTotals(defs: readonly FieldDef[], tasks: readonly Task[]): Map<st
     if (d.type !== 'number') continue
     let sum = 0
     let any = false
+    let places = 0
     for (const task of tasks) {
       const v = taskFields(task)[d.id]
-      if (typeof v === 'number' && matchesType(d, v)) { sum += v; any = true }
+      if (typeof v === 'number' && matchesType(d, v)) { sum += v; any = true; places = Math.max(places, decimalPlaces(v)) }
     }
-    if (any) totals.set(d.id, sum)
+    // Rounded to the most decimals among the values, so 10.1 + 20.2 shows 30.3, not 30.299999999999997 (#4140).
+    if (any) totals.set(d.id, Number(sum.toFixed(Math.min(places, 15))))
   }
   return totals
 }
@@ -67,6 +77,27 @@ export function FieldColumnsTotalRow({ defs, tasks, section = false }: { defs: r
       </div>
   )
   return section ? row : <div role="rowgroup" data-columns-totals>{row}</div>
+}
+
+/**
+ * The same sums where the Columns layout can't show, on a phone (GitHub issue #3791):
+ * one quiet line, "Total · Cost 1,240 · Hours 32"; hidden when no task has a value.
+ * `section`: a section's subtotal, under its tasks.
+ */
+export function FieldTotalsLine({ defs, tasks, section = false }: { defs: readonly FieldDef[]; tasks: readonly Task[]; section?: boolean }) {
+  const { resolved } = useDateTimeFormat()
+  const totals = numberTotals(defs, tasks)
+  if (!totals.size) return null
+  return (
+    <p className={`flex flex-wrap gap-x-1.5 px-2 text-meta text-muted ${section ? 'pt-1' : 'mt-2 border-t border-soft pt-2'}`} data-field-totals={section ? 'section' : 'list'}>
+      <span className="font-medium">{section ? t('Subtotal') : t('Total')}</span>
+      {defs.filter((d) => totals.has(d.id)).map((d) => (
+        <span key={d.id} className="min-w-0" data-total={d.id}>
+          <span aria-hidden="true">· </span><span className="user-text">{d.name}</span> <span className="tabular-nums text-default">{formatValue(d, totals.get(d.id)!, resolved)}</span>
+        </span>
+      ))}
+    </p>
+  )
 }
 
 /** One row of the table: the list row as the first cell, then the values. */

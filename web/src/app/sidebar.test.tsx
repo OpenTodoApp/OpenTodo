@@ -4,7 +4,7 @@
 // at the bottom, and the destinations, views, projects and labels share one scroller.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { setPromoted } from '../lib/appearance'
+import { setDestinationShown, setPromoted, setSidebarScheduleShown } from '../lib/appearance'
 import { rememberCalendarMode } from '../lib/calendarMode'
 import { db } from '../lib/db'
 import { ensureFeedBaselines } from '../lib/feed'
@@ -138,6 +138,20 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await r.unmount()
   })
 
+  it('hidden default-primary destinations leave primary and appear in More (sidebar-hide-all-items, #3292)', async () => {
+    await setDestinationShown(null, 'anytime', false)
+    await setDestinationShown(await db.userPrefs.get('me'), 'views', false)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !primaryOf(r.container).includes('anytime') && !primaryOf(r.container).includes('views'), 'Anytime and Views hidden')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
+    await click(moreToggle(r.container))
+    expect(moreItems(r.container).slice(0, 2)).toEqual(['anytime', 'views'])
+    await setDestinationShown(await db.userPrefs.get('me'), 'anytime', true)
+    await waitFor(() => primaryOf(r.container).includes('anytime'), 'Anytime restored')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'anytime', 'day'])
+    await r.unmount()
+  })
+
   it('a promoted destination leaves More for the primary list, and Calendar opens the mode last used', async () => {
     await setPromoted(null, 'completed', true)
     rememberCalendarMode('week')
@@ -265,6 +279,29 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     // While a More destination is open, the More heading is marked as the current place.
     await r.rerender(<Sidebar route={{ view: 'completed' }} user={user} />)
     expect(moreButton(r.container).getAttribute('aria-current')).toBe('true')
+    await r.unmount()
+  })
+
+  it('hiding Anytime and Views moves them into the desktop More menu, where clicking navigates and marks More current (sidebar-hide-all-items, #3292)', async () => {
+    await setDestinationShown(null, 'anytime', false)
+    await setDestinationShown(await db.userPrefs.get('me'), 'views', false)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !primaryOf(r.container).includes('anytime') && !primaryOf(r.container).includes('views'), 'hidden from primary')
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
+    await click(moreButton(r.container))
+    await waitFor(() => menuItems().includes('Anytime') && menuItems().includes('Views'), 'shown in desktop More menu')
+    await click(document.querySelector<HTMLElement>('[data-menu-label="Anytime"]')!)
+    await waitFor(() => window.location.pathname === '/anytime')
+    await r.rerender(<Sidebar route={{ view: 'anytime' }} user={user} />)
+    expect(moreButton(r.container).getAttribute('aria-current')).toBe('true')
+    await setDestinationShown(await db.userPrefs.get('me'), 'anytime', true)
+    await waitFor(() => primaryOf(r.container).includes('anytime'), 'Anytime restored to primary')
+    // Hiding the bottom Schedule box removes it completely instead of only collapsing it (#3292).
+    expect(r.container.querySelector('[data-sidebar-schedule]')).not.toBeNull()
+    await setSidebarScheduleShown(await db.userPrefs.get('me'), false)
+    await waitFor(() => r.container.querySelector('[data-sidebar-schedule]') === null, 'Schedule box hidden')
+    await setSidebarScheduleShown(await db.userPrefs.get('me'), true)
+    await waitFor(() => r.container.querySelector('[data-sidebar-schedule]') !== null, 'Schedule box restored')
     await r.unmount()
   })
 
@@ -582,6 +619,16 @@ describe('tree defaults and bulk toggles (sidebar-groups 2.2)', () => {
     await click(groupOf(r.container, 'Projects').querySelector('button[aria-label="Add or fold projects"]')!)
     await waitFor(() => !!menuItem('Expand all'))
     expect(menuItem('Sort by name')).toBeFalsy()
+    await r.unmount()
+  })
+
+  it('a shared project whose other members all left has no shared mark (#4104)', async () => {
+    const alone = await createProject({ name: 'Garden' })
+    await db.memberships.put({ projectId: alone, role: 'owner', ownerId: 'u1', members: [{ userId: 'u1', name: 'Ada', email: 'ada@example.com', role: 'owner' }] } as unknown as Membership)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !!r.container.querySelector('[data-sidebar-item]') && spokenText(r.container).includes('Garden'), 'the project row')
+    expect(r.container.querySelector('[data-shared-mark]')).toBeNull()
+    expect(spokenText(r.container)).not.toContain('Shared project')
     await r.unmount()
   })
 

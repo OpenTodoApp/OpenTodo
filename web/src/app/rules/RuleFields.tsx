@@ -32,7 +32,7 @@ export const TRIGGER_LABEL = translatedMap<RuleTriggerKind>({
 export const MANUAL_NOTE_LABEL = msg('Only when I run it on a note')
 const DUE_LABEL = translatedMap({ today: msg('Today'), tomorrow: msg('Tomorrow'), 'next-week': msg('Next week'), clear: msg('No date') })
 const START_LABEL = translatedMap({ someday: msg('Someday'), clear: msg('Clear the start') })
-const STATE_LABEL = translatedMap({ complete: msg('Complete'), reopen: msg('Reopen') })
+const STATE_LABEL = translatedMap({ complete: msg('Complete'), reopen: msg('Reopen'), 'wont-do': msg("Won't do") })
 const CHANGE_FIELD_LABEL = translatedMap<TaskChangeField>({
   due: msg('Date'), deadline: msg('Deadline'), start: msg('Start'), project: msg('Project'), section: msg('Section'), priority: msg('Priority'), assignee: msg('Assignee'),
 })

@@ -5,6 +5,7 @@
 // one segment at a time. The Add menu offers what is not set, grouped by facet.
 // Every editor writes exactly the operation its chip wrote (usePropertiesModel).
 import { useFeature } from '../../lib/features'
+import { useSharing } from '../../lib/sharingFeature'
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import { facetsOf, type FacetId, type FacetPart, type WhenSegmentId } from '../../lib/facets'
@@ -23,6 +24,8 @@ import { ComboboxPanel, ErrorText, Icon, type IconName, Menu, MenuGroup, MenuIte
 import { AssigneeEditor } from './AssigneeEditor'
 import { RotationLine } from './RotationLine'
 import { EventLine } from './EventLine'
+import { useWithOffered, WithLine } from './WithLine'
+import { withPick } from '../signals'
 import { addNextBlock, TimeBlocksLine } from './TimeBlocksLine'
 import { hasTimeBlocks } from '../../lib/timeBlocks'
 import { canAddBlock } from '../../lib/timeBlockEdits'
@@ -47,12 +50,18 @@ import { assigneeWithUndo, sectionMoveWithUndo } from '../undoable'
 import { EnergyChoice } from './EnergyChoice'
 import { RequestStatusChoice } from '../desk/RequestStatusChoice'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
-import { useTaskTracked } from '../../lib/timeEntries'
+import { useTaskTracked, useTaskTrackedWithSubtasks } from '../../lib/timeEntries'
+import { formatMinutes } from '../../lib/duration'
 import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
 import { CustomiseFieldsItem } from './CustomiseFields'
 import { alwaysParts, type FieldLayout, offeredPart, rankOfPart, sortParts, useTaskFields } from '../../lib/taskFields'
 import { taskPeople, waitingOn } from '../../lib/people'
+import type { Origin } from '../../lib/types'
+import { openNoteOrigin } from '../noteOrigin'
+
+/** The note a `note` origin names, which opens in the app (note-tasks D2). */
+const noteOriginId = (origin: Origin | null | undefined) => (origin?.kind === 'note' && origin.id ? origin.id : undefined)
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -104,7 +113,10 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
   const request = m.project?.desk ? requestStatusOf(task) : null
   // Tracked time joins How while Time tracking is on and the task has time or a running entry (task-panel-timeline D5).
   const tracking = useFeature('time-tracking')
-  const tracked = useTaskTracked(task.id)
+  // With its subtasks' time when they have some (#4243), as the row shows it.
+  const own = useTaskTracked(task.id)
+  const tree = useTaskTrackedWithSubtasks(task.id)
+  const tracked = tree ?? own
   const facets = facetsOf(task, {
     local: m.local,
     zoneCity: isZoned(task.due) ? zoneCity(task.due.tz) : null,
@@ -115,14 +127,15 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     originText: origin ? originText(origin) : null,
     // An origin the device will not open (a shell without Obsidian links) copies its link instead (obsidian-origin).
     originTitle: origin ? (originLink(origin) ? originTip(origin) : origin.url ? t('Copy link') : origin.title) ?? null : null,
-    originLinked: !!origin?.url,
+    // A note of this app opens in the app (note-tasks D2), like the row's note icon.
+    originLinked: !!origin?.url || !!noteOriginId(origin),
     locationText: shownLocation ? locationLabel(shownLocation) || t('Location') : null,
     labels: m.labels,
     reminders: m.reminders,
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
     assigneeName: taskPeople(task).length || waitingOn(task) ? m.assigneeName : null,
-    trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
+    trackedText: tracking && tracked !== undefined ? (tree !== undefined ? t('{tracked} with subtasks', { tracked: formatMinutes(tracked) }) : trackedText(tracked, null)) : null,
     trackedOver: tracking && trackedOver(tracked, task.estimate_minutes),
     requestStatus: request ? requestStatusName(request) : null,
     requesterName: request ? requesterOf(task)?.name ?? null : null,
@@ -152,6 +165,8 @@ export function usePartEditor(m: PropertiesModel, task: Task) {
     // open (obsidian-origin); removing it is in the header menu.
     if (id === 'origin') {
       const origin = originOf(task)
+      const noteId = noteOriginId(origin)
+      if (noteId) { void openNoteOrigin(noteId); return }
       if (origin?.url) { if (originLink(origin)) openOrigin(origin); else act(copyText(origin.url)) }
       return
     }
@@ -202,6 +217,7 @@ export function Facets(props: PropertiesProps) {
     <section ref={m.section} aria-label={t('Properties')} className="space-y-0.5" data-facets>
       {placed.map((l) => l.node)}
       <RotationLine task={task} userId={userId} />
+      <WithLine task={task} readOnly={readOnly} />
       <TimeBlocksLine task={task} readOnly={readOnly} />
       <LocationPreview shown={shownLocation} />
       {!readOnly && <AddMenu task={task} userId={userId} m={m} layout={layout} />}
@@ -301,6 +317,16 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
     case 'blocked-by':
       return frame('lock', t('Blocked by'), (
         <div className="space-y-2">
+          {/* Each blocker opens with one click, as Blocks does (#4151). */}
+          {m.blockers.length > 0 && onOpen && (
+            <ul className="flex min-w-0 flex-col gap-0.5" aria-label={t('Tasks this one waits for')}>
+              {m.blockers.map((tk) => (
+                <li key={tk.id} className="min-w-0">
+                  <button type="button" className="max-w-full truncate text-start text-meta text-accent hover:underline" onClick={() => { onClose(); onOpen(tk.id) }}>{tk.title || t('Untitled')}</button>
+                </li>
+              ))}
+            </ul>
+          )}
           <ComboboxPanel<Task> label={t('Blocked by')} placeholder={t('Find a task this one waits for…')} source={m.blockerItems}
             getKey={(tk) => tk.id} getLabel={(tk) => tk.title || t('Untitled')} getPath={(tk) => [m.projectName(tk)]} multiple selected={task.blocked_by ?? []}
             rankContext="task.blocked-by" emptyText={t('No open task can block this one.')}
@@ -326,11 +352,14 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
 /** The Add menu (task-panel-facets D5): what is not set, grouped by facet, then Attach. */
 function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: PropertiesModel; layout: FieldLayout }) {
   const { solo, offerSection, editing: ed } = m
+  // With Sharing off a personal task offers only who it waits on (sharing-switch D3).
+  const sharing = useSharing().inProject(task.project_id)
   // Energy is offered only while the account has Energy levels on (task-energy D3).
   const energyOn = energyLevelsOn(useUserPrefsRow())
   // A location is offered only while the current workspace has Locations on (workspace-feature-switches D4).
   const locationsOn = useFeature('locations')
-  type Offer = { id: Optional | 'time-block'; label: string; icon: IconName; shortcut?: string; when?: boolean; run?: () => void }
+  const withOffered = useWithOffered(task)
+  type Offer = { id: Optional | 'time-block' | 'with'; label: string; icon: IconName; shortcut?: string; when?: boolean; run?: () => void }
   const groups: { title: string; offers: Offer[] }[] = [
     { title: t('Where'), offers: [
       { id: 'section', label: t('Section'), icon: 'kanban', when: offerSection },
@@ -352,13 +381,15 @@ function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: 
       { id: 'labels', label: t('Labels'), icon: 'tag', shortcut: keysOf('list.labels') },
     ] },
     { title: t('Who'), offers: [
-      { id: 'assignee', label: solo ? t('Show in Assigned to me') : t('Assignee'), icon: 'user-check', shortcut: solo ? undefined : keysOf('list.assign'), when: !!userId, run: solo && userId ? () => act(assigneeWithUndo(task.id, userId)) : undefined },
+      { id: 'assignee', label: solo ? t('Show in Assigned to me') : t('Assignee'), icon: 'user-check', shortcut: solo ? undefined : keysOf('list.assign'), when: !!userId && (!solo || sharing), run: solo && userId ? () => act(assigneeWithUndo(task.id, userId)) : undefined },
       // A personal task's other person: someone outside the app it waits on (people-outside-the-app D2).
       { id: 'assignee', label: t('Waiting on someone'), icon: 'user-round', when: !!userId && solo },
       { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', shortcut: keysOf('list.blocked-by') },
+      // People linked to the task (#4236): the With line's picker, while People is on and nobody is linked yet.
+      { id: 'with', label: t('With'), icon: 'user-round', when: withOffered, run: () => withPick.request(task.id) },
     ] },
   ]
-  const shown = groups.map((g) => ({ ...g, offers: g.offers.filter((o) => (o.when ?? true) && (o.id === 'time-block' || (!ed.visible(o.id) && !(revealedByLayout(layout, o.id)) && offeredPart(layout, o.id)))) })).filter((g) => g.offers.length > 0)
+  const shown = groups.map((g) => ({ ...g, offers: g.offers.filter((o) => (o.when ?? true) && (o.id === 'time-block' || o.id === 'with' || (!ed.visible(o.id) && !(revealedByLayout(layout, o.id)) && offeredPart(layout, o.id)))) })).filter((g) => g.offers.length > 0)
   return (
     <div className="ps-7" data-add-property>
       <Menu kind="menu" label={t('Add a property')} title={t('Add')} width="sm:w-64" align="start"

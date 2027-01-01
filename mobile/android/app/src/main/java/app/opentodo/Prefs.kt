@@ -106,6 +106,11 @@ class Prefs(context: Context) {
         get() = p.getString("widgetPending", null)
         set(v) = p.edit().apply { if (v == null) remove("widgetPending") else putString("widgetPending", v) }.apply()
 
+    /** android-notification-actions D1: device-local list of 1..3 reminder notification action wire keys. */
+    var notificationActions: String?
+        get() = p.getString("notificationActions", null)
+        set(v) = p.edit().apply { if (v == null) remove("notificationActions") else putString("notificationActions", v) }.apply()
+
     /** The month a Calendar widget shows, counted from the current one (android-upcoming-calendar-widgets D4); 0 removes it. */
     fun calendarOffset(widgetId: Int): Int = p.getInt("calendarOffset:$widgetId", 0)
 
@@ -150,6 +155,37 @@ class Prefs(context: Context) {
 
     /** Every widget's theme override (WidgetStore.clear). */
     fun clearWidgetThemes() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetTheme:") }.forEach { remove(it) } }.apply()
+
+    /** The Quick add preset of a QuickAddWidget instance (android-quick-add-presets D2); null removes it. */
+    fun widgetQuickAdd(widgetId: Int): String? = p.getString("widgetQuickAdd:$widgetId", null)
+
+    fun setWidgetQuickAdd(widgetId: Int, json: String?) =
+        p.edit().apply { if (json == null) remove("widgetQuickAdd:$widgetId") else putString("widgetQuickAdd:$widgetId", json) }.apply()
+
+    /** Every Quick add widget's preset (WidgetStore.clear: signing out). */
+    fun clearWidgetQuickAdds() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetQuickAdd:") }.forEach { remove(it) } }.apply()
+
+    /** The habit a Habit widget tracks (android-habit-widget D2): this home screen's choice, never synced; null removes it. */
+    fun widgetHabit(widgetId: Int): String? = p.getString("widgetHabit:$widgetId", null)
+
+    fun setWidgetHabit(widgetId: Int, habitId: String?) =
+        p.edit().apply { if (habitId == null) remove("widgetHabit:$widgetId") else putString("widgetHabit:$widgetId", habitId) }.apply()
+
+    /** Whether a single-Habit widget shows the optional lower-right tiny-habit button (off by default). */
+    fun widgetHabitTiny(widgetId: Int): Boolean = p.getBoolean("widgetHabitTiny:$widgetId", false)
+
+    fun setWidgetHabitTiny(widgetId: Int, enabled: Boolean) =
+        p.edit().apply { if (enabled) putBoolean("widgetHabitTiny:$widgetId", true) else remove("widgetHabitTiny:$widgetId") }.apply()
+
+    /** Every Habit widget's choice (WidgetStore.clear: signing out). */
+    fun clearWidgetHabits() = p.edit().apply {
+        p.all.keys.filter { it.startsWith("widgetHabit:") || it.startsWith("widgetHabitTiny:") }.forEach { remove(it) }
+    }.apply()
+
+    /** Optimistic Habit widget toggles not yet confirmed by a publication (HabitPending). */
+    var habitPending: String?
+        get() = p.getString("habitPending", null)
+        set(v) = p.edit().apply { if (v == null) remove("habitPending") else putString("habitPending", v) }.apply()
 
     /** Every Calendar widget's month (WidgetStore.clear). */
     fun clearCalendarOffsets() = p.edit().apply { p.all.keys.filter { it.startsWith("calendarOffset:") }.forEach { remove(it) } }.apply()

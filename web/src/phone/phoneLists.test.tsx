@@ -260,6 +260,17 @@ describe('the row\'s menu in the phone list', () => {
     await r.unmount()
   })
 
+  it('starts selection with the ticks a native list had when it asks for More actions (native-list-select)', async () => {
+    const s = await seed()
+    navigate({ view: 'project', id: s.work })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(s.late), 'the project list')
+    const { requestSelect } = await import('../lib/surfaceRequests')
+    requestSelect('project', [s.late, s.parent])
+    await waitFor(() => !!row(s.late).querySelector('[data-phone-tick]') && document.querySelectorAll('[data-ticked]').length === 2, 'two rows ticked')
+    await r.unmount()
+  })
+
   it('Edit opens the field in the row', async () => {
     const s = await seed()
     navigate({ view: 'project', id: s.work })
@@ -360,7 +371,7 @@ describe('the page menu of the phone list', () => {
     // Where Filter… is offered the quick filters are its own first choices (menus-one-order).
     Upcoming: ['Show on a display', 'Display options', 'Filter…', 'Help', 'Hide briefing', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow'],
     'a label': ['Appearance…', 'Delete label…', 'Display options', 'Help', 'Pin to sidebar', 'Print…', 'Rename', 'Select tasks'],
-    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Collapse all subtasks', 'Delete project…', 'Desk…', 'Show on a display', 'Display options', 'Duplicate…', 'Expand all subtasks', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…'],
+    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Collapse all subtasks', 'Delete project…', 'Desk…', 'Show in Anytime', 'Show on a display', 'Display options', 'Duplicate…', 'Expand all subtasks', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…'],
   }
   for (const [name, route] of ROUTES.filter(([n]) => n in MENUS)) {
     it(`${name} offers every item of its menu`, async () => {

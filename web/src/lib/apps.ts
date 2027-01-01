@@ -15,7 +15,7 @@ export interface AppEntry {
 }
 
 /** The apps this version can draw, in the order they show (D6), with their names, which are never translated. */
-export const FAMILY_APPS = { family: 'OpenTodo Family', read: 'OpenTodo Read' } as const
+export const FAMILY_APPS = { family: 'OpenTodo Family', read: 'OpenTodo Read', wall: 'OpenTodo Wall' } as const
 export type FamilyApp = keyof typeof FAMILY_APPS
 export const FAMILY_APP_IDS = Object.keys(FAMILY_APPS) as FamilyApp[]
 

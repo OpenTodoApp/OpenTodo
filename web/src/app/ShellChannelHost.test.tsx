@@ -8,18 +8,19 @@ import { applyAppearance, readAppearance } from '../lib/appearance'
 import { setTextSize } from '../lib/textSize'
 import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
-import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, archiveProject, completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { navigate } from './router'
-import { readWorkspaceState, storeWorkspaces } from '../lib/workspaces'
+import { ALL_WORKSPACES, readWorkspaceState, storeWorkspaces, switchTo } from '../lib/workspaces'
 import type { WorkspaceEntry } from '../lib/types'
 import { leaveTaskPage, taskTrail } from './taskTrail'
-import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
+import { drawerWaits, frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { pushOverlay } from '../ui'
-import { reportSelecting } from '../lib/surfaceRequests'
+import { reportFrameDrawer, reportListCovered } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import { registerShortcutScope } from './shortcuts/dispatch'
+import { CONTRACT_VERSION } from '../generated/bridge'
 import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTaskSheet, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
@@ -64,6 +65,22 @@ describe('the channel host', () => {
       await waitFor(() => answer() !== undefined, 'sync answered')
       expect(answer()?.data).toEqual({ status: 'queued' })
       expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/api/v1/sync'))).toBe(false)
+    } finally {
+      await r.unmount()
+    }
+  })
+
+  it('loads the page anew when the web view shows a page it kept (#4198)', async () => {
+    asShell()
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload, pathname: window.location.pathname, search: '', hash: '' })
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: false }))
+      expect(reload).not.toHaveBeenCalled()
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+      expect(reload).toHaveBeenCalledTimes(1)
     } finally {
       await r.unmount()
     }
@@ -115,6 +132,74 @@ describe('the channel host', () => {
     expect(window.__opentodoChannel).toBeUndefined()
   })
 
+  it('drops the previous workspace’s Today count with its last timed task', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    await switchTo('w2')
+    const task = await createTask({ title: 'Family only', due: { date: DAY, time: '13:00' } })
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.nextTimedToday?.id === task, 'Family count')
+      await switchTo('w1')
+      await waitFor(() => !lastCounts()?.nextTimedToday, 'Personal tasks')
+      expect(lastCounts()?.today).toBe(0)
+    } finally { await r.unmount() }
+  })
+
+  it('picks the next timed task only from the personal work counted in All workspaces', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    await switchTo('w2')
+    const project = await createProject({ name: 'Past' })
+    await createTask({ title: 'Archived', project_id: project, due: { date: DAY, time: '10:00' } })
+    await archiveProject(project)
+    const other = await createTask({ title: 'Someone else', due: { date: DAY, time: '11:00' } })
+    await updateTask(other, { assignee_id: 'u2' })
+    await switchTo('w1')
+    const mine = await createTask({ title: 'Mine', due: { date: DAY, time: '12:00' } })
+    await switchTo(ALL_WORKSPACES)
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await waitFor(() => lastCounts()?.today === 1, 'only my task')
+      expect(lastCounts()?.nextTimedToday?.id).toBe(mine)
+      await applyOps([{ id: 'hide', entity: 'user_prefs', entityId: 'me', field: 'all_workspaces_hidden', value: '["w1"]', ts: Date.now(), device: 'laptop' }] as never)
+      await waitFor(() => lastCounts()?.today === 0, 'no tasks after excluding Personal')
+      expect(lastCounts()?.nextTimedToday).toBeUndefined()
+    } finally { await r.unmount() }
+  })
+
+  it('updates the native bar, active Calendar and sidebar without a route change in All workspaces', async () => {
+    asShell(['surfaces', 'frame'], 3)
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    navigate({ view: 'week', date: DAY })
+    const r = await render(<ShellChannelGate />)
+    const sidebar = () => [...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined
+    const active = () => ([...sent].reverse().find((m) => m.name === 'navigated')?.data as { barItem?: string } | undefined)?.barItem
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await act(async () => fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' }))
+      await waitFor(() => !!lastCounts() && !!sidebar() && events().includes('navigated'), 'individual workspace')
+      expect(lastCounts()?.bar).toBeUndefined()
+      expect(active()).toBeUndefined()
+      await switchTo(ALL_WORKSPACES)
+      await waitFor(() => sidebar()?.groups[0]?.title === 'Workspace: All workspaces' && !!lastCounts()?.bar, 'combined workspace')
+      expect(lastCounts()?.bar?.map((t) => t.id)).toEqual(['today', 'upcoming', 'calendar'])
+      expect(sidebar()?.destinations.map((d) => d.id)).toEqual(['today', 'upcoming', 'calendar'])
+      expect(sidebar()?.groups.map((g) => g.id)).toEqual(['workspaces'])
+      expect(sidebar()?.menu.map((e) => e.id)).toEqual(['settings'])
+      expect(sidebar()?.selected).toBe(sidebar()?.destinations.find((d) => d.id === 'calendar')?.route)
+      await waitFor(() => active() === 'calendar', 'same Calendar selected')
+      await switchTo('w2')
+      await waitFor(() => !lastCounts()?.bar && !active() && sidebar()?.groups[0]?.title === 'Workspace: Family', 'back to personal bar')
+      expect(sidebar()?.destinations[0]?.id).toBe('inbox')
+    } finally { await r.unmount() }
+  })
+
   it('carries no title on an encrypted account and nothing while it is locked', async () => {
     publishEncryption({ enabled: true, unlocked: true })
     asShell()
@@ -137,6 +222,30 @@ describe('the channel host', () => {
     publishEncryption({ enabled: true, unlocked: true })
     await waitFor(() => events().includes('unlocked'), 'unlocked')
     await r.unmount()
+  })
+
+  it('prepares a pinned shortcut for the native parser without saving or exposing a locked draft', async () => {
+    const { createProject } = await import('../lib/ops')
+    const { createLabel } = await import('../lib/labels')
+    const project = await createProject({ name: 'Deep Work' })
+    const label = await createLabel({ name: 'Next action' })
+    const path = `/?add=&project=${project}&label=${label}&priority=1&due=tomorrow`
+    asShell(['surfaces'], CONTRACT_VERSION)
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      const intent = async (id: string, address: string) => {
+        fromShell({ id, kind: 'intent', name: 'quick-add-preset', args: { path: address } })
+        await waitFor(() => sent.some((m) => m.id === id), 'the preset reply')
+        return sent.find((m) => m.id === id)!
+      }
+      expect((await intent('preset', path)).data).toEqual({ status: 'applied', text: '#DeepWork @Next-action p1 tomorrow ' })
+      expect((await intent('stale', '/?add=Draft&project=deleted')).error?.code).toBe('not-found')
+      publishEncryption({ enabled: true, unlocked: false })
+      expect(await intent('locked', path)).toMatchObject({ error: { code: 'locked' } })
+      expect(sent.find((m) => m.id === 'locked')?.data).toBeUndefined()
+      expect(await db.tasks.count()).toBe(0)
+    } finally { await r.unmount() }
   })
 
   it('serves a list view per route, and says which routes are native lists (native-lists-android 1.2, 1.5)', async () => {
@@ -262,7 +371,7 @@ describe('the channel host', () => {
     fromShell({ id: 't2', kind: 'intent', name: 'tab', args: { tab: 'inbox', hold: true } })
     await waitFor(() => answer('t2') !== undefined, 'tab answered')
     expect(answer('t2')!.error).toBeUndefined()
-    expect(tab).toHaveBeenCalledWith('inbox', true)
+    expect(tab).toHaveBeenCalledWith('inbox', true, undefined)
     off()
 
     // addTask: the add button adds a task on this page, so the frame may open its own sheet (native-quick-add D4).
@@ -313,7 +422,7 @@ describe('the channel host', () => {
     fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' })
     const group = () => ([...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined)?.groups.find((g) => g.id === 'workspaces')
     await waitFor(() => group() !== undefined, 'workspaces group')
-    expect(group()!.entries.map((e) => e.route)).toEqual(['/workspaces/*', '/workspaces/w2'])
+    expect(group()!.entries.map((e) => e.route)).toEqual(['/workspaces/*', '/workspaces/w2', '/settings/workspaces'])
     fromShell({ id: 'w', kind: 'intent', name: 'navigate', args: { route: '/workspaces/w2' } })
     await waitFor(async () => (await readWorkspaceState()).current === 'w2', 'switched')
     await waitFor(() => group()?.title === 'Workspace: Family', 'the view follows')
@@ -404,6 +513,81 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('says the phone drawer alone covers the list, and draws only the drawer meanwhile (#3642)', async () => {
+    asShell(['surfaces', 'frame-drawer'], 6)
+    window.opentodoShell!.platform = 'ios'
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const reports = () => sent.filter((m) => m.name === 'covered').map((m) => m.data as { covered: boolean; drawer?: boolean })
+    const root = document.documentElement
+    let drawer: { pop: () => void } | undefined
+    await act(async () => { reportFrameDrawer(true); drawer = pushOverlay(() => {}) })
+    await waitFor(() => reports().length === 1, 'covered by the drawer')
+    expect(reports()[0]).toEqual({ covered: true, drawer: true })
+    expect(root.hasAttribute('data-frame-drawer')).toBe(true)
+    // A dialog from the drawer: the page is covered as before.
+    let dialog: { pop: () => void } | undefined
+    await act(async () => { dialog = pushOverlay(() => {}) })
+    await waitFor(() => reports().length === 2, 'a dialog over the drawer')
+    expect(reports()[1]).toEqual({ covered: true })
+    await act(async () => { dialog!.pop(); drawer!.pop(); reportFrameDrawer(false) })
+    await waitFor(() => reports().length === 3, 'uncovered')
+    expect(reports()[2]).toEqual({ covered: false })
+    await waitFor(() => !root.hasAttribute('data-frame-drawer'), 'the page draws itself again')
+    await r.unmount()
+  })
+
+  it('keeps its content and its drawer back until the Android app answers (drawer-over-native)', async () => {
+    asShell(['surfaces', 'frame', 'frame-drawer'], 6)
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    const root = document.documentElement
+    const reports = () => sent.filter((m) => m.name === 'covered').length
+    const frame = () => act(async () => fromShell({ id: 'f', kind: 'event', name: 'frame', data: { setting: true, hosted: true, insetBottom: 64 } }))
+    let drawer: { pop: () => void } | undefined
+    let ended: (() => void) | undefined
+    const open = () => act(async () => { reportFrameDrawer(true); drawer = pushOverlay(() => {}); ended = drawerWaits() })
+    const close = () => act(async () => { ended?.(); drawer!.pop(); reportFrameDrawer(false) })
+
+    await frame()
+    // With nothing over the list the app's word changes nothing.
+    expect(root.hasAttribute('data-frame-drawer')).toBe(false)
+    await open()
+    await waitFor(() => reports() === 1, 'covered by the drawer')
+    expect(root.hasAttribute('data-drawer-waits')).toBe(true)
+    expect(root.hasAttribute('data-frame-drawer')).toBe(false)
+    await frame()
+    expect(root.hasAttribute('data-drawer-waits')).toBe(false)
+    expect(root.hasAttribute('data-frame-drawer')).toBe(true)
+
+    // The phone turned: the app's picture no longer fits.
+    const width = window.innerWidth
+    await act(async () => { window.innerWidth = width + 100; window.dispatchEvent(new Event('resize')) })
+    await waitFor(() => !root.hasAttribute('data-frame-drawer'), 'the page draws itself again')
+    // The app's next word comes before the page has drawn itself again: it holds.
+    await frame()
+    await act(async () => { window.innerWidth = width; window.dispatchEvent(new Event('resize')) })
+    await frame()
+    await act(async () => { for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done)) })
+    expect(root.hasAttribute('data-frame-drawer')).toBe(true)
+    await close()
+    await waitFor(() => reports() === 2, 'uncovered')
+    await waitFor(() => !root.hasAttribute('data-frame-drawer'), 'the page draws itself again')
+
+    // An app that does not answer: the drawer comes in over the page as it is.
+    await open()
+    expect(root.hasAttribute('data-drawer-waits')).toBe(true)
+    await waitFor(() => !root.hasAttribute('data-drawer-waits'), 'the drawer gives up waiting')
+    expect(root.hasAttribute('data-frame-drawer')).toBe(false)
+    await close()
+    await r.unmount()
+
+    // The iPhone's app and one without `frame-drawer` are never waited for.
+    window.opentodoShell!.platform = 'ios'
+    expect(drawerWaits()).toBeUndefined()
+    expect(root.hasAttribute('data-drawer-waits')).toBe(false)
+  })
+
   it('says when the page covers its list: an overlay or selection (native-today-android D5)', async () => {
     asShell()
     const r = await render(<ShellChannelGate />)
@@ -415,8 +599,8 @@ describe('the channel host', () => {
     await waitFor(() => covered().length === 1, 'covered')
     await act(async () => { sheet!.pop() })
     await waitFor(() => covered().length === 2, 'uncovered')
-    await act(async () => { reportSelecting('today') })
-    await act(async () => { reportSelecting(null) })
+    await act(async () => { reportListCovered(true) })
+    await act(async () => { reportListCovered(false) })
     await waitFor(() => covered().length === 4, 'selection')
     expect(covered()).toEqual([true, false, true, false])
     // A field of the list page the person types in (a Rename, a new section): covered while it has focus (native-list-menus D3).

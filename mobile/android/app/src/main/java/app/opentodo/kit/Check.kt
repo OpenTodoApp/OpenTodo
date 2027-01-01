@@ -37,6 +37,13 @@ object Check {
         else -> "borderInput"
     }
 
+    /** An open check's fill under its ring when priority circles are filled (#4109), as the web row's `bg-p1/55` and `bg-p2/25`; null for none. */
+    fun ringFill(priority: Int): Float? = when (priority) {
+        1 -> 0.55f
+        2 -> 0.25f
+        else -> null
+    }
+
     /** The fill's role and the mark's: done is the faint fill with the on-accent mark. */
     const val FILL = "faint"
     const val MARK = "onAccent"

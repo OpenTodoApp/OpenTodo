@@ -16,11 +16,12 @@ export interface MethodGroup {
   notes?: ReadonlyMap<string, string>
 }
 
-/** Next (method-views "Next view"): each project's next action under each of its contexts, "Anywhere" last. */
-export function nextGroups(input: MethodInput, labels: readonly Label[]): MethodGroup[] {
+/** Next (method-views "Next view"): each project's next action under each of its contexts, "Anywhere" last; `kept` are the projects kept out of Anytime. */
+export function nextGroups(input: MethodInput, labels: readonly Label[], kept?: ReadonlySet<string>): MethodGroup[] {
   const labelMap = new Map(labels.map((l) => [l.id, l]))
   const byContext = new Map<string, { label: Label | null; tasks: Task[] }>()
   for (const { task } of nextActions(input)) {
+    if (kept?.has(task.project_id ?? '')) continue
     const contexts = contextsOf(task, labelMap)
     for (const label of contexts.length ? contexts : [null]) {
       const key = label?.id ?? ''

@@ -6,15 +6,19 @@ Lets a recurring task be tracked as a habit: its streak and month history are de
 ## Requirements
 
 ### Requirement: Habit flag
-A task SHALL have an additive boolean `habit`, default false. The detail panel SHALL offer it for an open task whose recurrence rule is a calendar rule (not `after completion`). The flag SHALL be settable offline, synced as an ordinary field operation and SHALL converge by last-writer-wins. A task whose rule is removed or made completion-relative SHALL keep the flag but show no habit statistics until it has a calendar rule again.
+A task SHALL have an additive boolean `habit`, default false. The detail panel SHALL offer it for an open task with a recurrence rule, a calendar rule or one counted from completion ("A habit counted from its last check-in"). The flag SHALL be settable offline, synced as an ordinary field operation and SHALL converge by last-writer-wins. A task whose rule is removed SHALL keep the flag but show no habit statistics until it has a rule again.
 
 #### Scenario: Turn a recurring task into a habit offline
 - **WHEN** the device is offline and the user turns on "Track as a habit" on a task with `every day`
 - **THEN** the streak and month history appear at once on that device, and the flag reaches the user's other devices on the next sync
 
 #### Scenario: Not offered without a schedule
-- **WHEN** the user opens a task with `every 3 days after completion`, or a task without a rule
+- **WHEN** the user opens a task without a rule
 - **THEN** the habit switch is not offered, and a flag the task already carries changes nothing on screen
+
+#### Scenario: Offered for a rule counted from completion
+- **WHEN** the user opens a task with `every 3 days after completion`
+- **THEN** the habit switch is offered
 
 #### Scenario: Concurrent toggles
 - **WHEN** device A turns the flag on and device B turns it off, both offline, and both sync
@@ -279,7 +283,7 @@ While Habits is on, Today SHALL show its habits as pills above its first task gr
 - **THEN** Today shows one row "Habits" reading "0 of 2" above its tasks, no habit pills, and Read and Stretch are not task rows
 
 ### Requirement: New habit and Make it a habit
-While Habits is on, **New habit** on the Habits screen and in the command palette, and **Make it a habit** in a task's menu and its page, and **Edit** on a habit's page SHALL open one form in a side sheet with the title, how often (Every day, Specific days of the week, times per week, times per month, or any calendar rule typed as in the repeat editor), the tiny version, the routine trigger, the part of the day and the colour, and create or change the task in one batch of operations with one Undo. The primary action SHALL stay in the sheet's footer. For a daily habit the form SHALL offer an optional daily target with its unit; an amount step SHALL appear on its own row only once a target is entered. The part of the day SHALL be chosen from four labelled tiles (Morning, Afternoon, Evening, Any time). The Tiny version and Routine trigger labels SHALL each have a "?" control that shows a one-line explanation in a tooltip on hover and on keyboard focus. The form SHALL show no other task field and SHALL offer no example text to tap; its fields SHALL carry placeholders only. A new habit SHALL have no project unless one is chosen. **Make it a habit** on a task with a calendar rule SHALL keep that rule; on a task without one it SHALL propose `every day`; a task with a rule and no due date SHALL get its first date from the rule; on a task with a completion-relative rule it SHALL ask for a calendar rule first. Everything SHALL work offline and converge as ordinary field operations.
+While Habits is on, **New habit** on the Habits screen and in the command palette, and **Make it a habit** in a task's menu and its page, and **Edit** on a habit's page SHALL open one form in a side sheet with the title, how often (Every day, Specific days of the week, times per week, times per month, Every few days with a number of days from 1 to 365, or any rule typed as in the repeat editor), the tiny version, the routine trigger, the part of the day and the colour, and create or change the task in one batch of operations with one Undo. The primary action SHALL stay in the sheet's footer. For a daily habit the form SHALL offer an optional daily target with its unit; an amount step SHALL appear on its own row only once a target is entered. The part of the day SHALL be chosen from four labelled tiles (Morning, Afternoon, Evening, Any time). The Tiny version and Routine trigger labels SHALL each have a "?" control that shows a one-line explanation in a tooltip on hover and on keyboard focus. The form SHALL show no other task field and SHALL offer no example text to tap; its fields SHALL carry placeholders only. A new habit SHALL have no project unless one is chosen. **Make it a habit** on a task with a calendar rule SHALL keep that rule; on a task without one it SHALL propose `every day`; a task with a rule and no due date SHALL get its first date from the rule; on a task with a completion-relative rule it SHALL keep that rule, with Every few days chosen when it counts days; an avoidance habit SHALL ask for a calendar rule first. Everything SHALL work offline and converge as ordinary field operations.
 
 #### Scenario: Create in one step
 - **WHEN** the user chooses New habit, types "Read", picks Every day, the tiny version "One page", the routine trigger "After dinner" and This Evening, and confirms
@@ -299,7 +303,11 @@ While Habits is on, **New habit** on the Habits screen and in the command palett
 
 #### Scenario: From a completion-relative task
 - **WHEN** the user chooses Make it a habit on "Water the plants" with `every 3 days after completion`
-- **THEN** the form asks for a calendar rule and writes nothing until one is chosen
+- **THEN** the form shows Every few days with 3 days, and confirming makes it a habit with that rule
+
+#### Scenario: Every few days
+- **WHEN** the user creates "Stretch" with Every few days and 2
+- **THEN** the habit's rule is `every 2 days after completion` and its page reads "Every 2 days after the last time"
 </contents>
 
 ### Requirement: Forgiving measure and strength
@@ -715,7 +723,7 @@ Wherever an amount habit's day mark is shown filled by its share of the day's am
 - **THEN** the mark shows the new share at once
 
 ### Requirement: Checking in an overdue habit
-When a habit without a target or an amount is overdue and the logical today is one of its scheduled days, its check-in (the row's button, the Today strip, the habit's page and a reminder's Done) SHALL record today as done or tiny, leave the scheduled days it skipped over without a record so they read as missed, and move the habit to its next scheduled day after today, with one Undo that takes back both. On a day the habit is not scheduled, the check-in SHALL complete its late occurrence as before. Past days SHALL stay editable from the thread and the month grid. The writes SHALL be ordinary field operations that work offline and converge as any edit.
+When a habit without a target is overdue and the logical today is one of its scheduled days, its check-in, or for an amount habit the step that reaches today's amount, (the row's button, the Today strip, the habit's page and a reminder's Done) SHALL record today as done or tiny, leave the scheduled days it skipped over without a record so they read as missed, and move the habit to its next scheduled day after today, also when it was behind by one day only, with one Undo that takes back both. On a day the habit is not scheduled, the check-in SHALL complete its late occurrence as before. Past days SHALL stay editable from the thread and the month grid. The writes SHALL be ordinary field operations that work offline and converge as any edit.
 
 #### Scenario: Overdue daily habit
 - **WHEN** Read, every day, is due Monday 5 October and the user checks it in on Wednesday 14 October
@@ -724,6 +732,14 @@ When a habit without a target or an amount is overdue and the logical today is o
 #### Scenario: Not a scheduled day
 - **WHEN** Gym, every Monday, is due Monday 12 October and the user checks it in on Wednesday 14 October
 - **THEN** 12 October reads done and Gym is due 19 October
+
+#### Scenario: One day behind
+- **WHEN** Read, every day, is due Tuesday 13 October and the user checks it in on Wednesday 14 October
+- **THEN** 14 October reads done, 13 October reads missed, and Read is due 15 October
+
+#### Scenario: An amount left short
+- **WHEN** Water, 5 glasses every day, has 4 glasses on 13 November and the user adds 5 glasses on 14 November
+- **THEN** 14 November reads done, 13 November stays partial with no record, and Water is due 15 November
 
 ### Requirement: A habit is never late
 A habit SHALL never read as late or overdue, wherever late tasks are named: the Today briefing, the widgets' Today list and its overdue count, and the agent tools (`overdue` on a task, `today_summary`). A scheduled day without a check-in is missed, as the Habits screen, the strip and the month grid show it, and a target habit's series date names the occurrence a check-in completes, not a missed day. `today_summary` SHALL list a habit whose series date is before today under `due_today`; a habit measured over periods (a target per week or month) SHALL be listed there while its current period's target is open, and left out once the target is met. The rule SHALL be read from the device's or server's local rows, work offline and give the same answer after sync.
@@ -871,3 +887,81 @@ While both Habits and Goals are on and at least one open goal links to a habit, 
 #### Scenario: No habit-linked goals or Goals off
 - **WHEN** Goals is off, or no open goal links to any habit
 - **THEN** the Habits screen shows no goal tracker strip
+
+### Requirement: A habit's day dragged in the calendar
+While Habits is on, a habit's current occurrence dropped on another day or time in Day, Week or Month SHALL move that occurrence alone, as a later occurrence dropped there does: it gets its own record at the new date and time, and the habit keeps its schedule from its next scheduled day. A habit with a completion-relative rule SHALL move as before. The writes SHALL be ordinary field operations in one batch with one Undo, work offline and converge as any edit.
+
+#### Scenario: Today's occurrence moved to the morning
+- **WHEN** Read, every day at 20:00, is due today and the user drags it to 07:00 today in Week
+- **THEN** today's Read is at 07:00, Read is due tomorrow at 20:00 and every later day keeps 20:00
+
+### Requirement: Own order within a part of the day
+While Habits is on, a person SHALL be able to put their open habits in their own order within each part of the day (Morning, Afternoon, This Evening, Any time). The order SHALL be personal, stored with the person's settings as the ordered list of the habits placed by hand, and moving a habit SHALL never change its project, its position in the project, its part of the day or its time. Within a part of the day the habits placed by hand SHALL come first, in the stored order, then the others by Remind me time, then title, as before any move; a new habit SHALL come after the placed ones. The Habits screen (the week board, the rows and the phone screen), the Habits sidebar and Today's habit pills SHALL follow this order. A habit SHALL move one place with Move up and Move down in its menu and in the phone's hold sheet, with Alt+Up and Alt+Down on its focused row, and by dragging its row with a mouse within its part of the day; it SHALL not move into another part of the day this way, and Move up SHALL not be offered on the first habit of a part nor Move down on the last. Each move SHALL show "Order changed" with Undo, which restores the previous order. The order SHALL be one value written as one operation, applied locally first so it works offline, reaching the person's other devices after sync; concurrent moves on two devices SHALL converge to the newer whole order, with no habit listed twice or lost. The stored list SHALL hold at most 500 habit ids; ids of habits that are deleted or unknown SHALL be dropped at the next move.
+
+#### Scenario: Read before Run
+- **WHEN** Morning lists "Run" (Remind me 07:00) then "Read" (08:00) and the person chooses Move up in Read's menu
+- **THEN** Morning lists Read then Run, on the Habits screen, the sidebar and Today's pills, also after a reload and on the person's other devices after sync, and both habits keep their times
+
+#### Scenario: Keyboard
+- **WHEN** the person focuses Run's row on the Habits screen and presses Alt+Down
+- **THEN** Run moves one place down within its part of the day and keeps the focus
+
+#### Scenario: Not across parts
+- **WHEN** Read is the last habit of Morning
+- **THEN** its menu offers no Move down, Alt+Down does nothing, and a drag onto an Afternoon row does not move it
+
+#### Scenario: A new habit
+- **WHEN** the person has put Read above Run and then creates "Stretch" in Morning at 06:00
+- **THEN** Morning lists Read, Run, then Stretch
+
+#### Scenario: Undo
+- **WHEN** the person moves Read up and chooses Undo on "Order changed"
+- **THEN** Morning lists Run then Read again
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the person moves a habit
+- **THEN** the new order shows at once and reaches the other devices on the next sync
+
+### Requirement: A habit counted from its last check-in
+A build habit whose rule is counted from completion (`every N days after completion`, or weeks or months) SHALL be measured from its records, not from the calendar. Each done, tiny, partial or skipped record SHALL count the rule's days from its date; that date SHALL be a day the habit was due, missed when the next record came later and pending when it is the current occurrence. Every other day from the habit's first record (or today, if earlier) up to today SHALL be a rest day, never missed, and SHALL be settable like a past day. Today SHALL be pending once the current occurrence is today or earlier, and a rest day before that; either way a check-in SHALL be possible. A check-in, a skip, or completing the task from anywhere (lists, the panel, keys, the REST API, MCP tools, routines) SHALL write the record of today, not of the due date, and move the series to the rule's days after today; a second check-in on a kept day SHALL change nothing. Setting, clearing or logging any day up to today SHALL write or clear that day's record and move the series to the rule's days after the latest done, tiny or skipped day, or to today when none is left; taking back today's check-in SHALL be clearing today. The overdue check-in of calendar habits SHALL NOT apply. Streaks, kept and strength SHALL count the days it was due as its scheduled days, with the strength's frequency of the interval, on devices and server alike (shared vectors). An avoidance habit SHALL NOT take such a rule. Habits with a calendar rule SHALL behave as before. Everything SHALL work offline and converge as ordinary field operations.
+
+#### Scenario: Early
+- **WHEN** "Stretch" (`every 2 days after completion`) was kept on Monday and the person checks it in on Tuesday
+- **THEN** Tuesday is done, Wednesday holds no record, and Stretch is due on Thursday
+
+#### Scenario: Late
+- **WHEN** Stretch was kept on 8 October, was due on the 10th, and the person checks it in on the 14th
+- **THEN** the 14th is done, the 10th reads missed, the 9th and the 11th to the 13th rest, and Stretch is due on the 16th
+
+#### Scenario: A forgotten day
+- **WHEN** Stretch was kept on the 1st, is due on the 3rd, and on the 4th the person sets the 3rd to Done in the thread
+- **THEN** the 3rd is done and Stretch is due on the 5th, not overdue
+
+#### Scenario: Through the API
+- **WHEN** an assistant completes Stretch, due on the 10th, with complete_tasks on the 14th
+- **THEN** the record is the 14th's and Stretch is due on the 16th, the same as a check-in on a device
+
+#### Scenario: Calendar habits unchanged
+- **WHEN** a habit with `every 2 days` is checked in on a day its calendar did not plan
+- **THEN** it behaves as before: the next planned occurrence is kept early
+
+### Requirement: Not today for a habit with a target
+A due habit with a target per week or month SHALL offer "Not today" in its menus. It SHALL move the habit to the next day its rule allows after today, without writing a check-in, a skip or a slip, and SHALL offer undo. A habit without a target SHALL NOT offer it.
+
+#### Scenario: Put off to tomorrow
+- **WHEN** the person chooses "Not today" on a habit due today with a target of 3 a week
+- **THEN** the habit is due tomorrow, today has no record, and the week's count is unchanged
+
+### Requirement: A habit's time on Today
+A habit pill on Today SHALL show the habit's time, in the user's time format and zone, before its title when the habit has one.
+
+#### Scenario: A morning run
+- **WHEN** a daily habit Run is due today at 07:30
+- **THEN** its pill on Today reads "07:30 Run"
+
+### Requirement: A habit reminded several times a day moves on the calendar
+A habit with a daily amount and later reminder times on the same day SHALL be drawn on the calendar grid at its due time until a step is logged that day, then at the next reminder time for each logged step (the amount logged over the habit's step), and at its last time beyond that, until the day's goal is met. Only the drawing SHALL move: the habit's due time, its reminders and every edit from the calendar SHALL keep reading the habit as stored.
+
+#### Scenario: Logged once of three
+- **WHEN** a habit of 30 push-ups in steps of 10, due 10:00 with reminders at 15:00 and 20:00, has 10 logged today
+- **THEN** the calendar draws it at 15:00 today, and its due time stays 10:00

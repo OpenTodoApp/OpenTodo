@@ -152,7 +152,7 @@ describe('inline tints (moments-and-onboarding 6.1)', () => {
     await type(input, 'Water plants every Monday')
     await waitFor(() => tints(r.container).some((x) => x[0] === 'recurrence'), 'the recurrence tint')
     expect(tints(r.container).map((x) => x[0])).toContain('recurrence')
-    await act(async () => { r.container.querySelector<HTMLButtonElement>('[data-chip="recurrence"] button')!.click() })
+    await act(async () => { r.container.querySelector<HTMLButtonElement>('[data-chip="recurrence"] button[data-chip-dismiss]')!.click() })
     await waitFor(() => !r.container.querySelector('[data-chip="recurrence"]'), 'the chip dismissed')
     expect(tints(r.container).map((x) => x[0])).not.toContain('recurrence')
     await r.unmount()
@@ -421,6 +421,24 @@ describe('a wrapping line and its notes (quick-add-notes)', () => {
     await r.unmount()
   })
 
+  it("on a touch screen without a keyboard, Enter with the on-screen keyboard's Shift still adds (#4149)", async () => {
+    // iOS Safari reports the keyboard's own capital (after a dictated full stop) as shiftKey.
+    const was = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: false, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia
+    try {
+      const added: Record<string, unknown>[] = []
+      const r = await render(<QuickAdd placeholder="Add a task" onAdd={async (input) => { added.push(input as never) }} />)
+      await type(line(r.container), 'Call the plumber.')
+      await key(line(r.container), 'Enter', { shiftKey: true })
+      await waitFor(() => added.length === 1, 'the add')
+      expect(added[0]).toEqual({ title: 'Call the plumber.' })
+      expect(notes(r.container)).toBeNull()
+      await r.unmount()
+    } finally {
+      window.matchMedia = was
+    }
+  })
+
   it('Backspace in empty notes closes them and returns to the end of the line; notes are never parsed', async () => {
     const added: Record<string, unknown>[] = []
     const r = await render(<QuickAdd placeholder="Add a task" onAdd={async (input) => { added.push(input as never) }} />)
@@ -489,7 +507,7 @@ describe('a wrapping line and its notes (quick-add-notes)', () => {
 // keeps the words as text and sets nothing, and the press leaves the caret in the line so
 // Enter adds the task as typed, in every form of the preview.
 describe('dismissing a chip with the pointer', () => {
-  const X = { line: '[data-chip="due"] button', sheet: '[data-sheet-chip="due"] button', palette: '[data-field-row="when"] [data-keep-text]' } as const
+  const X = { line: '[data-chip="due"] button[data-chip-dismiss]', sheet: '[data-sheet-chip="due"] button', palette: '[data-field-row="when"] [data-keep-text]' } as const
   /** A press as a browser makes it: focus moves to the button unless mousedown is prevented. */
   const press = async (el: HTMLElement) => {
     await act(async () => {

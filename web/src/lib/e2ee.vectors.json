@@ -225,6 +225,160 @@
     "accountKey": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
     "wrapped": "LCFihcp0aqAZBq7Cl9C3ZQbzk03iDPjbEPS6-nUmlKdywd1DzgriFw"
   },
+  "recordSeal": [
+    {
+      "name": "sealed",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAdgYWJjZGVmZ2hpamtrzK3x-Pir69y3c2hwiTy5"
+      },
+      "counter": 7,
+      "valid": true
+    },
+    {
+      "name": "first version",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 1,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAdhYmNkZWZnaGlqa2zuAEmNcHryoDtEZN7gKo61"
+      },
+      "counter": 7,
+      "valid": true
+    },
+    {
+      "name": "older record relabelled with a newer version",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAdhYmNkZWZnaGlqa2zuAEmNcHryoDtEZN7gKo61"
+      },
+      "counter": 7,
+      "valid": false
+    },
+    {
+      "name": "older passphrase wrap under the same seal",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-P0BBQkNERUZHSA",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAdgYWJjZGVmZ2hpamtrzK3x-Pir69y3c2hwiTy5"
+      },
+      "counter": 7,
+      "valid": false
+    },
+    {
+      "name": "salt changed",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "ERITFBUWFxgZGhscHR4fIA",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAdgYWJjZGVmZ2hpamtrzK3x-Pir69y3c2hwiTy5"
+      },
+      "counter": 7,
+      "valid": false
+    },
+    {
+      "name": "iterations changed",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 1000000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAdgYWJjZGVmZ2hpamtrzK3x-Pir69y3c2hwiTy5"
+      },
+      "counter": 7,
+      "valid": false
+    },
+    {
+      "name": "counter changed",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAhgYWJjZGVmZ2hpamtrzK3x-Pir69y3c2hwiTy5"
+      },
+      "counter": 7,
+      "valid": false
+    },
+    {
+      "name": "sealed under another account key",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0,
+        "seal": "AAAAAAAAAAdiY2RlZmdoaWprbG3ZhbKV786299OkC8Ak3f8_"
+      },
+      "counter": 7,
+      "valid": false
+    },
+    {
+      "name": "no seal",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "record": {
+        "version": 3,
+        "kdf": 1,
+        "salt": "EBESExQVFhcYGRobHB0eHw",
+        "iterations": 600000,
+        "wrappedByPassphrase": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGRw",
+        "wrappedByRecovery": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2dw",
+        "createdAt": 7,
+        "updatedAt": 0
+      },
+      "counter": 7,
+      "valid": false
+    }
+  ],
   "file": {
     "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
     "id": "a1",

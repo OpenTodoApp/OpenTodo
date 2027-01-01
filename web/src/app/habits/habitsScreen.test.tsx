@@ -80,7 +80,8 @@ describe('the Habits screen', () => {
   })
 
   it('the control that opens the other ways to check in shows by touch, and on hover or focus with a mouse (touch-open-and-controls)', async () => {
-    const read = await habit('Read', 'every day', '2026-11-11')
+    // Read in another part, so Walk is alone in its part and has no Move up or down either (habit-own-order).
+    const read = await habit('Read', 'every day', '2026-11-11', { day_part: 'morning' })
     const walk = await habit('Walk', 'every day', '2026-11-11')
     await completeTask(walk, { today: '2026-11-11' })
     const r = await render(<HabitsScreen />)
@@ -170,6 +171,16 @@ describe('the Today strip', () => {
     expect(location.pathname).toBe('/habits')
     await r.unmount()
   })
+  it('A pill shows the habit\'s time before its title (#4056)', async () => {
+    const run = await habit('Run', 'every day', '2026-11-11', { due: { date: '2026-11-11', time: '07:30' } })
+    const read = await habit('Read', 'every day', '2026-11-11')
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    await waitFor(() => !!document.querySelector(`[data-strip-chip="${read}"]`), 'the line')
+    expect(document.querySelector(`[data-strip-chip="${run}"] [data-strip-time]`)!.textContent).toBe('07:30')
+    expect(document.querySelector(`[data-strip-chip="${read}"] [data-strip-time]`)).toBeNull()
+    await r.unmount()
+  })
+
   it('Pills wrap, so every habit shows on a narrow list too, with no "+N" (today-habits-pills D3)', async () => {
     for (const title of ['A', 'B', 'C', 'D', 'E']) await habit(title, 'every day', '2026-11-11')
     const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(358)
@@ -302,18 +313,21 @@ describe('the New habit form', () => {
     await r.unmount()
   })
 
-  it('From a one-off task it proposes Every day; from a completion-relative one it asks for a calendar rule', async () => {
+  it('From a one-off task it proposes Every day; from a completion-relative one Every few days, with its days', async () => {
     const once = await createTask({ title: 'Stretch' })
     const r = await render(<HabitFormDialog req={{ taskId: once }} task={(await db.tasks.get(once))!} />)
     expect(document.querySelector<HTMLElement>('[data-habit-often] [aria-checked="true"], [data-habit-often] [aria-pressed="true"]')?.textContent ?? 'Every day').toBe('Every day')
     await r.unmount()
     const water = await createTask({ title: 'Water the plants', due: { date: '2026-11-11' }, recurrence: 'every 3 days after completion' })
     const r2 = await render(<HabitFormDialog req={{ taskId: water }} task={(await db.tasks.get(water))!} />)
-    expect(document.body.textContent).toContain('A habit repeats on the calendar.')
-    const before = await db.outbox.count()
+    expect(document.querySelector('[data-habit-often-option="gap"]')?.getAttribute('aria-checked')).toBe('true')
+    expect(document.querySelector<HTMLInputElement>('[data-habit-gap]')?.value).toBe('3')
+    expect(document.body.textContent).not.toContain('A habit repeats on the calendar.')
     await click(document.querySelector('[data-habit-save]')!)
-    expect(await db.outbox.count()).toBe(before)
-    expect((await db.tasks.get(water))!.habit).toBeFalsy()
+    await waitFor(async () => !!(await db.tasks.get(water))?.habit, 'the habit')
+    const made = (await db.tasks.get(water))!
+    expect(made.habit).toBe(true)
+    expect(made.recurrence).toBe('every 3 days after completion')
     await r2.unmount()
   })
 })
@@ -336,7 +350,7 @@ describe('Habits off (task 3.2)', () => {
     await r.unmount()
     // The task page's repeat section has no habit section while off.
     const page = await render(<RecurrenceField task={(await db.tasks.get(read))!} />)
-    await waitFor(() => !!document.querySelector('[aria-label="Repeat rule"]'), 'the repeat field')
+    await waitFor(() => !!document.querySelector('[data-repeat-sentence]'), 'the repeat field')
     await waitFor(() => !document.querySelector('[data-habit]'), 'no habit section')
     await page.unmount()
     await completeTask(read, { today: '2026-11-11' })

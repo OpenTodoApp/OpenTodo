@@ -3,12 +3,15 @@
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
 import { assigneeUndoable, peopleUndoable, togglePersonUndoable, waitingOnUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { navigate } from './router'
+import { addDaysISO, logicalToday, quickChoices } from '../lib/dates'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Person, Task } from '../lib/types'
 import type { PersonRole } from '../lib/persons'
 import { hideBulkToast, showActionToast, showBulkToast, showUndoToast, TIP_TOAST_MS } from './bulk/toastStore'
 import { habitsChoice } from '../lib/habits'
+import { peopleEnabled } from '../lib/peoplePrefs'
 import { trackAsHabit } from '../lib/habitPrefs'
 import { currentUserPrefsRow } from '../lib/localData'
 import { habitTipFor, markTipOffered } from '../lib/tips'
@@ -34,9 +37,19 @@ export async function completeWithUndo(id: string, completed: boolean): Promise<
   const series = r.completed ? await habitTipFor(id).catch(() => null) : null
   // A repeating task that moved on names its next date (start-view-key-next-date D3); the history keeps the plain name.
   const label = r.toast ?? r.label
+  // A task done with one person offers to say the user was in touch with them today (people-circle-task-extras D1).
+  const person = !series && r.completed && peopleEnabled(currentUserPrefsRow()) ? await import('../lib/personActions').then((m) => m.personToHearFrom(id)).catch(() => null) : null
+  if (person) return showBulkToast(label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('In touch today'), run: () => act(heardFromTip(person)) } })
   if (!series) return showUndoToast(label, r.entry.id)
   showBulkToast(label, r.entry.id, { ttl: TIP_TOAST_MS, action: { label: t('Track as a habit'), run: () => act(trackHabitFromTip(series)) } })
   void markTipOffered('habit').catch(() => undefined)
+}
+
+/** The completion's In touch today: a day in their history, with its own Undo. */
+async function heardFromTip(person: Person): Promise<void> {
+  hideBulkToast()
+  const r = await (await import('../lib/personActions')).heardFrom(person)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
 }
 
 /** The habit tip's action: the flag, and Habits on while undecided, as the repeat editor's switch writes them. */
@@ -75,16 +88,34 @@ function refuse(label: string): void {
   showActionToast(label)
 }
 
+async function moveLateOccurrence(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string) {
+  if (!task.recurrence || task.completed_at || task.deleted_at || !task.due || task.due.date >= today) return null
+  const [{ seriesRule }, { actsOnFuture }, { actOnOccurrenceUndoable }] = await Promise.all([import('../lib/recurring'), import('../lib/seriesPlan'), import('../lib/occurrenceActions')])
+  if (!actsOnFuture(seriesRule(task as Task))) return null
+  return actOnOccurrenceUndoable(task.id, null, { kind: 'move', due }, { today })
+}
+
+/** A date picked from the row keeps the time and brings back a parked task. */
+export async function scheduleRowUndoable(task: Task, date: string): Promise<UndoableResult> {
+  const due = { ...task.due, date }
+  if (task.start === 'someday') return calendarEditUndoable(task.id, { due, start: null })
+  return await moveLateOccurrence(task, due, logicalToday()) ?? calendarEditUndoable(task.id, { due })
+}
+
+export function quickScheduleUndoable(task: Task, choice: 'today' | 'tomorrow' | 'next-week') {
+  const today = logicalToday()
+  const date = choice === 'today' ? today : choice === 'tomorrow' ? addDaysISO(today, 1)
+    : quickChoices('start', today).find((c) => c.id === 'next-week')?.date ?? addDaysISO(today, 7)
+  return scheduleRowUndoable(task, date)
+}
+
 /**
  * A new day for a series that repeats on calendar dates and is overdue (GitHub issue 3650):
  * only the late occurrence moves, so the series keeps its dates. False when the task is not
  * such a series, or its occurrence cannot move; the caller then writes the due as usual.
  */
 export async function moveLateOccurrenceWithUndo(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string): Promise<boolean> {
-  if (!task.recurrence || task.completed_at || task.deleted_at || !task.due || task.due.date >= today) return false
-  const [{ seriesRule }, { actsOnFuture }, { actOnOccurrenceUndoable }] = await Promise.all([import('../lib/recurring'), import('../lib/seriesPlan'), import('../lib/occurrenceActions')])
-  if (!actsOnFuture(seriesRule(task as Task))) return false
-  const r = await actOnOccurrenceUndoable(task.id, null, { kind: 'move', due }, { today })
+  const r = await moveLateOccurrence(task, due, today)
   if (!r) return false
   if (r.entry) showUndoToast(r.label, r.entry.id)
   return true
@@ -213,4 +244,13 @@ export async function sectionMoveWithUndo(id: string, sectionId: string | null, 
 export async function withUndoToast(run: Promise<UndoableResult>): Promise<void> {
   const r = await run
   if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** A task with subtasks turned into a project (#1499), with Undo; the project opens. */
+export async function taskToProjectWithUndo(id: string): Promise<void> {
+  // Loaded with the first use: the menu item itself is on first load (web/bundle-budget.json).
+  const r = await (await import('../lib/taskToProject')).taskToProjectUndoable(id)
+  if (!r.entry || !r.projectId) return
+  showUndoToast(r.label, r.entry.id)
+  navigate({ view: 'project', id: r.projectId })
 }

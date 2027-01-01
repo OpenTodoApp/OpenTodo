@@ -54,8 +54,13 @@ export default function ProjectCalendar({ project, userId, onCycle, onChoose }: 
         </Menu>
       )
       // A phone's bar holds the same actions as the other layouts: the display button, then the project menu (Share among its items).
+      // The range ("December 2026", "12 – 18 May") after the navigation on a wide screen, where the
+      // subtitle is not drawn; a phone's bar shows it under the project's name (#4241).
+      const secondary = desktop
+        ? <>{parts.actions}<h2 className="min-w-0 truncate text-body font-semibold text-strong" data-calendar-range>{parts.title}</h2></>
+        : parts.actions
       return <ProjectHeader project={project} userId={userId} display={display} subtitle={parts.title} lead={parts.meta}
-        phone={desktop ? undefined : { slots: display, groups: [] }} secondary={parts.actions} />
+        phone={desktop ? undefined : { slots: display, groups: [] }} secondary={secondary} />
     },
   }), [project, userId, ids, desktop, onChoose])
   const { mode, date } = range

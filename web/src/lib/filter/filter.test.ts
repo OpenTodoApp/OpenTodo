@@ -592,7 +592,7 @@ describe('evaluate: energy terms (OpenSpec task-energy 2.3)', () => {
     expect(ids('no energy', L)).toEqual(sorted('none', 'future', 'legacy'))
   })
   it('an unknown value is an error naming the three', () => {
-    expect(() => parse('energy: high')).toThrow('Energy must be deep, medium or low at position 1')
+    expect(() => parse('energy: high')).toThrow('Energy must be deep, medium, low or minimal at position 1')
   })
   it('energy is a reserved word: a field named energy needs its quoted name', () => {
     expect(parse('energy')).toEqual({ kind: 'keyword', keyword: 'energy' })

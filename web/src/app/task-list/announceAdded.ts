@@ -1,7 +1,8 @@
 // A new task out of sight is announced (OpenSpec change add-position, design D5):
 // after an add from a list page's quick add or a section's add row, when the new
 // row is not inside the visible part of the scroll area, a toast says where it went
-// with Show, which selects the task (the list scrolls a selected row into view).
+// with Show, which selects the task (the list scrolls a selected row into view). A new
+// row in sight is tinted for a moment instead, and a toast offers Undo (add-row-c D6).
 import { t } from '../../lib/i18n'
 import type { Placement } from '../../lib/ops'
 import { ACTION_TOAST_MS, showBulkToast } from '../bulk/toastStore'
@@ -56,7 +57,14 @@ export async function announceIfOutOfSight(id: string, opts: {
     opts.elsewhere()
     return true
   }
-  if ((opts.inSight ?? rowInSight)(row)) return false
+  if ((opts.inSight ?? rowInSight)(row)) {
+    // The new row is tinted for a moment, and the add can be undone (add-row-c D6).
+    row.setAttribute('data-just-added', '')
+    setTimeout(() => row.setAttribute('data-just-added', 'out'), 1200)
+    setTimeout(() => row.removeAttribute('data-just-added'), 1600)
+    showBulkToast(t('Task added'), null, { ttl: ACTION_TOAST_MS, action: { label: t('Undo'), run: () => { void import('../../lib/ops').then((m) => m.deleteTask(id)) } } })
+    return false // in sight: the caller may still offer more (the Inbox's move to a workspace)
+  }
   const label = opts.placement === 'top' ? t('Added to the top of {list}', { list: opts.list })
     : opts.placement === 'bottom' ? t('Added to the bottom of {list}', { list: opts.list })
     : t('Added to {name}', { name: opts.list })

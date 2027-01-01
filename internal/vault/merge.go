@@ -405,9 +405,14 @@ func (e *engine) placeTasks(m *mergeRun) error {
 			if id == "" {
 				raw := strings.TrimSpace(n.Raw)
 				seen[p+"\x00"+raw]++
-				id = e.newID("task", p, raw, strconv.Itoa(seen[p+"\x00"+raw]))
+				if sid := e.sentTask(n.Line, taken); sid != "" {
+					id = sid
+					e.sent[id] = true
+				} else {
+					id = e.newID("task", p, raw, strconv.Itoa(seen[p+"\x00"+raw]))
+					e.fresh["task:"+id] = true
+				}
 				n.Line.ID = id
-				e.fresh["task:"+id] = true
 				if e.freshLines[p] == nil {
 					e.freshLines[p] = map[string]string{}
 				}

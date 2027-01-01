@@ -19,14 +19,14 @@ import type {
   SpeechSettings,
   SpeechSettingsInput,
   ConfigWarning,
-  AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
+  AppleRelaySetting, AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
   AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, RoutineHook, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
   MemberInvitation, PendingAnswer, SubprojectsResult,
   Webhook, WebhookDelivery, WebhookEvent, WebhookInput, IssueActionResult, IssueConnection, IssueConnectionInput,
   CalendarConnection, CalendarConnectionPatch, CalendarEventPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
   OwnTaskPage, PublishTaskPageInput, TaskPageCreated, TaskPageStatus,
   AutomationsSetting, RuleRun, RulesStatus, RoutineCatalogueEntry, RoutineInboxRun, RoutineRun, RoutineTestResult, RoutineStep, RuleCondition, RuleTrigger,
-  RoutineAIUsage, RoutineProposal, RoutineProposalApplied,
+  RoutineAIUsage, RoutineProposal, RoutineProposalApplied, AgentWorkspaceAccess,
 } from './types'
 import { createSignal } from './store'
 
@@ -41,10 +41,13 @@ export class ApiError extends Error {
   /** `message` is translated by code when the client knows it (app-localization D6). */
   /** The input field a 400 invalid_input names, when the server says (issue-connections). */
   readonly field?: string
-  constructor(public status: number, public code: string, message: string, field?: string) {
+  /** A stale_ciphertext refusal's current timestamp of the field (e2ee-rollback D3): seal again after it. */
+  readonly currentTs?: number
+  constructor(public status: number, public code: string, message: string, field?: string, currentTs?: number) {
     super(errorMessage(code, message))
     this.serverMessage = message
     this.field = field
+    this.currentTs = currentTs
   }
 }
 
@@ -290,8 +293,8 @@ async function parse<T>(res: Response): Promise<T> {
     return {}
   })
   if (!res.ok) {
-    const err = (data as { error?: { code: string; message: string; field?: string } }).error
-    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field)
+    const err = (data as { error?: { code: string; message: string; field?: string; currentTs?: number } }).error
+    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field, typeof err?.currentTs === 'number' ? err.currentTs : undefined)
   }
   return data as T
 }
@@ -361,9 +364,10 @@ export const api = {
   /** `tzOffset` (minutes east of UTC) lets REST writes recompute relative reminders in this zone. */
   // `features` tells the server which protocol additions this client handles
   // (sync-convergence): `clock_skew` refusals and confirmed backfill pages.
-  sync: (device: string, cursor: number, ops: Op[], tzOffset?: number, backfillAck = 0, signal?: AbortSignal, firstCopy = false) =>
+  // `tz` names the zone (IANA, server-zone-name) so a date in another season gets that season's offset.
+  sync: (device: string, cursor: number, ops: Op[], tzOffset?: number, backfillAck = 0, signal?: AbortSignal, firstCopy = false, tz?: string) =>
     request<SyncResponse>('POST', '/api/v1/sync', {
-      device, cursor, ops, ...(tzOffset === undefined ? {} : { tzOffset }),
+      device, cursor, ops, ...(tzOffset === undefined ? {} : { tzOffset, tz }),
       features: firstCopy ? [...SYNC_FEATURES, FIRST_COPY_FEATURE] : SYNC_FEATURES, ...(backfillAck > 0 ? { backfillAck } : {}),
     }, false, { signal }),
   // Project sharing: membership is server-side authorization data, changed only through these routes.
@@ -433,6 +437,14 @@ export const api = {
   pushSubscribe: (body: { deviceId: string; endpoint: string; keys: { p256dh: string; auth: string }; includeContent: boolean; notify?: PushNotify }) =>
     request<{ subscription: PushSubscriptionStatus }>('POST', '/api/v1/push/subscriptions', body),
   pushUnsubscribe: (id: string) => request<void>('DELETE', `/api/v1/push/subscriptions/${encodeURIComponent(id)}`),
+  // The iPhone app's registration with the push relay (OpenSpec change ios-push-relay); without dueToken it renews.
+  applePushRegister: (body: { deviceId: string; token: string; environment: string; dueToken?: string; includeContent: boolean }) =>
+    request<{ registration: { id: string; notify?: PushNotify } }>('POST', '/api/v1/push/apple', body),
+  // The kinds of notice the iPhone gets besides reminders, with the app closed (OpenSpec change iphone-notices).
+  applePushNotify: (id: string, notify: PushNotify) =>
+    request<{ registration: { id: string; notify: PushNotify } }>('PUT', `/api/v1/push/apple/${encodeURIComponent(id)}/notify`, notify),
+  applePushSchedule: (id: string, body: { cursor: number; until: number }) => request<{ renew: boolean }>('PUT', `/api/v1/push/apple/${encodeURIComponent(id)}/schedule`, body),
+  applePushRemove: (id: string) => request<void>('DELETE', `/api/v1/push/apple/${encodeURIComponent(id)}`),
   pushTest: (deviceId: string) => request<PushTestResponse>('POST', '/api/v1/push/test', { deviceId }),
   // In-app notifications (task-assignment): server-side account data, cached locally.
   listNotifications: () => request<{ notifications: AppNotification[]; unread: number }>('GET', '/api/v1/notifications'),
@@ -461,6 +473,8 @@ export const api = {
   setAgentAccess: (allowWrites: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_writes: allowWrites }),
   /** The user's own "Let AI apps see my people" switch (people D8). */
   setAgentPeople: (allowPeople: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_people: allowPeople }),
+  /** The user's text for every AI app that connects (mcp-custom-instructions). */
+  setAgentInstructions: (instructions: string) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { instructions }),
   listAgents: () => request<{ agents: import('./types').AgentAccount[] }>('GET', '/api/v1/agents'),
   createAgent: (name: string) => request<import('./types').AgentAccount>('POST', '/api/v1/agents', { name }),
   renameAgent: (id: string, name: string) => request<import('./types').AgentAccount>('PATCH', `/api/v1/agents/${encodeURIComponent(id)}`, { name }),
@@ -472,6 +486,14 @@ export const api = {
   /** Adds one of your agent accounts, or a member of the workspace's directory, by id. */
   addMemberById: (projectId: string, userId: string, role: ProjectRole) =>
     request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/members`, { userId, role }),
+  /** One of your agents in all your projects of a workspace, and the projects it is left out of (agent-project-access). */
+  getAgentWorkspaceAccess: (id: string, workspaceId: string) =>
+    request<AgentWorkspaceAccess>('GET', `/api/v1/agents/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(workspaceId)}/access`),
+  setAgentWorkspaceAccess: (id: string, workspaceId: string, body: { allProjects: boolean; leftOut?: string[] }) =>
+    request<AgentWorkspaceAccess>('PUT', `/api/v1/agents/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(workspaceId)}/access`, body),
+  /** Leaves an agent that reaches the project through workspace access out of it, or lets it back in. */
+  setAgentLeftOut: (projectId: string, agentId: string, leftOut: boolean) =>
+    request<{ leftOut: boolean }>('PUT', `/api/v1/projects/${encodeURIComponent(projectId)}/agents/${encodeURIComponent(agentId)}/left-out`, { leftOut }),
   listAgentTokens: (id: string) => request<{ tokens: ApiToken[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/tokens`),
   createAgentToken: (id: string, name: string, workspaces?: string[]) =>
     request<{ token: ApiToken; secret: string }>('POST', `/api/v1/agents/${encodeURIComponent(id)}/tokens`, workspaces ? { name, scope: 'agent', workspaces } : { name, scope: 'agent' }),
@@ -496,10 +518,14 @@ export const api = {
   putEncryptionKeys: (record: KeyRecord) => request<{ keys: KeyRecord; digestDisabled?: boolean; issueConnectionsStopped?: string[] }>('PUT', '/api/v1/encryption/keys', {
     version: record.version, kdf: record.kdf, salt: record.salt, iterations: record.iterations,
     wrappedByPassphrase: record.wrappedByPassphrase, wrappedByRecovery: record.wrappedByRecovery,
+    // createdAt names the enablement (e2ee-rollback D6); seal is the devices' MAC (D9).
+    ...(record.createdAt ? { createdAt: record.createdAt } : {}), ...(record.seal ? { seal: record.seal } : {}),
   }),
   deleteEncryptionKeys: () => request<void>('DELETE', '/api/v1/encryption/keys'),
   purgeEncryptionHistory: () => request<{ purged: number; notice: string }>('POST', '/api/v1/encryption/purge-history'),
   caldavSwitch: ownerSwitch<CaldavSetting>('caldav'),
+  /** iPhone push through the relay (OpenSpec change ios-push-relay); 404 on a server without push. */
+  appleRelaySwitch: ownerSwitch<AppleRelaySetting, AppleRelaySetting>('push/apple-relay'),
   // Push to calendar apps (OpenSpec change caldav-push); available is false without web push.
   caldavPushSwitch: ownerSwitch<{ enabled: boolean; available: boolean }>('caldav/push'),
   listAppPasswords: () => request<{ appPasswords: AppPassword[] }>('GET', '/api/v1/app-passwords'),

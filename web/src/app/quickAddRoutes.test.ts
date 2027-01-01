@@ -19,7 +19,7 @@ describe('quick add by route', () => {
     expect(offersQuickAdd(parseRoute(path))).toBe(false)
   })
 
-  it.each(['/inbox', '/today', '/upcoming', '/projects', '/week', '/notes', '/habits', '/review/daily', '/review/monthly'])('keeps the add button on %s', (path) => {
+  it.each(['/inbox', '/today', '/upcoming', '/projects', '/week', '/notes', '/habits', '/people', '/people/person-id', '/review/daily', '/review/monthly'])('keeps the add button on %s', (path) => {
     expect(offersQuickAdd(parseRoute(path))).toBe(true)
   })
 })

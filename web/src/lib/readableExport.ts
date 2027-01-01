@@ -23,7 +23,7 @@ export const COLLECTIONS: Readonly<Record<string, Entity>> = {
   projects: 'project', tasks: 'task', labels: 'label', views: 'view', reminders: 'reminder', sections: 'section',
   fields: 'field', rules: 'rule', frames: 'frame', slots: 'slot', notes: 'note', objectives: 'objective',
   comments: 'comment', attachments: 'attachment', time_entries: 'time_entry', habit_tallies: 'habit_tally',
-  places: 'place', themes: 'theme', user_prefs: 'user_prefs', review: 'review', project_prefs: 'project_prefs', memory: 'memory', forms: 'form', people: 'person', person_links: 'person_link', circles: 'circle', person_ties: 'person_tie',
+  places: 'place', themes: 'theme', user_prefs: 'user_prefs', review: 'review', project_prefs: 'project_prefs', memory: 'memory', forms: 'form', people: 'person', person_links: 'person_link', circles: 'circle', person_ties: 'person_tie', person_touches: 'person_touch',
 }
 
 /** The kinds whose rows wait to upload and are not in the server's export yet are counted: sync first (design D2). */

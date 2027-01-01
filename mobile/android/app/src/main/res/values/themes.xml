@@ -24,6 +24,12 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
+    <style name="Theme.OpenTodo.Capture" parent="Theme.OpenTodo.Picker">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
     <!-- The Completed widget's days (completed-widget D2): a bar over a weekday letter. -->
     <style name="WidgetDay">
         <item name="android:layout_width">0dp</item>

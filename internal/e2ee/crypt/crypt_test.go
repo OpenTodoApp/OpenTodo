@@ -31,6 +31,13 @@ type vectors struct {
 		Name, Key, Entity, EntityID, Field, Value, Reason string
 		TS                                                int64
 	} `json:"refusedV2"`
+	RecordSeal []struct {
+		Name    string         `json:"name"`
+		Key     string         `json:"key"`
+		Record  e2ee.KeyRecord `json:"record"`
+		Counter int64          `json:"counter"`
+		Valid   bool           `json:"valid"`
+	} `json:"recordSeal"`
 	Passphrase struct {
 		Passphrase string `json:"passphrase"`
 		Salt       string `json:"salt"`
@@ -256,5 +263,45 @@ func TestServerDoesNotLinkCrypt(t *testing.T) {
 	}
 	if !bytes.Contains(out, []byte("internal/e2ee/crypt")) {
 		t.Skip("ot does not link internal/e2ee/crypt yet")
+	}
+}
+
+// TestRecordSealVectors: OpenRecordSeal accepts exactly the valid seals, and
+// SealRecordWithNonce reproduces them byte for byte (design D9).
+func TestRecordSealVectors(t *testing.T) {
+	v := load(t)
+	if len(v.RecordSeal) == 0 {
+		t.Fatal("no record seal vectors")
+	}
+	for _, c := range v.RecordSeal {
+		key, _ := hex.DecodeString(c.Key)
+		at, ok := OpenRecordSeal(key, c.Record)
+		if ok != c.Valid || (ok && at != c.Counter) {
+			t.Fatalf("%s: OpenRecordSeal = %d, %v; want valid %v", c.Name, at, ok, c.Valid)
+		}
+		if !c.Valid {
+			continue
+		}
+		body, _ := base64.RawURLEncoding.DecodeString(c.Record.Seal)
+		unsealed := c.Record
+		unsealed.Seal = ""
+		got, err := SealRecordWithNonce(key, body[8:20], unsealed, c.Counter)
+		if err != nil || got != c.Record.Seal {
+			t.Fatalf("%s: SealRecordWithNonce = %q, %v", c.Name, got, err)
+		}
+	}
+	// A fresh seal opens with its counter.
+	key, _ := hex.DecodeString(v.RecordSeal[0].Key)
+	rec := v.RecordSeal[0].Record
+	seal, err := SealRecord(key, rec, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec.Seal = seal
+	if at, ok := OpenRecordSeal(key, rec); !ok || at != 42 {
+		t.Fatalf("fresh seal: %d, %v", at, ok)
+	}
+	if _, err := SealRecord(key, rec, 0); err == nil {
+		t.Fatal("a counter of 0 was sealed")
 	}
 }

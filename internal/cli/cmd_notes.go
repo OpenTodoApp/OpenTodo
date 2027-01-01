@@ -195,6 +195,7 @@ func (a *App) notesConnect(ctx context.Context, g *globalFlags) (*noteSession, e
 	s := &noteSession{c: c, state: state, encrypted: state != "not_encrypted"}
 	if state == "unlocked" {
 		s.key = key
+		c.stamp = newStamper(key)
 	}
 	return s, nil
 }
@@ -233,7 +234,10 @@ func (s *noteSession) seal(entity, id, field, pt string) (string, error) {
 	if err := s.requireKey(); err != nil {
 		return "", err
 	}
-	return crypt.Seal(s.key, entity, id, field, pt)
+	if s.c.stamp == nil {
+		s.c.stamp = newStamper(s.key)
+	}
+	return s.c.stamp.seal(entity, id, field, pt)
 }
 
 // projects returns the projects with their names decrypted where possible.

@@ -37,10 +37,19 @@ enum class ShellCapability(val wire: String) {
     WITHDRAW_REMINDERS("withdraw-reminders"),
     LIST_REORDER("list-reorder"),
     LIST_MOVE("list-move"),
+    LIST_SELECT("list-select"),
     ROW_DETAILS("row-details"),
     CAPTURE("capture"),
     BATTERY_SETTINGS("battery-settings"),
     WORKSPACE_LISTS("workspace-lists"),
+    ADD_TILE("add-tile"),
+    ADD_WIDGET("add-widget"),
+    APPLE_PUSH("apple-push"),
+    PROJECTS_NATIVE("projects-native"),
+    DAY_PICKER("day-picker"),
+    SEARCH("search"),
+    BOARD_NATIVE("board-native"),
+    FRAME_DRAWER("frame-drawer"),
     ;
 
     companion object {
@@ -140,6 +149,36 @@ enum class ShellQuickAddState(val wire: String) {
         fun fromWire(wire: String): ShellQuickAddState? = entries.firstOrNull { it.wire == wire }
 
         internal fun parse(v: Any?, at: String): ShellQuickAddState =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** What `addToPhone` asks the system to add (fastest-capture D3): the Add task quick settings tile (`add-tile`) or the Quick add widget (`add-widget`). */
+enum class ShellPlace(val wire: String) {
+    TILE("tile"),
+    WIDGET("widget"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellPlace? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellPlace =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** The answer of `addToPhone`: `not-added` when the person refused or the system could not ask. */
+enum class ShellPlaced(val wire: String) {
+    ADDED("added"),
+    NOT_ADDED("not-added"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellPlaced? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellPlaced =
             ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
     }
 }

@@ -1,9 +1,10 @@
 // The meetings with the people you keep (OpenSpec changes people-in-meetings D4 and
 // people-briefing D1), from the events of this device's calendars.
-import { localDueOf } from './dates'
+import { addDaysISO, localDueOf } from './dates'
+import { meetingTouchId } from './personHistory'
 import { mayMeet, type Persons } from './persons'
 import { isAway } from './touch'
-import type { CalendarEvent, CalendarWhen, Person } from './types'
+import type { CalendarEvent, CalendarWhen, Person, PersonTouch } from './types'
 
 export const MAX_MEETINGS = 3
 
@@ -38,6 +39,28 @@ export function meetingsToday(persons: Persons, events: readonly CalendarEvent[]
   return ahead(events.filter((ev) => !ev.allDay && ev.start.time), now, zone)
     .filter(({ start }) => start.slice(0, 10) === now.slice(0, 10))
     .map(({ ev, start }) => ({ ev, time: start.slice(11), people: peopleIn(persons, ev).filter((p) => !isAway(p)) }))
+    .filter(({ people }) => people.length > 0)
+    .slice(0, MAX_MEETINGS)
+}
+
+/**
+ * The meetings that ended today or yesterday and nobody said anything about, the latest first
+ * (people-history D3): each with those in it the user has not been in touch with that day.
+ */
+export function meetingsOver(persons: Persons, events: readonly CalendarEvent[], touches: readonly PersonTouch[], now: string, zone?: string): { ev: CalendarEvent; day: string; time: string; people: Person[] }[] {
+  const today = now.slice(0, 10)
+  const answered = new Set(touches.map((r) => r.id))
+  const days = new Set(touches.filter((r) => !r.deleted_at).map((r) => `${r.person_id}:${r.on}`))
+  return events.filter((ev) => !ev.allDay && ev.start.time && wall(ev.end, zone) <= now)
+    .map((ev) => ({ ev, start: wall(ev.start, zone) }))
+    .filter(({ start }) => start >= addDaysISO(today, -1))
+    .sort((a, b) => b.start.localeCompare(a.start) || (a.ev.id < b.ev.id ? -1 : 1))
+    .map(({ ev, start }) => {
+      const day = start.slice(0, 10)
+      const people = peopleIn(persons, ev).filter((p) => !isAway(p) && p.heard_on !== day && !days.has(`${p.id}:${day}`)
+        && ![p.id, ...(p.merged_ids ?? [])].some((id) => answered.has(meetingTouchId(id, ev.id))))
+      return { ev, day, time: start.slice(11), people }
+    })
     .filter(({ people }) => people.length > 0)
     .slice(0, MAX_MEETINGS)
 }

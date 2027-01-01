@@ -238,14 +238,18 @@ describe('withdrawn reminders in the iPhone app', () => {
     return withdrawReminders
   }
 
-  it('a completed task\'s reminder is handed over with the time of the completion', async () => {
+  it('a completed task\'s reminder is handed over with the time of the hand-over', async () => {
     const withdraw = shellWith(['reminders', 'withdraw-reminders'])
     const id = await createTask({ title: 'Call the dentist' })
     const reminder = await addReminder(id, { kind: 'absolute', fire_at: Date.now() - 60 * 1000 })
     await completeTask(id)
-    const completed = (await db.tasks.get(id))!.completed_at
+    const from = Date.now()
     await publishReminders()
-    expect(JSON.parse((withdraw.mock.calls.at(-1) as unknown as [string])[0])).toEqual([{ id: reminder, before: completed }])
+    const [handed, ...rest] = JSON.parse((withdraw.mock.calls.at(-1) as unknown as [string])[0])
+    expect(rest).toEqual([])
+    expect(handed.id).toBe(reminder)
+    expect(handed.before).toBeGreaterThanOrEqual(from)
+    expect(handed.before).toBeLessThanOrEqual(Date.now())
   })
 
   it('a shell without the capability is handed none', async () => {
@@ -255,5 +259,25 @@ describe('withdrawn reminders in the iPhone app', () => {
     await completeTask(id)
     await publishReminders()
     expect(withdraw).not.toHaveBeenCalled()
+  })
+})
+
+// iphone-notices: an iPhone delivering through the relay offers the kinds an
+// Android phone with UnifiedPush offers, and only while that delivery is on.
+describe('kinds of notice on an iPhone', () => {
+  const KINDS = { reminder: true, assigned: true, mentioned: false, unblocked: false, status: false, page: false, routine: false }
+  const text = (apple: Parameters<typeof ShellNotificationsView>[0]['apple']) => {
+    const el = document.createElement('div')
+    el.innerHTML = renderToStaticMarkup(
+      <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} ios apple={apple} onApple={() => {}}
+        onAppleNotify={() => {}} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} />)
+    return el.textContent ?? ''
+  }
+  it('lists them while delivery through the relay is on', () => {
+    const on = text({ offered: true, enabled: true, notify: KINDS })
+    for (const label of ['Assigned to me', 'Mentions', 'Ready to start', 'Routine notices']) expect(on).toContain(label)
+    expect(text({ offered: true, enabled: false, notify: KINDS })).not.toContain('Assigned to me')
+    expect(text({ offered: true, enabled: true })).not.toContain('Assigned to me')
+    expect(text({ offered: false, enabled: true, notify: KINDS })).not.toContain('Assigned to me')
   })
 })

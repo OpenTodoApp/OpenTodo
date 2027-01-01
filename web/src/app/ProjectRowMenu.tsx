@@ -45,7 +45,7 @@ function SidebarProjectMenu({ project, within, edges, movable, onRename, classNa
   const menu = useProjectMenu(project, { userId, rename: onRename ?? (() => setRenaming(true)), active: open, moves })
   return (
     <>
-      <ActionMenu label={t('Menu for project {name}', { name: project.name })} title={project.name} groups={[{ items: [menu.shareItem] }, ...menu.groups]}
+      <ActionMenu label={t('Menu for project {name}', { name: project.name })} title={project.name} groups={[...(menu.shares ? [{ items: [menu.shareItem] }] : []), ...menu.groups]}
         width="sm:w-72" open={open} onOpenChange={setOpen}
         triggerClassName={`touch-target rounded-control px-1.5 py-0.5 text-faint hover:bg-sunken dark:hover:bg-raised ${className}`} />
       {menu.dialogs}

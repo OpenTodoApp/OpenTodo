@@ -10,6 +10,8 @@
 //	aad     "opentodo/e2ee/v2\x00" + entity + "\x00" + entityId + "\x00" + field + "\x00" || stamp(8)
 //	        where the stamp is the timestamp of the op that carries the value
 //	        (OpenSpec change e2ee-rollback)
+//	seal    base64url(counter(8) || nonce(12) || AES-256-GCM("", aad)), the key record's MAC
+//	aad     "opentodo/e2ee/record/v1\x00" || counter, version, kdf, iterations (8 each) || salt || wraps
 //	DEK     wrapped (RFC 3394 AES-KW) under a PBKDF2-SHA-256 passphrase key and
 //	        under an HKDF-SHA-256 recovery key
 //
@@ -339,6 +341,79 @@ func ParseRecoveryKey(text string) ([]byte, error) {
 		return nil, ErrRecoveryFormat
 	}
 	return raw, nil
+}
+
+// recordAAD is the additional data of a key record's seal (design D9): a label
+// of its own, then fixed-length fields, so no two records share it and no
+// content value's additional data (an entity name first, or "opentodo/e2ee/v2")
+// can equal it.
+func recordAAD(rec e2ee.KeyRecord, counter int64) ([]byte, error) {
+	salt, err1 := b64.DecodeString(rec.Salt)
+	wp, err2 := b64.DecodeString(rec.WrappedByPassphrase)
+	wr, err3 := b64.DecodeString(rec.WrappedByRecovery)
+	if err1 != nil || err2 != nil || err3 != nil || len(salt) != e2ee.SaltBytes || len(wp) != e2ee.WrappedKeyBytes || len(wr) != e2ee.WrappedKeyBytes ||
+		rec.Version < 1 || rec.KDF < 0 || rec.Iterations < 0 || counter < 1 || counter > e2ee.MaxStamp {
+		return nil, errors.New("malformed key record")
+	}
+	out := []byte(recordSealLabel)
+	for _, n := range []int64{counter, int64(rec.Version), int64(rec.KDF), int64(rec.Iterations)} {
+		out = binary.BigEndian.AppendUint64(out, uint64(n)) // #nosec G115 -- checked non-negative above
+	}
+	out = append(out, salt...)
+	out = append(out, wp...)
+	return append(out, wr...), nil
+}
+
+const recordSealLabel = "opentodo/e2ee/record/v1\x00"
+
+// SealRecord returns the seal of a key record (design D9): a GCM tag over the
+// record's numbers and wraps under the account key, with a counter the
+// devices raise with every upload under that key. The web app holds the key as a non-extractable AES-GCM
+// key, so the MAC is AES-GCM itself, over an empty plaintext.
+func SealRecord(key []byte, rec e2ee.KeyRecord, counter int64) (string, error) {
+	nonce := make([]byte, nonceBytes)
+	if _, err := rand.Read(nonce); err != nil {
+		return "", err
+	}
+	return SealRecordWithNonce(key, nonce, rec, counter)
+}
+
+// SealRecordWithNonce is SealRecord with a fixed nonce, for the shared vectors.
+func SealRecordWithNonce(key, nonce []byte, rec e2ee.KeyRecord, counter int64) (string, error) {
+	aad, err := recordAAD(rec, counter)
+	if err != nil {
+		return "", err
+	}
+	g, err := gcm(key)
+	if err != nil {
+		return "", err
+	}
+	out := binary.BigEndian.AppendUint64(nil, uint64(counter)) // #nosec G115 -- recordAAD checked 1 <= counter <= MaxStamp
+	out = append(out, nonce...)
+	return b64.EncodeToString(g.Seal(out, nonce, nil, aad)), nil
+}
+
+// OpenRecordSeal checks a key record's seal under key and returns its
+// counter; ok is false for a record without a seal, one made under
+// another key, or one whose numbers or wraps were changed.
+func OpenRecordSeal(key []byte, rec e2ee.KeyRecord) (counter int64, ok bool) {
+	body, err := b64.Strict().DecodeString(rec.Seal)
+	if err != nil || len(body) != e2ee.SealBytes {
+		return 0, false
+	}
+	at := int64(binary.BigEndian.Uint64(body)) // #nosec G115 -- a wrapped value is negative, and recordAAD refuses it
+	aad, err := recordAAD(rec, at)
+	if err != nil {
+		return 0, false
+	}
+	g, err := gcm(key)
+	if err != nil {
+		return 0, false
+	}
+	if _, err := g.Open(nil, body[8:8+nonceBytes], body[8+nonceBytes:], aad); err != nil {
+		return 0, false
+	}
+	return at, true
 }
 
 // CheckRecord refuses a key record devices would refuse: an unknown derivation

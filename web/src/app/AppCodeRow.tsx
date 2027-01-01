@@ -13,9 +13,9 @@ import { Badge, Button, CopyButton, LinkButton, Notice, SettingRow } from '../ui
 import { navigate } from './router'
 
 export const SECURITY_URL = 'https://open-todo.app/security#app-signing'
-// The published fingerprints, to compare with the one shown here (#1778): the docs'
-// key table, until the website's /security/verify page ships (signed-web-app 5.5).
-export const VERIFY_URL = 'https://open-todo.app/docs/security/signed-app#the-keys'
+// The website's check page (signed-web-app 5.5) compares the full fingerprint after # in the
+// browser; a fragment never reaches a server (#1778).
+export const verifyURL = (fingerprint: string) => `https://open-todo.app/security/verify#${encodeURIComponent(fingerprint)}`
 
 /** The trust record and whether its key is an official one; undefined while loading. */
 function useTrust(): { record: TrustRecord | null | undefined; official: boolean } {
@@ -53,7 +53,7 @@ export function AppCodeView({ record, official, serverVersion }: { record: Trust
         control={
           <>
             {signed && (
-              <LinkButton href={VERIFY_URL} external size="sm" className="gap-1.5 whitespace-nowrap" data-app-code-verify>
+              <LinkButton href={verifyURL(record.signer!)} external size="sm" className="gap-1.5 whitespace-nowrap" data-app-code-verify>
                 {t('Verify key')}
               </LinkButton>
             )}

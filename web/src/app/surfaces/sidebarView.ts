@@ -8,7 +8,8 @@ import type { ProjectNode, ProjectTree } from '../../lib/projects'
 import type { Label, View, Workspace } from '../../lib/types'
 import { ALL_WORKSPACES, workspaceLabel } from '../../lib/workspaces'
 import { BUILTIN_VIEW_ICON, builtinViewName } from '../builtinViews'
-import { routePath, type Route } from '../router'
+import { CALENDAR_VIEWS } from '../combinedViews'
+import { parseRoute, routePath, type Route } from '../router'
 import { openTasksLabel } from '../useSidebarCounts'
 import { workspaceSwitchPath } from '../workspaceNav'
 import { hueHex } from './listParts'
@@ -50,18 +51,20 @@ function syncStatus(sync: SidebarInput['sync']): { status?: ShellSidebarStatus }
 
 /**
  * The web sidebar header's switcher as a group (#3537): titled with the current workspace, it lists
- * All workspaces and the other workspaces, each opening `workspaceSwitchPath`. Only with two or more.
+ * All workspaces (with two or more) and the other workspaces, each opening `workspaceSwitchPath`, then
+ * Manage workspaces, where a new one is made: shown with one workspace too, as the header's menu (#4125).
  */
 function workspaceGroup(w: NonNullable<SidebarInput['workspaces']>): ShellSidebarGroup | null {
-  if (w.list.length < 2) return null
+  if (!w.list.length) return null
   const current = w.all ? undefined : w.list.find((x) => x.id === w.current)
   const name = w.all ? t('All workspaces') : current ? workspaceLabel(current.name, current.default) : t('Personal')
   const entries: ShellSidebarEntry[] = []
-  if (!w.all) entries.push(entry(`ws:${ALL_WORKSPACES}`, workspaceSwitchPath(ALL_WORKSPACES), t('All workspaces'), { icon: 'layers' }))
+  if (!w.all && w.list.length > 1) entries.push(entry(`ws:${ALL_WORKSPACES}`, workspaceSwitchPath(ALL_WORKSPACES), t('All workspaces'), { icon: 'layers' }))
   for (const x of w.list) {
     if (!w.all && x.id === w.current) continue
     entries.push(entry(`ws:${x.id}`, workspaceSwitchPath(x.id), workspaceLabel(x.name, x.default), x.color ? { hue: hueHex(x.color) } : { icon: 'circle' }))
   }
+  entries.push(entry('ws:manage', routePath({ view: 'settings', section: 'workspaces' } as Route), t('Manage workspaces'), { icon: 'settings' }))
   return { id: 'workspaces', title: t('Workspace: {name}', { name }), entries }
 }
 
@@ -117,15 +120,18 @@ function favouriteEntry(f: Favourite, i: SidebarInput): ShellSidebarEntry | null
 
 export function sidebarView(i: SidebarInput): ShellSidebarView {
   const destinations = i.primary.map(destination)
+  const combined = i.workspaces?.all
   const menu = [
     entry('projects', routePath({ view: 'projects' } as Route), t('All projects'), { icon: 'folder' }),
     entry('labels', routePath({ view: 'labels' } as Route), t('All labels'), { icon: 'tag' }),
     entry('settings', routePath({ view: 'settings' } as Route), t('Settings'), { icon: 'settings' }),
-  ]
+  ].filter((e) => !combined || e.id === 'settings')
   if (i.locked) return { destinations, groups: [], menu, locked: true, ...syncStatus(i.sync) }
   const groups: ShellSidebarGroup[] = []
   const ws = i.workspaces && workspaceGroup(i.workspaces)
   if (ws) groups.push(ws)
+  const active = destinations.find((e) => e.route === i.route || (e.id === 'calendar' && CALENDAR_VIEWS.has(parseRoute(i.route).view)))?.route
+  if (combined) return { destinations, groups, menu, ...(active ? { selected: active } : {}), ...syncStatus(i.sync) }
   if (i.more.length) groups.push({ id: 'more', title: t('More'), folded: !i.open.more, entries: i.more.map(destination) })
   const favs = i.favourites.map((f) => favouriteEntry(f, i)).filter((e): e is ShellSidebarEntry => e !== null)
   if (favs.length) groups.push({ id: 'favourites', title: t('Favourites'), entries: favs })
@@ -136,7 +142,6 @@ export function sidebarView(i: SidebarInput): ShellSidebarView {
   if (i.views.length) groups.push({ id: 'filters', title: t('Views'), folded: !i.open.filters,
     entries: i.views.slice(0, MAX_ENTRIES).map((v) => { const c = i.viewCounts.get(v.id); return entry(`view:${v.id}`, routePath({ view: 'view', id: v.id } as Route), v.name,
       { icon: 'filter', hue: v.color ? hueHex(v.color) : undefined, count: c?.ok ? c.count : undefined }) }) })
-  const all = [...destinations, ...groups.flatMap((g) => g.entries)]
-  const selected = all.find((e) => e.route === i.route)?.route
+  const selected = active ?? groups.flatMap((g) => g.entries).find((e) => e.route === i.route)?.route
   return { destinations, groups, menu, ...(selected ? { selected } : {}), ...syncStatus(i.sync) }
 }

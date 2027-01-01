@@ -17,7 +17,7 @@ A standalone note opens as its own page, on a computer and on a phone. **Notes**
 
 The writing tools are in a bar at the foot of the page: **Insert** first, then **Bold**, **Italic**, **Link**, **Bullet list**, **Checklist** and more formatting. On a phone the bar comes up above the keyboard while you write.
 
-Insert lists every block a note can hold: headings, **Callout**, **Formula**, **Diagram**, **Table**, **Note** (another note shown in place), **Image**, **Recording**, quotes, code, dates and more. Choose one to add it where the caret is. Typing `/` in the text opens the same list.
+Insert lists every block a note can hold: headings, **Callout**, **Formula**, **Diagram**, **Table**, **Note** (another note shown in place), **Image**, **Recording**, quotes, code, dates and more. Choose one to add it where the caret is. Typing `/` in the text opens the same list. Click an image to give it a description or make it **Small** or **Medium** instead of **Full width**.
 
 ## The outline
 

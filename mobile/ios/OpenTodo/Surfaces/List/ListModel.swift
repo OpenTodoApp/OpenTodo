@@ -73,32 +73,50 @@ enum ListBlock: Identifiable, Equatable {
     }
 }
 
+/// Where ticked rows dragged together landed (native-list-select): their section, the unticked rows
+/// now above and below them there, and the section's rows in their new order.
+struct Gathered: Equatable {
+    let section: String
+    let ids: [String]
+    let above: String?
+    let below: String?
+}
+
 enum ListModel {
     /// The blocks of `items`: the rows of a section together, everything else on its own.
     static func blocks(_ items: [ListItem], across: Set<String> = []) -> [ListBlock] {
         var out: [ListBlock] = []
+        // The run being gathered stays out of `out` until it ends: a run appended to inside `out`
+        // was copied at every row, so a section of 3,000 rows took seconds to draw.
+        var run: [ListItem] = []
+        var kind: (span: Bool, section: String, reorderable: Bool)?
+        func close() {
+            guard let k = kind else { return }
+            out.append(k.span ? .span(run) : .rows(section: k.section, reorderable: k.reorderable, run))
+            run = []
+            kind = nil
+        }
         for item in items {
             // The sections a row moves across (native-list-move): one run from the first heading to the last row.
             if let s = item.section, across.contains(s) {
-                if case .span(var run)? = out.last {
-                    run.append(item)
-                    out[out.count - 1] = .span(run)
-                } else {
-                    out.append(.span([item]))
-                }
+                if kind?.span != true { close(); kind = (true, "", false) }
+                run.append(item)
                 continue
             }
             guard case .row(_, let section, let reorderable, _, _, _) = item else {
+                close()
                 out.append(.item(item))
                 continue
             }
-            if case .rows(let s, let r, var run)? = out.last, s == section {
+            if let k = kind, !k.span, k.section == section {
                 run.append(item)
-                out[out.count - 1] = .rows(section: s, reorderable: r, run)
             } else {
-                out.append(.rows(section: section, reorderable: reorderable, [item]))
+                close()
+                kind = (false, section, reorderable)
+                run.append(item)
             }
         }
+        close()
         return out
     }
 
@@ -191,6 +209,50 @@ enum ListModel {
             return i == at || (s == section && r.id != moved.id) ? r.id : nil
         }
         return (section, ids)
+    }
+
+    /// Where ticked rows carried together landed (native-list-select): `items` the run the drag
+    /// moved in (a section's rows, or a run of sections), the dragged row at `from` now at `to`
+    /// (its index once moved), `home` the run's section when it is one section's rows, `ticked`
+    /// every ticked row of the list in the order it shows them. The section the rows landed in
+    /// (the one of the nearest part above them), the unticked rows of that section now above and
+    /// below them, and that section's rows in their new order, the ticked ones gathered at the drop;
+    /// nil above the first heading.
+    static func gathered(_ items: [ListItem], from: Int, to: Int, home: String? = nil, ticked: [String]) -> Gathered? {
+        guard items.indices.contains(from), case .row(let moved, _, _, _, _, _) = items[from], ticked.contains(moved.id) else { return nil }
+        var next = items
+        let item = next.remove(at: from)
+        let at = min(max(to, 0), next.count)
+        next.insert(item, at: at)
+        guard let section = next[..<at].last(where: { $0.section != nil })?.section ?? home else { return nil }
+        let carried = Set(ticked)
+        var above: String?
+        var below: String?
+        var ids: [String] = []
+        for (i, x) in next.enumerated() {
+            if i == at {
+                ids += ticked
+                continue
+            }
+            guard case .row(let r, let s, _, _, _, _) = x, s == section else { continue }
+            if !carried.contains(r.id) {
+                ids.append(r.id)
+                if i < at { above = r.id } else if below == nil { below = r.id }
+            }
+        }
+        return Gathered(section: section, ids: ids, above: above, below: below)
+    }
+
+    /// The ticked rows of `items`, in the order the list shows them.
+    static func tickedInOrder(_ items: [ListItem], _ ticked: Set<String>, view: ShellListView? = nil) -> [String] {
+        var seen = Set<String>()
+        let shown = items.compactMap { x -> String? in
+            guard case .row(let r, _, _, _, _, _) = x, ticked.contains(r.id), seen.insert(r.id).inserted else { return nil }
+            return r.id
+        }
+        // Ticked rows a folded section keeps out of sight (dragged onto its heading) still count.
+        let folded = (view?.sections ?? []).flatMap { $0.rows.map(\.id) }.filter { ticked.contains($0) && seen.insert($0).inserted }
+        return shown + folded
     }
 
     /// The order of `ids` after the row `id` moved `steps` places (down when positive), clamped to

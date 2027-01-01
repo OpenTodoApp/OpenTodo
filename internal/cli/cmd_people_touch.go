@@ -605,26 +605,6 @@ func peopleUncircle(a *App, ctx context.Context, g *globalFlags, args []string) 
 		}})
 }
 
-func peopleHeard(a *App, ctx context.Context, g *globalFlags, args []string) error {
-	fs := a.flagSet("people heard", g)
-	on := fs.String("on", "", "the day: YYYY-MM-DD, today, yesterday or a weekday")
-	pos, err := a.parse(g, fs, "people heard", args)
-	if err != nil {
-		return a.helpOr("people", err)
-	}
-	if len(pos) == 0 {
-		return usageErr("usage: ot people heard <id|name> [--on day]")
-	}
-	day, err := dayOf(*on, a.Now())
-	if err != nil {
-		return err
-	}
-	if day.After(a.Now()) {
-		return usageErr("invalid --on %q: that day has not come yet", *on)
-	}
-	return a.patchPerson(ctx, g, strings.Join(pos, " "), map[string]any{"heard_on": day.Format(time.DateOnly)}, "heard from on "+day.Format(time.DateOnly))
-}
-
 type dueRow struct {
 	Person json.RawMessage `json:"person"`
 	// Days since they were heard from or, when Heard is false, were added.

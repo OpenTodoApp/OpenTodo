@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 // The Android quick-add notification (OpenSpec change android-quick-add-notification):
 // the switch through the bridge (D2), no inline field for an encrypted account (D3),
-// a reply saved as a task only in a background run (D4), and the Settings card.
+// a reply saved as a task only in a background run (D4). Its Settings row is in fastestCapture.test.tsx.
 import 'fake-indexeddb/auto'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
@@ -13,8 +12,7 @@ import { handleShellUrl, notificationAddsSaved, reminderActionsApplied } from '.
 import { startBackgroundRun } from '../lib/shellBackground'
 import { applyNotificationAdd, quickAddNotificationState, setQuickAddNotification, syncQuickAddReply } from '../lib/shellQuickAdd'
 import { setCurrentUserId } from '../lib/sharing'
-import { QuickAddNotificationSection, QuickAddNotificationView } from './QuickAddNotificationSettings'
-import { render, waitFor } from '../ui/test-utils'
+import { waitFor } from '../ui/test-utils'
 
 const calls: string[] = []
 let answer = 'on'
@@ -153,39 +151,5 @@ describe('a reply in a background run', () => {
     await run
     expect(args).toEqual([[]])
     expect(await live()).toEqual([])
-  })
-})
-
-describe('Settings card', () => {
-  it('shows only where the shell offers it, and a refusal leaves it off with a notice', async () => {
-    shellWith(['reminders'])
-    expect(renderToStaticMarkup(<QuickAddNotificationSection />)).toBe('')
-    const off = renderToStaticMarkup(<QuickAddNotificationView state="denied" busy={false} onToggle={() => {}} />)
-    expect(off).toContain('Quick add notification')
-    expect(off).toContain('Android refused notifications for OpenTodo')
-    expect(off).toContain('aria-checked="false"')
-    const on = renderToStaticMarkup(<QuickAddNotificationView state="on" busy={false} onToggle={() => {}} />)
-    expect(on).toContain('aria-checked="true"')
-    expect(on).not.toContain('Android refused')
-  })
-
-  it('reads the phone\'s state', async () => {
-    shellWith(['quick-add-notification', 'links'])
-    const { container, unmount } = await render(<QuickAddNotificationSection />)
-    await waitFor(() => container.querySelector('[aria-checked="true"]') != null, 'the switch on')
-    expect(calls).toEqual(['{"reply":true}'])
-    unmount()
-  })
-
-  it('a bridge that fails leaves the switch usable', async () => {
-    shellWith(['quick-add-notification', 'links'])
-    window.opentodoShell!.quickAddNotification = () => Promise.reject(new Error('gone'))
-    const { container, unmount } = await render(<QuickAddNotificationSection />)
-    const sw = () => container.querySelector('[role="switch"]')
-    await waitFor(() => sw()?.getAttribute('aria-checked') === 'false' && !sw()?.hasAttribute('disabled'), 'the switch off and enabled')
-    ;(sw() as HTMLElement).click()
-    await waitFor(() => !sw()?.hasAttribute('disabled'), 'the switch enabled again')
-    expect(sw()?.getAttribute('aria-checked')).toBe('false')
-    unmount()
   })
 })

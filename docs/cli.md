@@ -24,14 +24,12 @@ Install `ot` on the machine you type on with your package manager. The package i
 | System | Install |
 | --- | --- |
 | macOS, Linux (Homebrew) | `brew install opentodoapp/tap/opentodo-cli` |
-| Windows (winget) | `winget install OpenTodoApp.OpenTodoCLI` |
 | Windows (Scoop) | `scoop bucket add opentodo https://github.com/OpenTodoApp/scoop-bucket`, then `scoop install opentodo-cli` |
-| Windows (Chocolatey) | `choco install opentodo-cli` |
 | Debian, Ubuntu | the APT repository below, then `sudo apt install opentodo-cli` |
 | Fedora, RHEL, openSUSE | the RPM repository below, then `sudo dnf install opentodo-cli` (or `zypper install`) |
 | Arch Linux | `ot-linux-amd64` or `ot-linux-arm64` from the release assets below |
 
-Homebrew and the Linux packages also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published, except winget and Chocolatey, which review each version first (usually within a few days). If a command says it cannot find `opentodo-cli`, your release hasn't reached that channel yet: use a release asset below.
+Homebrew and the Linux packages also install the bash, zsh and fish completion, so [Tab works](#shell-completion) at once. A release reaches every channel the day it is published. On Windows without Scoop, use `ot-windows-amd64.exe` or `ot-windows-arm64.exe` from the release assets below.
 
 Both repositories are signed with the same key, whose fingerprint is `7DE3 6EE2 D829 C661 4390 EB9F 2E3D 0FAD 3372 4E87`.
 To check the key you downloaded: `curl -fsSL https://opentodoapp.github.io/packages/opentodo.asc | gpg --show-keys`.
@@ -155,7 +153,7 @@ ot list --project Home --completed   # that project's, most recent first (--all:
 ot list --all --limit 20       # open and completed
 ot list --completed-after 2026-10-05 --completed-before 2026-10-12   # completed that week
 ot list --someday              # parked in Someday
-ot list --anytime              # no due date, deadline or start, nor a task above with one
+ot list --anytime              # no due date, deadline or start, nor a task above with one; not the projects kept out of Anytime
 ot list --blocked --project Home   # waiting for an open task
 ot list --available                # what can be done now: not blocked, not waiting for an earlier step
 ot list --sector this-week         # planned for this week without a date; carried: periods that ended
@@ -216,12 +214,12 @@ ot edit bins --no-rotate                             # stop taking turns
 | `--evening` | Put the task in This Evening; `--evening=false` takes it out |
 | `--span`, `--no-span` | Draw the task across the days from its start date to its due date, both included (a trip, a conference); a span needs `--start` and `--due` with the start before the due date, otherwise it shows on its due date as before. `--no-span` takes it back to one day and keeps the start date. Both together exit 2 before any request |
 | `--part <part>` | The [part of the day](day-parts.md): `morning`, `afternoon`, `evening` (This Evening) or `none`; written with the evening flag, so `--part afternoon` takes an evening task out of This Evening. Another word exits 2 before any request. It wins over `--evening` |
-| `--energy <level>` | The task's energy: `deep`, `medium` or `low` (any case); `none` clears it. Another word exits 2 before any request |
+| `--energy <level>` | The task's energy: `deep`, `medium`, `low` or `minimal` (any case); `none` clears it. Another word exits 2 before any request |
 | `--sector <when>` | The [time sector](time-sectors.md): `this-week`, `next-week`, `this-month`, `next-month`, `this-quarter` or `next-quarter` (weeks start on Monday), or a period such as `2026-W45`, `2026-11` or `2026-Q4`; `none` (edit) clears it. Written as sent: the due date is kept. Another word exits 2 naming it, before any request. `ot list --sector` takes the same words or `carried` |
 | `--blocked-by <ref>` | Repeatable: a task this one waits for, by id or unique id prefix (an ambiguous prefix exits 1 listing the candidates, before any write). With `ot edit` the list is replaced; `none` clears it |
 | `--location <where>` | A saved location's name (case-insensitive) or id, sent with its current name, address and coordinates; or `lat,lon`; `none` (edit) clears it. An unknown name exits 1 before any write |
 | `--remind <phrase>` | `ot add` only, repeatable: a reminder without the reminder word, either an offset (`"30 min before"`, `"1 day before"`, `"2 hours after"`), a due-time phrase (`"at due time"`) or a moment (`"at 9"`, `"tomorrow at 9"`, `"20 Oct at 9"`). It is resolved like a quick-add reminder: relative to the task's due time (09:00 for a date-only due), or absolute in your local time zone when the task has no due date. An offset on an undated task waits for a due date, and the command says so |
-| `--natural` | `ot add` only: read the title like the app's [quick add](quick-add.md): dates and times, `#project`, `@label`, `p1`–`p4`, `+30m`, `30m/2h` (time spent and an estimate), `every …` rules and `remind me …` reminders, in nine languages, and `~deep`, `~medium`, `~low` while your account has Energy levels on; an `http` or `https` address is attached to the task as a link and leaves the title. Explicit flags win over what the line says; an unknown `#name` stays in the title |
+| `--natural` | `ot add` only: read the title like the app's [quick add](quick-add.md): dates and times, `#project`, `@label`, `p1`–`p4`, `+30m`, `30m/2h` (time spent and an estimate), `every …` rules and `remind me …` reminders, in nine languages, and `~deep`, `~medium`, `~low`, `~minimal` while your account has Energy levels on; an `http` or `https` address is attached to the task as a link and leaves the title. Explicit flags win over what the line says; an unknown `#name` stays in the title |
 | `--done` | `ot add` only: [log a win](today-limit.md#log-a-win), a task created already completed now by you in the one request (with an agent token, created and then completed in two), so it counts in Completed and your statistics like any completion. `--repeat` and `--remind` are usage errors with it (a win does not repeat or remind), and with `--natural` a rule or reminder phrase in the title is left out |
 | `--lang <codes>` | Languages for `--natural` and `--remind`, e.g. `de,en`. Default: the language of `LC_ALL`, `LC_MESSAGES` or `LANG`; English is always active |
 | `--no-default-reminder` | `ot add` and `ot edit`: add no [default reminder](default-reminders.md). Without it, a command that sets a due date asks the server for your default reminder (`?default_reminder=true`); `--remind` (or a `remind me …` phrase with `--natural`) also leaves it out, since you chose your own. With an `agent` token the server always applies your defaults |
@@ -313,6 +311,7 @@ ot project add "Garden" [--color "#22c55e"] [--parent Home] [--idempotency-key <
 ot project rename Garden "Back garden"
 ot project edit Garden --parent Outdoors  # move it under another project; --parent none to the top level
 ot project edit Groceries --reusable --aisles  # a reusable list; --no-reusable, --no-aisles turn it off
+ot project edit Groceries --no-anytime  # keep it and its sub-projects out of Anytime; --anytime shows it again
 ot project move Garden --workspace Family  # only the project's owner
 ot project archive Garden [--undo]
 ot project rm Garden [--yes]
@@ -472,7 +471,7 @@ The [people you keep](people.md) and the open tasks with each:
 
 ```bash
 ot people                                                     # id, name, phone, email
-ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks by group
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the days in touch, the open tasks by group
 ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin] [--birthday 1986-01-05] [--date "Wedding=06-20"] [--gifts text] [--circle Family]
 ot people edit 7f3a --email marco@example.com                # only what you give changes
 ot people notes "Marco Bianchi"                               # the notes that link to him, newest change first
@@ -486,7 +485,7 @@ ot people same                                                # pairs who may be
 ot people merge "Marta Ferri" 7f3a [--yes]                     # the second becomes part of the first
 ot people meetings [--on tomorrow]                            # who you meet that day, and what is good to know before
 ot people due                                                 # whom it is time to hear from, and the days of the next month
-ot people heard "Marco Bianchi" [--on yesterday]              # you were in touch
+ot people heard "Marco Bianchi" [--on yesterday] [--how call] [--about "The boiler"]   # you were in touch; how is met, call or message
 ot people edit "Marco Bianchi" --every month                   # a rhythm of his own; none for never, circles for as his circles
 ot people pause "Marco Bianchi" [--until 2027-03-01]          # not due before then; also a number of days, week, month or year (default a week)
 ot people resume "Marco Bianchi"
@@ -503,7 +502,7 @@ ot people contacts lovelace --address S --user A --add          # add who matche
 ot people contacts lovelace --address S --user A --update       # take over what changed for who is already there (--update --all: everybody but who is known by name alone)
 ```
 
-A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. A circle with a condition fills itself and has no rhythm; an empty value takes a condition away, and without any the circle holds the people you put in it again. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle`, `people_same` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is shows only in the app; add, change and merge people, and choose whom a task waits on, in the app.
+A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. A circle with a condition fills itself and has no rhythm; an empty value takes a condition away, and without any the circle holds the people you put in it again. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle`, `people_same` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is, and how and what about you were in touch, show only in the app; add, change and merge people, and choose whom a task waits on, in the app.
 
 ## Objectives
 

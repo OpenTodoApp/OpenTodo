@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { createTask, resetDeviceId } from './ops'
 import { createLabel } from './labels'
-import { dropInDayGroup, dropInSection, reorderInList } from './listReorder'
+import { dropInDayGroup, dropInSection, gatherInDay, gatherInPositions, reorderInList } from './listReorder'
 import { createProject } from './ops'
 import { createSection } from './sections'
 import { flatRow, type ListGroup } from './listGroups'
@@ -121,5 +121,66 @@ describe('a native list drag', () => {
     expect(seq.slice(0, 2)).toEqual([b, a])
     // A group without a day: nothing.
     expect(await dropInDayGroup(host, order, groups, false, { id: b, section: 'later' })).toBeNull()
+  })
+
+  it('gathers ticked tasks of a project beside the row they were dropped by, in their order (native-list-select)', async () => {
+    const project = await createProject({ name: 'Home' })
+    const weekend = await createSection(project, 'Weekend')
+    const someday = await createSection(project, 'Someday')
+    const paint = await createTask({ title: 'Buy paint', project_id: project })
+    const keep = await createTask({ title: 'Keep', project_id: project })
+    const sand = await createTask({ title: 'Sand the door', project_id: project })
+    const plumber = await createTask({ title: 'Call the plumber', project_id: project })
+    const sweep = await createTask({ title: 'Sweep', project_id: project, section_id: weekend })
+    const parent = await createTask({ title: 'Parent', project_id: project })
+    const sub = await createTask({ title: 'Sub', project_id: project, parent_id: parent })
+    const other = await createTask({ title: 'Elsewhere' })
+    let manual = 0
+    let map = await byId()
+    const get = (x: string) => map.get(x)
+    const ids = [paint, sand, plumber]
+    // Dropped under Weekend's heading, above Sweep: all three in Weekend, before Sweep, in their order.
+    const r = await gatherInPositions(get, { id: weekend }, { ids, section: weekend, below: sweep }, () => { manual++ })
+    expect(r?.label).toBe('3 tasks moved')
+    expect(manual).toBe(1)
+    const moved = await Promise.all(ids.map(task))
+    expect(moved.every((x) => x.section_id === weekend && (x.parent_id ?? null) === null)).toBe(true)
+    const sweepAt = (await task(sweep)).position
+    expect(moved[0].position).toBeLessThan(moved[1].position)
+    expect(moved[1].position).toBeLessThan(moved[2].position)
+    expect(moved[2].position).toBeLessThan(sweepAt)
+    // A section with no row: last there.
+    map = await byId()
+    expect(await gatherInPositions(get, { id: someday }, { ids: [paint, sand], section: someday })).toBeTruthy()
+    expect((await task(sand)).section_id).toBe(someday)
+    // Beside a subtask: the tasks go to the top level, beside its top-level task.
+    map = await byId()
+    expect(await gatherInPositions(get, undefined, { ids: [paint, keep], above: sub })).toBeTruthy()
+    const [p2, k2] = [await task(paint), await task(keep)]
+    expect(p2.parent_id ?? null).toBeNull()
+    expect(k2.parent_id ?? null).toBeNull()
+    expect(p2.position).toBeGreaterThan((await task(parent)).position)
+    // Tasks of two projects, or nowhere to go: nothing.
+    map = await byId()
+    expect(await gatherInPositions(get, undefined, { ids: [paint, other], above: keep })).toBeNull()
+    expect(await gatherInPositions(get, undefined, { ids: [paint, sand] })).toBeNull()
+  })
+
+  it('moves ticked tasks of Upcoming to the day they were dropped in, or refuses a day they are on (native-list-select)', async () => {
+    const a = await createTask({ title: 'A', due: { date: '2026-12-22', time: '09:00' } })
+    const b = await createTask({ title: 'B', due: { date: '2026-12-22' } })
+    const c = await createTask({ title: 'C', due: { date: '2026-12-25' } })
+    const [ta, tb, tc] = [await task(a), await task(b), await task(c)]
+    const groups: ListGroup[] = [
+      { key: '2026-12-22', heading: 'Tue', rows: [flatRow(ta), flatRow(tb)], daySlot: { date: '2026-12-22' } },
+      { key: '2026-12-25', heading: 'Fri', rows: [flatRow(tc)], daySlot: { date: '2026-12-25' } },
+    ]
+    expect(await gatherInDay(groups, { ids: [a, b], section: '2026-12-25', above: c })).toBeTruthy()
+    const [ma, mb] = [await task(a), await task(b)]
+    expect(ma.due).toMatchObject({ date: '2026-12-25', time: '09:00' })
+    expect(mb.due?.date).toBe('2026-12-25')
+    // Already there, or no day: nothing.
+    expect(await gatherInDay(groups, { ids: [a, b], section: '2026-12-25' })).toBeNull()
+    expect(await gatherInDay(groups, { ids: [a, b], section: 'later' })).toBeNull()
   })
 })

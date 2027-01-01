@@ -10,10 +10,10 @@ import { db, type AssistantBlock, type AssistantMessage } from '../lib/db'
 import { addDaysISO, logicalToday } from '../lib/dates'
 import { occurrenceId } from '../lib/ids'
 import { createComment } from '../lib/comments'
-import { createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
+import { applyOps, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { createSection } from '../lib/sections'
 import { setCurrentUserId } from '../lib/sharing'
-import type { Task } from '../lib/types'
+import type { Op, Task } from '../lib/types'
 import { click, render, waitFor } from '../ui/test-utils'
 import { AssistantPanelBody, type PanelViewProps } from './assistant/AssistantPanelBody'
 import { panelTaskId } from './panel'
@@ -127,6 +127,15 @@ describe('activity block', () => {
     expect(events.length).toBeLessThanOrEqual(20)
     expect(events[0].textContent).toContain('You')
     expect(events[0].textContent).toContain('Landing page copy')
+  })
+
+  it('names each change\'s task by its title then (activity-title-then)', async () => {
+    const project = await createProject({ name: 'Website launch' })
+    const a = await createTask({ title: 'Title 1', project_id: project })
+    await applyOps([{ id: 'rename', entity: 'task', entityId: a, field: 'title', value: 'Title 2', ts: Date.now() + 60_000, device: 'bob-phone', actor: 'bob' } as Op])
+    const r = await render(<AssistantPanelBody {...props([{ kind: 'activity', of: 'project', id: project }])} />)
+    const named = () => [...r.container.querySelectorAll('[data-event] button.user-text')].map((b) => b.textContent).join()
+    await waitFor(() => named() === 'Title 2,Title 1', 'the rename and the creation, each with its title then')
   })
 
   it('a task with no activity on this device says so', async () => {

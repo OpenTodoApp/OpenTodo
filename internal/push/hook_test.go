@@ -13,7 +13,7 @@ func TestReminderHookSeesEveryFiring(t *testing.T) {
 	ctx := context.Background()
 	s := e.service()
 	var got []DueReminder
-	s.SetReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r) })
+	s.AddReminderHook(func(_ context.Context, r DueReminder) { got = append(got, r) })
 	now := e.clock.UnixMilli()
 	e.apply(t, "u1", map[string]map[string]any{"task:t1": {"title": "Water the plants"}})
 	e.reminder(t, "u1", "r1", "t1", now-1)

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { setShortcutHints } from '../lib/shortcutHints'
 import { SegmentedControl } from './SegmentedControl'
 
 const meta: Meta = { title: 'UI/Segmented control' }
@@ -52,9 +53,17 @@ const SPACES = {
   de: [{ id: 'tasks', label: 'Aufgaben', icon: 'list-checks' }, { id: 'notes', label: 'Notizen', icon: 'notebook-pen' }, { id: 'habits', label: 'Gewohnheiten', icon: 'leaf' }, { id: 'goals', label: 'Vorhaben', icon: 'flag' }, { id: 'people', label: 'Personen', icon: 'users' }],
 } as const
 
-function Spaces({ lang, count, initial }: { lang: 'en' | 'de'; count: 2 | 3 | 5; initial: string }) {
+function Spaces({ lang, count, initial, digits = false }: { lang: 'en' | 'de'; count: 2 | 3 | 5; initial: string; digits?: boolean }) {
   const [value, setValue] = useState(initial)
-  return <SegmentedControl label="Space" value={value} onChange={setValue} labels="selected" className="w-full" options={SPACES[lang].slice(0, count)} />
+  const options = SPACES[lang].slice(0, count).map((o, i) => (digits ? { ...o, hint: String(i + 1) } : o))
+  return <SegmentedControl label="Space" value={value} onChange={setValue} labels="selected" className="w-full" options={options} />
+}
+
+/** "Show shortcut hints" on while the story is shown, as the device setting turns it on. */
+function HintsOn({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => { setShortcutHints(true); setReady(true); return () => setShortcutHints(false) }, [])
+  return ready ? children : null
 }
 
 /** The sidebar's space switch (habits-space D1): icon squares, the selected space with its name, only its icon when five leave no room for the name (space-switch-keys D2); at the sidebar's width in English and German. */
@@ -68,5 +77,18 @@ export const IconsSelectedLabel: StoryObj = {
       <Spaces lang="en" count={5} initial="people" />
       <Spaces lang="de" count={5} initial="people" />
     </div>
+  ),
+}
+
+/** With "Show shortcut hints" on (space-switch-digits D2): each option's position digit in its corner, the switch as tall as without. */
+export const IconsWithDigits: StoryObj = {
+  render: () => (
+    <HintsOn>
+      <div className="flex w-58 flex-col gap-4 bg-surface p-3">
+        <Spaces lang="en" count={3} initial="tasks" digits />
+        <Spaces lang="en" count={5} initial="people" digits />
+        <Spaces lang="de" count={5} initial="notes" digits />
+      </div>
+    </HintsOn>
   ),
 }

@@ -64,6 +64,9 @@ func (s *Server) handlePushTest(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if sub == nil && s.testApple(w, r, uid, in.DeviceID) {
+		return
+	}
 	if sub == nil {
 		writeJSON(w, http.StatusOK, map[string]any{"outcome": "no_subscription", "subscription": nil})
 		return
@@ -172,13 +175,39 @@ func (s *Server) handlePushUnsubscribe(w http.ResponseWriter, r *http.Request) {
 // settings table; REST writes that move a due date use it (design D2).
 func tzKey(uid string) string { return "tz_offset:" + uid }
 
+// tzNameKey stores the user's last reported named zone (IANA, such as
+// Europe/Rome), kept only while it agrees with the reported offset
+// (server-zone-name D1). internal/rules reads the same key.
+func tzNameKey(uid string) string { return "tz_name:" + uid }
+
 // maxTZOffset bounds reported offsets (UTC−14…UTC+14 covers every real zone).
 const maxTZOffset = 14 * 60
 
-func (s *Server) recordTZOffset(ctx context.Context, uid string, offset *int) {
+// maxTZName bounds a reported zone name; the longest IANA name is 32 bytes.
+const maxTZName = 64
+
+// zoneName is name when it is a zone this server knows whose offset at now is
+// offset, else "" (server-zone-name D2): a wrong or stale name never wins
+// over the offset the same device reported.
+func zoneName(name *string, offset int, now time.Time) (string, *time.Location) {
+	if name == nil || *name == "" || len(*name) > maxTZName || *name == "Local" {
+		return "", nil
+	}
+	loc, err := time.LoadLocation(*name)
+	if err != nil {
+		return "", nil
+	}
+	if _, off := now.In(loc).Zone(); off != offset*60 {
+		return "", nil
+	}
+	return *name, loc
+}
+
+func (s *Server) recordTZOffset(ctx context.Context, uid string, offset *int, name *string) {
 	if offset == nil || *offset < -maxTZOffset || *offset > maxTZOffset {
 		return
 	}
+	s.recordTZName(ctx, uid, *offset, name)
 	if v, ok := s.tzOffsets.Load(uid); ok && v.(int) == *offset {
 		return
 	}
@@ -189,14 +218,64 @@ func (s *Server) recordTZOffset(ctx context.Context, uid string, offset *int) {
 	s.tzOffsets.Store(uid, *offset)
 }
 
+// recordTZName keeps the named zone a device reported with its offset. A
+// report without a name (an older app) keeps the stored name while its offset
+// agrees, and drops it when the device is somewhere else.
+func (s *Server) recordTZName(ctx context.Context, uid string, offset int, name *string) {
+	now := s.now()
+	stored := s.storedTZName(ctx, uid)
+	keep, _ := zoneName(name, offset, now)
+	if keep == "" && (name == nil || *name == "") && stored != "" {
+		if same, _ := zoneName(&stored, offset, now); same != "" {
+			keep = stored
+		}
+	}
+	if keep == stored {
+		return
+	}
+	var err error
+	if keep == "" {
+		err = s.settings.Delete(ctx, tzNameKey(uid))
+	} else {
+		err = s.settings.Set(ctx, tzNameKey(uid), keep)
+	}
+	if err != nil {
+		s.log.Warn("store zone name", "err", err)
+		return
+	}
+	s.tzNames.Store(uid, keep)
+}
+
+// storedTZName is the user's kept zone name, "" when none.
+func (s *Server) storedTZName(ctx context.Context, uid string) string {
+	if v, ok := s.tzNames.Load(uid); ok {
+		return v.(string)
+	}
+	name := ""
+	if ok, err := s.settings.Get(ctx, tzNameKey(uid), &name); err != nil {
+		return ""
+	} else if !ok {
+		name = ""
+	}
+	s.tzNames.Store(uid, name)
+	return name
+}
+
 func (s *Server) tzLocation(ctx context.Context, uid string) *time.Location {
 	loc, _ := s.reportedZone(ctx, uid)
 	return loc
 }
 
 // reportedZone is tzLocation and whether a device ever reported the zone
-// (false: UTC, a guess).
+// (false: UTC, a guess). A kept zone name comes first, so a date in another
+// season gets that season's offset (server-zone-name); otherwise the last
+// reported offset.
 func (s *Server) reportedZone(ctx context.Context, uid string) (*time.Location, bool) {
+	if name := s.storedTZName(ctx, uid); name != "" {
+		if loc, err := time.LoadLocation(name); err == nil {
+			return loc, true
+		}
+	}
 	offset := 0
 	found := false
 	if v, ok := s.tzOffsets.Load(uid); ok {
@@ -337,7 +416,13 @@ func (s *Server) reminderOpsForTaskAs(ctx context.Context, uid, taskID string, p
 		}
 		id := idOf(rem["id"])
 		source, found := zoned.ReminderSource(taskOf, kind, get)
-		fire := zoned.SourceFireAt(kind, source, found, rem["offset_minutes"], loc)
+		offset := rem["offset_minutes"]
+		// A reminder typed as a time of day keeps it (reminder-keeps-time D2).
+		if kept, changed := zoned.KeptOffset(kind, rem["at_time"], rem["fire_at"], offset, sourceDue(source, found), loc); changed && withinOffset(kept) {
+			offset = kept
+			ops = append(ops, opsync.Op{ID: ids.New(), Entity: "reminder", EntityID: id, Field: "offset_minutes", Value: kept, TS: ts, Device: device})
+		}
+		fire := zoned.SourceFireAt(kind, source, found, offset, loc)
 		ops = append(ops, opsync.Op{ID: ids.New(), Entity: "reminder", EntityID: id, Field: "fire_at", Value: fire, TS: ts, Device: device})
 		if !opsync.SameJSON(fire, rem["fire_at"]) {
 			for _, f := range []string{"delivered_at", "dismissed_at"} {
@@ -351,6 +436,20 @@ func (s *Server) reminderOpsForTaskAs(ctx context.Context, uid, taskID string, p
 		return nil, readErr
 	}
 	return ops, nil
+}
+
+// withinOffset is whether a rewritten offset is one the op schema takes (a year either way).
+func withinOffset(raw json.RawMessage) bool {
+	var n int64
+	return json.Unmarshal(raw, &n) == nil && n >= -opsync.MaxReminderOffset && n <= opsync.MaxReminderOffset
+}
+
+// sourceDue is the due a relative reminder counts from, nil without one.
+func sourceDue(source zoned.Dated, found bool) *zoned.Due {
+	if !found {
+		return nil
+	}
+	return zoned.DecodeDue(source.Due)
 }
 
 // locationReminderBody checks a REST reminder write against the location kinds
@@ -422,6 +521,11 @@ func (s *Server) completeReminderBody(ctx context.Context, uid string, body map[
 	_, offsetSent := body["offset_minutes"]
 	_, fireSent := body["fire_at"]
 	kind := idOf(merged["kind"])
+	// A new offset or kind without a time of day is no longer the typed time
+	// (reminder-keeps-time D3).
+	if _, atSent := body["at_time"]; existing != nil && !atSent && (offsetSent || body["kind"] != nil) && !isNullish(existing["at_time"]) {
+		body["at_time"] = json.RawMessage("null")
+	}
 	if (kind == "relative" || kind == "deadline") && !fireSent && (existing == nil || offsetSent || body["kind"] != nil) {
 		// From the task's own date, or the nearest task above with one (subtask-reminders-follow-parent).
 		var lookupErr error

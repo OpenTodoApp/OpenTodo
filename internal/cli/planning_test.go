@@ -121,6 +121,33 @@ func TestPlanningListOutput(t *testing.T) {
 	}
 }
 
+// TestAnytimeLeavesOutProject (OpenSpec change keep-project-out-of-anytime): ot
+// project edit --no-anytime keeps a project and its sub-projects out of ot list
+// --anytime, unless the list names the project; --anytime shows it again.
+func TestAnytimeLeavesOutProject(t *testing.T) {
+	h := newHarness(t)
+	h.put("project", "shop0001", map[string]any{"name": "Shopping"})
+	h.put("project", "bake0001", map[string]any{"name": "Bakery", "parent_id": "shop0001"})
+	h.put("task", "milk0001", map[string]any{"title": "Buy milk", "project_id": "shop0001"})
+	h.put("task", "bred0001", map[string]any{"title": "Buy bread", "project_id": "bake0001"})
+	h.put("task", "call0001", map[string]any{"title": "Call Ana"})
+	h.login()
+	h.mustRun("project", "edit", "Shopping", "--no-anytime")
+	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Call Ana") || strings.Contains(out, "Buy milk") || strings.Contains(out, "Buy bread") {
+		t.Fatalf("anytime:\n%s", out)
+	}
+	if out := h.mustRun("list", "--anytime", "--project", "Shopping"); !strings.Contains(out, "Buy milk") {
+		t.Fatalf("anytime of the project:\n%s", out)
+	}
+	if code, _, _ := h.run("project", "edit", "Shopping", "--anytime", "--no-anytime"); code != ExitUsage {
+		t.Fatalf("--anytime --no-anytime = %d", code)
+	}
+	h.mustRun("project", "edit", "Shopping", "--anytime")
+	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Buy milk") || !strings.Contains(out, "Buy bread") {
+		t.Fatalf("anytime again:\n%s", out)
+	}
+}
+
 func TestPlanningFlagsAgentToken(t *testing.T) {
 	h := newHarness(t)
 	h.seedViews()

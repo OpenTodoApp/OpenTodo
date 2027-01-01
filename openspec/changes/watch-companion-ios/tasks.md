@@ -9,9 +9,9 @@ iOS and watchOS tasks run `make ios` on the CI's macOS runner. Simulator rows ne
 
 - [x] 2.1 `OpenTodoWatch` target in `project.yml`: Today's rows, complete with haptics and the optimistic overlay, add by text input (D3). Verified by XCTests of the watch's model and the target building in `make ios`.
 - [x] 2.2 The complication (D4). Verified by its preview building and a model test (counts only while locked).
-- [ ] 2.3 Done on mirrored reminder notifications. Verified by the notification category test.
+- [ ] 2.3 Done on mirrored reminder notifications. Verified by the notification category test (`WatchLinkTests.testRemindersOfferDoneOnTheWatchToo`, written; ticked once the iOS CI job runs it).
 
 ## 3. Check and document
 
-- [ ] 3.1 Simulator rows in `mobile/AUDIT.md` on a rented Mac: Today, complete, add by dictation, the phone app closed, a locked account, the complication. Verified by each row's result and where it ran.
-- [ ] 3.2 `docs/ios-app.md` (Apple Watch) and `changelog.d/Added/watch-companion-ios.md`; the watch app in TestFlight. Verified by `make docs-check` and the TestFlight build.
+- [ ] 3.1 On a real Apple Watch with the TestFlight build that has the #3966 fix (replaces the rented-Mac simulator rows), recorded in `mobile/AUDIT.md`: Today, complete, add by dictation and by typing, the phone app closed, the phone out of reach, a locked account, the complication, Done on a reminder. Verified by each row's result and the device it ran on.
+- [x] 3.2 `docs/ios-app.md` (Apple Watch) and `changelog.d/Added/watch-companion-ios.md`; the watch app in TestFlight. Verified by `make docs-check` and the TestFlight build (since 1.22.2; the fragment went into CHANGELOG.md with 1.22.0).

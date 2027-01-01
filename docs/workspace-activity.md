@@ -31,7 +31,7 @@ The page remembers its filters on this device for each workspace and restores th
 
 Logging time on a task, or stopping its timer, shows as "tracked 42m" on the task, under the kind **Time tracked**. Editing or deleting an entry shows as "changed tracked time". A running timer appears once it stops. The note of a time entry is never shown in activity.
 
-The same events appear on the task's **Activity** tab, in a project's activity and in Updates.
+Each entry names the task as it was called at the time, so a renamed task keeps its old name in older entries. The same events appear on the task's **Activity** tab, in a project's activity and in Updates.
 
 ## Offline
 

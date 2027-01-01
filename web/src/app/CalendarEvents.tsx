@@ -89,9 +89,8 @@ export function EventChip({ ev, sub, zone }: { ev: CalendarEvent; sub?: Calendar
         {...details.trigger}
         data-event-chip={ev.id}
         aria-label={eventLabel(ev, sub, zone)}
-        className={`flex w-full min-w-0 items-center gap-1 px-1.5 py-0.5 text-start text-hint ${ev.free ? 'rounded-chip border border-dashed border-hue-solid text-hue' : 'ui-block ui-block--row ui-block--event'} focus-visible:outline-2 focus-visible:outline-focus`}
+        className={`flex w-full min-w-0 items-center gap-1 px-1.5 py-0.5 text-start text-hint ${ev.free ? 'rounded-chip border border-dashed border-hue-solid text-hue' : 'ui-block--outline'} focus-visible:outline-2 focus-visible:outline-focus`}
       >
-        {!ev.free && <span aria-hidden className="ui-block-dot" />}
         <span className="truncate">{ev.summary || t('Busy')}</span>
       </button>
       {details.popover}

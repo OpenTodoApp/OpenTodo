@@ -8,12 +8,17 @@
 # dependencies), Playwright (.playwright-version, read by the Makefile and the workflows,
 # whose container lines repeat it; bumped together with new UI baselines) and the
 # OpenSpec CLI (Makefile).
+# They come early on Sunday, one app after the other: all the repositories share 20 runners, and by day these runs
+# queued before the pull requests of the day.
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
       semver-major-days: 30
@@ -25,13 +30,21 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
       semver-major-days: 30
     open-pull-requests-limit: 5
     groups:
+      # Storybook's packages ask for one another at the same version: one alone does not install. Without the exclusion
+      # below Dependabot puts some of them in the other group.
+      storybook:
+        patterns: ["storybook", "@storybook/*"]
       web-minor-and-patch:
         update-types: [minor, patch]
+        exclude-patterns: ["storybook", "@storybook/*"]
     # Node 22: typescript-eslint 8.73 adds the optional peer @typescript/native, and
     # npm 10 (Node 22's npm) then rejects the lockfile in `npm ci`.
     ignore:
@@ -43,9 +56,15 @@ updates:
     directory: /mobile/android
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
       semver-major-days: 30
+      # Google's Maven repository gives a release date only for the newest version, often an alpha: with the cooldown
+      # Dependabot drops every stable version it cannot date. Only Google publishes androidx.
+      exclude: ["androidx.*"]
     groups:
       android:
         patterns: ["*"]
@@ -54,6 +73,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
     groups:
@@ -64,6 +86,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
     groups:

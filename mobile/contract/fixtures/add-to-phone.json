@@ -1,0 +1,16 @@
+{
+  "description": "Add to the phone (fastest-capture D3): the visible Android app lists add-tile from Android 13 and add-widget where the launcher can ask. The web app calls the method with one of calls when the person presses Add; the shell asks the system and answers one of answers. An unknown place is answered not-added.",
+  "capabilities": {
+    "tile": "add-tile",
+    "widget": "add-widget"
+  },
+  "method": "addToPhone",
+  "calls": [
+    "tile",
+    "widget"
+  ],
+  "answers": [
+    "added",
+    "not-added"
+  ]
+}

@@ -52,4 +52,10 @@ describe('find_free_time vectors', () => {
     expect(out.working_day).toEqual({ start: '09:00', end: '17:00' })
     expect(out.days[0].free).toEqual([{ start: '09:00', end: '17:00', minutes: 480 }])
   })
+
+  it('clamps night-owl endHour past 24 to 24:00 instead of throwing', async () => {
+    await setMeta('calendar.grid', { startHour: 9, endHour: 27, dayLength: 480 })
+    const out = await findFreeTime(await loadSnapshot(), { from: '2026-10-14' }, vectors.now)
+    expect(out.working_day).toEqual({ start: '09:00', end: '24:00' })
+  })
 })

@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, PersonTieFields, CircleFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, PersonTieFields, PersonTouchFields, CircleFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link' | 'circle' | 'person_tie'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link', 'circle', 'person_tie']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link' | 'circle' | 'person_tie' | 'person_touch'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link', 'circle', 'person_tie', 'person_touch']
 
 export interface Op {
   id: string
@@ -498,6 +498,13 @@ export interface PersonTie extends PersonTieFields {
   _e2ee?: RowEncryption
 }
 
+/** A day the user was in touch with a person (OpenSpec change people-history, D1). */
+export interface PersonTouch extends PersonTouchFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
 /** A group of people with a rhythm in days, 0 for none (OpenSpec change people-in-touch, D1). */
 export interface Circle extends CircleFields {
   id: string
@@ -760,7 +767,8 @@ export interface View extends ViewFields {
 
 export const RULE_DUE = ['today', 'tomorrow', 'next-week', 'clear'] as const
 export const RULE_START = ['someday', 'clear'] as const
-export const RULE_STATE = ['complete', 'reopen'] as const
+/** A rule's Status: Won't do closes the task without it being done (GitHub issue #4202). */
+export const RULE_STATE = ['complete', 'reopen', 'wont-do'] as const
 
 /**
  * A saved list view's on-drop rule (rule-boards D2): at most one choice per kind.
@@ -1077,6 +1085,8 @@ export interface Reminder extends ReminderFields {
   urgent?: boolean
   /** Fires again every that many minutes, 15–1,440, until the task is completed (repeating-reminders); absent on rows from older clients. */
   repeat_minutes?: number | null
+  /** A relative reminder typed as a time of day, HH:MM: it stays at that time when the due changes (reminder-keeps-time); absent on rows from older clients. */
+  at_time?: string | null
   _clock: Clock
 }
 
@@ -1384,7 +1394,10 @@ export interface ActivityEvent {
   device?: string
   /** Server pages only: display names resolved by the server. */
   actorName?: string
+  /** The task's current title. */
   taskTitle?: string
+  /** The task's title at the event's time (activity-title-then): from the server, or worked out on the device; absent when unknown. */
+  taskTitleThen?: string
   /** Feed (activity-feed): the shared project the event belongs to; set by the feed route and the local feed. */
   projectId?: string
   projectName?: string
@@ -1437,6 +1450,15 @@ export interface PushSubscriptionStatus {
  * Reminders are on by default, the others off.
  */
 export type PushNotify = Record<'reminder' | 'assigned' | 'mentioned' | 'unblocked' | 'status' | 'page' | 'routine', boolean>
+
+/** GET and PUT /api/v1/settings/push/apple-relay (OpenSpec change ios-push-relay). */
+export interface AppleRelaySetting {
+  enabled: boolean
+  /** The relay's address in use. */
+  url: string
+  /** The environment variable that sets the address, if one does. */
+  urlFixedBy: string | null
+}
 
 /** Answer of POST /api/v1/push/test (OpenSpec `push-test-delivery`). */
 export interface PushTestResponse {
@@ -2385,6 +2407,7 @@ export const AUDIT_EVENT_NAMES = [
   'workspace_invite.created', 'workspace_invite.accepted', 'workspace_invite.revoked',
   'member_invitation.created', 'member_invitation.accepted', 'member_invitation.declined', 'member_invitation.cancelled',
   'agent.created', 'agent.renamed', 'agent.disabled', 'agent.reactivated', 'agent.deleted',
+  'agent.workspace_access', 'agent.left_out',
   'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed', 'contacts.read',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
@@ -2427,7 +2450,7 @@ export interface AuditSettings {
 
 export type ImportFormat =
   | 'opentodo' | 'things-db' | 'json-items' | 'json-lists' | 'json-generic'
-  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
+  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'loop-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
   | 'omnifocus-csv' | 'omnifocus-backup'
@@ -2437,7 +2460,7 @@ export type ImportFormat =
   | 'ics'
   | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
-  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'linear-csv',
+  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'loop-habits', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
   'vikunja-export',
   'tududi-db',
@@ -2593,6 +2616,13 @@ export interface AgentAccount {
   ownerId: string
   createdAt: number
   disabledAt?: number
+}
+
+/** An agent account's access to all your projects of one workspace (agent-project-access). */
+export interface AgentWorkspaceAccess {
+  workspaceId: string
+  allProjects: boolean
+  leftOut: string[]
 }
 
 /** An agent account's A2A connection as the API shows it: whether a credential is set, never the credential. */

@@ -2,6 +2,7 @@ package app.opentodo.surfaces
 
 import android.graphics.Bitmap
 import android.os.ParcelFileDescriptor
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -21,12 +22,14 @@ import app.opentodo.surfaces.sidebar.FULL_DP
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -77,6 +80,10 @@ class TabletShots {
         var drawer by mutableStateOf(false)
         val rail = FrameUi().apply { current = ShellTab.TODAY; inbox = 3 }
         compose.setContent {
+            // Drawn in software, so the emulator's graphics get one picture: its emulated GPU stopped the
+            // whole emulator, about one run in thirty, on these windows shrunk to a phone's screen.
+            val view = LocalView.current
+            DisposableEffect(view) { view.setLayerType(View.LAYER_TYPE_SOFTWARE, null); onDispose {} }
             BoxWithConstraints {
                 val (_, w, h) = window
                 val fit = minOf(constraints.maxWidth.toFloat() / w, constraints.maxHeight.toFloat() / h)

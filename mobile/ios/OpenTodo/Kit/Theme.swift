@@ -94,6 +94,9 @@ final class KitTheme {
     var density: ShellDensity { current?.density ?? .comfortable }
     var typeface: ShellTypeface { current?.typeface ?? .inter }
     /// The device's text size from Settings → Appearance, within 85 % to 200 % like the web app's; nil follows Dynamic Type.
+    /// Priority circles is Filled (absent) or Outline (`priorityOutline`): P1 and P2's open rings are filled faint (#4109).
+    var priorityFilled: Bool { current?.priorityOutline != true }
+
     var textScale: CGFloat? {
         guard let s = current?.textScale, s.isFinite, s > 0 else { return nil }
         return CGFloat(min(2, max(0.85, s)))

@@ -225,9 +225,34 @@ export interface TrackedTotals {
   tracked: ReadonlyMap<string, number>
   /** A repeating task's current occurrence only (fix-recurring-tracked-time): the row chip, `tracked occurrence`. */
   trackedOccurrence: ReadonlyMap<string, number>
+  /** A parent's own minutes (as `trackedOccurrence`) plus every entry of its subtasks at any depth, only for tasks whose subtasks have time (#4243). */
+  withSubtasks?: ReadonlyMap<string, number>
 }
 
-const NO_TRACKED: TrackedTotals = { tracked: NO_TOTALS, trackedOccurrence: NO_TOTALS }
+const NO_TRACKED: TrackedTotals = { tracked: NO_TOTALS, trackedOccurrence: NO_TOTALS, withSubtasks: NO_TOTALS }
+
+/**
+ * Each ancestor of a task with tracked time gets that time added (#4243), its own time on top: the
+ * row's "with subtasks" figure, as the panel's With subtasks line sums it. Deleted subtasks are left out.
+ */
+export function subtreeTotals(tracked: ReadonlyMap<string, number>, own: ReadonlyMap<string, number>, tasks: readonly Pick<Task, 'id' | 'parent_id' | 'deleted_at'>[]): ReadonlyMap<string, number> {
+  if (tracked.size === 0) return NO_TOTALS
+  const byId = new Map(tasks.map((x) => [x.id, x]))
+  const sub = new Map<string, number>()
+  for (const [id, minutes] of tracked) {
+    const task = byId.get(id)
+    if (!task || task.deleted_at) continue
+    let parent = task.parent_id
+    for (let depth = 0; parent && depth < 64; depth++) {
+      const up = byId.get(parent)
+      if (!up || up.deleted_at) break
+      sub.set(parent, (sub.get(parent) ?? 0) + minutes)
+      parent = up.parent_id
+    }
+  }
+  if (sub.size === 0) return NO_TOTALS
+  return new Map([...sub].map(([id, m]) => [id, m + (own.get(id) ?? 0)]))
+}
 
 const sameTotals = (a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v)
 
@@ -248,9 +273,11 @@ const totals = (() => {
     const now = Date.now()
     const tracked = live.length ? totalsByTask(live, now) : NO_TOTALS
     const trackedOccurrence = live.length ? currentTotals(live, everyTask.read() ?? [], now) : NO_TOTALS
+    const withSubtasks = subtreeTotals(tracked, trackedOccurrence, everyTask.read() ?? [])
     const sameAll = sameTotals(tracked, value.tracked), sameOcc = sameTotals(trackedOccurrence, value.trackedOccurrence)
-    if (!sameAll || !sameOcc) {
-      value = { tracked: sameAll ? value.tracked : tracked, trackedOccurrence: sameOcc ? value.trackedOccurrence : trackedOccurrence }
+    const sameSub = sameTotals(withSubtasks, value.withSubtasks ?? NO_TOTALS)
+    if (!sameAll || !sameOcc || !sameSub) {
+      value = { tracked: sameAll ? value.tracked : tracked, trackedOccurrence: sameOcc ? value.trackedOccurrence : trackedOccurrence, withSubtasks: sameSub ? value.withSubtasks : withSubtasks }
       for (const l of listeners) l()
     }
     if (timer) clearTimeout(timer)
@@ -305,6 +332,12 @@ const noSubscribe = () => () => {}
 /** One task's tracked minutes shown against its estimate, a repeating task's current occurrence; undefined without entries (rows). */
 export function useTaskTracked(taskId: string): number | undefined {
   const read = useCallback(() => totals.read().trackedOccurrence.get(taskId), [taskId])
+  return useSyncExternalStore(totals.subscribe, read, read)
+}
+
+/** A parent's tracked minutes with its subtasks' at any depth (#4243); undefined while no subtask has time. */
+export function useTaskTrackedWithSubtasks(taskId: string): number | undefined {
+  const read = useCallback(() => totals.read().withSubtasks?.get(taskId), [taskId])
   return useSyncExternalStore(totals.subscribe, read, read)
 }
 

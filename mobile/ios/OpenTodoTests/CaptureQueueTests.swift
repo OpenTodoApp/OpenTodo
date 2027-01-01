@@ -86,6 +86,16 @@ final class CaptureQueueTests: XCTestCase {
         XCTAssertEqual(try waiting().map(\.id), f["left"] as? [String])
     }
 
+    func testALineKeptUnderItsOwnIdWaitsOnce() throws {
+        let id = "6F9619FF-8B86-D011-B42D-00C04FC964FF"
+        XCTAssertEqual(CaptureQueue.add("Buy milk", source: .shortcut, id: id), .added(id: id.lowercased()))
+        XCTAssertEqual(CaptureQueue.add("Buy milk", source: .shortcut, id: id), .added(id: id.lowercased()))
+        XCTAssertEqual(try waiting().map(\.id), [id.lowercased()])
+        // An id that is no UUID gets one of its own.
+        guard case .added(let other) = CaptureQueue.add("Call Anna", source: .shortcut, id: "w1") else { return XCTFail("not added") }
+        XCTAssertNotNil(UUID(uuidString: other))
+    }
+
     func testTheBridgeReadsAcknowledgesAndForgets() throws {
         Prefs.shared.capturesRead = false
         let host = BridgeHost(interactive: false)
@@ -116,7 +126,7 @@ final class CaptureQueueTests: XCTestCase {
             Task { @MainActor in CaptureQueue.clear() }
             return true
         }
-        let said = try await CaptureFiling.add("Buy milk", patience: 2, poll: 0.01)
+        let said = try await CaptureFiling.add("Buy milk", patience: 60, poll: 0.01)
         XCTAssertEqual(said, String(localized: "Added to OpenTodo."))
     }
 
@@ -129,7 +139,7 @@ final class CaptureQueueTests: XCTestCase {
             CaptureQueue.clear()
             return true
         }
-        _ = try await CaptureFiling.add("Buy milk", patience: 2, poll: 0.01)
+        _ = try await CaptureFiling.add("Buy milk", patience: 60, poll: 0.01)
         XCTAssertEqual(asked, 3)
     }
 

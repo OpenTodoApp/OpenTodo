@@ -2,10 +2,11 @@
 // The board's "Add a section" column (OpenSpec change precision-boards-timeline D4,
 // sections-and-boards "Board view"): a dashed column at the end of an editable board
 // that turns into the section name field; a read-only board has none.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Project, Section, Task } from '../lib/types'
 import { click, flush, render } from '../ui/test-utils'
 import { BoardView, type BoardColumn } from './BoardView'
+import { requestSection } from '../lib/surfaceRequests'
 
 
 const project = { id: 'p1', name: 'Home', color: '#0f0', parent_id: null, position: 0, archived: false, created_at: 0, deleted_at: null, _clock: {} } as unknown as Project
@@ -28,6 +29,19 @@ describe('Add a section column', () => {
     await flush()
     expect(document.querySelector('[data-add-section]')).toBeNull()
     expect(document.querySelector('input[aria-label="New section name"]')).not.toBeNull()
+    await r.unmount()
+  })
+
+  it('opens for a native board and scrolls the off-screen column into view', async () => {
+    const scrolled = vi.fn()
+    const was = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = scrolled
+    const r = await board(true)
+    requestSection('p1', 'add')
+    await flush()
+    expect(document.querySelector('input[aria-label="New section name"]')).not.toBeNull()
+    expect(scrolled).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
+    HTMLElement.prototype.scrollIntoView = was
     await r.unmount()
   })
 

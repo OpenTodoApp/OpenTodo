@@ -47,7 +47,7 @@ The model describes the code on `main` at the time of writing. An external revie
    - request forms (`/f/{token}`, `/api/v1/forms/{token}`, its submit and logo, `/api/v1/forms/confirm`), when the owner has turned service desks on;
    - the embedded web app and its service worker;
    - `/.well-known/security.txt`, which names where to report vulnerabilities in the software.
-2. **Server to the outside.** Outbound requests go only to targets the owner or a user configured: webhooks, notification channels, calendar feeds, issue hosts, calendar sync, assistant providers, speech to text, the map provider, the OIDC issuer, SMTP, IMAP, backup destinations and push services. User-typed addresses go through `internal/outbound`.
+2. **Server to the outside.** Outbound requests go only to targets the owner or a user configured: webhooks, notification channels, calendar feeds, issue hosts, calendar sync, assistant providers, speech to text, the map provider, the OIDC issuer, SMTP, IMAP, backup destinations, push services and, while the owner has it on, the push relay. User-typed addresses go through `internal/outbound`.
 3. **Server to device.** The server delivers the web app's code and the op log. For an end-to-end encrypted account, the server is outside the trust boundary for content, with the limits in [Malicious server for an encrypted account](#malicious-server-for-an-encrypted-account).
 4. **Device to native shell.** The Android and iOS apps expose a bridge (`window.opentodoShell`) to pages of the configured server's origin only.
 5. **Files the server reads.** Imports (ZIP, CSV, JSON, SQLite), email messages, iCalendar feeds, CalDAV bodies, backup archives during a restore.
@@ -219,6 +219,7 @@ Tokens have one scope: `read`, `agent`, `full` or `admin`.
 - A device whose session was revoked (sign out everywhere, the account deactivated or deleted) removes its local copy when it next contacts the server.
 - A forged "revoked" answer wipes nothing.
 - An encrypted account's locked device holds no key.
+- The iPhone app's due token never leaves the phone in a backup, reads only the reminders due now, and stops working with the session that registered it.
 
 **Mechanism.**
 - `.recent()` routes need a password or code within 10 minutes (`mfa.go`, `FreshWindow`): new tokens, app passwords, passkeys, TOTP, SSO links, invitations, user administration, the key record.
@@ -346,6 +347,44 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - The SMTP and IMAP connections, the OIDC issuer and backup destinations are configured by the operator and do not go through `internal/outbound`'s deny list, so they may be on the operator's own network. This is accepted: only the operator sets these targets, and host mode refuses backup settings to tenants. Their HTTP clients still take no proxy from the environment, the OIDC client follows no redirect, and the backup client follows at most 3, each to the destination's own scheme and host (`outbound.OperatorTransport`, `outbound.SameHostRedirects`; `TestOperatorTransportIgnoresEnvironmentProxy`, `TestSameHostRedirects`, `TestBackupClientIgnoresEnvironmentProxy`, `TestBackupDestinationRedirectsStayOnHost`, `TestProviderClientIgnoresEnvironmentProxy`, `TestProviderClientFollowsNoRedirect`).
 - The outbound dialer tries only the first allowed address of a name.
 
+### Malicious or compromised push relay
+
+**Defended.**
+- Reading tasks, titles, reminder ids or accounts: none is sent.
+- Asking a user's server as the iPhone: the relay never holds the due token, and the server keeps only its hash.
+- Opening another site from a notification, or putting words into one: the app's notification extension builds the notification from the user's own server and uses nothing of the push, neither its text nor a link.
+- Being contacted at all while the owner's switch is off.
+
+**Mechanism.**
+- Payloads carry no content. The extension asks the configured server with a due token kept in the Keychain (`ThisDeviceOnly`) together with the server's address, follows no redirect and gives up after 8 seconds (`mobile/ios/OpenTodo/DueReminders.swift`). The token can do two things: read that device's due reminders and remove its registration, which the app does when it drops the token.
+
+**Verified by.**
+- `TestWakeCarriesNoContent`, `TestRegistrationKeepsNoToken`, `TestRelayThroughOutbound` (`internal/push`); `TestNoRelayCallWhileOff`, `TestEnvOverrideNeverTurnsOn`, `TestDeliveryCheckNoProbeWhileOff` (`internal/httpapi`).
+- iOS: `NotifyTests`, `ApplePushTests` (`mobile/ios/OpenTodoTests/ApplePushTests.swift`).
+
+**Not defended.**
+- A push without the flag that starts the extension shows as it was sent, under OpenTodo's name. Who holds the key at Apple can send one to every registered iPhone; the remedy is revoking the key.
+- The relay learns a server's address, how many iPhones it wakes and when.
+- It can stop delivering. The phone keeps its own schedule.
+
+### Push relay abuser
+
+**Defended.**
+- Sending text, sounds or links through the relay.
+- Waking an iPhone through its registration without its wake key.
+- More than 3 refreshes and 4 reminders an hour, or 24 reminders a day, to one iPhone.
+
+**Mechanism.**
+- Fixed payloads, sealed handles, signed wakes, limits per iPhone and per address.
+
+**Verified by.**
+- `TestRelayPayloadsAreFixed`, `TestWakeNeedsSignature`, `TestForgedHandleLooksLikeBadSignature`, `TestHandleKeyIdInAAD`, `TestLimits` (`internal/pushrelay`).
+
+**Not defended.**
+- Someone who knows an iPhone's address at Apple can register it and send those limited wakes without content, or use up its hour.
+- Someone with a server's database can do the same for its iPhones until their handles expire.
+- A restart of the relay resets its limits.
+
 ### Malicious AI agent or prompt injection
 
 The model behind an MCP client or the in-app assistant follows instructions hidden in data: task text, comments from other members, email-to-task bodies, imports, calendar items.
@@ -364,6 +403,7 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 - Limits are in `limits.go`, kept across restarts by `internal/ratelimit` (`limits_store.go`). Text written by people is wrapped as `untrusted_text` with a notice.
 - An `agent.write` audit event is recorded for every call and refusal.
 - MCP accepts only bearer tokens, checks `Origin` when present and caps bodies at 1 MB.
+- A person's own instructions for AI apps are read and changed only with a session or a `full` token, so an agent cannot leave instructions for the others. They follow the server's own text and change no gate; the audit log records a change without the text.
 - The assistant loop (`internal/assistant`) is capped at 12 model rounds and 50 entities per proposal. It runs only for signed-in sessions and is refused for encrypted accounts.
 
 **Verified by.**
@@ -372,12 +412,15 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 - `TestWriteLimitsOverHTTP`, `TestAgentWriteAudited` (`mcp_write_test.go`).
 - `TestInjectionCannotEscapeRegistry`, `TestLoopCapsChangeSetAt50`, `TestLoopRoundLimit` (`internal/assistant/loop_test.go`).
 - `TestPromptInjectionNeedsConfirmation`.
+- `TestInstructionsRouteRefusals`, `TestInstructionsPermitNothingAndStayOutOfTheAudit` (`internal/httpapi/mcp_instructions_test.go`).
 
 **Not defended.**
 - Within those limits, an injected instruction can make an agent with write access change, complete, move or comment on the person's tasks. The changes are undoable and labelled in history.
 - A crash can forget the last second of agent calls. The limits are written to the database within a second and when the server stops.
 - The routine tools let an agent create, enable and run routines. A routine's runs are bounded by the routine engine's own limits and step availability ([Routines](../routines.md)), not by the agent limits above.
 - The in-app assistant sends what its read tools return to the model provider the person accepted (see the next profile).
+- Whoever holds a person's session or `full` token can change the instructions their AI apps get. The settings page shows the text and the audit log the change.
+- The instructions are stored in plain form, also for an encrypted account, and reach every AI app the person connects.
 
 ### Compromised AI provider
 
@@ -571,6 +614,34 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - The device name in the confirmation is what the app sent. It is shown as plain text, at most 100 bytes.
   - A device that is unlocked and in someone else's hands keeps the app's tokens until the app is revoked in the sessions list; see [Stolen or unlocked device](#stolen-or-unlocked-device).
 
+### Device sign-in
+
+- **Code:** `internal/mcpoauth/device.go`, `internal/httpapi/device_sign_in.go`, `internal/httpapi/device_pending.go`, `internal/auth/appsessions.go`, and in the web app `web/src/app/DeviceSignIn.tsx` and `web/src/app/oauthReturn.ts` (OpenSpec `device-sign-in`).
+- **How it works:** a device without a keyboard starts a sign-in at `POST /api/v1/device/sign-in` and shows a link and a user code; a person opens the link on their phone, signs in if needed, compares the code and answers a confirmation. The device polls `POST /api/v1/device/token` and collects an access token (one hour) and a rotating refresh token ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)).
+- **Public routes:** the three a device calls need no session and no API token, because a device has neither before it is signed in, and afterwards its device code or refresh token is the credential. They send no CORS headers, and per address (an IPv6 address by its /64) each has its limit:
+  - `POST /api/v1/device/sign-in`: 10 a minute and 20 pending sign-ins, 500 pending on the server.
+  - `POST /api/v1/device/token`: 120 polls and refreshes a minute; a device that polls early gets `slow_down`, up to 60 seconds.
+  - `POST /api/v1/device/sign-out`: 10 a minute in a window of its own, and the same 204 for an unknown token as for a valid one.
+- **Controls:**
+  - **The link grants nothing.** Looking up, approving and cancelling a user code need a browser session, never a token, and the answer is a same-origin POST. Approving also needs a session confirmed within the last ten minutes, as creating an API token does; cancelling does not. The person compares the user code with the one on the device. The name is the device's claim: plain text, at most 100 bytes, without control and format characters.
+  - **Codes.** The device code has 256 random bits and is kept only as a SHA-256 hash; the user code has 8 consonants (about 34 bits). Pending sign-ins live ten minutes in memory (an approval can be collected for two minutes more), and a new one never removes a pending one. The tokens are handed out once, to exactly one of several concurrent polls.
+  - **Guessing.** Wrong user codes are limited to 10 in 15 minutes per account and 20 a minute per address, over looking up, approving and cancelling together, and a correct code is refused too while the limit holds.
+  - **Access.** A device gets `read` or `full`, never `admin` or `agent`, so a `full` device is refused on the credential routes like a `full` token. The person can give less than it asked for, in access and in workspaces, never more. The workspaces it names are checked for form only, and the lookup names only those the person is in, so neither tells a device which ones exist. The grants have tables of their own, so a downgraded server does not read a limited grant as unlimited.
+  - **Rotation and reuse, ending it.** As for [App sign-in](#app-sign-in): a retired refresh token revokes the grant, and Sign out everywhere, a password change or reset and deactivation delete the grants and their access tokens. A grant and its access token always go in one transaction, and a sign-out that failed is answered with an error. A device ends its own grant with its refresh token, also with one it already exchanged.
+  - **Approved, not yet collected.** The approval lives in memory, so the same four endings add one to an ending counter per account (`device_sign_in_ended`); the grant is created only while the counter has the value the approval kept, and the poll gets `access_denied` otherwise.
+  - **Demo.** All seven routes are in the demo deny list, the public ones included.
+  - **Audit.** `mcp_oauth.granted`, `mcp_oauth.revoked` and `mcp_oauth.refresh_reused` with `oauth_client_id` `opentodo-device`, the device's name and, on approval, the number of workspaces, never a code or token.
+- **Tests:** `TestDeviceSignInByScanning`, `TestDevicePageWithoutSession`, `TestDeviceTokenErrors`, `TestDeviceStartScopes`, `TestDeviceStartWorkspaces`, `TestDeviceTypedCode`, `TestDeviceGuessingCodes`, `TestDeviceGuessingCodesPerAddress`, `TestDeviceWrongCodesCountTogether`, `TestDeviceApprovalNeedsASession`, `TestDeviceApproveNeedsARecentSession`, `TestDeviceApprovalAndTheSecondFactor`, `TestDeviceCancelAndFirstAnswerDecides`, `TestDeviceAuditEvents`, `TestDeviceNameIsCleaned`, `TestDeviceNameLengthAndMissing`, `TestDeviceAsksForAWorkspace`, `TestDeviceNarrowingAndWideningWorkspaces`, `TestDeviceRequestPartlyThePersons`, `TestDeviceRequestNoneOfThePersons`, `TestDeviceNarrowingAndWideningTheScope`, `TestDeviceScopeIsAnOrdinaryTokenScope`, `TestDeviceOnAnEncryptedAccount`, `TestDeviceRefreshRotationAndReuse`, `TestDeviceRefreshRaces`, `TestDeviceConcurrentPolls`, `TestDeviceRateLimits`, `TestDeviceTooManyPendingKeepsThem`, `TestDeviceSignInDemoDenied`, `TestDeviceSessionsListAndRevoke`, `TestDeviceSignOut`, `TestDeviceSignOutAfterALostAnswer`, `TestDeviceSignOutLimit`, `TestDeviceSignOutFailing`, `TestDeviceSignOutOutlivesTheClient`, `TestDeviceRefreshThatCannotDropTheOldToken`, `TestDeviceSignOutEverywhere`, `TestDevicePasswordChange`, `TestDeviceDeactivation`, `TestDeviceApprovalNotCollectedEndings`, `TestDeviceEndingWhileCollecting`, `TestDeviceEndingWhileRefreshing`, `TestDeviceGrantRefusedAfterAnEnding`, `TestCORSOtherRoutesUntouched`.
+- **Not defended:**
+  - A person who approves a device a stranger started, for example from a link the stranger sent ([RFC 8628 §5.4](https://www.rfc-editor.org/rfc/rfc8628#section-5.4)), hands that stranger the access. Comparing the code and the recent-session check reduce the risk, and the device shows in the sessions list, where it can be signed out.
+  - Without TLS the device code, the access token and the refresh token cross the network in clear text, so whoever can read that traffic can take over the device's access. Session cookies and API tokens have the same exposure there.
+  - Whoever holds the 500 pending sign-ins, about 25 addresses (one line with an IPv6 prefix shorter than /64 has enough), keeps everyone else from starting one. Signed-in devices and every other way to sign in keep working. A client that connects from an address the server trusts as a proxy, by default any private one, can write its own `X-Forwarded-For` (see the open change `client-ip-trust`).
+  - Refreshes share the 120 a minute of their address with polls that need no credential. Someone behind the same address (a shared connection, or a proxy that does not pass the client's address on) can use them up, and the devices there lose access once their access token expires, until it stops.
+  - Without `OPENTODO_BASE_URL` the link is built from the address the device called; a forged `Host` only affects the caller.
+  - On an end-to-end encrypted account a device without a workspace limit can read the encrypted key record, as an API token can, so whoever holds its token can try passphrases offline.
+  - A stolen display keeps its access until it is signed out in Settings. A `read` scope or a workspace limit keeps that small.
+  - A device that misses the answer to a refresh and retries with the old token ends its own grant and signs in again.
+
 ### Assistant tool loop
 
 - **Code:** `internal/assistant` and `internal/httpapi/assistant.go`.
@@ -662,12 +733,14 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 
 ### Push relay
 
-- **Code:** `cmd/opentodo-push-relay`, `internal/pushrelay` ([protocol](../../internal/pushrelay/PROTOCOL.md)).
+- **Code:** `cmd/opentodo-push-relay`, `internal/pushrelay`, `internal/push/apple.go`, `mobile/ios/OpenTodoNotify` ([protocol](../../internal/pushrelay/PROTOCOL.md)).
 - **Controls:**
   - It stores nothing: what it needs to wake a device is sealed into a handle (XChaCha20-Poly1305) only the relay can open, valid for 30 days.
   - A wake needs a signature with the device's wake key; payloads carry no content and are built from the kind alone.
   - It sends only to Apple's push hosts.
-- **Tests:** `TestOnlyAPNsHosts`, `TestProtocolDoc` and the handle, limit and isolation tests in `internal/pushrelay`.
+  - A phone over its limit, an unreachable Apple or invented tokens do not use up what other phones need.
+- **Not defended.** Someone who knows a phone's APNs token can use up its alerts for the hour. The phone's own schedule still rings.
+- **Tests:** `TestOnlyAPNsHosts`, `TestProtocolDoc`, `TestCappedPhoneLeavesTheInstanceFree`, `TestInventedTokensDoNotFillTheCounters`, `TestFailedPushesAreNotCounted` and the handle, limit and isolation tests in `internal/pushrelay`.
 
 ### Audit log
 
@@ -693,6 +766,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 - **The operator.** Whoever runs the server can read the database and the secrets files. TOTP secrets are stored in plain form because the server computes codes from them. End-to-end encryption protects content only, and only while the operator does not change the served code, which installed apps check against the signed release where the platform allows; report-only for now ([Signed app code](signed-app.md)).
 - **The audit log is tamper-evident, not tamper-proof.** Someone with write access to the database file can rewrite the whole hash chain or cut off its newest events. Only a chain head kept outside the server reveals that ([Audit log](#audit-log)).
 - **Rolling back** to a binary older than a security fix re-opens that issue. For example, deactivated accounts could sign in again on a server older than user administration. There are no down-migrations.
+- **The project's push relay and its key at Apple** are one point that, if compromised, can send notifications to every registered iPhone ([Malicious or compromised push relay](#malicious-or-compromised-push-relay)).
 - **Availability** rests on one process. Host mode shares that process between tenants.
 - **Leaked capability links** (public lists, task pages, calendar feeds) give their access to anyone holding them until revoked.
 - **Backups made before a purge** still contain plaintext history and permanently deleted items.

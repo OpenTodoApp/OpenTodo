@@ -12,6 +12,7 @@ import { mutate } from './ops'
 import type { ThemeModePref, UserPrefs } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 import { readJSON, writeJSON } from './deviceStorage'
+import { writeColours } from './deviceColours'
 import { applyTheme, readThemeCache, writeThemeCache, type ThemeCache } from './theme/apply'
 import { setSystemBars } from './shell'
 import { hexToRgb, labToRgb, lchToLab, toHex } from './colourMath'
@@ -85,10 +86,11 @@ export function readAppearance(row: Partial<UserPrefs> | null | undefined): Appe
 
 /**
  * Changes the mode, the accent or the density through the op log (offline-safe,
- * synced). `row_detail` is retired (rows-v2 D1): kept in the schema, never written.
+ * synced); a device with its own colours keeps the mode and the accent (deviceColours.ts).
+ * `row_detail` is retired (rows-v2 D1): kept in the schema, never written.
  */
 export function setAppearance(field: 'theme_mode' | 'theme_accent' | 'density', value: string): Promise<void> {
-  return mutate('user_prefs', USER_PREFS_ID, { [field]: value })
+  return field === 'density' ? mutate('user_prefs', USER_PREFS_ID, { density: value }) : writeColours({ [field]: value })
 }
 
 /**
@@ -98,13 +100,45 @@ export function setAppearance(field: 'theme_mode' | 'theme_accent' | 'density', 
  */
 export function setCustomAccent(hex: string): Promise<void> {
   if (!CUSTOM_HEX.test(hex)) return Promise.reject(new Error(`not a #rrggbb colour: ${hex}`))
-  return mutate('user_prefs', USER_PREFS_ID, { theme_accent: CUSTOM_ACCENT, theme_accent_custom: hex })
+  return writeColours({ theme_accent: CUSTOM_ACCENT, theme_accent_custom: hex })
 }
 
 /** Promotes or demotes one destination; the stored list keeps entries this client does not know. */
 export async function setPromoted(row: Partial<UserPrefs> | null | undefined, id: Promotable, on: boolean): Promise<void> {
   const current = (row?.sidebar_destinations ?? '').split(',').map((s) => s.trim()).filter(Boolean)
   const next = on ? (current.includes(id) ? current : [...current, id]) : current.filter((x) => x !== id)
+  await mutate('user_prefs', USER_PREFS_ID, { sidebar_destinations: next.join(',') })
+}
+
+/**
+ * Default-primary destinations hidden by the user (sidebar-hide-all-items, GitHub issue 3292),
+ * stored in `sidebar_destinations` with a `-` prefix (e.g. `-anytime`, `-views`) so older clients
+ * ignore and preserve them without an op schema change. Inbox always stays visible.
+ */
+export function readHiddenDestinations(row: Partial<UserPrefs> | null | undefined): HideablePrimary[] {
+  const wanted = new Set(splitIds(row?.sidebar_destinations))
+  return HIDEABLE_PRIMARY.filter((id) => wanted.has(`-${id}`))
+}
+
+/** Shows or hides any optional destination among the primary sidebar items; Inbox stays visible and unknown stored entries are kept. */
+export async function setDestinationShown(row: Partial<UserPrefs> | null | undefined, id: DestinationId, shown: boolean): Promise<void> {
+  if (id === 'inbox') return
+  if ((PROMOTABLE as readonly string[]).includes(id)) return setPromoted(row, id as Promotable, shown)
+  const token = `-${id}`
+  const current = splitIds(row?.sidebar_destinations)
+  const next = shown ? current.filter((x) => x !== token) : (current.includes(token) ? current : [...current, token])
+  await mutate('user_prefs', USER_PREFS_ID, { sidebar_destinations: next.join(',') })
+}
+
+/** Whether the bottom Schedule box is shown in the sidebar (sidebar-hide-all-items, #3292); default is true. */
+export function readSidebarScheduleShown(row: Partial<UserPrefs> | null | undefined): boolean {
+  return !splitIds(row?.sidebar_destinations).includes('-schedule')
+}
+
+/** Shows or hides the bottom Schedule box in the sidebar through `sidebar_destinations` (`-schedule`); unknown entries are kept. */
+export async function setSidebarScheduleShown(row: Partial<UserPrefs> | null | undefined, shown: boolean): Promise<void> {
+  const current = splitIds(row?.sidebar_destinations)
+  const next = shown ? current.filter((x) => x !== '-schedule') : (current.includes('-schedule') ? current : [...current, '-schedule'])
   await mutate('user_prefs', USER_PREFS_ID, { sidebar_destinations: next.join(',') })
 }
 
@@ -126,9 +160,13 @@ export function setSidebarCounts(value: SidebarCounts): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { sidebar_counts: value === 'all' ? 'all' : '' })
 }
 
-/** The destinations that are always primary, in the default order (app-shell "Sidebar structure", fewer-destinations D7). */
+/** The destinations that are primary by default, in the default order (app-shell "Sidebar structure", fewer-destinations D7). */
 export const FIXED_DESTINATIONS = ['inbox', 'today', 'upcoming', 'anytime', 'calendar', 'views'] as const
-export type DestinationId = (typeof FIXED_DESTINATIONS)[number] | Promotable
+export type FixedDestination = (typeof FIXED_DESTINATIONS)[number]
+/** Default-primary destinations that can be hidden into More (Inbox stays always visible, #3292). */
+export const HIDEABLE_PRIMARY = ['today', 'upcoming', 'anytime', 'calendar', 'views'] as const
+export type HideablePrimary = (typeof HIDEABLE_PRIMARY)[number]
+export type DestinationId = FixedDestination | Promotable
 
 const splitIds = (s: string | null | undefined) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean)
 

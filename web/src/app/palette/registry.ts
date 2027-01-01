@@ -64,6 +64,7 @@ import { openVoiceNote } from '../notes/voiceNote'
 import { canRecord } from '../../lib/voice/support'
 import { noteAssistantCommands } from '../notes/noteAssistant'
 import { FEATURES, featureName, type FeatureId } from '../../lib/features'
+import type { Sharing } from '../../lib/sharingFeature'
 import { ROUTE_FEATURES } from '../screens'
 
 /** What the registry needs to know about the screen the palette was opened on. */
@@ -76,7 +77,7 @@ export interface PaletteContext {
   /** The selected (or open) task, when the list has one. */
   task?: Task
   /** The project, saved view or label of the current route, and the selected task's section. */
-  project?: { row: Project; role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks: number; pinned?: boolean; keptAway?: boolean; reviewEvery?: string }
+  project?: { row: Project; role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks: number; pinned?: boolean; keptAway?: boolean; reviewEvery?: string; anytimeDecidedBy?: Project }
   view?: { row: View; peers: View[]; isStart: boolean }
   label?: { row: Label; labels: Label[]; pinned?: boolean }
   /** The standalone note open on the Notes page (notes-home D4): Pin note or Unpin note. */
@@ -114,6 +115,8 @@ export interface PaletteContext {
   history?: History
   /** The current workspace's feature switches (workspace-feature-switches D4); absent reads as every feature on. */
   features?: (id: FeatureId | null | undefined) => boolean
+  /** Where sharing is offered (sharing-switch D3); absent reads as everywhere. */
+  sharing?: Sharing
 }
 
 interface Command {
@@ -323,7 +326,7 @@ export function commands(ctx: PaletteContext): Command[] {
       ...(list.openActions ? [
         { id: 'sel:labels', label: t('Labels for {tasks}', { tasks: n }), icon: 'tag' as const, shortcut: keysOf('list.labels'), run: () => list.openActions!('labels') },
         { id: 'sel:move', label: t('Move {tasks} to a project', { tasks: n }), icon: 'folder-input' as const, run: () => list.openActions!('move') },
-        { id: 'sel:assign', label: t('Assign {tasks}', { tasks: n }), icon: 'user-check' as const, shortcut: keysOf('list.assign'), run: () => list.openActions!('assign') },
+        ...(ctx.sharing?.anywhere ?? true ? [{ id: 'sel:assign', label: t('Assign {tasks}', { tasks: n }), icon: 'user-check' as const, shortcut: keysOf('list.assign'), run: () => list.openActions!('assign') }] : []),
       ] : []),
       { id: 'sel:trash', label: t('Move {tasks} to the Trash', { tasks: n }), icon: 'trash-2', shortcut: keysOf('list.delete'), run: () => runBulk(ticked, { kind: 'trash' }) },
     )
@@ -368,7 +371,7 @@ export function commands(ctx: PaletteContext): Command[] {
         }
       }
       if (list.openLabels) { const open = list.openLabels; out.push({ id: 'task:labels', label: t('Add labels to {title}', { title }), icon: 'tag', shortcut: keysOf('list.labels'), run: () => open(tk.id) }) }
-      if (list.openAssignee) { const open = list.openAssignee; out.push({ id: 'task:assign', label: t('Assign {title}', { title }), icon: 'user-check', shortcut: keysOf('list.assign'), run: () => open(tk.id) }) }
+      if (list.openAssignee && (ctx.sharing?.inProject(tk.project_id) ?? true)) { const open = list.openAssignee; out.push({ id: 'task:assign', label: t('Assign {title}', { title }), icon: 'user-check', shortcut: keysOf('list.assign'), run: () => open(tk.id) }) }
       if (tk.recurrence) {
         out.push(
           { id: 'task:skip', label: t('Skip this occurrence of {title}', { title }), icon: 'repeat', shortcut: keysOf('list.skip'), run: () => skipOccurrence(tk.id) },
@@ -499,7 +502,7 @@ export function commands(ctx: PaletteContext): Command[] {
     // Routines (routines-engine "Run a routine from the palette"): the open task goes along.
     { id: 'routine:run', label: t('Run routine…'), icon: 'zap', keywords: 'routine rule automation run now', run: async () => (await import('./routineCommand')).runRoutineStep(ctx.task) },
     { id: 'new:slot', label: t('New slot'), icon: 'layers', keywords: 'slot calendar batch small tasks admin errands checklist add create', run: () => act(newSlotNow()) },
-    ...ROUTES.filter((r) => on(ROUTE_FEATURES[r.route.view])).map((r): Command => ({ id: `go:${r.route.view}${'step' in r.route && r.route.step ? `:${r.route.step}` : ''}`, label: r.label, icon: r.icon, shortcut: r.shortcut, keywords: r.keywords, run: () => navigate(r.route) })),
+    ...ROUTES.filter((r) => on(ROUTE_FEATURES[r.route.view]) && (r.route.view !== 'assigned' || (ctx.sharing?.anywhere ?? true))).map((r): Command => ({ id: `go:${r.route.view}${'step' in r.route && r.route.step ? `:${r.route.step}` : ''}`, label: r.label, icon: r.icon, shortcut: r.shortcut, keywords: r.keywords, run: () => navigate(r.route) })),
     ...(ctx.user ? visibleSections(ctx.user) : []).map((s): Command => ({ id: `go:settings:${s.id}`, label: t('Open Settings: {section}', { section: s.label }), icon: s.icon, run: () => navigate({ view: 'settings', section: s.id }) })),
     // Workspaces (workspaces D6): one switch command per other workspace and New workspace; no keys.
     ...(ctx.workspaces?.list ?? []).filter((w) => ctx.workspaces?.all || w.id !== ctx.workspaces?.current).map((w): Command => ({

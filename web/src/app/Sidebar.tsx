@@ -5,7 +5,7 @@ export { ProjectMark } from './ProjectMark'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from '../lib/shortcutHints'
 import { lazy } from '../lib/lazy'
-import { readSidebarCounts } from '../lib/appearance'
+import { readSidebarCounts, readSidebarScheduleShown } from '../lib/appearance'
 import { useMembershipMap, useProjects, useSidebarRowsLoaded, useUserPrefsRow } from '../lib/localData'
 import { logicalToday } from '../lib/dates'
 import { SidebarFooter } from './SidebarFooter'
@@ -227,8 +227,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
       </SidebarGroup>}
       </>}
       </div>
-      {/* The day's schedule (sidebar-schedule, issue 536): pinned above the footer, outside the scroller; not in the rail or the phone drawer. */}
-      {!collapsed && !drawer && on('calendar') && <SidebarSchedule />}
+      {/* The day's schedule (sidebar-schedule, issue 536): pinned above the footer, outside the scroller; not in the rail or the phone drawer, and hideable in Settings (#3292). */}
+      {!collapsed && !drawer && on('calendar') && readSidebarScheduleShown(prefsRow) && <SidebarSchedule />}
       <SidebarFooter route={route} user={user} collapsed={collapsed} onShortcuts={onShortcuts} onFeedback={onFeedback} onAssistant={onAssistant} onSignOut={onSignOut} />
     </div>
   )

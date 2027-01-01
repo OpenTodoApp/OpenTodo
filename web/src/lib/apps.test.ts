@@ -18,11 +18,12 @@ describe('app vectors (shared with internal/sync)', () => {
 describe('your apps', () => {
   const of = (...list: [string, string, boolean?][]) => yourApps(list.map(([app, url, off]) => ({ app, url, by: '', off })))
 
-  it('come in one order, Family before Read, then by address, with the host only when an app is there twice', () => {
-    expect(of(['read', 'https://r.example'], ['family', 'https://b.example:8443/home/'], ['family', 'http://a.example'])).toEqual([
+  it('come in one order, Family, Read, Wall, then by address, with the host only when an app is there twice', () => {
+    expect(of(['wall', 'https://w.example'], ['read', 'https://r.example'], ['family', 'https://b.example:8443/home/'], ['family', 'http://a.example'])).toEqual([
       { app: 'family', url: 'http://a.example', name: 'OpenTodo Family (a.example)' },
       { app: 'family', url: 'https://b.example:8443/home', name: 'OpenTodo Family (b.example:8443)' },
       { app: 'read', url: 'https://r.example', name: 'OpenTodo Read' },
+      { app: 'wall', url: 'https://w.example', name: 'OpenTodo Wall' },
     ])
   })
   it('leave out a removed app, one this version does not know, and an address that is not one', () => {

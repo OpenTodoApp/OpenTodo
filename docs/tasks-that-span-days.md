@@ -24,7 +24,7 @@ In Week and Month you can also drag the right end of a task without a time onto 
 ## See it in the calendar
 
 - **Week** draws one bar across the days in the all-day strip, in the project's colour, above the events of [other calendars](other-calendars.md). A bar that goes on past the week has a square end and an arrow on that side.
-- **Day** shows the day's piece with its place, **Day 2 of 3**. A due time shows on the last day as **until 17:00**; a multi-day task is never a block on the grid.
+- **Day** shows the day's piece with its place, **Day 2 of 3**. A do time shows on the last day as **until 17:00**; a multi-day task is never a block on the grid.
 - **Month** draws a bar across each week row and continues it on the next row. Bars count toward a day's **+N more**.
 - **Plan** lists the task in each day's column with **Day 2 of 3**.
 - On a phone the Week lists it under each day it covers, and the Month counts it on each of them.

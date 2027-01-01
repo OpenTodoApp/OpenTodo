@@ -115,7 +115,7 @@ object QuickAddNotification {
     fun show(context: Context): Boolean {
         if (!Scheduler.notificationsAllowed(context)) return false
         channel(context)
-        val open = Notifier.open(context, ReminderSchedule.QUICK_ADD_PATH, CODE_OPEN)
+        val open = WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, CODE_OPEN)
         val label = context.getString(R.string.widget_quick_add_label)
         val action = if (Prefs(context).quickAddReply) {
             val input = RemoteInput.Builder(KEY_TEXT).setLabel(label).build()
@@ -156,7 +156,7 @@ object QuickAddNotification {
             .setPublicVersion(Focus.publicVersion(context, Notifier.CHANNEL, context.getString(R.string.quick_add_failed)))
             .setCategory(NotificationCompat.CATEGORY_ERROR)
             .setAutoCancel(true)
-            .setContentIntent(Notifier.open(context, addPath(text), code))
+            .setContentIntent(WidgetStore.open(context, addPath(text), code))
             .build()
         try { NotificationManagerCompat.from(context).notify(code, n) } catch (e: SecurityException) { /* not allowed after all */ }
     }

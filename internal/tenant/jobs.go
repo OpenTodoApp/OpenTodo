@@ -51,6 +51,10 @@ func (t *Tenant) buildJobs() []jobs.Job {
 			list = append(list, jobs.Job{Name: jobs.DavPush, Next: t.DavPush.NextDue, Run: t.DavPush.RunOnce, Retry: davpush.MinGap})
 		}
 	}
+	if t.Apple != nil {
+		// Its own job, so a slow relay never holds up the reminders job.
+		list = append(list, jobs.Job{Name: jobs.ApplePush, Next: t.Apple.NextWake, Run: t.applePush, Retry: push.WakeRunRetry})
+	}
 	if t.Digest != nil {
 		list = append(list, jobs.Job{Name: jobs.Digest, Next: t.Digest.NextDue, Run: t.digest})
 	}
@@ -90,6 +94,12 @@ func (t *Tenant) reminders(ctx context.Context) {
 		}
 	} else if n > 0 {
 		t.log.Debug("reminders delivered", "count", n)
+	}
+}
+
+func (t *Tenant) applePush(ctx context.Context) {
+	if err := t.Apple.SendWakes(ctx); err != nil && ctx.Err() == nil {
+		t.log.Warn("iPhone wakes", "err", err)
 	}
 }
 

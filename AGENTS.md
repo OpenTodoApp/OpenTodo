@@ -22,6 +22,7 @@ Agents merge their own pull requests once green; the checks grow with the most s
 
 ## On every change
 - `make check` is what CI runs. Build the web app (`make web`) before `go build` or tests that import `internal/web`.
+- Merge `main` into a branch only for a conflict, or when the visual comparison fails on a story you did not change: each push runs every check again, on 20 runners all the repositories share. A branch that is only behind merges as it is. Start CI by hand with `base: main` once, when the change is finished.
 - Changelog: one fragment `changelog.d/<Section>/<name>.md`, never `CHANGELOG.md` (`changelog.d/README.md`).
 - `web/src/generated/help.json` is generated and ignored: never commit it. After editing docs, run `make docs` and `make docs-check`.
 - Time in Go request logic is `s.now()` (`internal/httpapi`) or `s.clock()` (`internal/auth`), never `time.Now()`.

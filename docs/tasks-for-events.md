@@ -20,6 +20,8 @@ Some tasks exist because of an event: preparing the slides for Thursday's meetin
 
 The task goes to the Inbox, due on the event's day, and the event lists it. Open the task from there.
 
+A task you already have: type a few of its words and choose **Link** under the field. It moves to the event's day, keeping its time, and follows the event from then on.
+
 ## The day before, or another day
 
 The task's panel shows the event under **When**. Choose **Same day** or **Day before**, or set any other date as usual: the task keeps that distance from the event.

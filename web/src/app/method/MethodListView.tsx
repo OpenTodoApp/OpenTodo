@@ -5,6 +5,7 @@
 // above the list says what it holds (loop-next-structure D6).
 import { useMemo, useState, type MouseEvent, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
+import { outOfAnytime } from '../../lib/anytimeProjects'
 import { useAllLabels, useProjects } from '../../lib/localData'
 import { createTask } from '../../lib/ops'
 import { canEditProject, roleOf } from '../../lib/sharing'
@@ -55,12 +56,14 @@ export function NextActions() {
   const input = useMethodInput()
   const labels = useAllLabels()
   const projects = useProjects()
-  const groups = useMemo(() => (input ? nextGroups(input, labels) : null), [input, labels])
+  // A project kept out of Anytime has no row here, neither its next action nor itself (keep-project-out-of-anytime D3).
+  const kept = useMemo(() => outOfAnytime(input?.projects ?? []), [input])
+  const groups = useMemo(() => (input ? nextGroups(input, labels, kept) : null), [input, labels, kept])
   const place = useMemo(() => {
     if (!input) return { working: 0, without: [] as Project[], rules: null }
     const rules = new MethodRules(input)
-    return { working: rules.working.length, without: rules.working.filter((p) => rules.needsNextAction(p.id)), rules }
-  }, [input])
+    return { working: rules.working.length, without: rules.working.filter((p) => !kept.has(p.id) && rules.needsNextAction(p.id)), rules }
+  }, [input, kept])
   const without = place.without.length
   const [showWithout, setShowWithout] = useState(false)
   const empty = place.working === 0

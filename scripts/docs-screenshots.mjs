@@ -142,6 +142,8 @@ async function taskOpen(p, base, value) {
 async function unfold(p, button) { if ((await button.getAttribute('aria-expanded')) === 'false') { await button.click(); await settle(p, 300) } }
 async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
+  // The projects arrive with the first sync: wait for the tree before looking for a folded parent.
+  await sidebar(p).getByRole('button', { name: /^(Expand|Collapse) / }).first().waitFor({ timeout: 15000 }).catch(() => {})
   if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click()
   // A sub-project's heading is named "Project path" (project-ancestors-path), so match its text.
   await link.click(); await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
@@ -324,6 +326,9 @@ async function peopleScene(ctx, off = false) {
   for (const [title, group] of [['Quote for the new boiler', 'waiting'], ['Return the ladder', 'waiting'], ['Ask about the summer house in August', 'talk'], ['Book the climbing weekend', 'about']]) {
     const t = await api('POST', '/api/v1/tasks', { title, project_id: home.id })
     await api('PUT', `/api/v1/people/${ids['Marco Rossi']}/tasks/${t.id}`, { group })
+  }
+  for (const [ago, how, what] of [[20, 'met', 'Lunch by the river. He starts the new job in March.'], [48, 'call', 'The boiler, and who could fix it'], [90, 'message']]) {
+    await api('POST', `/api/v1/people/${ids['Marco Rossi']}/history`, { on: day(-ago), how, what })
   }
   peopleSeed = { marco: ids['Marco Rossi'] }
   return peopleSeed
@@ -1552,6 +1557,15 @@ const shots = [
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 350 }
   } },
+  // The confirmation of a device sign-in (device-sign-in D7), opened with the link a device shows.
+  // The code is a new one each time, so the picture shows the example of docs/api.md.
+  { name: 'device-sign-in', server: P, async run(p, { ctx }) {
+    const res = await ctx.request.post(`${plainBase}/api/v1/device/sign-in`, { data: { device: 'Kitchen', scope: 'full' } })
+    await p.goto(`${plainBase}/device?code=${(await res.json()).user_code}`)
+    const d = p.getByRole('dialog', { name: 'Sign in a device' }); await d.waitFor()
+    await d.locator('[data-device-code]').evaluate((el) => { el.textContent = 'WDJB-MJHT' }); await settle(p, 500)
+    return clipOf(p, d, 16)
+  }, async after(p) { await p.keyboard.press('Escape') } },
   // The custom accent picker (accent-colour D5): a pale yellow typed, previewed and adjusted for contrast.
   { name: 'custom-accent', server: P, async run(p) {
     await go(p, plainBase, '/settings/appearance', () => p.locator('[data-theme-tile="custom"]').waitFor())
@@ -1637,6 +1651,16 @@ const shots = [
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 330 }
+  } },
+  // Settings → Notifications → Delivery channels → iPhone app (ios-push-relay): the owner's switch, on.
+  { name: 'settings-iphone-push', server: P, async run(p) {
+    await go(p, plainBase, '/settings/notifications/channels', () => p.getByRole('heading', { name: 'Delivery channels', level: 1 }).waitFor())
+    await p.evaluate(() => fetch('/api/v1/settings/push/apple-relay', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: true }) }))
+    await go(p, plainBase, '/settings/notifications/channels', () => p.getByRole('switch', { name: "Push through OpenTodo's relay" }).waitFor())
+    const h = p.getByRole('heading', { level: 2, name: 'iPhone app' }); await h.waitFor()
+    await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
+    const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
+    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 200 }
   } },
   // All projects as a table with health (projects-table): the header, the tabs and the table.
   { name: 'all-projects', server: P, async run(p) {
@@ -1801,6 +1825,14 @@ const shots = [
   }, async after(p) {
     await p.keyboard.press('Escape')
   } },
+  // Show in Anytime (keep-project-out-of-anytime): the list's menu, the item unchecked.
+  { name: 'show-in-anytime', server: P, async run(p, { ctx }) {
+    const id = await groceries(ctx)
+    await ctx.request.fetch(plainBase + `/api/v1/projects/${id}`, { method: 'PATCH', headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: JSON.stringify({ out_of_anytime: true }) })
+    await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
+    await p.getByRole('button', { name: 'Project menu' }).click()
+    const item = p.locator('[data-menu-label="Show in Anytime"][aria-checked="false"]'); await item.waitFor(); await item.hover(); await settle(p, 500)
+  }, async after(p) { await p.keyboard.press('Escape') } },
   // Quantities (reusable-lists "Quantities on list items"): "milk 2 l" brings the
   // ticked "Milk 1 l" back as "Milk 2 l"; ticked again after each theme.
   { name: 'reusable-list-quantities', server: P, async run(p, { ctx }) {

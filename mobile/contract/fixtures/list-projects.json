@@ -1,0 +1,41 @@
+{
+  "description": "The list view on /projects (native-projects D1): two top-level projects as cards (one pinned, with its progress and next task; one an area with its open count), Notes as a place, New project and the header menu. No sections.",
+  "view": "list",
+  "data": "{\"view\":\"projects\",\"title\":\"Projects\",\"words\":{\"undo\":\"Undo\",\"menu\":\"More actions\",\"more\":\"{count} more\",\"syncing\":\"Syncing…\",\"drawer\":\"Open menu\",\"nothing\":\"Nothing planned\"},\"native\":true,\"menu\":[],\"tiles\":[],\"cards\":[],\"sections\":[],\"locked\":false,\"projects\":[{\"id\":\"home\",\"name\":\"Zuhause\",\"mark\":\"#3b82f6\",\"count\":\"2 of 9\",\"done\":2,\"total\":9,\"next\":\"Get three quotes\",\"favourite\":true,\"route\":\"/project/home\",\"a11y\":\"Zuhause, 2 of 9, Get three quotes\",\"menu\":[{\"id\":\"unfavourite\",\"label\":\"Unpin from sidebar\",\"icon\":\"pin-off\",\"project\":{\"action\":\"favourite\",\"id\":\"home\",\"on\":false}},{\"id\":\"archive\",\"label\":\"Archive\",\"icon\":\"archive\",\"project\":{\"action\":\"archive\",\"id\":\"home\"},\"destructive\":true}]},{\"id\":\"shop\",\"name\":\"Groceries\",\"count\":\"5 open tasks\",\"route\":\"/project/shop\",\"a11y\":\"Groceries, 5 open tasks\",\"menu\":[{\"id\":\"favourite\",\"label\":\"Pin to sidebar\",\"icon\":\"pin\",\"project\":{\"action\":\"favourite\",\"id\":\"shop\",\"on\":true}},{\"id\":\"archive\",\"label\":\"Archive\",\"icon\":\"archive\",\"project\":{\"action\":\"archive\",\"id\":\"shop\"},\"destructive\":true}]}],\"places\":[{\"id\":\"notes\",\"label\":\"Notes\",\"icon\":\"notebook-pen\",\"route\":\"/notes\"}],\"create\":{\"label\":\"New project\",\"title\":\"New project\",\"field\":\"Project name\",\"confirm\":\"Create\",\"cancel\":\"Cancel\"},\"projectMenu\":[{\"id\":\"template\",\"label\":\"From a template…\",\"icon\":\"copy\",\"project\":{\"action\":\"template\"}},{\"id\":\"archived\",\"label\":\"Archived projects\",\"icon\":\"archive\",\"project\":{\"action\":\"archived\"}}]}",
+  "expect": {
+    "projects": [
+      {
+        "id": "home",
+        "name": "Zuhause",
+        "count": "2 of 9",
+        "next": "Get three quotes",
+        "favourite": true,
+        "route": "/project/home",
+        "menu": [
+          "favourite",
+          "archive"
+        ]
+      },
+      {
+        "id": "shop",
+        "name": "Groceries",
+        "count": "5 open tasks",
+        "next": null,
+        "favourite": false,
+        "route": "/project/shop",
+        "menu": [
+          "favourite",
+          "archive"
+        ]
+      }
+    ],
+    "places": [
+      "/notes"
+    ],
+    "create": "New project",
+    "menu": [
+      "template",
+      "archived"
+    ]
+  }
+}

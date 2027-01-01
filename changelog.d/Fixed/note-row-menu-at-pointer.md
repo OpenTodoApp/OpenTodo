@@ -1,1 +1,0 @@
-- **A note's menu opens at the pointer.** A right-click on a row of the Notes list now opens the note's menu where you clicked, as on a task row, instead of at the far end of the row.

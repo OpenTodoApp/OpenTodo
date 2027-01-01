@@ -18,7 +18,7 @@ Open **Statistics** under More, or press <kbd>g</kbd> <kbd>Shift+S</kbd>. Choose
 The four tiles:
 
 - **Done**: tasks and subtasks completed; each day of a recurring task counts once, a skipped habit day never.
-- **On time**: of the completions with a due date, the share done on or before it.
+- **On time**: of the completions with a do date, the share done on or before it.
 - **Streak**: days in a row with a completion, up to today (or yesterday while today has none yet), and your best run in 53 weeks.
 - **Tracked**: your own [time entries](time-tracking.md#entries-in-statistics) in the period, against the estimates of their tasks.
 
@@ -28,7 +28,7 @@ The panels:
 - **Where does my time go?** Tracked time per project (the top five, then "other"; Inbox for tasks without one), or completions when nothing was tracked. Switch to **Labels** once you used one; a task counts for each of its labels. A thin mark shows last period's value.
 - **When do I get things done?** Completions by weekday and hour, from your day start.
 - **How good are my estimates?** How many times their estimate tasks take, and the projects or labels furthest from it.
-- **What keeps slipping?** Open tasks whose due date was moved later or removed three times or more in 90 days, from this device's history.
+- **What keeps slipping?** Open tasks whose do date was moved later or removed three times or more in 90 days, from this device's history.
 - **A year of done tasks**: the last 53 weeks, shaded by how much you completed.
 - **A year of notes**: the same weeks, shaded by the notes you wrote outside shared projects.
 

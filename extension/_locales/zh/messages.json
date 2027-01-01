@@ -135,7 +135,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "打开收集画面",
+    "message": "在 OpenTodo 中检查",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -185,12 +185,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "收集画面",
-    "description": "The Capture screen mode."
+    "message": "在 OpenTodo 中检查",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "保存会打开你服务器上的收集画面，你可以在那里检查任务并保存。扩展不持有令牌，也不会自己发送任何内容。",
-    "description": "What the Capture screen mode does."
+    "message": "保存会打开你服务器上的 OpenTodo，你可以在那里检查任务并保存。扩展不持有令牌，也不会自己发送任何内容。",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "快速保存",

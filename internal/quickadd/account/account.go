@@ -56,6 +56,11 @@ func Load(ctx context.Context, sync *opsync.Service, digests *digest.Store, uid,
 	a.Ctx.DayParts = idOf(prefs["day_parts"]) == "on"
 	// The Energy levels preference turns the `~deep` tokens on (task-energy D3).
 	a.Ctx.Energy = idOf(prefs["energy"]) == "on"
+	// And the person's name for the level below Low (own-energy-level D3); one the
+	// server cannot read (end-to-end encryption) matches nothing, `~minimal` does.
+	if own := idOf(prefs["energy_own"]); !e2ee.IsCiphertext(own) {
+		a.Ctx.EnergyOwn = own
+	}
 	// The Time sectors switch turns the sector phrases on (time-sectors D8).
 	a.Ctx.Sectors = idOf(prefs["time_sectors"]) == "on"
 	if ws, ok := map[string]int{"mon": 1, "sun": 0, "sat": 6}[idOf(prefs["week_start"])]; ok {

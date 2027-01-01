@@ -9,6 +9,7 @@
 // (palette-quick-add D4-D6): a card near the top, the field, the results with their
 // keycaps, and a footer that names the keys.
 import { useFeatures } from '../../lib/features'
+import { useSharing } from '../../lib/sharingFeature'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { useWorkspaceFilter } from '../useWorkspaceFilter'
 import { useAgentExclusions } from '../../lib/agentAccess'
@@ -31,6 +32,7 @@ import { CatalogueIcon, Icon } from '../../ui'
 import { currentFilter, listState } from '../listActions'
 import { NamePrompt } from '../NamePrompt'
 import { moveTargets } from '../ProjectHeader'
+import { anytimeDecidedBy } from '../../lib/anytimeProjects'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { PersonFace } from '../people/PersonFace'
 import { useRoute } from '../router'
@@ -107,6 +109,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const habitsOn = useHabitsEnabled()
   const peopleOn = usePeopleEnabled()
   const features = useFeatures()
+  const sharing = useSharing()
   const history = useUndoHistory()
   // Today's earlier tasks, once per data change: ctx follows the text typed, and this
   // read every task on each keystroke (list-rendering-at-scale D6).
@@ -131,6 +134,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
         pinned: isFavourite(prefs, 'project', project.id),
         keptAway: agentExclusions.has(project.id),
         reviewEvery: reviewEvery.get(project.id),
+        anytimeDecidedBy: anytimeDecidedBy(project, projects),
       } : undefined,
       view: view ? { row: view, peers: sorted, isStart: startView === `view:${view.id}` } : undefined,
       label: label ? { row: label, labels: [...labels].sort((a, b) => a.position - b.position), pinned: isFavourite(prefs, 'label', label.id) } : undefined,
@@ -147,8 +151,9 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       missedBlocks,
       history,
       features,
+      sharing,
     }
-  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, peopleOn, history, features, review])
+  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, peopleOn, history, features, sharing, review])
 
   const taskEntry = useMemo(() => makeTaskEntry(projects, today), [projects, today])
   const entities = usePaletteEntities(user, today, projects, labels, views, tasks)
@@ -198,6 +203,9 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })
   useResetOnChange([state.query], () => setTyped(state.query))
+  // Opened with native search's text (native-search D3): it is the field's to start with.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the bar opens
+  useEffect(() => { if (initialMode === 'search' && initialText) state.setQuery(initialText) }, [])
   // The results for the text typed so far are on screen (performance-10k D4): once per typed
   // text, so the notes and filter results the debounced query adds later are outside the number.
   useEffect(() => { if (state.query.trim()) perfMark(SEARCH_RESULTS) }, [state.query])

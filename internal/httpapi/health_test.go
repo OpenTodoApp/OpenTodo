@@ -25,7 +25,7 @@ func TestHealthRouteAlias(t *testing.T) {
 			if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
 				t.Fatalf("%s: Content-Type %q", who, ct)
 			}
-			if len(out) != 4 || out["status"] != "ok" || out["version"] != version || out["app_sign_in"] != true || out["app_sso"] != true {
+			if len(out) != 5 || out["status"] != "ok" || out["version"] != version || out["app_sign_in"] != true || out["app_sso"] != true || out["device_sign_in"] != true {
 				t.Fatalf("%s: %s = %v, want version %q", who, path, out, version)
 			}
 		}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
@@ -17,9 +18,11 @@ import (
 	"io"
 	"maps"
 	"net/http"
+	"net/http/httptrace"
 	"net/url"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -35,13 +38,21 @@ const (
 	DefaultTopic = "app.open-todo.ios"
 	// PayloadVersion is "v" in every payload.
 	PayloadVersion = 1
-	apnsTimeout    = 10 * time.Second
+	// apnsTimeout is under the server's own timeout for the relay (10 s), so
+	// the server hears what happened.
+	apnsTimeout = 8 * time.Second
+	// A connection to Apple that stays silent for apnsPingAfter is pinged, and
+	// dropped apnsPingTimeout later: without this one dead connection fails
+	// every push until the kernel gives up on it.
+	apnsPingAfter   = 5 * time.Second
+	apnsPingTimeout = 2 * time.Second
 )
 
 // The two payloads (design D5). Nothing a caller sends reaches them.
 var (
 	refreshPayload = []byte(`{"aps":{"content-available":1},"v":1}`)
 	duePayload     = []byte(`{"aps":{"alert":{"title-loc-key":"PUSH_DUE_TITLE","loc-key":"PUSH_DUE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.reminder"},"v":1}`)
+	noticePayload  = []byte(`{"aps":{"alert":{"title-loc-key":"PUSH_NOTICE_TITLE","loc-key":"PUSH_NOTICE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.notice"},"v":1}`)
 )
 
 // Outcome is what Apple made of a push.
@@ -54,6 +65,8 @@ const (
 	Dead
 	// Transient: try again later (Apple unreachable, throttled, 5xx).
 	Transient
+	// Unknown: the push went out and no answer came, so Apple may have it.
+	Unknown
 )
 
 // Sender sends one wake-up to a device; the relay's only outbound path.
@@ -108,13 +121,7 @@ func NewAPNs(cfg APNsConfig) (*APNs, error) {
 	}
 	base := cfg.Client
 	if base == nil {
-		base = &http.Client{Transport: &http.Transport{
-			Proxy:               nil,
-			ForceAttemptHTTP2:   true,
-			TLSClientConfig:     &tls.Config{MinVersion: tls.VersionTLS12},
-			MaxIdleConnsPerHost: 4,
-			IdleConnTimeout:     5 * time.Minute,
-		}}
+		base = &http.Client{Transport: newTransport()}
 	}
 	rt := base.Transport
 	if rt == nil {
@@ -123,6 +130,18 @@ func NewAPNs(cfg APNsConfig) (*APNs, error) {
 	client := &http.Client{Timeout: apnsTimeout, Transport: onlyHosts{allowed: allowed, next: rt},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return &APNs{cfg: cfg, client: client}, nil
+}
+
+// newTransport is the connection to Apple.
+func newTransport() *http.Transport {
+	return &http.Transport{
+		Proxy:               nil,
+		ForceAttemptHTTP2:   true,
+		TLSClientConfig:     &tls.Config{MinVersion: tls.VersionTLS12},
+		MaxIdleConnsPerHost: 4,
+		IdleConnTimeout:     time.Minute,
+		HTTP2:               &http.HTTP2Config{SendPingTimeout: apnsPingAfter, PingTimeout: apnsPingTimeout},
+	}
 }
 
 // onlyHosts refuses every request to a host that is not Apple's.
@@ -154,6 +173,9 @@ func ParseP8(data []byte) (*ecdsa.PrivateKey, error) {
 	ek, ok := k.(*ecdsa.PrivateKey)
 	if !ok {
 		return nil, errors.New("pushrelay: the APNs key is not an ECDSA key")
+	}
+	if ek.Curve != elliptic.P256() {
+		return nil, errors.New("pushrelay: the APNs key is not a P-256 key")
 	}
 	return ek, nil
 }
@@ -206,11 +228,20 @@ func (a *APNs) Send(ctx context.Context, d Device, kind string) (Outcome, string
 	}
 	now := a.cfg.Now()
 	body, pushType, priority, expires := duePayload, "alert", "10", now.Add(10*time.Minute)
-	if kind == KindRefresh {
+	switch kind {
+	case KindRefresh:
 		body, pushType, priority, expires = refreshPayload, "background", "5", now.Add(time.Hour)
+	case KindNotice:
+		body, expires = noticePayload, now.Add(time.Hour)
 	}
 	ctx, cancel := context.WithTimeout(ctx, apnsTimeout)
 	defer cancel()
+	var written atomic.Bool
+	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{WroteRequest: func(i httptrace.WroteRequestInfo) {
+		if i.Err == nil {
+			written.Store(true)
+		}
+	}})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.cfg.Hosts[d.Env]+"/3/device/"+hex.EncodeToString(d.Token), bytes.NewReader(body))
 	if err != nil {
 		return Transient, "request"
@@ -229,6 +260,9 @@ func (a *APNs) Send(ctx context.Context, d Device, kind string) (Outcome, string
 		if errors.Is(err, errOtherHost) {
 			return Transient, "host"
 		}
+		if written.Load() {
+			return Unknown, "unanswered"
+		}
 		return Transient, "unreachable"
 	}
 	defer resp.Body.Close()
@@ -241,13 +275,21 @@ func (a *APNs) Send(ctx context.Context, d Device, kind string) (Outcome, string
 	case resp.StatusCode == http.StatusOK:
 		return Delivered, ""
 	case resp.StatusCode == http.StatusGone,
-		resp.StatusCode == http.StatusBadRequest && (reason == "BadDeviceToken" || reason == "DeviceTokenNotForTopic"):
+		resp.StatusCode == http.StatusBadRequest && (reason == "BadDeviceToken" || reason == reasonTopic):
 		return Dead, reasonOr(reason, strconv.Itoa(resp.StatusCode))
 	case resp.StatusCode == http.StatusForbidden && (reason == "ExpiredProviderToken" || reason == "InvalidProviderToken"):
 		a.forgetToken()
 	}
 	return Transient, reasonOr(reason, strconv.Itoa(resp.StatusCode))
 }
+
+// reasonThrottled is Apple's answer to too many pushes to one device: about
+// that device, not about the relay.
+const reasonThrottled = "TooManyRequests"
+
+// reasonTopic is Apple's answer to a token of another app: the token is wrong,
+// or the relay's topic is.
+const reasonTopic = "DeviceTokenNotForTopic"
 
 // cleanReason keeps Apple's reason only when it is a short word, so nothing
 // odd reaches the counter line.

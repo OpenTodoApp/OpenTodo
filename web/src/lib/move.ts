@@ -215,6 +215,20 @@ export async function planTaskStep(id: string, step: Step): Promise<Change[] | n
  * single-pointer alternative to dragging a row): first and last among its siblings, or
  * null when planTaskStep would refuse it (viewer, completed, not in a list).
  */
+/**
+ * The same answer from a list's own tree of open tasks (completed rows kept in place are not
+ * siblings a step moves over), without reading the project again (#4191).
+ */
+export function treeStepEdges(tree: Tree<Task>, id: string, sections: Map<string, Section>): { first: boolean; last: boolean } | null {
+  const node = tree.nodes.get(id)
+  if (!node || node.item.completed_at || node.item.deleted_at) return null
+  const section = node.parent === null ? effectiveSection(node.item, sections) : null
+  const pool = node.parent === null ? tree.roots.filter((n) => effectiveSection(n.item, sections) === section) : tree.nodes.get(node.parent)?.children ?? []
+  const sorted = pool.map((n) => n.item).filter((t) => !t.completed_at && !t.deleted_at).sort(compareByPosition)
+  const i = sorted.findIndex((s) => s.id === id)
+  return i < 0 ? null : { first: i === 0, last: i === sorted.length - 1 }
+}
+
 export async function taskStepEdges(id: string): Promise<{ first: boolean; last: boolean } | null> {
   const task = await db.tasks.get(id)
   if (!task || task.deleted_at || task.completed_at) return null

@@ -7,7 +7,7 @@
 // a handle and a kind and is signed with the handle's wake key (wake.go). The
 // relay builds every payload itself (apns.go), limits per device, per source
 // address and per instance in memory (limits.go), and writes one line of
-// counters an hour and nothing per request (relay.go). PROTOCOL.md is the
+// counters a day and nothing per request (relay.go). PROTOCOL.md is the
 // protocol; TestProtocolDoc keeps it equal to the constants here.
 package pushrelay
 
@@ -51,7 +51,15 @@ func ErrorCodes() map[string]int {
 const (
 	KindRefresh = "refresh" // a background push: the app refreshes its schedule
 	KindDue     = "due"     // a generic alert the notification extension fills in
+	// KindNotice is a generic alert for something other than a reminder (an
+	// assignment, a mention...), which the extension fills in from the user's
+	// server (OpenSpec change iphone-notices). Counted apart from due wakes, so
+	// notices never take a reminder's room.
+	KindNotice = "notice"
 )
+
+// IsKind reports whether kind is one the relay sends.
+func IsKind(kind string) bool { return kind == KindRefresh || kind == KindDue || kind == KindNotice }
 
 // Limits and sizes.
 const (
@@ -72,13 +80,20 @@ const (
 	RefreshPerDeviceHour = 3
 	DuePerDeviceHour     = 4
 	DuePerDeviceDay      = 24
+	NoticePerDeviceHour  = 12
+	NoticePerDeviceDay   = 60
 	WakesPerAddressHour  = 3000
-	RegistersPerAddrHour = 30
-	WakesPerSecond       = 50
+	// WakesPerAddressSecond keeps one address from using up WakesPerSecond.
+	WakesPerAddressSecond = 10
+	RegistersPerAddrHour  = 30
+	WakesPerSecond        = 50
 	// LRUKeys bounds the rate-limit counters held in memory.
 	LRUKeys = 200_000
 	// IPv6PrefixBits groups IPv6 source addresses for the per-address limits.
 	IPv6PrefixBits = 56
+	// IPv6SiteBits groups them again, with IPv6SiteFactor times each limit.
+	IPv6SiteBits   = 48
+	IPv6SiteFactor = 4
 	// APNsTokenRenewal is how often the provider token is signed again.
 	APNsTokenRenewal = 40 * time.Minute
 )
@@ -102,11 +117,16 @@ func Limits() []Limit {
 		{"refresh per device per hour", RefreshPerDeviceHour},
 		{"due per device per hour", DuePerDeviceHour},
 		{"due per device per day", DuePerDeviceDay},
+		{"notice per device per hour", NoticePerDeviceHour},
+		{"notice per device per day", NoticePerDeviceDay},
 		{"wakes per address per hour", WakesPerAddressHour},
+		{"wakes per address per second", WakesPerAddressSecond},
 		{"registrations per address per hour", RegistersPerAddrHour},
 		{"wakes per second per instance", WakesPerSecond},
 		{"rate-limit keys in memory", LRUKeys},
 		{"IPv6 prefix bits per address", IPv6PrefixBits},
+		{"IPv6 prefix bits per site", IPv6SiteBits},
+		{"IPv6 site limit factor", IPv6SiteFactor},
 		{"provider token renewal minutes", int(APNsTokenRenewal / time.Minute)},
 	}
 }

@@ -22,7 +22,7 @@ From 1024 px, click or use <kbd>j</kbd> and <kbd>k</kbd> to select a task and sh
 | Key | Decision |
 | --- | --- |
 | <kbd>t</kbd> | Due today |
-| <kbd>s</kbd> | Schedule: pick a day (see below), or type a date (`fri`, `3/11`) and press <kbd>Enter</kbd> |
+| <kbd>s</kbd> | Schedule: pick a day (see below), or type a date (`fri`, `3/11`), with a time if you like (`tomorrow 3pm`), and press <kbd>Enter</kbd> |
 | <kbd>y</kbd> | Park it in [Someday](built-in-views.md#park-ideas-in-someday) |
 | <kbd>m</kbd> | Move to a project, or type a new name and choose **Create** |
 | <kbd>l</kbd> | Labels. This one doesn't move on, so you can add a label and then decide |

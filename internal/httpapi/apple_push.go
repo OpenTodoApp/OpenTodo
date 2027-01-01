@@ -28,6 +28,9 @@ const (
 	appleDueWindow     = time.Hour
 	appleDueMissLimit  = 20
 	appleRegisterLimit = 5
+	// appleNoticeLimit caps the notices route per device (iphone-notices):
+	// above the relay's notice wakes an hour, so every wake can fetch.
+	appleNoticeLimit = 60
 )
 
 func (s *Server) registerApplePushRoutes(mux *routes) {
@@ -48,6 +51,16 @@ func (s *Server) registerApplePushRoutes(mux *routes) {
 	s.appleDueLimiter = s.limit("push.apple.due", appleDueLimit, appleDueWindow)
 	s.appleDueMissLimiter = s.limit("push.apple.due-miss", appleDueMissLimit, appleDueWindow)
 	mux.handle("GET /api/v1/push/apple/due", public("notification extension: its own device due token").DemoDenied(), s.appleGate(s.handleAppleDue))
+	// Notices other than reminders (OpenSpec change iphone-notices): the
+	// extension fetches what a notice wake stood for, and the app chooses the
+	// kinds this iPhone gets. Neither contacts the relay.
+	s.appleNoticeLimiter = s.limit("push.apple.notices", appleNoticeLimit, appleDueWindow)
+	mux.handle("GET /api/v1/push/apple/notices", public("notification extension: its own device due token").DemoDenied(), s.appleGate(s.handleAppleNotices))
+	mux.handle("PUT /api/v1/push/apple/{id}/notify", signedIn.SessionOnly().DemoDenied(), s.appleGate(s.handleAppleNotify))
+	// The app itself says goodbye when it drops the token (another server, a
+	// wiped session): the web app that knew the registration is gone by then.
+	// Like the DELETE above it contacts no relay and works with the switch off.
+	mux.handle("DELETE /api/v1/push/apple/due", public("iPhone app: its own device due token").DemoDenied(), s.handleAppleDueDelete)
 }
 
 // appleRelayBody adds the address in use, and what fixes it, to the switch's answer.
@@ -139,6 +152,8 @@ func (s *Server) handleAppleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "the push relay is busy, try again later")
 	case errors.Is(err, push.ErrInvalidApple):
 		writeError(w, http.StatusBadRequest, "invalid_input", err.Error())
+	case errors.Is(err, push.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "no registration to renew: register with a new dueToken")
 	case errors.Is(err, push.ErrRelayOff):
 		writeError(w, http.StatusForbidden, "relay-off", "iPhone push through the relay is off on this server")
 	case errors.Is(err, push.ErrRelayUnreachable):
@@ -183,6 +198,29 @@ func (s *Server) handleAppleDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// testApple is the push test of an iPhone registered with the relay
+// (ios-push-relay D8): a due wake, under the same caps as a real one. false:
+// the switch is off or the device has no registration, and nothing was sent.
+func (s *Server) testApple(w http.ResponseWriter, r *http.Request, uid, deviceID string) bool {
+	if s.set == nil || s.set.Apple == nil || !s.set.Apple.On(r.Context()) {
+		return false
+	}
+	d, err := s.set.Apple.DeviceForCaller(r.Context(), uid, deviceID)
+	if err != nil {
+		s.internal(w, err)
+		return true
+	}
+	if d == nil {
+		return false
+	}
+	res, err := s.set.Apple.TestDue(r.Context(), d)
+	if err != nil {
+		s.log.Warn("test wake failed", "err", err)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"outcome": "relay", "relay": res.Outcome(), "subscription": nil})
+	return true
 }
 
 // relayFailingAfter is how long a registration's wakes fail before the
@@ -253,6 +291,75 @@ func (s *Server) relayHealth(r *http.Request) (int, error) {
 // handleAppleDue answers the notification extension: the reminders of the
 // device's user due now, authenticated by the device's due token alone.
 func (s *Server) handleAppleDue(w http.ResponseWriter, r *http.Request) {
+	d := s.appleDueDevice(w, r, s.appleDueLimiter)
+	if d == nil {
+		return
+	}
+	items, err := s.set.Apple.Due(r.Context(), d)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"reminders": items})
+}
+
+// handleAppleNotices answers the device's waiting notices; they are gone
+// afterwards (iphone-notices).
+func (s *Server) handleAppleNotices(w http.ResponseWriter, r *http.Request) {
+	d := s.appleDueDevice(w, r, s.appleNoticeLimiter)
+	if d == nil {
+		return
+	}
+	items, more, err := s.set.Apple.Notices(r.Context(), d)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"notices": items, "more": more})
+}
+
+// handleAppleNotify sets the kinds a registration of the caller gets.
+func (s *Server) handleAppleNotify(w http.ResponseWriter, r *http.Request) {
+	var in push.NotifyPatch
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return
+	}
+	d, err := s.set.Apple.SetNotify(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), in)
+	switch {
+	case errors.Is(err, push.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "registration not found")
+	case err != nil:
+		s.internal(w, err)
+	default:
+		writeJSON(w, http.StatusOK, map[string]any{"registration": d.Public()})
+	}
+}
+
+// handleAppleDueDelete removes the registration the due token belongs to.
+func (s *Server) handleAppleDueDelete(w http.ResponseWriter, r *http.Request) {
+	if s.appleDueDevice(w, r, s.appleDueLimiter) == nil {
+		return
+	}
+	if err := s.set.Apple.DeleteByDueToken(r.Context(), dueToken(r)); err != nil {
+		s.internal(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// dueToken is the due token a request carries; "" without one.
+func dueToken(r *http.Request) string {
+	tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok {
+		return ""
+	}
+	return strings.TrimSpace(tok)
+}
+
+// appleDueDevice resolves the due token of a request; nil when it was refused
+// and answered.
+func (s *Server) appleDueDevice(w http.ResponseWriter, r *http.Request, lim *rateLimiter) *push.AppleDevice {
 	w.Header().Set("Cache-Control", "no-store")
 	// Misses count per address, but a token that resolves is never refused
 	// for its address's misses (phones share addresses behind NAT).
@@ -263,30 +370,25 @@ func (s *Server) handleAppleDue(w http.ResponseWriter, r *http.Request) {
 		}
 		writeError(w, http.StatusUnauthorized, "unauthorized", msg)
 	}
-	tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !ok {
+	tok := dueToken(r)
+	if tok == "" {
 		miss("a device due token is required")
-		return
+		return nil
 	}
-	d, err := s.set.Apple.DeviceForDueToken(r.Context(), strings.TrimSpace(tok))
+	d, err := s.set.Apple.DeviceForDueToken(r.Context(), tok)
 	if errors.Is(err, push.ErrUnknownDueToken) {
 		miss("unknown device due token")
-		return
+		return nil
 	}
 	if err != nil {
 		s.internal(w, err)
-		return
+		return nil
 	}
-	if !s.appleDueLimiter.allow(d.ID) {
+	if !lim.allow(d.ID) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests from this device, try again later")
-		return
+		return nil
 	}
-	items, err := s.set.Apple.Due(r.Context(), d)
-	if err != nil {
-		s.internal(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"reminders": items})
+	return d
 }
 
 // retryAfterSeconds is a Retry-After value: whole seconds, at least one.

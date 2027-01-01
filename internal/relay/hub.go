@@ -43,6 +43,10 @@ type Item struct {
 	ID     string `json:"id"`
 	Field  string `json:"field"`
 	Value  string `json:"value"`
+	// After, for encrypt, is the field's current timestamp when the server asks
+	// again because a stamp would not win: the device stamps past it
+	// (e2ee-rollback D3). Absent otherwise.
+	After int64 `json:"after,omitempty"`
 }
 
 // Result is the device's answer for one item: the value, or an error code.

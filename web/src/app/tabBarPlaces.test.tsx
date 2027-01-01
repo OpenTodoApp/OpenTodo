@@ -52,6 +52,18 @@ describe('the chosen places', () => {
     await r.unmount()
   })
 
+  it('a Search tab opens the search palette and stays unmarked (#3763)', async () => {
+    await store('inbox,today,upcoming,search')
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => tabs() === 'inbox,today,upcoming,search', 'the chosen places')
+    expect(tab('search').textContent).toBe('Search')
+    expect(tab('search').getAttribute('aria-current')).toBeNull()
+    await click(tab('search'))
+    await waitFor(() => !!document.querySelector('[role="dialog"] input'), 'the search palette')
+    expect(parseRoute(location.pathname).view).toBe('inbox')
+    await r.unmount()
+  })
+
   it('a deleted view falls back to the first default place the bar lacks', async () => {
     const v = await createView({ name: 'Soon', query: 'today | overdue' })
     await store(`inbox,today,calendar,view:${v}`)

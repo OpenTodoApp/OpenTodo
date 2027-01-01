@@ -67,10 +67,10 @@ describe('Day and Week', () => {
     await r.unmount()
   })
 
-  it('a double-click in the unscheduled lane adds a task with the date only', async () => {
+  it('a double-click on a day\'s name adds a task with the date only', async () => {
     const r = await render(<CalendarView mode="week" />)
-    await waitFor(() => !!r.container.querySelector('[data-drop-lane="2026-11-19"]'), 'the lane')
-    await dblclick(r.container.querySelector('[data-drop-lane="2026-11-19"]')!)
+    await waitFor(() => !!r.container.querySelector('[data-day-head="2026-11-19"]'), 'the day head')
+    await dblclick(r.container.querySelector('[data-day-head="2026-11-19"]')!)
     const task = await addThroughDialog('Groceries')
     expect(task.due).toEqual({ date: '2026-11-19' })
     await r.unmount()

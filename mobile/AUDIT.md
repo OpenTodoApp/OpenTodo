@@ -162,6 +162,7 @@ These changes shipped in a published release and were archived with their last t
 | 14 | `phone-one-date-sheet` 3.2 | The date sheet in the app | 2 min | |
 | 15 | `app-sso-system-browser` 2.3 | Sign-in with Google through the system browser, linking from Settings, an older server | 10 min, a server with Google sign-in | |
 | 16 | `duo-side-bar` 1.4 | iPhone Duo (simulator, iOS 27.1 or later): outer display, inner upright and sideways, split view | rented Mac | |
+| 16b | `duo-bar-in-system-strip` 1.4 | iPhone Duo, closed: Projects and Today; the tabs and Add stand under the time and battery, and the page reaches that column (with row 16) | rented Mac | |
 | 17 | `task-completion-sound` 3.2 (iOS half) | `make ios` on Xcode with the waveform test; the sound in Normal and Silent with music playing | rented Mac and phone | |
 
 ### Android phone

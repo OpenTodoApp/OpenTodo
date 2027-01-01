@@ -310,6 +310,9 @@ func (s *Server) handleListTrustedDevices(w http.ResponseWriter, r *http.Request
 }
 
 func (s *Server) handleForgetTrustedDevices(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	if err := s.auth.DeleteAllTrustedDevices(r.Context(), userFrom(r.Context()).ID); err != nil {
 		s.internal(w, err)
 		return
@@ -318,6 +321,9 @@ func (s *Server) handleForgetTrustedDevices(w http.ResponseWriter, r *http.Reque
 }
 
 func (s *Server) handleForgetTrustedDevice(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	err := s.auth.DeleteTrustedDevice(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
 	if errors.Is(err, auth.ErrNotFound) {
 		writeError(w, http.StatusNotFound, "not_found", "trusted device not found")

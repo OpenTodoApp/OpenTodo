@@ -746,10 +746,10 @@ func originOf(t Row) (bool, string) {
 	return true, o.Kind
 }
 
-// energyOf is deep, medium or low, or "" (a value this build does not know reads as none).
+// energyOf is deep, medium, low or minimal, or "" (a value this build does not know reads as none).
 func energyOf(t Row) string {
 	switch e := str(t, "energy"); e {
-	case "deep", "medium", "low":
+	case "deep", "medium", "low", "minimal":
 		return e
 	}
 	return ""

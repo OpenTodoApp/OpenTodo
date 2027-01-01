@@ -89,6 +89,63 @@
       }
     },
     {
+      "entity": "project",
+      "id": "shop",
+      "ts": 1790000960000,
+      "fields": {
+        "archived": false,
+        "color": "#2563eb",
+        "created_at": 1,
+        "deleted_at": null,
+        "name": "Shopping",
+        "out_of_anytime": true,
+        "parent_id": null,
+        "position": 1
+      }
+    },
+    {
+      "entity": "project",
+      "id": "bakery",
+      "ts": 1790001020000,
+      "fields": {
+        "archived": false,
+        "color": "#2563eb",
+        "created_at": 1,
+        "deleted_at": null,
+        "name": "Bakery",
+        "parent_id": "shop",
+        "position": 1
+      }
+    },
+    {
+      "entity": "task",
+      "id": "milk",
+      "ts": 1790001080000,
+      "fields": {
+        "completed_at": null,
+        "created_at": 2,
+        "deleted_at": null,
+        "labels": [],
+        "priority": 4,
+        "project_id": "shop",
+        "title": "Milk"
+      }
+    },
+    {
+      "entity": "task",
+      "id": "bread",
+      "ts": 1790001140000,
+      "fields": {
+        "completed_at": null,
+        "created_at": 2,
+        "deleted_at": null,
+        "labels": [],
+        "priority": 4,
+        "project_id": "bakery",
+        "title": "Bread"
+      }
+    },
+    {
       "entity": "label",
       "id": "ideas",
       "ts": 1790000900000,
@@ -2906,6 +2963,92 @@
       }
     },
     {
+      "name": "kept: anytime without the projects kept out",
+      "tool": "list_tasks",
+      "args": {
+        "timezone": "UTC",
+        "view": "anytime"
+      },
+      "result": {
+        "tasks": [
+          {
+            "billable": false,
+            "blocked": false,
+            "blocked_by": [],
+            "completed": false,
+            "created_at": "1970-01-01T00:00:00Z",
+            "created_by": "u1",
+            "day_part": null,
+            "deadline": null,
+            "due": null,
+            "energy": null,
+            "estimate_minutes": 10,
+            "evening": false,
+            "fields": {},
+            "id": "t2",
+            "label_ids": [],
+            "location": null,
+            "origin": null,
+            "priority": 4,
+            "project_id": null,
+            "sector": null,
+            "start": null,
+            "tracked_minutes": 65,
+            "untrusted_text": {
+              "labels": [],
+              "project": "Inbox",
+              "title": "Pay rent"
+            }
+          }
+        ],
+        "timezone": "UTC",
+        "today": "2026-10-12"
+      }
+    },
+    {
+      "name": "kept: anytime of a project kept out",
+      "tool": "list_tasks",
+      "args": {
+        "project_id": "bakery",
+        "timezone": "UTC",
+        "view": "anytime"
+      },
+      "result": {
+        "tasks": [
+          {
+            "billable": false,
+            "blocked": false,
+            "blocked_by": [],
+            "completed": false,
+            "created_at": "1970-01-01T00:00:00Z",
+            "created_by": "u1",
+            "day_part": null,
+            "deadline": null,
+            "due": null,
+            "energy": null,
+            "evening": false,
+            "fields": {},
+            "id": "bread",
+            "label_ids": [],
+            "location": null,
+            "origin": null,
+            "priority": 4,
+            "project_id": "bakery",
+            "sector": null,
+            "start": null,
+            "tracked_minutes": 0,
+            "untrusted_text": {
+              "labels": [],
+              "project": "Bakery",
+              "title": "Bread"
+            }
+          }
+        ],
+        "timezone": "UTC",
+        "today": "2026-10-12"
+      }
+    },
+    {
       "name": "kept: not in today",
       "tool": "list_tasks",
       "args": {
@@ -2994,6 +3137,20 @@
               }
             },
             {
+              "id": "bakery",
+              "open": 1,
+              "untrusted_text": {
+                "name": "Bakery"
+              }
+            },
+            {
+              "id": "shop",
+              "open": 1,
+              "untrusted_text": {
+                "name": "Shopping"
+              }
+            },
+            {
               "id": "work",
               "open": 0,
               "untrusted_text": {
@@ -3026,9 +3183,32 @@
             "encrypted": false,
             "fields": [],
             "flow_mode": "parallel",
+            "id": "bakery",
+            "no_next_action": false,
+            "open_count": 1,
+            "out_of_anytime": false,
+            "parent_id": "shop",
+            "reusable": false,
+            "shared": false,
+            "status": "active",
+            "untrusted_text": {
+              "description": "",
+              "name": "Bakery",
+              "workspace": "Personal"
+            },
+            "workspace_id": "6c5f61f6-dbb4-839a-8afb-13f6b57e96fa"
+          },
+          {
+            "aisles": false,
+            "archived": false,
+            "color": "#2563eb",
+            "encrypted": false,
+            "fields": [],
+            "flow_mode": "parallel",
             "id": "move",
             "no_next_action": false,
             "open_count": 2,
+            "out_of_anytime": false,
             "reusable": false,
             "shared": false,
             "status": "active",
@@ -3046,9 +3226,31 @@
             "encrypted": false,
             "fields": [],
             "flow_mode": "parallel",
+            "id": "shop",
+            "no_next_action": false,
+            "open_count": 1,
+            "out_of_anytime": true,
+            "reusable": false,
+            "shared": false,
+            "status": "active",
+            "untrusted_text": {
+              "description": "",
+              "name": "Shopping",
+              "workspace": "Personal"
+            },
+            "workspace_id": "6c5f61f6-dbb4-839a-8afb-13f6b57e96fa"
+          },
+          {
+            "aisles": false,
+            "archived": false,
+            "color": "#2563eb",
+            "encrypted": false,
+            "fields": [],
+            "flow_mode": "parallel",
             "id": "work",
             "no_next_action": false,
             "open_count": 0,
+            "out_of_anytime": false,
             "reusable": false,
             "shared": false,
             "status": "active",

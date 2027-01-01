@@ -84,6 +84,15 @@ class KitThemeTest {
     }
 
     @Test
+    fun priorityCirclesAreFilledUnlessThePageSaysOutline() {
+        // #4109: the web app's default is filled; an older page sends nothing and gets the same.
+        val t = KitTheme(Memory())
+        assertTrue(t.priorityFilled)
+        t.receive(event("theme-default.json"))
+        assertTrue(t.priorityFilled)
+    }
+
+    @Test
     fun theLastThemeIsKeptAndARepeatChangesNothing() {
         val store = Memory()
         val t = KitTheme(store)

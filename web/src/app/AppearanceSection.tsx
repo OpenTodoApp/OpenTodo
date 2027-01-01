@@ -1,3 +1,4 @@
+import { SwipeSettings } from './SwipeSettingsRows'
 // Settings → Appearance (OpenSpec change theming, design D9; ux-overhaul,
 // appearance-preferences "Appearance in Settings without a Rows choice"): mode,
 // accent theme, density and the promoted sidebar destinations, all in the synced user_prefs row and
@@ -15,7 +16,8 @@
 import { type DragEvent, type KeyboardEvent, type ReactNode, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
-import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
+import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, type HideablePrimary, moveDestination, PROMOTABLE, type Promotable, readAppearance, readHiddenDestinations, readSidebarCounts, readSidebarScheduleShown, setAppearance, setCustomAccent, setDestinationShown, setPromoted, setSidebarCounts, setSidebarScheduleShown, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
+import { setDeviceColours, useDeviceColours, withDeviceColours } from '../lib/deviceColours'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
 import { Badge, Button, ErrorText, Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
@@ -65,6 +67,8 @@ export const PROMOTABLE_LABEL = translatedMap<Promotable>({
 
 export interface AppearanceViewProps {
   value: Appearance
+  /** This device's own mode, theme and accent instead of the account's (own-colours-per-device). */
+  ownColours?: { on: boolean; onChange: (on: boolean) => void }
   onMode: (m: ThemeModePref) => void
   /** A built-in theme, or `custom` to use the stored custom colour again. */
   onAccent: (a: ThemeAccent) => void
@@ -164,7 +168,7 @@ function Segmented<T extends string>({ label, items, labels, value, onChange, te
   )
 }
 
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
+export function AppearanceView({ value, ownColours, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -177,6 +181,10 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
   return (
     <>
     <SettingsSection title={t('Colours')} id="appearance-colours">
+      {ownColours && (
+        <SettingRow id="appearance-own-colours" label={rowCopy('appearance', 'ownColours').label} scope="device" htmlFor="appearance-own-colours-switch"
+          control={<Switch id="appearance-own-colours-switch" checked={ownColours.on} onChange={ownColours.onChange} label={t('Own colours')} hideLabel />} />
+      )}
       <SettingRow id="appearance-mode" label={rowCopy('appearance', 'mode').label}
         control={<span data-appearance-mode><Segmented label={t('Mode')} items={THEME_MODES} labels={MODE_LABEL} value={value.mode} onChange={onMode} testId="appearance-mode" /></span>} />
       {themes && <Suspense fallback={<Skeleton count={2} />}><ThemeSettings {...themes} /></Suspense>}
@@ -238,6 +246,7 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
         <SettingRow id="appearance-rows" label={rowCopy('appearance', 'rows').label}
           control={<Segmented label={t('Task rows')} items={ROW_LAYOUTS} labels={ROW_LAYOUT_LABEL} value={rows.value} onChange={rows.onChange} testId="appearance-rows" />} />
       )}
+      {rows && <SwipeSettings />}
       {priorityCircles && (
         <SettingRow id="appearance-priority-circles" label={rowCopy('appearance', 'priorityCircles').label}
           control={<Segmented label={t('Priority circles')} items={PRIORITY_CIRCLE_STYLES} labels={PRIORITY_CIRCLE_LABEL} value={priorityCircles.value} onChange={priorityCircles.onChange} testId="appearance-priority-circles" />} />
@@ -283,6 +292,12 @@ const COUNTS_LABEL = translatedMap<SidebarCounts>({ today: msg('Inbox and Today'
 export interface SidebarViewProps {
   promoted: readonly Promotable[]
   onPromote: (id: Promotable, on: boolean) => void
+  /** Default-primary destinations hidden into More (sidebar-hide-all-items, #3292). */
+  hidden?: readonly HideablePrimary[]
+  /** Shows or hides any optional destination in the list; falls back to `onPromote` for promotable ones. */
+  onToggle?: (id: DestinationId, on: boolean) => void
+  /** Whether the bottom Schedule box is shown in the sidebar (only while Calendar is on, #3292). */
+  schedule?: { on: boolean; onChange: (on: boolean) => void }
   /** Open Loops first: the method fixes the sidebar, so the list is disabled and kept. */
   arranged?: boolean
   /** The sidebar counts preference (appearance-preferences "Sidebar counts preference"). */
@@ -295,12 +310,12 @@ export interface SidebarViewProps {
 }
 
 /**
- * The sidebar card (app-shell "Sidebar structure", sidebar-polish D1, D3): the counts
- * choice, then every destination that can be primary in the user's order, each with a
- * drag handle (Alt+↑ and Alt+↓ on it), Move up and Move down in its menu, and the
- * promotion switch on the promotable ones.
+ * The sidebar card (app-shell "Sidebar structure", sidebar-polish D1, D3, sidebar-hide-all-items):
+ * the counts choice, the optional bottom Schedule box switch, then every destination that can be
+ * primary in the user's order, each with a drag handle (Alt+↑ and Alt+↓ on it), Move up / Move down
+ * in its menu, and a show/hide switch on every optional destination (all except Inbox).
  */
-export function SidebarView({ promoted, onPromote, arranged = false, counts = 'today', onCounts, order = [...FIXED_DESTINATIONS, ...PROMOTABLE], onMove }: SidebarViewProps) {
+export function SidebarView({ promoted, onPromote, hidden = [], onToggle, schedule, arranged = false, counts = 'today', onCounts, order = [...FIXED_DESTINATIONS, ...PROMOTABLE], onMove }: SidebarViewProps) {
   const [announce, setAnnounce] = useState('')
   const [dragId, setDragId] = useState<DestinationId | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -335,6 +350,10 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
         <SettingRow id="sidebar-counts" {...rowCopy('sidebar', 'counts')}
           control={<Segmented label={t('Sidebar counts')} items={SIDEBAR_COUNTS} labels={COUNTS_LABEL} value={counts} onChange={onCounts} testId="sidebar-counts" />} />
       )}
+      {schedule && (
+        <SettingRow id="sidebar-schedule" {...rowCopy('sidebar', 'schedule')} htmlFor="sidebar-schedule-switch"
+          control={<Switch id="sidebar-schedule-switch" checked={schedule.on} onChange={schedule.onChange} label={rowCopy('sidebar', 'schedule').label} hideLabel />} />
+      )}
       <div className="py-3" id="sidebar-destinations" tabIndex={-1} data-setting-row="sidebar-destinations">
         <p id="sidebar-destinations-label" className="text-body font-medium text-default">{rowCopy('sidebar', 'destinations').label}</p>
         <p className="mt-0.5 mb-2 text-meta text-muted">{rowCopy('sidebar', 'destinations').description}</p>
@@ -342,19 +361,22 @@ export function SidebarView({ promoted, onPromote, arranged = false, counts = 't
           {order.map((id, i) => {
             const name = destinationLabel(id)
             const promotable = (PROMOTABLE as readonly string[]).includes(id)
+            const optional = id !== 'inbox'
+            const shown = promotable ? promoted.includes(id as Promotable) : !hidden.includes(id as HideablePrimary)
+            const toggle = (on: boolean) => (onToggle ? onToggle(id, on) : promotable ? onPromote(id as Promotable, on) : undefined)
             const ghost = dragId === id ? 'opacity-50' : '' // tone-lint-allow: the dragged destination's ghost
             return (
-              <li data-drag-id="nav-destination" key={id} id={promotable ? `sidebar-${id}` : undefined} data-setting-row={promotable ? `sidebar-${id}` : undefined} data-destination-row={id}
-                tabIndex={promotable ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
+              <li data-drag-id="nav-destination" key={id} id={optional ? `sidebar-${id}` : undefined} data-setting-row={optional ? `sidebar-${id}` : undefined} data-destination-row={id}
+                tabIndex={optional ? -1 : undefined} draggable={!arranged && !!onMove} onDragStart={() => setDragId(id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, id)}
                 className={`flex items-center gap-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus ${ghost}`}>
                 {onMove && (
                   <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-destination-handle disabled={arranged} onKeyDown={(e) => onHandleKey(e, id)} />
                 )}
-                {promotable
+                {optional
                   ? <label htmlFor={`sidebar-switch-${id}`} className="min-w-0 flex-1 truncate text-body text-default">{name}</label>
                   : <span className="min-w-0 flex-1 truncate text-body text-default">{name}</span>}
-                {promotable && (
-                  <Switch id={`sidebar-switch-${id}`} checked={promoted.includes(id as Promotable)} disabled={arranged} onChange={(on) => onPromote(id as Promotable, on)}
+                {optional && (
+                  <Switch id={`sidebar-switch-${id}`} checked={shown} disabled={arranged} onChange={toggle}
                     label={t('Show {name} among the primary items', { name })} hideLabel />
                 )}
                 {onMove && !arranged && (
@@ -392,7 +414,9 @@ function useCustomValues(hex: string | undefined): CustomAccentValues | null {
 
 /** The panel with its data: the synced row, written through ops. */
 export function AppearanceSection({ author = '' }: { author?: string }) {
-  const row = usePrefsRow()
+  const account = usePrefsRow()
+  const own = useDeviceColours()
+  const row = withDeviceColours<Partial<UserPrefs>>(account ?? {}, own)
   const value = readAppearance(row)
   const allowZoom = useAllowZoom()
   const frame = useFrameState()
@@ -403,7 +427,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
   const inst = useInstanceThemes()
   const choices = readThemeChoices(row, knownThemes(catalogue), null, inst)
   const themes: ThemeSettingsProps = { mode: value.mode, choices, catalogue, accentFromTheme: choices[effectiveSide(value.mode)].status === 'theme', author }
-  return <AppearanceView value={value} onMode={(m) => act(setAppearance('theme_mode', m))} onAccent={(a) => act(setAppearance('theme_accent', a))}
+  return <AppearanceView value={value} ownColours={{ on: !!own, onChange: (on) => setDeviceColours(on, account) }} onMode={(m) => act(setAppearance('theme_mode', m))} onAccent={(a) => act(setAppearance('theme_accent', a))}
     custom={{ values, onPick: (hex) => act(setCustomAccent(hex)) }} themes={themes}
     onDensity={(d) => act(setAppearance('density', d))}
     rows={{ value: accountRowLayout(row), onChange: (r) => act(setAccountRowLayout(r)) }}
@@ -424,7 +448,9 @@ export function SidebarSection() {
   const value = readAppearance(row)
   // No destination of a feature the current workspace has off (workspace-feature-switches D4).
   const on = useFeatures()
-  return <SidebarView promoted={value.sidebar ?? []} onPromote={(id, on) => act(setPromoted(row, id, on))}
+  return <SidebarView promoted={value.sidebar ?? []} hidden={readHiddenDestinations(row)}
+    onPromote={(id, on) => act(setPromoted(row, id, on))} onToggle={(id, on) => act(setDestinationShown(row, id, on))}
+    schedule={on('calendar') ? { on: readSidebarScheduleShown(row), onChange: (v) => act(setSidebarScheduleShown(row, v)) } : undefined}
     counts={readSidebarCounts(row)} onCounts={(v) => act(setSidebarCounts(v))}
     order={destinationsIn(destinationOrder(row), on)} onMove={loaded ? (id, delta) => moveDestination(row, id, delta) : undefined} />
 }

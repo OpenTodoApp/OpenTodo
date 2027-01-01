@@ -17,7 +17,7 @@ Push notifications deliver [reminders](notifications.md) even when OpenTodo isn'
 
 1. Open **Settings → Notifications → Push notifications** on the device.
 2. Turn on **Enable notifications on this device** and allow notifications when the browser asks.
-3. Select **Send test notification**. Your server sends a real push to this device, the same way it sends reminders, and a notification appears even while OpenTodo is open.
+3. Select **Send test notification**. A notification appears, even while OpenTodo is open.
 
 Repeat this on every device where you want them. Turning it off, or signing out, removes that device.
 
@@ -28,6 +28,8 @@ Below the options, **Delivery check** lists everything push needs on this device
 ## On iPhone and iPad
 
 Push needs iOS or iPadOS 16.4 or later, and only works in the installed app. Add OpenTodo to your home screen first ([Install on your phone](install-phone.md#iphone-and-ipad)), open it from there, then turn on notifications in its settings. Allowing them also lets the icon show today's open tasks ([App icon badge](app-icon-badge.md)).
+
+The [iPhone app](ios-app.md) needs none of this; see [Reminders on time on iPhone](push-relay.md).
 
 ## In the Android app
 

@@ -1,27 +1,20 @@
-// In touch on a person's page (OpenSpec changes people-in-touch and people-rhythm): how long it
-// has been, how often it should be, and a pause. One tap says it was today.
+// Being in touch, at the top of a person's page (OpenSpec changes people-in-touch, people-rhythm and
+// person-page): how long it has been, how often it should be, a pause, and one tap that says it was today.
 import { useState } from 'react'
-import { agoWords } from '../../lib/ago'
-import { addDaysISO, formatDate } from '../../lib/dates'
+import { agoWords, inDaysWords } from '../../lib/ago'
+import { formatDate } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import { addMonths } from '../../lib/nlp/dates'
 import { archivePerson, heardFrom, pausePerson, setRhythm } from '../../lib/personActions'
-import { circlesEvery, daysSince, everyOf, heardDays, isAway, pausedUntil } from '../../lib/touch'
+import { circlesEvery, comingDates, daysSince, everyOf, heardDays, isAway, pausedUntil, SOON_DAYS } from '../../lib/touch'
 import type { Circle, Person } from '../../lib/types'
-import type { UndoableResult } from '../../lib/undoActions'
-import { Button, Dialog, Icon, Menu, MenuItem } from '../../ui'
-import { act } from '../actionError'
-import { showUndoToast } from '../bulk/toastStore'
-import { DateField } from '../datetime/DateField'
+import { Button, Icon, Menu, MenuItem, MenuSeparator } from '../../ui'
 import { useToday } from '../useViews'
-import { diedWords, everyWords, rhythmsWith } from './words'
+import { DayDialog, EarlierItems, PauseDialog, run } from './touchDialogs'
+import { dateLabel, diedWords, everyWords, rhythmsWith } from './words'
 
-const run = (p: Promise<UndoableResult>) => act(p.then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))
-
-const TRIGGER = 'ui-btn ui-btn--ghost ui-btn--sm'
-
-/** How often to hear from them: as their circles, or a rhythm of their own. */
-function Rhythm({ person, circles }: { person: Person; circles: readonly Circle[] }) {
+/** How often to hear from them: as their circles, or a rhythm of their own; and a pause of it. */
+export function Rhythm({ person, circles, today }: { person: Person; circles: readonly Circle[]; today: string }) {
+  const [pausing, setPausing] = useState(false)
   const theirs = circlesEvery(person, circles)
   const every = everyOf(person, circles)
   const own = person.every ?? null
@@ -29,33 +22,30 @@ function Rhythm({ person, circles }: { person: Person; circles: readonly Circle[
   // Without a circle that has a rhythm, none of their own and never are the same.
   const none = theirs ? 0 : null
   return (
-    <Menu kind="menu" align="end" label={t('Hear from them: {how}', { how: words })} title={t('Hear from them')} triggerClassName={`${TRIGGER} font-normal text-muted`} triggerProps={{ 'data-person-rhythm': String(every) }}
-      trigger={<>{words}<Icon name="chevron-down" size="xs" /></>}>
-      {theirs > 0 && <MenuItem radio checked={own === null} label={t('Same as circles')} description={everyWords(theirs)} onSelect={() => run(setRhythm(person, null))} />}
-      {rhythmsWith(own ?? 0).filter(Boolean).map((n) => <MenuItem key={n} radio checked={own === n} label={everyWords(n)} onSelect={() => run(setRhythm(person, n))} />)}
-      <MenuItem radio checked={every === 0} label={everyWords(0)} onSelect={() => run(setRhythm(person, none))} />
-    </Menu>
+    <>
+      <Menu kind="menu" align="start" label={t('Hear from them: {how}', { how: words })} title={t('Hear from them')} triggerProps={{ 'data-person-rhythm': String(every) }}
+        triggerClassName="inline-flex items-center gap-1 rounded-control hover:text-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" trigger={<>{words}<Icon name="chevron-down" size="xs" /></>}>
+        {theirs > 0 && <MenuItem radio checked={own === null} label={t('Same as circles')} description={everyWords(theirs)} onSelect={() => run(setRhythm(person, null))} />}
+        {rhythmsWith(own ?? 0).filter(Boolean).map((n) => <MenuItem key={n} radio checked={own === n} label={everyWords(n)} onSelect={() => run(setRhythm(person, n))} />)}
+        <MenuItem radio checked={every === 0} label={everyWords(0)} onSelect={() => run(setRhythm(person, none))} />
+        {every > 0 && <><MenuSeparator />{pausedUntil(person, today)
+          ? <MenuItem icon="play" label={t('Resume')} onSelect={() => run(pausePerson(person, null))} />
+          : <MenuItem icon="pause" label={t('Pause…')} onSelect={() => setPausing(true)} />}</>}
+      </Menu>
+      {pausing && <PauseDialog person={person} today={today} choices onClose={() => setPausing(false)} />}
+    </>
   )
 }
 
-/** For how long nothing says it is time to hear from them. */
-function Pause({ person, today }: { person: Person; today: string }) {
+/** They were in touch before today (people-list D4). */
+function Earlier({ person, primary }: { person: Person; primary: boolean }) {
   const [picking, setPicking] = useState(false)
-  const until = (day: string) => run(pausePerson(person, day))
   return (
     <>
-      <Menu kind="menu" align="start" label={t('Pause')} namedByContent triggerClassName={TRIGGER} triggerProps={{ 'data-person-pause': true }} trigger={<>{t('Pause')}<Icon name="chevron-down" size="xs" /></>}>
-        <MenuItem label={t('Until tomorrow')} onSelect={() => until(addDaysISO(today, 1))} />
-        <MenuItem label={t('For a week')} onSelect={() => until(addDaysISO(today, 7))} />
-        <MenuItem label={t('For a month')} onSelect={() => until(addMonths(today, 1))} />
-        <MenuItem label={t('Until a date…')} onSelect={() => setPicking(true)} />
+      <Menu kind="menu" align="start" label={t('Another day')} title={t('In touch')} trigger={<Icon name="chevron-down" size="xs" />} triggerClassName={`ui-btn ${primary ? 'ui-btn--primary' : 'ui-btn--secondary'} ui-btn--sm px-2`} triggerProps={{ 'data-person-earlier': true }}>
+        <EarlierItems person={person} onPick={() => setPicking(true)} />
       </Menu>
-      {picking && (
-        <Dialog title={t('Pause {name} until', { name: person.name })} placement="sheet" onClose={() => setPicking(false)}>
-          <DateField label={t('Date')} hideLabel autoFocus inlineCalendar value={null} min={addDaysISO(today, 1)} validate={(iso) => (iso > today ? null : t('Pick a day after today.'))}
-            onChange={(iso) => { if (iso && iso > today) { setPicking(false); until(iso) } }} />
-        </Dialog>
-      )}
+      {picking && <DayDialog person={person} onClose={() => setPicking(false)} />}
     </>
   )
 }
@@ -71,30 +61,34 @@ export function Away({ person }: { person: Person }) {
   )
 }
 
-export function InTouch({ person, circles, heading }: { person: Person; circles: readonly Circle[]; heading: string }) {
+/** Under their name: how long it has been, how often it should be, and the day that comes up (person-page D1). */
+export function Under({ person, circles }: { person: Person; circles: readonly Circle[] }) {
   const today = useToday()
+  if (isAway(person)) return null
   const days = heardDays(person, today)
   const every = everyOf(person, circles)
   const paused = every > 0 ? pausedUntil(person, today) : null
   const due = every > 0 && !paused && daysSince(person, today).days >= every
+  const day = comingDates(person, today).find((d) => d.in <= SOON_DAYS)
   return (
-    <section data-person-touch>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className={heading}>{t('In touch')}</h2>
-        <Rhythm person={person} circles={circles} />
-      </div>
-      {(days !== null || paused) && (
-        <p className="pb-2 text-body text-default">
-          {days !== null && <span className={due ? 'text-warning' : ''}>{agoWords(days)}</span>}
-          {paused && <span className="block text-muted" data-person-paused>{t('Paused until {day}', { day: formatDate(paused, 'compact') })}</span>}
-        </p>
-      )}
-      {(days !== 0 || every > 0) && (
-        <div className="flex flex-wrap gap-2 pt-1">
-          {days !== 0 && <Button size="sm" icon="check" onClick={() => run(heardFrom(person))} data-person-heard>{t('In touch today')}</Button>}
-          {paused ? <Button size="sm" variant="ghost" onClick={() => run(pausePerson(person, null))} data-person-resume>{t('Resume')}</Button> : every > 0 && <Pause person={person} today={today} />}
-        </div>
-      )}
-    </section>
+    <div className="text-body text-muted" data-person-touch>
+      {days !== null && <><span className={due ? 'text-warning' : ''}>{agoWords(days)}</span> · </>}
+      <Rhythm person={person} circles={circles} today={today} />
+      {paused && <> · <span data-person-paused>{t('Paused until {day}', { day: formatDate(paused, 'compact') })}</span></>}
+      {day && <span className="user-text block text-accent" data-person-day>{dateLabel(day)} {inDaysWords(day.in)}</span>}
+    </div>
+  )
+}
+
+/** They were in touch today, or on a day before it. Said once, today stays in its place, done. */
+export function Heard({ person }: { person: Person }) {
+  const today = useToday()
+  if (isAway(person)) return null
+  const done = heardDays(person, today) === 0
+  return (
+    <span className="flex gap-1 @max-lg:flex-1">
+      <Button size="sm" variant={done ? 'secondary' : 'primary'} icon="check" disabled={done} className="@max-lg:flex-1" onClick={() => run(heardFrom(person))} {...(done ? { 'data-person-heard-today': true } : { 'data-person-heard': true })}>{t('In touch today')}</Button>
+      <Earlier person={person} primary={!done} />
+    </span>
   )
 }

@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -54,6 +55,9 @@ func (e *TrashError) Error() string {
 const BackupDir = StateDir + "/backup"
 
 var (
+	// sentLinkRe is the field the Obsidian plugin's Send line leaves on a
+	// line it sent: `[opentodo:: <server>/?task=<id>]`.
+	sentLinkRe     = regexp.MustCompile(`\[opentodo::[ \t]*([^\]\s]+)[ \t]*\]`)
 	projectFieldRe = regexp.MustCompile(`\[project::[ \t]*([^\[\]]*)\]`)
 	// sbProjectRe is a SilverBullet space's `[project: "Work/Acme"]`, read
 	// with one colon or two, quoted or not.
@@ -261,6 +265,15 @@ func (v *view) projectPath(id string) string {
 	return strings.Join(parts, "/")
 }
 
+// fieldPath is what `[project:: …]` says for a project: its path, "Inbox"
+// for the Inbox.
+func (v *view) fieldPath(id string) string {
+	if id == "" {
+		return "Inbox"
+	}
+	return v.projectPath(id)
+}
+
 // childNamed finds the live project named name (case ignored) under parent
 // ("" the top level), the first by position.
 func (v *view) childNamed(parent, name string) string {
@@ -428,19 +441,33 @@ func (e *engine) mergeWhole() error {
 	for _, p := range sortedKeys(e.changed) {
 		doc := parseDoc(e.whole.maskNote(string(e.disk[p])), noSection, e.st.Format)
 		hasTasks := false
+		var lines []*Node
 		doc.Walk(func(_ *Block, _ *Node, n *Node) {
 			hasTasks = true
 			e.whole.dropFilter(&n.Line)
 			if val, ok := e.whole.takeProjectField(&n.Line); ok {
 				if pid, found := m.av.projectByPath(val); found {
 					over[n] = pid
-				} else {
-					e.rep.warn("%s: %q: %s names no project; the line stays in its folder's project", p, n.Line.Title, e.whole.projectField(val))
+					return
 				}
+				e.rep.warn("%s: %q: %s names no project; the line stays in its folder's project", p, n.Line.Title, e.whole.projectField(val))
 			}
+			lines = append(lines, n)
 		})
-		pid := ""
-		if hasTasks {
+		// A note's `project` property is the project of its lines that name
+		// none; the folder is then not made a project for this note.
+		notePID, noteHas := "", false
+		if val, ok := e.whole.noteProjectValue(string(e.disk[p])); ok && hasTasks {
+			if notePID, noteHas = m.av.projectByPath(val); !noteHas {
+				e.rep.warn("%s: the property project: %s names no project; its lines stay in their folder's project", p, val)
+			}
+		}
+		pid := notePID
+		if noteHas {
+			for _, n := range lines {
+				over[n] = notePID
+			}
+		} else if hasTasks {
 			pid = e.wholeFolder(m, wholeDir(p))
 		}
 		doc.ID = pid
@@ -461,7 +488,12 @@ func (e *engine) mergeWhole() error {
 		return err
 	}
 	for id, pl := range m.placed {
-		if pid, ok := over[pl.node]; ok {
+		if e.sent[id] {
+			// A sent line keeps its task where the app has it; the line is
+			// written again from the app, with [project:: …] when needed.
+			pl.project = e.app.Get("task", id).Str("project_id")
+			m.placed[id] = pl
+		} else if pid, ok := over[pl.node]; ok {
 			pl.project = pid
 			m.placed[id] = pl
 		} else if r := e.app.Get("task", id); e.whole.space() && !e.fresh["task:"+id] && r.Live() {
@@ -486,6 +518,30 @@ func (e *engine) mergeWhole() error {
 		e.wholePlaced[id] = pl.path
 	}
 	return nil
+}
+
+// sentTask is the task a whole vault's line without an id was sent to
+// before, with the plugin's Send line: the id in its `[opentodo:: <link>]`,
+// when that task is live in the account and has no line yet (none at the last
+// sync, none earlier in this one). "" otherwise: the line is a new task.
+func (e *engine) sentTask(l Line, taken map[string]bool) string {
+	if !e.st.Whole || e.whole.space() {
+		return ""
+	}
+	for _, m := range sentLinkRe.FindAllStringSubmatch(l.Trailing, -1) {
+		u, err := url.Parse(m[1])
+		if err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Host == "" {
+			continue
+		}
+		id := u.Query().Get("task")
+		switch {
+		case id == "" || taken[id] || e.sent[id] || e.st.Printed[id] != "":
+		case e.tn != nil && e.tn.ids[id]:
+		case e.app.Get("task", id).Live():
+			return id
+		}
+	}
+	return ""
 }
 
 // pageOrigin makes the page a task line was written on the origin of the task
@@ -570,7 +626,7 @@ func (e *engine) planWhole(dry bool) error {
 		if !onDisk || e.pending[p] || e.o.ReadOnly && e.changed[p] {
 			continue
 		}
-		if out, changed := e.patchNote(v, bv, labels, printed, p, string(b), e.folderPID(p)); changed {
+		if out, changed := e.patchNote(v, bv, labels, printed, p, string(b), e.notePID(v, p, string(b))); changed {
 			writes[p] = []byte(out)
 		}
 	}
@@ -821,14 +877,16 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		h, content, _ := e.st.Format.taskHead(l)
 		indent := h.indent
 		cur := e.whole.parse(h, content)
-		id, isFresh, old := cur.ID, false, cur.ID
+		id, isFresh, sent, old := cur.ID, false, false, cur.ID
 		// A line keeps its id unless the id was already taken (a copied
 		// line): then, like a line without one, it got a fresh id by its text.
 		if id == "" || claimed[id] || printed[id] != p {
 			key := strings.TrimSpace(l)
 			seen[key]++
 			if f := fresh[key+"\x00"+strconv.Itoa(seen[key])]; f != "" {
-				id, isFresh = f, true
+				// A line sent before with Send line got the id of its task:
+				// it is written again from the app, with the id.
+				id, isFresh, sent = f, !e.sent[f], e.sent[f]
 			}
 		}
 		claimed[id] = true
@@ -878,7 +936,7 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 		// A line is printed again only for a change made in the app: a line
 		// that just got its task, or whose task changed only here, keeps
 		// what the app cannot say (dependencies, created dates, odd text).
-		if isFresh || !e.appChanged[id] || lineKey(cur, curProject) == lineKey(want, appProject) {
+		if !sent && (isFresh || !e.appChanged[id] || lineKey(cur, curProject) == lineKey(want, appProject)) {
 			switch {
 			case isFresh && old != "":
 				lines[i] = e.st.Format.replaceID(l, old, id) + cr
@@ -890,9 +948,15 @@ func (e *engine) patchNote(v, bv *view, labels, printed map[string]string, p, te
 			continue
 		}
 		if appProject != folder {
-			want.Trailing = strings.TrimSpace(want.Trailing + " " + e.whole.projectField(v.projectPath(appProject)))
+			want.Trailing = strings.TrimSpace(want.Trailing + " " + e.whole.projectField(v.fieldPath(appProject)))
 		}
-		block := keepUnsaid(&want, cur, bv.line(id, labels, ""), e.app)
+		before := bv.line(id, labels, "")
+		if sent {
+			// The app's values win: nothing of the line is kept for a field
+			// the app leaves empty.
+			before = cur
+		}
+		block := keepUnsaid(&want, cur, before, e.app)
 		if e.whole.filter != "" {
 			want.Tags = append(want.Tags, tag)
 		}

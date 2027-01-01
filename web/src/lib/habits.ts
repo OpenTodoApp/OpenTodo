@@ -7,7 +7,7 @@
 // Dates are floating YYYY-MM-DD strings and all arithmetic runs on day numbers
 // (Date.UTC), never on local `Date` values, so time zones and daylight saving
 // changes cannot shift a day.
-import { monthlyInPhase, parseRule, weeklyInPhase, type Rule } from './recurrence'
+import { monthlyInPhase, nextAfterCompletion, parseRule, weeklyInPhase, type Rule } from './recurrence'
 import { lineageOf, pieceEnd } from './lineage'
 import { isRecordOf, recordDate } from './recurring'
 import type { HabitTally, Task, UserPrefs } from './types'
@@ -107,14 +107,14 @@ export function isAvoidHabit(task: Pick<Task, 'habit_mode'> | null | undefined):
 
 // ---- day numbers ----
 
-const DAY_MS = 86_400_000
+export const DAY_MS = 86_400_000
 
-function dayOf(iso: string): number {
+export function dayOf(iso: string): number {
   const [y, m, d] = iso.split('-').map(Number)
   return Math.round(Date.UTC(y, m - 1, d) / DAY_MS)
 }
 
-function isoOf(z: number): string {
+export function isoOf(z: number): string {
   return new Date(z * DAY_MS).toISOString().slice(0, 10)
 }
 
@@ -130,16 +130,36 @@ function isoWeekday(z: number): number {
 
 // ---- the schedule ----
 
-/** True for a rule a habit can be measured against: a calendar rule, not `after completion`. */
-export function isCalendarRule(rule: Rule | null | undefined): rule is Rule {
-  return !!rule && !rule.afterCompletion
-}
-
-/** The calendar rule of a task, or null (no rule, invalid, or completion-relative). */
+/**
+ * The rule a habit is measured against (habit-gap D1): a calendar rule, or an
+ * interval counted from the last check-in (`every 2 days after completion`).
+ * Null for no rule or an invalid one.
+ */
 export function habitRule(task: Pick<Task, 'recurrence'>): Rule | null {
   if (!task.recurrence) return null
   const p = parseRule(task.recurrence)
-  return p.ok && isCalendarRule(p.rule) ? p.rule : null
+  return p.ok ? p.rule : null
+}
+
+/** A habit counted from its last check-in (habit-gap D1): its rule is `every N days after completion`, and it is not an avoidance habit. */
+export function isGapHabit(task: Pick<Task, 'recurrence' | 'habit_mode'>): boolean {
+  return !!habitRule(task)?.afterCompletion && !isAvoidHabit(task)
+}
+
+/**
+ * The days a gap habit was due and not kept (habit-gap D2): for each record, the date
+ * the rule counts from it, when the next record came later than that. The current
+ * occurrence is due too. Skips count as records; open records do not.
+ */
+function gapSchedule(rule: Rule, records: Map<string, RecordMark>, dueDate: string | null): Schedule {
+  const dates = [...records].filter(([, m]) => marks(m)).map(([d]) => d).sort()
+  const slots = new Set<string>()
+  for (let i = 0; i < dates.length; i++) {
+    const at = nextAfterCompletion(rule, dates[i])
+    const next = dates[i + 1] ?? dueDate
+    if (next && at < next) slots.add(at)
+  }
+  return (d) => d === dueDate || slots.has(d)
 }
 
 /**
@@ -220,7 +240,7 @@ export type RecordMark = 'done' | 'tiny' | 'partial' | 'skipped' | 'slipped' | '
 /** Done, tiny, partial and skipped days; an open record is not (yet) a record of its day. */
 const marks = (r: RecordMark | undefined): r is 'done' | 'tiny' | 'partial' | 'skipped' => r === 'done' || r === 'tiny' || r === 'partial' || r === 'skipped'
 /** A kept day: done, or its tiny version or a partial amount, which count as done everywhere. */
-const kept = (r: RecordMark | undefined): boolean => r === 'done' || r === 'tiny' || r === 'partial'
+export const kept = (r: RecordMark | undefined): boolean => r === 'done' || r === 'tiny' || r === 'partial'
 
 // ---- targets and amounts (habit-targets) ----
 
@@ -297,14 +317,16 @@ function measureOf(series: Task, tasks: Iterable<Task>, opts?: HabitOptions): Me
   return m
 }
 
-function scheduleOf(series: Task, tasks: Iterable<Task>): Measure | null {
+export function scheduleOf(series: Task, tasks: Iterable<Task>): Measure | null {
   const rule = habitRule(series)
   if (!rule) return null
   const list = [...tasks]
   const pieces = lineageOf(series, list)
   if (pieces.length === 1) {
     const dueDate = series.due?.date ?? null
-    return { sched: (d) => scheduled(rule, dueDate, d), records: recordsByDate(series.id, list), pieceOf: () => series, ids: new Set([series.id]) }
+    const records = recordsByDate(series.id, list)
+    const sched: Schedule = rule.afterCompletion ? gapSchedule(rule, records, dueDate) : (d) => scheduled(rule, dueDate, d)
+    return { sched, records, pieceOf: () => series, ids: new Set([series.id]) }
   }
   const records = new Map<string, RecordMark>()
   const parts = pieces.map((p, i) => {
@@ -639,6 +661,7 @@ export function habitDays(series: Task, tasks: Iterable<Task>, from: string, to:
   const first = dueDate ? firstDay(dueDate, records) : null
   const avoid = isAvoidHabit(series)
   const target = m && habitTarget(series)
+  const gap = !!m && !avoid && !target && isGapHabit(series)
   const out: DayCell[] = []
   for (let z = dayOf(from); z <= dayOf(to); z++) {
     const date = isoOf(z)
@@ -646,7 +669,9 @@ export function habitDays(series: Task, tasks: Iterable<Task>, from: string, to:
       ? avoidDayState(m?.sched ?? null, dueDate, first, records, date, today)
       : target
         ? targetDayState(records, first, date, today, target.target, target.period, opts?.weekStart ?? 1)
-        : dayState(m?.sched ?? null, dueDate, first, records, date)
+        : gap
+          ? gapDayState(m!.sched, dueDate, first, records, date, today)
+          : dayState(m?.sched ?? null, dueDate, first, records, date)
     const amount = m?.amounts?.get(date)
     out.push({ date, state, today: date === today, ...(amount ? { amount } : {}) })
   }
@@ -661,6 +686,21 @@ function avoidDayState(sched: Schedule | null, dueDate: string | null, first: st
   return date > today ? 'upcoming' : 'done'
 }
 
+
+/**
+ * A gap habit's day (habit-gap D2): its record; today pending once the rule's days have
+ * passed since the last check-in, else a rest day; a past day it was due and not kept
+ * missed; any other day of its history a rest day, which can be set; the next due day
+ * upcoming; other later days and days before its history blank.
+ */
+function gapDayState(sched: Schedule, dueDate: string | null, first: string | null, records: Map<string, RecordMark>, date: string, today: string): DayState {
+  const r = records.get(date)
+  if (r && r !== 'open') return r
+  if (date > today) return date === dueDate ? 'upcoming' : 'blank'
+  if (!first || date < (first < today ? first : today)) return 'blank'
+  if (date === today) return dueDate && dueDate <= today ? 'pending' : 'rest'
+  return sched(date) ? 'missed' : 'rest'
+}
 
 /**
  * A target habit's day (habit-targets D1): its record; today pending until the

@@ -4,6 +4,8 @@
 import { useMemo } from 'react'
 import { viewedTask } from '../../lib/dates'
 import { useLiveProjects, useMembershipMap } from '../../lib/liveData'
+import { useUserPrefsRow } from '../../lib/localData'
+import { readDayStart } from '../../lib/userPrefs'
 import { NO_TASKS } from '../../lib/liveTasks'
 import { useCalendarLiveTasks } from '../../lib/allWorkspaces'
 import { missedBlocks, type MissedBlock, type ReplanTasksInput } from '../../lib/replan'
@@ -22,7 +24,8 @@ export function useReplanTasksInput(): ReplanTasksInput {
   const memberships = useMembershipMap()
   const me = useMe()
   const runningTaskId = useRunningEntry()?.task_id ?? null
-  return useMemo(() => ({ today, now, tasks, projects, memberships, me, runningTaskId }), [today, now, tasks, projects, memberships, me, runningTaskId])
+  const axisStart = readDayStart(useUserPrefsRow())
+  return useMemo(() => ({ today, now, tasks, projects, memberships, me, runningTaskId, axisStart }), [today, now, tasks, projects, memberships, me, runningTaskId, axisStart])
 }
 
 /** Today's missed blocks (empty while nothing is behind). */

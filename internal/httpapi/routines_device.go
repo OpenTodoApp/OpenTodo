@@ -143,6 +143,10 @@ func (s *Server) handleDeviceRunFail(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) deviceRunError(w http.ResponseWriter, err error) {
+	if stale, ok := errors.AsType[*rules.StaleCiphertextError](err); ok {
+		writeErrorWith(w, http.StatusConflict, "stale_ciphertext", stale.Error(), map[string]any{"currentTs": stale.CurrentTs})
+		return
+	}
 	switch {
 	case errors.Is(err, rules.ErrNotYourRun):
 		writeError(w, http.StatusForbidden, "forbidden", err.Error())

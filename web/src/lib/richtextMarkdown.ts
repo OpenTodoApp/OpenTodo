@@ -5,7 +5,7 @@
 // into the model. The subset round-trips: parse(render(model)) is the model and
 // render(parse(text)) is the text for text this renderer wrote (design D1).
 // Anything outside the subset (raw HTML, footnotes, …) stays literal text.
-import { clampInt, KNOWN_MARKS, pushRun, type Marks, type RNode, type Run } from './richtext'
+import { clampInt, imageAttrs, KNOWN_MARKS, pushRun, type Marks, type RNode, type Run } from './richtext'
 
 /** Table limits (design D4): the editor refuses to grow a table past them. */
 export const MAX_TABLE_COLS = 10
@@ -203,7 +203,7 @@ function renderBlock(n: RNode, indent: string): string | undefined {
     case 'table':
       return renderTable(n, indent)
     case 'image':
-      return `![${escapeText(String(n.attrs.alt ?? ''), true)}](attachment:${String(n.attrs.id ?? '')})`
+      return `![${escapeText(String(n.attrs.alt ?? ''), true)}](attachment:${String(n.attrs.id ?? '')}${imageAttrs(n.attrs).width ? ` "${String(imageAttrs(n.attrs).width)}"` : ''})`
     default: {
       // A paragraph that is only an embed is `![Title](?note=<id>)` (note-embeds D1).
       const runs = n.runs ?? []
@@ -253,7 +253,8 @@ const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$/
 const TASK = /^\[( |x|X)\](?:[ \t]+(.*))?$/
 const FENCE = /^( {0,3})(`{3,})([^`]*)$/
 const QUOTE = /^ {0,3}> ?(.*)$/
-const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)[ \t]*$/
+// An image's width rides in the link title: `![alt](attachment:<id> "small")` (GitHub issue #4114).
+const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)(?: "(small|medium)")?\)[ \t]*$/
 const EMBED = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\((\?note=[A-Za-z0-9_-]+)\)[ \t]*$/
 /** An embed's section in its label: after the last `#` when no space follows it, as `Kitchen#Budget` (note-embeds D1). */
 const SECTION = /#([^#\s][^#]*)$/
@@ -433,7 +434,7 @@ function parseBlocks(lines: string[], depth: number, opts: ParseOptions): RNode[
     }
     const img = IMAGE.exec(line)
     if (img) {
-      out.push({ type: 'image', attrs: { id: img[2], alt: parseInline(img[1]).map((r) => r.text).join('') } })
+      out.push({ type: 'image', attrs: imageAttrs({ id: img[2], alt: parseInline(img[1]).map((r) => r.text).join(''), width: img[3] }) })
       i++
       continue
     }

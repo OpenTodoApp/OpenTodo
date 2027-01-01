@@ -59,7 +59,7 @@ func relayFiles(t *testing.T) map[string]string {
 	if err := os.WriteFile(sealFile, []byte(`[{"id":1,"key":"`+base64.RawURLEncoding.EncodeToString(seal)+`"}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	return map[string]string{"PUSH_RELAY_APNS_KEY_FILE": keyFile, "PUSH_RELAY_APNS_KEY_ID": "KEYID", "PUSH_RELAY_APNS_TEAM_ID": "TEAM",
+	return map[string]string{"PUSH_RELAY_APNS_KEY_FILE": keyFile, "PUSH_RELAY_APNS_KEY_ID": "KEYID12345", "PUSH_RELAY_APNS_TEAM_ID": "TEAMID1234",
 		"PUSH_RELAY_SEAL_KEYS_FILE": sealFile, "PUSH_RELAY_CLIENT_IP_HEADER": "X-Forwarded-For"}
 }
 
@@ -72,7 +72,8 @@ func TestClientIPHeaderOnlyFromTrustedPeers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ip := clientIP("X-Forwarded-For", cfg.trusted)
+	warned := 0
+	ip := clientIP("X-Forwarded-For", cfg.trusted, func() { warned++ })
 	for _, c := range []struct{ peer, header, want string }{
 		{"127.0.0.1:1", "203.0.113.9", "203.0.113.9"},
 		{"[::1]:1", "spoof, 203.0.113.9", "203.0.113.9"},
@@ -91,6 +92,9 @@ func TestClientIPHeaderOnlyFromTrustedPeers(t *testing.T) {
 		if got := ip(r); got != c.want {
 			t.Errorf("peer %s header %q: %q, want %q", c.peer, c.header, got, c.want)
 		}
+	}
+	if warned != 2 { // the two untrusted peers above
+		t.Errorf("%d warnings about untrusted peers, want 2", warned)
 	}
 	env["PUSH_RELAY_TRUSTED_PROXIES"] = "nope"
 	if _, err := readConfig(func(k string) string { return env[k] }); err == nil {
@@ -203,10 +207,35 @@ func TestNoRequestDataInLogs(t *testing.T) {
 			t.Errorf("unexpected line %q", l)
 		}
 	}
-	if counters != 25 { // one an hour, one at shutdown
+	if counters != 25 { // one a tick, one at shutdown
 		t.Fatalf("%d counter lines:\n%s", counters, got)
 	}
 	if !strings.Contains(got, "register.ok=2") || !strings.Contains(got, "wake.due.gone=") || !strings.Contains(got, "apns.Unregistered=") || !strings.Contains(got, "wake.due.signature=") {
 		t.Fatalf("counters miss events:\n%s", got)
+	}
+}
+
+func TestConfigChecks(t *testing.T) {
+	env := relayFiles(t)
+	read := func() (config, error) { return readConfig(func(k string) string { return env[k] }) }
+	cfg, err := read()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.addr != "127.0.0.1:8080" || cfg.development {
+		t.Fatalf("defaults: address %q, development %v", cfg.addr, cfg.development)
+	}
+	env["PUSH_RELAY_DEVELOPMENT"] = "true"
+	if cfg, err = read(); err != nil || !cfg.development {
+		t.Fatalf("development: %v %v", cfg.development, err)
+	}
+	env["PUSH_RELAY_DEVELOPMENT"] = "yes"
+	if _, err := read(); err == nil {
+		t.Fatal(`PUSH_RELAY_DEVELOPMENT "yes" was accepted`)
+	}
+	delete(env, "PUSH_RELAY_DEVELOPMENT")
+	env["PUSH_RELAY_APNS_TEAM_ID"] = "my team"
+	if _, err := read(); err == nil || !strings.Contains(err.Error(), "PUSH_RELAY_APNS_TEAM_ID") {
+		t.Fatalf("a bad Team ID: %v", err)
 	}
 }

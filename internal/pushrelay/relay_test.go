@@ -226,13 +226,17 @@ func TestRelayPayloadsAreFixed(t *testing.T) {
 	if s, c, _ := wake(t, e, d, "due"); s != 202 {
 		t.Fatalf("due: %d %s", s, c)
 	}
+	if s, c, _ := wake(t, e, d, "notice"); s != 202 {
+		t.Fatalf("notice: %d %s", s, c)
+	}
 	ps := e.APNs.Pushes()
-	if len(ps) != 2 {
+	if len(ps) != 3 {
 		t.Fatalf("%d pushes", len(ps))
 	}
 	want := []struct{ body, pushType, priority, collapse, expires string }{
 		{`{"aps":{"content-available":1},"v":1}`, "background", "5", "refresh", "3600"},
 		{`{"aps":{"alert":{"title-loc-key":"PUSH_DUE_TITLE","loc-key":"PUSH_DUE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.reminder"},"v":1}`, "alert", "10", "", "600"},
+		{`{"aps":{"alert":{"title-loc-key":"PUSH_NOTICE_TITLE","loc-key":"PUSH_NOTICE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.notice"},"v":1}`, "alert", "10", "", "3600"},
 	}
 	for i, w := range want {
 		p := ps[i]
@@ -278,6 +282,7 @@ func TestExtraFieldsRefused(t *testing.T) {
 			t.Errorf("with %s: %d %v", extra, status, out)
 		}
 	}
+	e.Clock.Add(time.Second) // the limit per address and second
 	for _, kind := range []string{"alert", "", "REFRESH"} {
 		body := map[string]any{"handle": d.handle, "kind": kind, "ts": ts, "sig": pushrelay.Sign(d.key, kind, ts, d.handle)}
 		if status, out, _ := post(t, e, "/v1/wake", body); status != 400 || out["error"] != "invalid" {
@@ -353,7 +358,8 @@ func TestLimits(t *testing.T) {
 	}
 	e.Clock.Set(start.Add(48 * time.Hour))
 	accepted := 0
-	for _, dev := range devs {
+	for i, dev := range devs {
+		e.IP.Store([]string{"192.0.2.50", "192.0.2.51", "192.0.2.52", "192.0.2.53", "192.0.2.54", "192.0.2.55"}[i/10]) // under the limit per second
 		if s, _, _ := wake(t, e, dev, "refresh"); s == 202 {
 			accepted++
 		}
@@ -469,6 +475,16 @@ func TestAPNsRequest(t *testing.T) {
 
 func TestAPNsGone(t *testing.T) {
 	e := relaytest.New(t, start)
+	// Until a push got through, a token of another app may mean a wrong topic:
+	// the servers must not forget their phones for it.
+	e.APNs.Answer(func(relaytest.Push) (int, string) { return 400, "DeviceTokenNotForTopic" })
+	if s, code, _ := wake(t, e, register(t, e, token()), "due"); s != 502 || code != "apns" {
+		t.Errorf("another topic before the first delivery: %d %q", s, code)
+	}
+	e.APNs.Answer(nil)
+	if s, _, _ := wake(t, e, register(t, e, token()), "due"); s != 202 {
+		t.Fatalf("first delivery: %d", s)
+	}
 	for _, c := range []struct {
 		status int
 		reason string

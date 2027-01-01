@@ -505,7 +505,7 @@ Outside a reusable list (OpenSpec `reusable-lists`), a project's Display options
 - **THEN** its Completed group lists Milk above Eggs, and in manual order Eggs above Milk
 
 ### Requirement: Inline title editing
-In the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, a qualifying fine-pointer click on the title of the row that was already selected when the press began SHALL turn its title into a text field in place, with the caret where the user clicked ("A click selects the row, a second click edits its title"). This SHALL hold with the task page preference, beside the side panel and in the Inbox's split alike. `F2` on a selected editable row SHALL open the same editor with the caret at the end. Enter or a click outside the row SHALL save the title and end editing without opening an add field. Esc SHALL discard the title change and leave the row selected. `Shift+Enter` SHALL save and open the task. Only one row SHALL be edited inline at a time. Pressing and moving in its field selects text, and the other rows stay draggable. Edits SHALL apply locally at once, work offline and converge per field like any title edit, also while the side panel shows the same task. Viewers SHALL never get the inline editor. Under the account's "Open details" choice ("Click a task to: the account's choice and the server's default") a click SHALL never start the editor; `F2` and **Edit** still do. The row's controls keep their own actions.
+In the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, a qualifying fine-pointer click on the title of the row that was already selected when the press began SHALL turn its title into a text field in place, with the caret where the user clicked ("A click selects the row, a second click edits its title"). This SHALL hold with the task page preference, beside the side panel and in the Inbox's split alike. `F2` on a selected editable row SHALL open the same editor with the caret at the end. Enter or a click outside the row SHALL save the title and end editing without opening an add field. Esc SHALL discard the title change and leave the row selected. `Shift+Enter` SHALL save and open the task with the caret at the end of its notes, as `Shift+Enter` in quick add starts a new task's notes (#4096). Only one row SHALL be edited inline at a time. Pressing and moving in its field selects text, and the other rows stay draggable. Edits SHALL apply locally at once, work offline and converge per field like any title edit, also while the side panel shows the same task. Viewers SHALL never get the inline editor. Under the account's "Open details" choice ("Click a task to: the account's choice and the server's default") a click SHALL never start the editor; `F2` and **Edit** still do. The row's controls keep their own actions.
 
 The existing single-row actions menu SHALL offer **Edit** in those lists for one writable task or subtask. On touch, the menu is reachable with the existing hold gesture and through More actions where available. The action SHALL select the row and focus the title field in the same row without opening the task. The compact touch editor SHALL provide visible and accessible **Save** and **Cancel** controls. It uses the existing title operation, leaves the checkbox and nesting controls in place and restores focus to the list after saving or cancelling. The bulk menu and viewers SHALL have no Edit action.
 
@@ -525,7 +525,7 @@ In the phone preview below 768 px, a short left swipe released at 48 px or more 
 
 #### Scenario: Open the details from the editor
 - **WHEN** the user is editing inline and presses `Shift+Enter`
-- **THEN** the title is saved and the task opens on that task
+- **THEN** the title is saved, the task opens, and the caret is at the end of its notes, also when the panel was already showing that task
 
 #### Scenario: Edit beside the side panel
 - **WHEN** the side panel shows "Order the tiles", its row is selected, and the user clicks its title in the list, types " and grout" and presses Enter
@@ -1290,7 +1290,7 @@ On a touch device, a task row or sidebar row held for a long press SHALL visibly
 
 ### Requirement: Separators between task groups
 
-The main on-screen desktop task lists in built-in views, projects, labels, and saved and ad hoc filters SHALL draw a decorative hairline in the theme's soft border colour between adjacent visible top-level task groups. Detailed rows SHALL show the line at any desktop pane width. One line rows SHALL show it from 40 rem of row width. Within each list section, a top-level task and its visible descendants SHALL form one group. The first group in a section and rows within a group SHALL have no group separator. Phone lists SHALL retain their own dividers. The hairline SHALL follow the actual task row width, add no space or focus target, and require no user setting.
+The main on-screen desktop task lists in built-in views, projects, labels, and saved and ad hoc filters SHALL draw a decorative hairline in the theme's soft border colour between adjacent visible top-level task groups. One line and Detailed rows SHALL show the line at every desktop pane width. Within each list section, a top-level task and its visible descendants SHALL form one group. The first group in a section and rows within a group SHALL have no group separator. Phone lists SHALL retain their own dividers. The hairline SHALL follow the actual task row width, add no space or focus target, and require no user setting.
 
 #### Scenario: Adjacent tasks in a wide list
 - **WHEN** a wide list section shows two top-level tasks in One line or Detailed
@@ -1305,8 +1305,8 @@ The main on-screen desktop task lists in built-in views, projects, labels, and s
 - **THEN** the hairlines follow the current groups and the first task group of each visible section has no leading line
 
 #### Scenario: A narrow pane on a wide screen
-- **WHEN** a desktop row has less than 40 rem, such as beside an open task details panel
-- **THEN** the group separator appears in Detailed and stays hidden in One line
+- **WHEN** opening the task details panel narrows a desktop row below 40 rem
+- **THEN** the same group separators remain visible in One line and Detailed, including when properties wrap below the title
 
 #### Scenario: Phone layout
 - **WHEN** the list uses the phone layout

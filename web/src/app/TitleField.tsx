@@ -14,7 +14,7 @@ import { preferredLanguages } from '../lib/i18n'
 import type { Due } from '../lib/types'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
-import { energyLevelsOn } from '../lib/energy'
+import { energyLevelsOn, ownEnergy } from '../lib/energy'
 import { useUserPrefsRow } from '../lib/localData'
 import { ParseChips } from './ParseChips'
 import { useTokenSuggest } from './TokenSuggest'
@@ -71,6 +71,7 @@ export function TitleField({ title, due, value, onChange, onCommit, onCancel, pr
   const dayParts = dayPartsOn(prefs)
   // The `~deep` tokens only while the account offers energy (task-energy D3).
   const energy = energyLevelsOn(prefs)
+  const energyOwn = ownEnergy()
   // Links need an author for their attachment: before the first sign-in they stay text (quick-add-links D2).
   const signedIn = !!useMe()
 
@@ -80,10 +81,10 @@ export function TitleField({ title, due, value, onChange, onCommit, onCancel, pr
     const clock = parseClock()
     return onTaskDay(parseEdit(base.current, value, {
       ...clock, languages: resolveLanguages(settings, langs),
-      dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs), weekStart: resolved.weekStart, projects, dismissed, dayParts, energy,
+      dayMonthOrder: resolveDayMonthOrder(settings, langs, dtPrefs), weekStart: resolved.weekStart, projects, dismissed, dayParts, energy, energyOwn,
       links: signedIn, // links typed in this edit become attachments (quick-add-links D5)
     }), due, clock.today)
-  }, [parsing, focused, value, settings, dtPrefs, resolved, projects, dismissed, dayParts, energy, signedIn, due])
+  }, [parsing, focused, value, settings, dtPrefs, resolved, projects, dismissed, dayParts, energy, energyOwn, signedIn, due])
 
   const change = (next: string) => {
     const clean = multiline ? next.replace(/\n/g, ' ') : next

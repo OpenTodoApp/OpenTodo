@@ -92,10 +92,12 @@ export interface NativeThemeInput {
   probe: (side: Side) => ShellRoles
   /** This device's explicit text size (Settings → Appearance); absent when it follows the system. */
   textScale?: number
+  /** Settings → Appearance → Priority circles is Outline (#4109); filled otherwise. */
+  priorityOutline?: boolean
 }
 
 /** The `theme` event: both sides' roles, the shown theme's shape and type, and an id that changes with any of it. */
-export function nativeTheme({ themes, mode, density, shown, probe, textScale }: NativeThemeInput): ShellTheme {
+export function nativeTheme({ themes, mode, density, shown, probe, textScale, priorityOutline }: NativeThemeInput): ShellTheme {
   const side = (s: Side): ShellRoles => (themes[s] ? rolesFromTokens(themes[s].tokens) : probe(s))
   const t: AppliedTheme | undefined = themes[shown]
   const radius: ShellRadius = { ...DEFAULT_RADIUS, ...t?.radius, phoneCard: 16 }
@@ -109,6 +111,7 @@ export function nativeTheme({ themes, mode, density, shown, probe, textScale }: 
     ...(t?.list ? { listSize: t.list } : {}),
     ...(t?.titleWeight ? { titleWeight: t.titleWeight } : {}),
     ...(textScale ? { textScale } : {}),
+    ...(priorityOutline ? { priorityOutline } : {}),
   }
   return { id: themeHash(JSON.stringify(body), 1), ...body }
 }

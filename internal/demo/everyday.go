@@ -58,14 +58,22 @@ type personSpec struct {
 	birthdayIn, heardAgo              int // days from today; 0 for none
 	pinned, close                     bool
 	task, role                        string
+	touches                           []touchSpec
+}
+
+// touchSpec is a day in touch, so many days before today.
+type touchSpec struct {
+	ago       int
+	how, what string
 }
 
 var people = []personSpec{
 	{key: "priya", name: "Priya Shah", about: "Met at the climbing gym. Two kids, Leo and Ada.", gifts: "Pottery class\nThe new Sally Rooney novel",
 		ways:       []opsync.PersonWay{{Kind: "phone", Label: "mobile", Value: "+44 20 7946 0018"}, {Kind: "email", Value: "priya@example.com"}},
-		birthdayIn: 9, heardAgo: 40, pinned: true, close: true},
+		birthdayIn: 9, heardAgo: 40, pinned: true, close: true,
+		touches: []touchSpec{{40, "met", "Lunch by the river, she starts a new job in spring"}, {96, "call", "Her trip to Porto"}, {150, "message", ""}}},
 	{key: "chen", name: "Chen Li", about: "Engineering manager. Prefers written updates.", remember: "Ask how the half marathon went",
-		ways: []opsync.PersonWay{{Kind: "email", Label: "work", Value: "chen@example.com"}}, heardAgo: 6, task: "chen", role: "talk"},
+		ways: []opsync.PersonWay{{Kind: "email", Label: "work", Value: "chen@example.com"}}, heardAgo: 6, touches: []touchSpec{{6, "call", "The budget for next year"}}, task: "chen", role: "talk"},
 	{key: "marco", name: "Marco Bianchi", about: "Plumber. Fixed the boiler last winter.",
 		ways: []opsync.PersonWay{{Kind: "phone", Value: "+44 161 496 0451"}}, heardAgo: 3, task: "plumber", role: "talk"},
 }
@@ -176,6 +184,12 @@ func (b *seeder) people(me string) error {
 		id, err := b.create(me, "person", "person:"+p.key, f)
 		if err != nil {
 			return err
+		}
+		for _, t := range p.touches {
+			if _, err := b.create(me, "person_touch", "", map[string]any{"person_id": id, "on": b.today.AddDate(0, 0, -t.ago).Format("2006-01-02"),
+				"how": t.how, "what": t.what, "created_at": b.ago(24 * h), "deleted_at": nil}); err != nil {
+				return err
+			}
 		}
 		if p.task == "" {
 			continue

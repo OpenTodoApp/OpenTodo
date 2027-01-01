@@ -27,9 +27,9 @@ import (
 // rules, whose id keys the server's run log and state, and calendar frames
 // (calendar-frames D1), calendar slots (calendar-slots D1), custom themes
 // (theme-editor D1), objectives (plan-objectives D1), memory items
-// (assistant-memory D1), goals (goals D1), people and their links (people D1), and circles
-// (people-in-touch D1) and ties (people-orbit D1).
-var uniqueIDs = map[string]bool{"project": true, "rule": true, "frame": true, "slot": true, "theme": true, "objective": true, "memory": true, "goal": true, "goal_link": true, "goal_metric_entry": true, "person": true, "person_link": true, "circle": true, "person_tie": true}
+// (assistant-memory D1), goals (goals D1), people and their links (people D1), circles
+// (people-in-touch D1), ties (people-orbit D1) and the days in touch with them (people-history D1).
+var uniqueIDs = map[string]bool{"project": true, "rule": true, "frame": true, "slot": true, "theme": true, "objective": true, "memory": true, "goal": true, "goal_link": true, "goal_metric_entry": true, "person": true, "person_link": true, "circle": true, "person_tie": true, "person_touch": true}
 
 // homeScope picks, among holders (the scopes that hold fields of one entity
 // id), the scope acc reads and writes the entity in, or "" when acc may not

@@ -14,6 +14,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
 
@@ -62,7 +63,7 @@ func storedPart(part string, evening bool) string {
 }
 
 // validEnergy reports the stored energy levels (task-energy D1).
-func validEnergy(e string) bool { return e == "deep" || e == "medium" || e == "low" }
+func validEnergy(e string) bool { return e != "" && slices.Contains(opsync.EnergyLevels, e) }
 
 // storedSector is the projection of a task's time sector (time-sectors): the
 // period, or "" for none and for a value that is not a period.
@@ -277,9 +278,18 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 		}
 		return nil
 	}
-	e.readOnlyEdits(m, pl)
 	var changed, both []string
+	if e.sent[id] {
+		// A line sent before with Send line is an old copy of its task: the
+		// app's values win, and only a tick made in the note reaches the app.
+		changed = closedOnLine(fileP, appP)
+	} else {
+		e.readOnlyEdits(m, pl)
+	}
 	for _, f := range taskFields {
+		if e.sent[id] {
+			break
+		}
 		fv, ok := fileP[f]
 		if !ok || fv == baseP[f] || fv == appP[f] {
 			continue
@@ -318,6 +328,21 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 		e.rep.event("updated", pl.path, id, "updated %q (%s)", title, strings.Join(changed, ", "))
 	}
 	e.rep.Updated++
+	return nil
+}
+
+// closedOnLine lists the fields of a line ticked done or won't do while its
+// task is open in the app.
+func closedOnLine(fileP, appP map[string]string) []string {
+	if appP["done"] == "true" || appP["cancelled"] == "true" {
+		return nil
+	}
+	switch {
+	case fileP["cancelled"] == "true":
+		return []string{"cancelled"}
+	case fileP["done"] == "true":
+		return []string{"done"}
+	}
 	return nil
 }
 
@@ -715,7 +740,7 @@ func LineFields(l Line) (map[string]string, []string) {
 	case validEnergy(e):
 		p["energy"] = e
 	default:
-		bad("energy %s is not deep, medium or low", l.Energy)
+		bad("energy %s is not deep, medium, low or minimal", l.Energy)
 	}
 	// [sector:: …] (time-sectors D9): a period, letters in any case.
 	switch s := strings.ToUpper(strings.TrimSpace(l.Sector)); {

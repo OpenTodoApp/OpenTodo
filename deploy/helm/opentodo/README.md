@@ -33,7 +33,7 @@ kubectl --namespace opentodo get secret opentodo-setup-token -o jsonpath='{.data
 | `setupToken.generate` / `existingSecret` / `secretKey` | `true` / `""` / `setup-token` | Where `OPENTODO_SETUP_TOKEN` comes from. |
 | `persistence.size` / `storageClass` / `existingClaim` | `2Gi` / `""` / `""` | The data volume. |
 | `ingress.enabled` / `className` / `host` / `annotations` / `tls` | `false` | The Ingress. |
-| `httpRoute.enabled` / `parentRefs` / `hostnames` / `annotations` | `false` | The Gateway API HTTPRoute. |
+| `httpRoute.enabled` / `parentRefs` / `hostnames` / `annotations` / `labels` | `false` | The Gateway API HTTPRoute. |
 | `image.tag` | `""` | Empty: the chart's release. |
 
 The full guide, with https, updates and backups: <https://open-todo.app/docs/self-hosting/kubernetes/>. Source and issues: <https://github.com/OpenTodoApp/OpenTodo>. License: AGPL-3.0.

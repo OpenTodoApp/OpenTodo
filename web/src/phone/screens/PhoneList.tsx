@@ -7,11 +7,11 @@
 import { Suspense, useEffect, useMemo } from 'react'
 import { lazy } from '../../lib/lazy'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
-import { takeRowMenuRequest, takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowMenuRequest, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
+import { takeRowMenuRequest, takeRowPickerRequest, takeSelectRequest, reportListCovered, useRowMenuRequest, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
 import { withoutLate } from '../../lib/briefing'
 import { DONE_OPEN_KEY, subProjectLead } from '../../lib/listGroups'
 import { LOGBOOK_PAGE } from '../../lib/logbook'
-import { canEditTasks, roleOf } from '../../lib/sharing'
+import { canEditTasks, roleOf, useMe } from '../../lib/sharing'
 import type { AccountRole } from '../../lib/types'
 import { hueFor, PageHeader, useMediaQuery } from '../../ui'
 import { BulkActionsMenu, ListReorderContext, SelectionBar } from '../../app/bulk/BulkActions'
@@ -56,16 +56,28 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   const coarse = useMediaQuery('(pointer: coarse)')
   // The native Today's Select (native-today-android D5): this list starts selection mode.
   const selectAsk = useSelectRequest()
-  useEffect(() => { if (selectAsk?.view === route.view) { setSelectMode(true); takeSelectRequest() } }, [selectAsk, route.view, setSelectMode])
+  // A native list's More actions (native-list-select) brings the ticks it had.
+  const { set: tickIds } = selection
+  useEffect(() => {
+    if (selectAsk?.view !== route.view) return
+    setSelectMode(true)
+    if (selectAsk.ids.length) tickIds(selectAsk.ids)
+    takeSelectRequest()
+  }, [selectAsk, route.view, setSelectMode, tickIds])
   // A native list's Move to project (native-lists-android D4): the row's actions, opened into the picker.
   const pickerAsk = useRowPickerRequest()
-  const { setSelectedId, ui: listUi } = s
+  const { setSelectedId, ui: listUi, editTitle } = s
   useEffect(() => {
     if (!pickerAsk) return
     takeRowPickerRequest()
+    if (pickerAsk.picker === 'edit-title') {
+      // The inline editor flushes its focus change outside this effect.
+      queueMicrotask(() => editTitle(pickerAsk.id))
+      return
+    }
     setSelectedId(pickerAsk.id)
     listUi.openActions(pickerAsk.picker)
-  }, [pickerAsk, setSelectedId, listUi])
+  }, [pickerAsk, setSelectedId, listUi, editTitle])
   // A native row's More actions (native-row-menu): this list's row menu, as a hold on the row opens it.
   const menuAsk = useRowMenuRequest()
   const { rowMenu: menuOfRows, listRoot: menuRoot } = s
@@ -79,8 +91,9 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
     const box = row?.getBoundingClientRect()
     menuOfRows.open(task, box ? box.left + box.width / 2 : window.innerWidth / 2, box ? box.top + box.height / 2 : window.innerHeight / 2, row)
   }, [menuAsk, taskOf, menuRoot, menuOfRows])
-  // A native list over this one steps aside while it selects (native-today-android D5).
-  useEffect(() => { reportSelecting(selectMode ? route.view : null); return () => reportSelecting(null) }, [selectMode, route.view])
+  // The WebView may not have focus when Edit opens, so focusin alone cannot reveal its field.
+  const covered = selectMode || inline !== null
+  useEffect(() => { reportListCovered(covered); return () => reportListCovered(false) }, [covered])
   const renderRow = useRowRenderer({
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? m.projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board: false, manual, ownOrder: !!ownOrder, dayOrderIds: s.dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
@@ -93,8 +106,9 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   const isToday = route.view === 'today'
   const late = (() => { const e = groups.find((g) => g.key === 'earlier'); return e ? e.count ?? e.rows.length : 0 })()
   // The day's numbers for the tiles' ring in the bar (phone-delight D1, D9); the time does not change them. Hidden tiles take the ring with them (phone-today-tiles-option D1).
-  const day = useMemo(() => isToday && m.tilesShown ? glanceOf(s.listedTasks, m.allTasks, late, today, 0) : null, [isToday, m.tilesShown, s.listedTasks, m.allTasks, late, today])
-  const doneNow = useMemo(() => isToday ? doneToday(m.allTasks, today) : 0, [isToday, m.allTasks, today])
+  const me = useMe()
+  const day = useMemo(() => isToday && m.tilesShown ? glanceOf(s.listedTasks, m.allTasks, late, today, 0, me) : null, [isToday, m.tilesShown, s.listedTasks, m.allTasks, late, today, me])
+  const doneNow = useMemo(() => isToday ? doneToday(m.allTasks, today, me) : 0, [isToday, m.allTasks, today, me])
   const openNow = isToday ? s.listedTasks.filter((x) => !x.completed_at).length : 0
   useDayClosed(isToday && s.ready, openNow, doneNow)
 
@@ -160,7 +174,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
             : subProjectLead(taskGroups) ? null
             : <div data-phone-empty><EmptyState view={route.view} waiting={groups.find((g) => g.key === 'blocked')?.count ?? 0} readOnly={m.projectReadOnly} completed={hiddenDone} onShowCompleted={showCompleted} /></div>)}
 
-          <GroupedList groups={groups} view={route.view} project={currentProject} fieldColumns={false} projectFieldDefs={m.projectFieldDefs} siblingPos={m.treeView || m.nested ? m.siblingPos : undefined} reveal={selectedId}
+          <GroupedList groups={groups} view={route.view} project={currentProject} fieldColumns={false} fieldTotals={m.fieldTotals} projectFieldDefs={m.projectFieldDefs} siblingPos={m.treeView || m.nested ? m.siblingPos : undefined} reveal={selectedId}
             todayDropTarget={ownOrder?.todayDrop?.canEdit} activeTodayDrop={drag.dropGroup} contextualDrag={!!drag.draggingId && contextIds.has(drag.draggingId)}
             editable={m.projectEditable} canEdit={(id) => canEditTasks(roleOf(id, m.memberMap))} renderRow={renderRow} addingTo={addingTo} setAddingTo={ui.setAddingTo} onToggleSection={s.toggleSection}
             doneBySection={m.showCompleted ? NO_DONE : m.doneBySection} revealed={revealed}

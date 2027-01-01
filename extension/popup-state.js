@@ -11,9 +11,13 @@ import { descriptionOf } from './capture.js'
  */
 export function prefill(capture, mail = null) {
   const from = mail?.from ? `From: ${mail.from}` : ''
+  // A selection that is the subject itself (selected to right-click the message)
+  // would repeat the line in the description.
+  const sel = String(capture.text ?? '').trim()
+  const text = mail && sel === mail.subject ? '' : sel
   return {
     line: mail ? mail.subject : capture.title,
-    text: [from, String(capture.text ?? '').trim()].filter(Boolean).join('\n\n'),
+    text: [from, text].filter(Boolean).join('\n\n'),
     url: capture.url ?? '',
     imageUrl: capture.imageUrl ?? '',
     mailOrigin: mail?.origin ?? null,
@@ -31,7 +35,7 @@ export function descriptionFor(p, keep = true) {
   return descriptionOf({ imageUrl: p.imageUrl, text: p.text, url: p.url, keepUrl: keep })
 }
 
-/** What the capture screen (/share) gets in Capture screen mode and as the fallback. */
+/** What the capture screen (/share) gets in Review in OpenTodo mode and as the fallback. */
 export function sharePage(p, line, keep = true) {
   return { title: line, text: descriptionOf({ imageUrl: p.imageUrl, text: p.text, keepUrl: false }), url: keep ? p.url : '' }
 }

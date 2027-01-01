@@ -362,9 +362,9 @@ func (st *runState) completion(m merged, add func(string, string, map[string]jso
 	}
 	var out []written
 	for _, sub := range st.w.openDescendants(m.id) {
-		done := map[string]json.RawMessage{"completed_at": m.patch["completed_at"]}
+		done := closedLike(m.patch)
 		add("task", sub, done)
-		out = append(out, written{Entity: "task", ID: sub, Fields: []string{"completed_at"}})
+		out = append(out, written{Entity: "task", ID: sub, Fields: fieldsOf(done)})
 	}
 	return out, nil
 }

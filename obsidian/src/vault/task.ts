@@ -209,10 +209,13 @@ export function mergeTask(e: Engine, m: MergeRun, pl: Place): void {
     }
     return
   }
-  readOnlyEdits(e, m, pl)
-  const changed: string[] = []
+  // A line sent before with Send line is an old copy of its task: the app's
+  // values win, and only a tick made in the note reaches the app (task.go mergeTask).
+  const sent = e.sent.has(id)
+  if (!sent) readOnlyEdits(e, m, pl)
+  const changed: string[] = sent ? closedOnLine(fileP, appP) : []
   const both: string[] = []
-  for (const f of TASK_FIELDS) {
+  for (const f of sent ? [] : TASK_FIELDS) {
     const fv = fileP.get(f)
     if (fv === undefined || fv === baseP.get(f) || fv === appP.get(f)) continue
     if (appP.get(f) !== baseP.get(f) || e.takeOver) {
@@ -234,6 +237,14 @@ export function mergeTask(e: Engine, m: MergeRun, pl: Place): void {
   else if (fileP.get('done') === 'false' && appP.get('done') === 'true') e.event('reopened', pl.path, id, `reopened ${title}`)
   else e.event('updated', pl.path, id, `updated ${title} (${changed.join(', ')})`)
   e.rep.updated++
+}
+
+/** The field of a line ticked done or won't do while its task is open in the app (task.go closedOnLine). */
+function closedOnLine(fileP: Map<string, string>, appP: Map<string, string>): string[] {
+  if (appP.get('done') === 'true' || appP.get('cancelled') === 'true') return []
+  if (fileP.get('cancelled') === 'true') return ['cancelled']
+  if (fileP.get('done') === 'true') return ['done']
+  return []
 }
 
 /** Reports edits to the fields the file never pushes. */

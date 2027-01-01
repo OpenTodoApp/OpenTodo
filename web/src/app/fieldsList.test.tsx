@@ -177,6 +177,17 @@ describe('columns layout', () => {
     expect(r2.container.querySelector(`[data-columns-total] [data-total="${cost}"]`)?.textContent).toBe('40')
     await r2.unmount()
 
+    // #4140: 10.1 + 20.2 is 30.3, not the float's 30.299999999999997.
+    const sums = await createProject({ name: 'Groceries' })
+    const amount2 = await createField(sums, { name: 'Amount', type: 'number' })
+    await setFieldValue(await createTask({ title: 'Bread', project_id: sums }), amount2, 10.1)
+    await setFieldValue(await createTask({ title: 'Milk', project_id: sums }), amount2, 20.2)
+    const r4 = await render(<TaskListView route={{ view: 'project', id: sums }} />)
+    await columnsOn(r4.container)
+    await waitFor(() => !!r4.container.querySelector('[data-columns-total]'))
+    expect(r4.container.querySelector(`[data-columns-total] [data-total="${amount2}"]`)?.textContent).toBe('30.3')
+    await r4.unmount()
+
     const empty = await createProject({ name: 'Empty' })
     await createField(empty, { name: 'Cost', type: 'number' })
     await createTask({ title: 'Nothing yet', project_id: empty })
@@ -202,6 +213,25 @@ describe('columns layout', () => {
     const subs = [...r.container.querySelectorAll('[data-columns-subtotal]')].map((e) => e.querySelector(`[data-total="${amount}"]`)?.textContent)
     expect(subs).toEqual(['150', '25'])
     expect(r.container.querySelector(`[data-columns-total] [data-total="${amount}"]`)?.textContent).toBe('175')
+    await r.unmount()
+  })
+
+  it('On a phone (#3791): the total and each section subtotal as a line, names and sums', async () => {
+    width = 390
+    const pid = await createProject({ name: 'Expenses' })
+    const amount = await createField(pid, { name: 'Amount', type: 'number' })
+    await createField(pid, { name: 'Notes', type: 'text' })
+    const a = await createSection(pid, 'Client A')
+    const b = await createSection(pid, 'Client B')
+    for (const [title, section, v] of [['Hotel', a, 120], ['Taxi', a, 30], ['Lunch', b, 25]] as const) {
+      const id = await createTask({ title, project_id: pid, section_id: section })
+      await setFieldValue(id, amount, v)
+    }
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await waitFor(() => r.container.querySelectorAll('[data-field-totals="section"]').length === 2, 'two subtotals')
+    expect([...r.container.querySelectorAll('[data-field-totals="section"]')].map((e) => e.querySelector(`[data-total="${amount}"]`)?.textContent)).toEqual(['· Amount 150', '· Amount 25'])
+    expect(r.container.querySelector('[data-field-totals="list"]')?.textContent).toBe('Total· Amount 175')
+    expect(r.container.querySelector('[role="table"]')).toBeNull()
     await r.unmount()
   })
 

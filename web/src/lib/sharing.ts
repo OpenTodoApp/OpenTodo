@@ -317,3 +317,12 @@ export function peopleNames(task: Pick<Task, 'assignee_id' | 'co_assignees' | 'p
   if (!ids.length || !task.project_id || !memberships.has(task.project_id)) return null
   return { ids, names: ids.map((id) => (id === userId ? t('You') : memberName(id, memberships) ?? t('Former member'))) }
 }
+
+/**
+ * Whether a shared project still has someone besides its one member (#4104): a project
+ * whose other members all left stays its own sharing scope, but reads as not shared.
+ * A membership without its member list (an older answer) still counts as shared.
+ */
+export function sharedWithOthers(m: Membership | null | undefined): boolean {
+  return !!m && (m.members.length !== 1 || !!m.grants?.length || !!m.pending?.length)
+}

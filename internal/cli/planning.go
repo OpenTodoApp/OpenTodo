@@ -40,7 +40,7 @@ func (f *planningFlags) bind(fs *flag.FlagSet) {
 	fs.BoolVar(&f.span, "span", false, "draw it across the days from --start to --due, both included (a span needs a start date before the due date)")
 	fs.BoolVar(&f.noSpan, "no-span", false, "draw it on its due date only (edit: takes a span back to one day; the start date stays)")
 	fs.StringVar(&f.part, "part", "", "the part of the day: morning, afternoon, evening or none")
-	fs.StringVar(&f.energy, "energy", "", "the energy the task asks for: deep, medium, low (edit: `none` clears)")
+	fs.StringVar(&f.energy, "energy", "", "the energy the task asks for: deep, medium, low, minimal (edit: `none` clears)")
 	fs.StringVar(&f.sector, "sector", "", "the time sector: this-week, next-week, this-month, next-month, this-quarter, next-quarter or a period such as 2026-W45 (edit: `none` clears)")
 	fs.Var(&f.blockedBy, "blocked-by", "a task this one waits for, id or unique id prefix (repeatable; edit replaces the list)")
 	fs.StringVar(&f.location, "location", "", "a saved location's name or id, or lat,lon (edit: `none` clears)")
@@ -82,8 +82,8 @@ func (f *planningFlags) validateLocal(set map[string]bool, now time.Time, edit b
 	}
 	if set["energy"] {
 		e := strings.ToLower(strings.TrimSpace(f.energy))
-		if e != "deep" && e != "medium" && e != "low" && e != "none" {
-			return usageErr("invalid --energy %q: use deep, medium, low or none", f.energy)
+		if e != "deep" && e != "medium" && e != "low" && e != "minimal" && e != "none" {
+			return usageErr("invalid --energy %q: use deep, medium, low, minimal or none", f.energy)
 		}
 	}
 	if set["sector"] {
@@ -375,8 +375,29 @@ func filterSector(tasks []task, want, today string) []task {
 	return out
 }
 
-// filterPlanning keeps the tasks of one planning filter; available is needed only for "available".
-func filterPlanning(tasks, all []task, which string, available func(task) bool, today string) []task {
+// outOfAnytimeRule reports the projects Anytime leaves out (OpenSpec change
+// keep-project-out-of-anytime); none when the list names a project.
+func outOfAnytimeRule(projects []project, selected *project) func(projectID string) bool {
+	if selected != nil {
+		return func(string) bool { return false }
+	}
+	live := make(map[string]inbox.Project, len(projects))
+	for _, p := range projects {
+		if p.DeletedAt != nil {
+			continue
+		}
+		row := inbox.Project{Out: p.OutOfAnytime}
+		if p.ParentID != nil {
+			row.ParentID = *p.ParentID
+		}
+		live[p.ID] = row
+	}
+	return func(id string) bool { return inbox.OutOfAnytime(id, live) }
+}
+
+// filterPlanning keeps the tasks of one planning filter; available is needed only for
+// "available", outOfAnytime only for "anytime".
+func filterPlanning(tasks, all []task, which string, available func(task) bool, outOfAnytime func(projectID string) bool) []task {
 	blocked := blockedRule(all)
 	byID := make(map[string]task, len(all))
 	for _, t := range all {
@@ -401,7 +422,7 @@ func filterPlanning(tasks, all []task, which string, available func(task) bool, 
 		case "someday":
 			keep = inbox.Someday(plannedOf(t))
 		case "anytime":
-			keep = inbox.Anytime(plannedOf(t)) && (t.ParentID == nil || !inbox.HeldBack(*t.ParentID, above))
+			keep = inbox.Anytime(plannedOf(t)) && (t.ProjectID == nil || !outOfAnytime(*t.ProjectID)) && (t.ParentID == nil || !inbox.HeldBack(*t.ParentID, above))
 		case "blocked":
 			keep = t.CompletedAt == nil && blocked(t)
 		case "available":

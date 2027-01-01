@@ -9,6 +9,8 @@ import (
 
 // Context is the reference state of one parse (ParseContext in parse.ts).
 type Context struct {
+	// probe marks a second reading that only asks which words a pair of quotes keeps from being read.
+	probe bool
 	Today string `json:"today"` // YYYY-MM-DD
 	Now   string `json:"now"`   // HH:MM
 	// DayStart is the day start in minutes after midnight (day-boundary): a Now
@@ -30,6 +32,9 @@ type Context struct {
 	// Energy reads the `~deep` tokens (OpenSpec change task-energy, D4): the
 	// account's Energy levels preference.
 	Energy bool `json:"energy,omitempty"`
+	// EnergyOwn is the person's name for the level below Low (own-energy-level
+	// D3): with Energy, `~name` or a prefix of it reads as minimal.
+	EnergyOwn string `json:"energyOwn,omitempty"`
 	// Sectors reads the time sector phrases (OpenSpec change time-sectors, D8):
 	// the account's Time sectors switch.
 	Sectors bool `json:"sectors,omitempty"`
@@ -70,7 +75,7 @@ type Result struct {
 	ProjectID string   `json:"projectId,omitempty"`
 	Labels    []string `json:"labels"`
 	Priority  int      `json:"priority,omitempty"`
-	// Energy is "deep", "medium" or "low" from a `~` token, the last one on
+	// Energy is "deep", "medium", "low" or "minimal" from a `~` token, the last one on
 	// the line (task-energy D4).
 	Energy          string `json:"energy,omitempty"`
 	EstimateMinutes int    `json:"estimateMinutes,omitempty"`
@@ -142,8 +147,32 @@ func ParseMarked(line string, ctx Context) (Result, []Mark) {
 	if p.estimate.value == 0 && p.timeV.minutes > 0 {
 		p.estimate.value, p.estimate.span = p.timeV.minutes, p.timeV.span
 	}
+	if !ctx.probe {
+		quotes = protectingQuotes(line, ctx, quotes)
+	}
 	r := p.result(quotes)
 	return r, p.marks(r)
+}
+
+// protectingQuotes keeps the quote pairs that keep something from being read: the line read
+// again without a pair's quotes gives a mark inside them. The quotes of the other pairs are
+// ordinary characters of the title (#4069). Pairs come in order, opening then closing.
+func protectingQuotes(line string, ctx Context, quotes []Span) []Span {
+	var out []Span
+	for k := 0; k+1 < len(quotes); k += 2 {
+		open, closing := quotes[k], quotes[k+1]
+		probe := line[:open.Start] + " " + line[open.End:closing.Start] + " " + line[closing.End:]
+		c := ctx
+		c.probe = true
+		_, marks := ParseMarked(probe, c)
+		for _, m := range marks {
+			if m.Span.Start >= open.Start && m.Span.End <= closing.End {
+				out = append(out, open, closing)
+				break
+			}
+		}
+	}
+	return out
 }
 
 // marks lists the recognised spans in line order; a literal recurrence (one that
@@ -310,7 +339,7 @@ func (p *parser) attribute(i int) (int, bool) {
 		return i + 1, true
 	}
 	if p.ctx.Energy {
-		if e := matchEnergy(t.text); e != "" {
+		if e := matchEnergy(t.text, p.ctx.EnergyOwn); e != "" {
 			p.energies = append(p.energies, found{e, one, true})
 			return i + 1, true
 		}

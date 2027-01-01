@@ -13,7 +13,7 @@ import type { FieldDef, Label, Project, Section } from '../../lib/types'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../../lib/priority'
 import { KEYWORD_NAME } from './conditionText'
-import { ENERGY_LEVELS, energyName, type Energy } from '../../lib/energy'
+import { energyName, offeredEnergies, type Energy } from '../../lib/energy'
 import { SECTOR_WORDS } from '../../lib/sectors'
 import { REQUEST_STATUSES, requestStatusName, type RequestStatus } from '../../lib/requests'
 import { sectorWordName } from '../../lib/sectorNames'
@@ -22,7 +22,7 @@ export type ConditionKind = 'label' | 'project' | 'section' | 'priority' | DateF
 
 const KIND_NAME = translatedMap<ConditionKind>({
   label: msg('Label'), project: msg('Project'), section: msg('Section'), priority: msg('Priority'),
-  due: msg('Due date'), deadline: msg('Deadline'), start: msg('Start date'), created: msg('Created'), completed: msg('Completed date'),
+  due: msg('Do date'), deadline: msg('Deadline'), start: msg('Start date'), created: msg('Created'), completed: msg('Completed date'),
   state: msg('State'), assignee: msg('Assignee'), search: msg('Title or notes'), notes: msg('Note'), origin: msg('Origin'), workspace: msg('Workspace'), tracked: msg('Tracked time'),
   field: msg('Custom field'), nofield: msg('Custom field is empty'), energy: msg('Energy'), sector: msg('Time sector'), request: msg('Request status'),
 })
@@ -296,7 +296,7 @@ export function ConditionEditor({ leaf, not: initialNot, labels, projects, secti
 
         {draft.kind === 'energy' && (
           <div role="group" aria-label={t('Energy')} className="flex flex-wrap gap-2">
-            {ENERGY_LEVELS.map((e) => (
+            {offeredEnergies(draft.energy).map((e) => (
               <Button key={e} variant={draft.energy === e ? 'primary' : 'secondary'} aria-pressed={draft.energy === e} onClick={() => set({ energy: e })}>
                 {energyName(e)}
               </Button>

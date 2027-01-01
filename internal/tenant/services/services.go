@@ -210,7 +210,7 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	if o.Now != nil {
 		s.CalSync.SetClock(o.Now)
 	}
-	wireObserver(s.Sync, s.Hooks, s.Rules, s.Signal, s.CalSync, &s.requests)
+	wireObserver(s.Sync, s.Hooks, s.Rules, s.Signal, s.CalSync, &s.requests, s.observeApple)
 	s.DavPush = &davpush.Job{Store: davpush.NewStore(db, cfg.DataDir, o.Now), Cursor: s.Sync.Cursor, Log: log}
 	if o.Hosted != nil {
 		// A host runs a tenant's jobs one after another in one pass: a short run

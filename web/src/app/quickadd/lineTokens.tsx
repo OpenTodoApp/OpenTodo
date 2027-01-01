@@ -15,6 +15,7 @@ import {
 import { Icon } from '../../ui'
 import { ParseChips } from '../ParseChips'
 import { createLabelByName, useParseContext } from '../QuickAdd'
+import { usePersonRefs } from '../people/TaskPeople'
 import { useTokenSuggest } from '../TokenSuggest'
 
 const NO_PROJECTS: readonly ProjectRef[] = []
@@ -66,7 +67,7 @@ export function useLineTokens({ field, value, onValue, projectId, projectFixed }
     setHighlight(null)
     onValue(next)
   }
-  const suggest = useTokenSuggest({ input: field, value, setValue: change, projects: NO_PROJECTS, labels, people: members, enabled: settings.enabled, energy: energyLevelsOn(useUserPrefsRow()), projectTokens: false })
+  const suggest = useTokenSuggest({ input: field, value, setValue: change, projects: NO_PROJECTS, labels, people: members, persons: usePersonRefs(), enabled: settings.enabled, energy: energyLevelsOn(useUserPrefsRow()), projectTokens: false })
 
   const dismiss = (chip: Chip) => {
     setDismissed((d) => dismissChip(d, chip))

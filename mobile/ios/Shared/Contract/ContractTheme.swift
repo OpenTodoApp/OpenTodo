@@ -56,8 +56,10 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
     public var titleWeight: Int?
     /// The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size.
     public var textScale: Double?
+    /// Settings → Appearance → Priority circles is Outline: P1 and P2 checks are rings only. Absent: filled, the P1 ring over 55 % of its colour and P2 over 25 %, as the web rows draw them.
+    public var priorityOutline: Bool?
 
-    public init(id: String, light: ShellRoles, dark: ShellRoles, side: ShellThemeSide? = nil, radius: ShellRadius, density: ShellDensity, typeface: ShellTypeface, listSize: Int? = nil, titleWeight: Int? = nil, textScale: Double? = nil) {
+    public init(id: String, light: ShellRoles, dark: ShellRoles, side: ShellThemeSide? = nil, radius: ShellRadius, density: ShellDensity, typeface: ShellTypeface, listSize: Int? = nil, titleWeight: Int? = nil, textScale: Double? = nil, priorityOutline: Bool? = nil) {
         self.id = id
         self.light = light
         self.dark = dark
@@ -68,6 +70,7 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
         self.listSize = listSize
         self.titleWeight = titleWeight
         self.textScale = textScale
+        self.priorityOutline = priorityOutline
     }
 
     enum CodingKeys: String, CodingKey {
@@ -81,6 +84,7 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
         case listSize
         case titleWeight
         case textScale
+        case priorityOutline
     }
 
     public init(from decoder: Decoder) throws {
@@ -95,6 +99,7 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
         listSize = try values.decodeIfPresent(Int.self, forKey: .listSize)
         titleWeight = try values.decodeIfPresent(Int.self, forKey: .titleWeight)
         textScale = try values.decodeIfPresent(Double.self, forKey: .textScale)
+        priorityOutline = try values.decodeIfPresent(Bool.self, forKey: .priorityOutline)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

@@ -108,6 +108,7 @@ const SECRET: { entity: Entity; id: string; field: string; text: string; row: Re
   { entity: 'person', id: 'pe2', field: 'gifts', text: 'The ring she liked', row: { name: 'Ada', gifts: 'The ring she liked', dates: [{ kind: 'birthday', label: '', date: '1986-01-05' }], position: 1, created_at: 1, deleted_at: null } },
   { entity: 'person', id: 'pe3', field: 'lives_in', text: 'A cabin in Tromso', row: { name: 'Ada', lives_in: 'A cabin in Tromso', timezone: 'Europe/Oslo', details: [{ label: 'Coffee', value: 'Black' }], position: 1, created_at: 1, deleted_at: null } },
   { entity: 'person_tie', id: 'ti1', field: 'kind', text: 'secret admirer', row: { person_id: 'pe2', other_id: 'pe3', kind: 'secret admirer', created_at: 1, deleted_at: null } },
+  { entity: 'person_touch', id: 'to1', field: 'what', text: 'Told me about the diagnosis', row: { person_id: 'pe2', on: '2026-12-12', how: 'call', what: 'Told me about the diagnosis', created_at: 1, deleted_at: null } },
   { entity: 'circle', id: 'ci1', field: 'name', text: 'People I owe money', row: { name: 'People I owe money', every: 30, position: 1, created_at: 1, deleted_at: null } },
   { entity: 'circle', id: 'ci2', field: 'rule', text: '{"place":"The safe house"}', row: { name: 'Hiding', rule: '{"place":"The safe house"}', every: 0, position: 2, created_at: 1, deleted_at: null } },
   // A desk's request form (desk-forms); desks are refused on encrypted accounts, but a form that reaches one is sealed.

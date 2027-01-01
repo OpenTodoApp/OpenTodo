@@ -22,10 +22,11 @@ Select **Resurface** in the Notes space of the sidebar, press <kbd>g</kbd> <kbd>
 - **Keep** (<kbd>→</kbd>): the note comes back later, after 3 days the first time, then after 7, 30 and 90 days.
 - **Make task** (<kbd>t</kbd>): a task with the note's first line as its title, its project and labels. The note stays, links to the task, and comes back later as with Keep ([Notes and tasks](notes-to-tasks.md)).
 - **Shelve** (<kbd>e</kbd>): the note leaves your lists and stays in search ([Shelve notes](notes-bulk.md)).
+- **Delete** (<kbd>Delete</kbd>): the note goes to the Trash.
 
-Select the note's text, or press <kbd>Enter</kbd>, to open it and edit it. Each decision has an **Undo**, which also puts the note back in today's few.
+Select the note's title or text, or press <kbd>Enter</kbd>, to edit it in place. Changes save automatically, also offline. Click or tap outside the editor, or press <kbd>Esc</kbd>, to return to the same note and decide what to do with it. The **Open note** icon beside the title opens its full page. The title and body keep the same text layout when focused; the editing tools appear beside the title. Long notes scroll within the card, including while editing, so the title and decisions stay in view. Short notes stay compact. Each decision has an **Undo**, which also puts the note back in today's few.
 
-On a phone the three buttons sit at the bottom of the screen. Swipe a note to the right to keep it, or to the left to shelve it.
+On a phone the buttons sit at the bottom of the screen. Swipe a note to the right to keep it, or to the left to shelve it.
 
 When nothing is left, Resurface says **Done for today**.
 
@@ -39,6 +40,6 @@ In **Settings → Features → Notes**, choose **Notes per day**: 3, 5 (the defa
 
 ## In the weekly review
 
-The [weekly review](review-and-statistics.md) has a **Notes** step after Mind sweep. It offers every note whose day has come, beyond today's few, with the same three choices.
+The [weekly review](review-and-statistics.md) has a **Notes** step after Mind sweep. It offers every note whose day has come, beyond today's few, with the same choices.
 
 With the [assistant](assistant.md) on, the step also offers to **Sum up** the notes of this week. The assistant reads the notes you wrote or changed in the last seven days and proposes a new note, "Week in notes", with what they were about, links to them and the questions they leave open, plus tasks for what they say to do. You review the proposal before anything changes ([Proposals](assistant-proposals.md)).

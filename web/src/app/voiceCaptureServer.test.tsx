@@ -133,7 +133,7 @@ describe('Voice capture card', () => {
     expect(statement()?.textContent).toContain('Speech is recognised by your browser')
     expect(loadVoiceSettings().enabled).toBe(false)
     await click(document.querySelector('[data-voice-confirm]')!)
-    expect(loadVoiceSettings()).toEqual({ enabled: true, lang: null, recognizer: 'browser' })
+    expect(loadVoiceSettings()).toEqual({ enabled: true, decided: true, lang: null, recognizer: 'browser' })
     await r.unmount()
   })
 })

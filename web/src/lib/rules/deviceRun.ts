@@ -10,7 +10,7 @@ import { api, ApiError } from '../api'
 import { encryptValue } from '../crypto'
 import { db } from '../db'
 import { currentKey } from '../e2ee'
-import { hlcNow } from '../hlc'
+import { hlcNow, MAX_FUTURE_SKEW_MS } from '../hlc'
 import { sealValue } from '../e2eeEnvelope'
 import type { RoutineRunRequest } from '../relayTypes'
 import type { Entity, Rule } from '../types'
@@ -33,11 +33,15 @@ export function wireSteps(records: readonly StepRecord[]): DeviceStepRecord[] {
     output: r.output, ids: r.ids.slice(0, 50), ...(r.error ? { error: r.error } : {}), ...(r.tokens ? { tokens: r.tokens } : {}) }))
 }
 
-/** One change with its content fields sealed for its entity, id and field. */
-export async function sealChange(key: CryptoKey, c: MergedChange): Promise<DeviceChange> {
+/**
+ * One change with its content fields sealed for its entity, id and field.
+ * `after` is a field's current timestamp the server answered with
+ * stale_ciphertext: the stamp goes past it.
+ */
+export async function sealChange(key: CryptoKey, c: MergedChange, after = 0): Promise<DeviceChange> {
   const fields: Record<string, unknown> = {}
   // The server stores a v2 value at its stamp (e2ee-rollback D3): this device's clock, past every op it pulled.
-  const ts = hlcNow()
+  const ts = Math.max(hlcNow(), after + 1)
   for (const [f, v] of Object.entries(c.patch)) fields[f] = await sealValue(key, c.entity as Entity, c.id, f, v, ts)
   return { entity: c.entity, id: c.id, ...(c.create ? { create: true } : {}), fields }
 }
@@ -141,7 +145,29 @@ export async function runOnDevice(req: RoutineRunRequest, onStart: (name: string
     return { name, outcome: 'failed', writes: 0 }
   }
   try {
-    const res = await api.commitDeviceRun(req.run, commit)
+    let res
+    try {
+      res = await api.commitDeviceRun(req.run, commit)
+    } catch (err) {
+      // A field changed after this device pulled it: seal again past it and commit once more (e2ee-rollback D3).
+      if (!(err instanceof ApiError && err.code === 'stale_ciphertext' && err.currentTs !== undefined)) throw err
+      const after = err.currentTs
+      // A stamp far ahead could beat later edits if the server held it: not followed.
+      // Refused twice, the run fails instead of waiting until it expires.
+      const again = after > hlcNow() + MAX_FUTURE_SKEW_MS ? null
+        : await Promise.all(plan.changes.map((c) => sealChange(key, c, after))).catch(() => null)
+      if (!again) {
+        await api.failDeviceRun(req.run, { step: -1, code: 'encrypted', ...base })
+        return { name, outcome: 'failed', writes: 0 }
+      }
+      try {
+        res = await api.commitDeviceRun(req.run, { ...commit, changes: again })
+      } catch (err2) {
+        if (!(err2 instanceof ApiError && err2.code === 'stale_ciphertext')) throw err2
+        await api.failDeviceRun(req.run, { step: -1, code: 'encrypted', ...base })
+        return { name, outcome: 'failed', writes: 0 }
+      }
+    }
     return { name, outcome: res.run.outcome, writes: res.run.writes }
   } catch (err) {
     // Auto mode's limits: the server recorded the fallback; the run becomes a proposal.

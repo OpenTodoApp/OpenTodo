@@ -125,6 +125,7 @@ class BridgeFixtureTest {
                 }
             },
             canCompleteOn = want.getBoolean("canCompleteOn"),
+            canTomorrow = want.optBoolean("canTomorrow"),
             today = nullableString(want, "today"),
             dayStart = if (want.isNull("dayStart")) null else want.getInt("dayStart"),
             deadlineDates = want.getBoolean("deadlineDates"),
@@ -404,9 +405,15 @@ class BridgeFixtureTest {
         // native-list-move: and carry a row into another section.
         assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("list-move"))
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("list-move"))
+        // native-list-select: the native selection, with the same screen.
+        assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("list-select"))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("list-select"))
         // native-row-details: the visible app's native rows draw Detailed rows and every fact.
         assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("row-details"))
         assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("row-details"))
+        // #3642: the phone drawer over the native list, with the same screen.
+        assertTrue(Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 34, biometric = false).contains("frame-drawer"))
+        assertFalse(Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false).contains("frame-drawer"))
         assertTrue(Bridge.script("1.0.0", listOf("first-paint")).contains("painted: function () { send('painted', []) }"))
     }
 

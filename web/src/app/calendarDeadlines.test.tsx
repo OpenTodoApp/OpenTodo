@@ -73,12 +73,12 @@ describe('Day and Week', () => {
     for (let i = 0; i < 4; i++) ids.push(await createTask({ title: `Due ${i}`, due: { date: '2026-11-17' }, deadline: '2026-11-20' }))
     const r = await render(<CalendarView mode="week" />)
     await waitFor(() => chips(r.container, '2026-11-20').length === 3, 'three chips')
-    expect(strip(r.container, '2026-11-20').querySelector('[data-all-day-more]')!.textContent).toBe('+1')
+    expect(r.container.querySelector('[data-lane-more="2026-11-20"]')!.textContent).toBe('+1 more')
 
     // Another device moves one deadline to Saturday; this device follows without a reload.
     await updateTask(ids[0], { deadline: '2026-11-21' })
     await waitFor(() => chips(r.container, '2026-11-21').length === 1, 'the chip on Saturday')
-    expect(strip(r.container, '2026-11-20').querySelector('[data-all-day-more]')).toBeNull()
+    expect(r.container.querySelector('[data-lane-more="2026-11-20"]')).toBeNull()
 
     await completeTask(ids[0])
     await waitFor(() => chips(r.container, '2026-11-21').length === 0, 'the chip gone')

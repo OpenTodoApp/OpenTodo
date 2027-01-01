@@ -11,9 +11,10 @@ import type { Label, Project, Task } from '../lib/types'
 import { AddSection, SectionHeader, SectionMark, SectionQuickAdd } from './Sections'
 import { t } from '../lib/i18n'
 import { isGhost } from './motion'
-import { requestStatusName } from '../lib/requests'
 import { panBoard } from './boardPan'
 import { announceOnBoard, boardNote, sectionTarget, subscribeNote, type BoardColumn } from './boardShared'
+import { columnName } from './boardColumnName'
+import { useColumnDrag } from './boardColumnDrag'
 // The board's helpers live in boardShared, so the lists can use them without loading the board; the column type stays importable from here.
 export type { BoardColumn } from './boardShared'
 
@@ -63,15 +64,15 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   onFold?: (key: string, folded: boolean) => void
 }) {
   const sections = columns.filter((c) => c.section)
-  const nameOf = (col: BoardColumn) => (col.assignee ? col.assignee.name || t('Unassigned') : col.status !== undefined ? (col.status ? requestStatusName(col.status) : t('Not a request')) : col.completed ? t('Completed') : col.section ? col.section.name || t('Untitled section') : t('No section'))
+  const columnDrag = useColumnDrag()
   // The pager and the page bar know only unfolded columns (D9).
   const open = columns.filter((c) => !c.folded)
-  const names = open.map(nameOf)
+  const names = open.map(columnName)
   // Phones (below 640 px): columns are 88 % of the screen with snapping; a dot pager
   // follows the scroll position and the current column's name goes to the page bar.
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const addTo = (col: BoardColumn, trigger: HTMLElement) => {
-    if (!desktop && requestQuickAddSheet({ projectId: project.id, sectionId: col.key || null, sectionName: nameOf(col), trigger })) return
+    if (!desktop && requestQuickAddSheet({ projectId: project.id, sectionId: col.key || null, sectionName: columnName(col), trigger })) return
     setAddingTo(col.key)
   }
   const wide = useWide()
@@ -129,7 +130,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
     <div ref={boardRef} onScroll={wide ? undefined : onScroll} onPointerDown={touched} onWheel={touched} data-edge-scroll="x" className="-mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-scroll-x>
       {columns.map((col) => {
         const idx = sections.findIndex((c) => c.key === col.key)
-        const name = nameOf(col)
+        const name = columnName(col)
         // A departing card (motion-v2 D2) is still shown but no longer counted.
         const open = col.cards.reduce((n, c) => n + (isGhost(c) ? 0 : 1), 0)
         if (col.folded) return <FoldedColumn key={col.key || 'none'} col={col} name={name} open={open} over={placeholder?.key === col.key} onUnfold={() => unfold(col.key)} />
@@ -141,8 +142,12 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
             data-column={col.key}
             aria-label={col.completed ? t('{name}, {n, plural, one {# completed task} other {# completed tasks}}', { name, n: open }) : t('{name}, {n, plural, one {# open task} other {# open tasks}}', { name, n: open })}
             data-column-completed={col.completed || undefined}
-            className="ui-column flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col sm:w-72 sm:max-w-72"
+            data-column-drop={columnDrag.drop?.key === col.key ? columnDrag.drop.side : undefined}
+            className="ui-column relative flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col sm:w-72 sm:max-w-72"
           >
+            {columnDrag.drop?.key === col.key && <span aria-hidden data-column-drop-line className={`pointer-events-none absolute inset-y-0 w-0.5 rounded-full bg-accent ${columnDrag.drop.side === 'before' ? '-start-[7px]' : '-end-[7px]'}`} />}
+            <div data-drag-id="board-column" className={editable && col.section ? 'cursor-grab active:cursor-grabbing' : undefined} data-column-handle={editable && col.section ? col.key : undefined}
+              onPointerDown={editable && col.section ? (e) => columnDrag.start(e, col.section!.id, name) : undefined}>
             <SectionHeader
               section={col.section}
               name={col.completed || byField(col) ? name : undefined}
@@ -154,6 +159,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
               onAdd={col.completed || byField(col) ? undefined : (e) => addTo(col, e.currentTarget)}
               onFold={onFold && !byField(col) ? () => onFold(col.key, true) : undefined}
             />
+            </div>
             {/* Cards lift on hover and focus; the dragged one fades while its placeholder shows where it lands. */}
             <ul className="ui-scroller ui-cards--lift min-h-0 space-y-1.5 overflow-y-auto px-0.5 pb-1" data-edge-scroll="y">
               {col.cards.map((tk) => renderCard(tk))}

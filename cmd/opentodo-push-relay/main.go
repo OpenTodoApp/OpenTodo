@@ -10,7 +10,11 @@
 //	PUSH_RELAY_APNS_TEAM_ID     the Team ID (required)
 //	PUSH_RELAY_APNS_TOPIC       the app's bundle ID (default app.open-todo.ios)
 //	PUSH_RELAY_SEAL_KEYS_FILE   the sealing keys, a JSON array, newest last (required)
-//	PUSH_RELAY_ADDR             the listen address (default :8080)
+//	PUSH_RELAY_ADDR             the listen address (default 127.0.0.1:8080: plain
+//	                            HTTP, for the proxy on the same host)
+//	PUSH_RELAY_DEVELOPMENT      "true" also accepts tokens of Apple's development
+//	                            environment (builds run from Xcode); needs an
+//	                            Apple key that covers it
 //	PUSH_RELAY_CLIENT_IP_HEADER a header the proxy in front sets to the
 //	                            caller's address, such as X-Forwarded-For
 //	                            (its last entry is used); the connection's
@@ -25,7 +29,7 @@
 // behind one proxy that sets the header (the reference deployment's Caddy on
 // the same host), and do not publish its port past that proxy.
 //
-// It logs nothing per request: once an hour it writes one line of counters
+// It logs nothing per request: once a day it writes one line of counters
 // to standard output, and errors by class.
 package main
 
@@ -41,7 +45,9 @@ import (
 	"net/netip"
 	"os"
 	"os/signal"
+	"regexp"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -51,7 +57,7 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	ticker := time.NewTicker(time.Hour)
+	ticker := time.NewTicker(24 * time.Hour)
 	defer ticker.Stop()
 	if err := run(ctx, os.Getenv, os.Stdout, nil, ticker.C, nil); err != nil {
 		fmt.Fprintln(os.Stderr, "opentodo-push-relay:", err)
@@ -63,6 +69,7 @@ func main() {
 type config struct {
 	keyFile, keyID, teamID, topic, sealFile, addr, ipHeader string
 	trusted                                                 []netip.Prefix
+	development                                             bool
 }
 
 func readConfig(getenv func(string) string) (config, error) {
@@ -73,7 +80,7 @@ func readConfig(getenv func(string) string) (config, error) {
 		ipHeader: strings.TrimSpace(getenv("PUSH_RELAY_CLIENT_IP_HEADER")),
 	}
 	if c.addr == "" {
-		c.addr = ":8080"
+		c.addr = "127.0.0.1:8080"
 	}
 	for v := range strings.SplitSeq(getenv("PUSH_RELAY_TRUSTED_PROXIES"), ",") {
 		if v = strings.TrimSpace(v); v == "" {
@@ -99,8 +106,23 @@ func readConfig(getenv func(string) string) (config, error) {
 	if len(missing) > 0 {
 		return c, fmt.Errorf("set %s", strings.Join(missing, ", "))
 	}
+	for name, v := range map[string]string{"PUSH_RELAY_APNS_KEY_ID": c.keyID, "PUSH_RELAY_APNS_TEAM_ID": c.teamID} {
+		if !appleID.MatchString(v) {
+			return c, fmt.Errorf("%s must be 10 capital letters and digits", name)
+		}
+	}
+	switch v := strings.TrimSpace(getenv("PUSH_RELAY_DEVELOPMENT")); v {
+	case "", "false":
+	case "true":
+		c.development = true
+	default:
+		return c, errors.New("PUSH_RELAY_DEVELOPMENT must be true or false")
+	}
 	return c, nil
 }
+
+// appleID is a Key ID or a Team ID.
+var appleID = regexp.MustCompile(`^[A-Z0-9]{10}$`)
 
 // testHooks let the tests point the APNs client at a fake.
 type testHooks struct {
@@ -143,7 +165,14 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, ln net.
 	if err != nil {
 		return err
 	}
-	relay := pushrelay.New(pushrelay.Options{Keys: ring, APNs: apns, Now: th.now, ClientIP: clientIP(cfg.ipHeader, cfg.trusted), Log: logger})
+	untrusted := sync.OnceFunc(func() {
+		logger.Warn("PUSH_RELAY_CLIENT_IP_HEADER came from a peer that is not in PUSH_RELAY_TRUSTED_PROXIES and was ignored: if that is the proxy, every caller shares its limits")
+	})
+	relay := pushrelay.New(pushrelay.Options{Keys: ring, APNs: apns, Now: th.now, ClientIP: clientIP(cfg.ipHeader, cfg.trusted, untrusted),
+		Development: cfg.development, Log: logger})
+	if cfg.ipHeader == "" {
+		logger.Warn("PUSH_RELAY_CLIENT_IP_HEADER is not set: behind a proxy, every caller shares one address's limits")
+	}
 	srv := &http.Server{
 		Handler:           relay,
 		ReadHeaderTimeout: 5 * time.Second,
@@ -181,7 +210,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, ln net.
 	}
 }
 
-// writeCounters writes the hour's counter line.
+// writeCounters writes the day's counter line.
 func writeCounters(out io.Writer, relay *pushrelay.Relay) {
 	_, _ = fmt.Fprintln(out, "counters", relay.Stats().Flush())
 }
@@ -189,8 +218,8 @@ func writeCounters(out io.Writer, relay *pushrelay.Relay) {
 // clientIP reads the caller's address from header (its last entry, the one
 // the proxy in front added) when the connection comes from loopback or a
 // trusted proxy and the value is an IP address, and from the connection
-// otherwise.
-func clientIP(header string, trusted []netip.Prefix) func(*http.Request) string {
+// otherwise. It calls untrusted when another peer sends the header.
+func clientIP(header string, trusted []netip.Prefix, untrusted func()) func(*http.Request) string {
 	if header == "" {
 		return pushrelay.RemoteIP
 	}
@@ -198,6 +227,9 @@ func clientIP(header string, trusted []netip.Prefix) func(*http.Request) string 
 		peer := pushrelay.RemoteIP(r)
 		pa, err := netip.ParseAddr(peer)
 		if err != nil || !trustedPeer(pa.Unmap(), trusted) {
+			if r.Header.Get(header) != "" {
+				untrusted()
+			}
 			return peer
 		}
 		v := r.Header.Values(header)

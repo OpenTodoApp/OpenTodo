@@ -1,0 +1,6 @@
+{
+  "description": "The search view (native-search D1): a locked encrypted account: nothing read.",
+  "view": "search",
+  "args": "{\"text\":\"quot\"}",
+  "data": "{\"tasks\":[],\"places\":[],\"words\":{\"field\":\"Search tasks, projects and labels\",\"cancel\":\"Cancel\",\"none\":\"No matches\",\"more\":\"Search and commands\",\"undo\":\"Undo\"},\"locked\":true}"
+}

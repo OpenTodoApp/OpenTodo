@@ -8,7 +8,7 @@
 // the same keys in one scope, or in a scope and an ancestor scope, without an
 // explicit `overrides`.
 
-export type ShortcutSection = 'everywhere' | 'go' | 'tasks' | 'board' | 'calendar' | 'filter' | 'arrange' | 'trash' | 'triage' | 'focus' | 'notes' | 'habits' | 'routines' | 'review' | 'display' | 'comments' | 'settings' | 'vim'
+export type ShortcutSection = 'everywhere' | 'go' | 'tasks' | 'board' | 'calendar' | 'filter' | 'arrange' | 'trash' | 'triage' | 'focus' | 'notes' | 'habits' | 'people' | 'routines' | 'review' | 'display' | 'comments' | 'settings' | 'vim'
 
 /**
  * Where a shortcut applies. The dispatcher runs the innermost active scope first:
@@ -73,6 +73,7 @@ export const SHORTCUT_SECTIONS: { id: ShortcutSection; title: string }[] = [
   { id: 'focus', title: 'Focus' },
   { id: 'notes', title: 'Notes' },
   { id: 'habits', title: 'Habits' },
+  { id: 'people', title: 'People' },
   { id: 'routines', title: 'Routine editor' },
   { id: 'review', title: 'Reviews' },
   { id: 'display', title: 'Display mode' },
@@ -110,6 +111,8 @@ export const VIEW_SCOPES: Record<string, ShortcutScope[]> = {
   'theme-editor': [],
   // Habits (habits-home D9): the habit rows, not a task list; Space, Shift+Space and Enter are local to a row.
   habits: [],
+  // People (people-in-bulk D4): its own rows, not a task list.
+  people: [],
 }
 
 /** The scopes an entry in `scope` shadows when it binds the same keys (`vim` shadows every scope). @internal */
@@ -193,6 +196,12 @@ export const SHORTCUTS: Shortcut[] = [
   // Goals and People (space-switch-keys D1): every space of the sidebar's switch has a key; `g g` is vim's first task and `g p` Process Inbox. Off, they do nothing.
   { id: 'go.goals', keys: ['g Shift+G'], label: 'Goals', description: 'Go to Goals (while Goals is on)', section: 'go', scope: 'global' },
   { id: 'go.people', keys: ['g Shift+O'], label: 'People', description: 'Go to People (while People is on)', section: 'go', scope: 'global' },
+  // The space switch by position (space-switch-digits D1): `g 1` is the first space that is on, `g 5` the fifth; a position with no space does nothing.
+  { id: 'go.space1', keys: ['g 1'], label: 'Space 1', description: 'Go to the first space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space2', keys: ['g 2'], label: 'Space 2', description: 'Go to the second space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space3', keys: ['g 3'], label: 'Space 3', description: 'Go to the third space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space4', keys: ['g 4'], label: 'Space 4', description: 'Go to the fourth space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space5', keys: ['g 5'], label: 'Space 5', description: 'Go to the fifth space of the sidebar’s switch', section: 'go', scope: 'global' },
   { id: 'go.focus', keys: ['g Shift+F'], label: 'Focus', description: 'Go to Focus: one task, a timer, a break when you need one', section: 'go', scope: 'global' },
   // Daily notes (daily-notes D5): `j` for journal; it does nothing while Daily notes is off.
   { id: 'go.dailyNote', keys: ['g j'], label: 'Today\'s note', description: 'Open today\'s note (while Daily notes is on)', section: 'go', scope: 'global' },
@@ -233,7 +242,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'project.note', keys: ['Shift+P'], description: 'Edit the current project’s note (Esc saves and closes it)', section: 'tasks', scope: 'view', views: ['project'] },
   { id: 'list.priority', keys: ['1', '2', '3', '4'], description: 'Set the priority of the selected task, or of the ticked tasks', section: 'tasks', scope: 'list' },
   { id: 'list.labels', keys: ['Shift+L'], description: 'Labels of the selected task, or of the ticked tasks (type to find, Enter adds or creates); or drag the task onto a label in the sidebar', section: 'tasks', scope: 'list' },
-  { id: 'list.edit-inline', keys: ['F2'], label: 'Edit in place', description: 'Edit the selected task\'s title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the details', section: 'tasks', scope: 'list' },
+  { id: 'list.edit-inline', keys: ['F2'], label: 'Edit in place', description: 'Edit the selected task\'s title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the notes', section: 'tasks', scope: 'list' },
   { id: 'list.estimate', keys: ['e'], description: 'Edit the estimate of the selected task (type 20, 45m, 1h30; Enter)', section: 'tasks', scope: 'list' },
   // Time tracking (time-tracking D5): `y` is free in the list scope; the Inbox
   // triage's `y` is a view entry on a route without a task list.
@@ -246,6 +255,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'list.extend-down', keys: ['Shift+↓'], description: 'Extend the ticked range down', section: 'tasks', scope: 'list' },
   { id: 'list.extend-up', keys: ['Shift+↑'], description: 'Extend the ticked range up', section: 'tasks', scope: 'list' },
   { id: 'list.select-all', keys: ['Ctrl+A', '⌘+A'], description: 'Tick every task in the list', section: 'tasks', scope: 'list', when: 'once something is ticked' },
+  { id: 'list.section-heading', keys: ['Shift+U'], description: 'Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it', section: 'tasks', scope: 'list' },
   { id: 'list.actions', keys: ['.'], description: 'Actions for the ticked tasks (or the selected one): complete, priority, labels, date, move, assign, Trash', section: 'tasks', scope: 'list', overrides: ['global.row-menu'] },
   // Date and project keys (date-and-move-keys, issue #3568): Todoist's T and V; `v` cycles a project's layout here.
   { id: 'list.date', keys: ['t'], description: 'Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)', section: 'tasks', scope: 'list' },
@@ -268,6 +278,12 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'task.prev', keys: ['k'], description: 'On a task page: open the previous task of that list', section: 'tasks', scope: 'view', views: ['task'] },
   { id: 'task.escape', keys: ['Esc'], description: 'On a task page: back to the list, with the task selected where it was', section: 'tasks', scope: 'view', views: ['task'] },
   { id: 'task.parent', keys: ['u'], description: 'On a task page: open the parent task', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.rename', keys: ['F2'], description: 'On a task page: edit the title (Enter saves, Esc cancels)', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.complete', keys: ['c'], description: 'On a task page: complete or reopen the task', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.date', keys: ['t'], description: 'On a task page: set the date', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.deadline', keys: ['d'], description: 'On a task page: set the deadline', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.estimate', keys: ['e'], description: 'On a task page: edit the estimate', section: 'tasks', scope: 'view', views: ['task'] },
+  { id: 'task.blocked-by', keys: ['b'], description: 'On a task page: add a task it waits for', section: 'tasks', scope: 'view', views: ['task'] },
   { id: 'list.archive-offer', keys: ['Enter'], description: 'Archive the project after completing its last task; any other key dismisses the offer', section: 'trash', scope: 'list', when: 'archive offered', overrides: ['list.open'] },
 
   // ---- board
@@ -283,7 +299,7 @@ export const SHORTCUTS: Shortcut[] = [
 
   // ---- timeline (a project's third layout, month-and-timeline-views; j / k / Enter stay the list's)
   { id: 'timeline.shift', keys: ['←', '→'], description: 'Timeline: move the selected task’s dates one day earlier / later', section: 'board', scope: 'timeline', overrides: ['list.collapse', 'list.expand'] },
-  { id: 'timeline.deadline', keys: ['Shift+←', 'Shift+→'], description: 'Timeline: move the selected task’s deadline one day (from the due date when it has none)', section: 'board', scope: 'timeline' },
+  { id: 'timeline.deadline', keys: ['Shift+←', 'Shift+→'], description: 'Timeline: move the selected task’s deadline one day (from the do date when it has none)', section: 'board', scope: 'timeline' },
   { id: 'timeline.range-prev', keys: ['['], description: 'Timeline: show the previous week (or four with the week zoom)', section: 'board', scope: 'timeline', overrides: ['global.sidebar'] },
   { id: 'timeline.range-next', keys: [']'], description: 'Timeline: show the next week (or four)', section: 'board', scope: 'timeline' },
   { id: 'timeline.today', keys: ['t'], description: 'Timeline: back to today', section: 'board', scope: 'timeline', overrides: ['list.date'] },
@@ -304,7 +320,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'calendar.edit-estimate', keys: ['e'], description: 'Edit the estimate of the selected task', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.complete', keys: ['c'], description: 'Complete the selected task', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.delete', keys: ['Delete', 'Backspace'], description: 'Delete the selected event of a connected calendar (Undo for 8 seconds)', section: 'calendar', scope: 'calendar' },
-  { id: 'calendar.quick-add', keys: ['q'], description: 'In Day and Week: add a task due on the focused day (the selected task\'s day, else today)', section: 'calendar', scope: 'calendar', overrides: ['list.quick-add'] },
+  { id: 'calendar.quick-add', keys: ['q'], description: 'In Day and Week: add a task to do on the focused day (the selected task\'s day, else today)', section: 'calendar', scope: 'calendar', overrides: ['list.quick-add'] },
   { id: 'calendar.range-prev', keys: ['['], description: 'Previous day or week', section: 'calendar', scope: 'calendar', overrides: ['global.sidebar'] },
   { id: 'calendar.range-next', keys: [']'], description: 'Next day or week', section: 'calendar', scope: 'calendar' },
   { id: 'calendar.today', keys: ['t'], description: 'Back to today', section: 'calendar', scope: 'calendar' },
@@ -318,7 +334,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'month.next', keys: ['j'], description: 'In Month: select the next task of the month', section: 'calendar', scope: 'view', views: ['month'] },
   { id: 'month.prev', keys: ['k'], description: 'In Month: select the previous task', section: 'calendar', scope: 'view', views: ['month'] },
   { id: 'month.open', keys: ['Enter'], description: 'In Month: open the selected task', section: 'calendar', scope: 'view', views: ['month'] },
-  { id: 'month.quick-add', keys: ['q'], description: 'In Month: add a task due on the focused day', section: 'calendar', scope: 'view', views: ['month'], overrides: ['list.quick-add'] },
+  { id: 'month.quick-add', keys: ['q'], description: 'In Month: add a task to do on the focused day', section: 'calendar', scope: 'view', views: ['month'], overrides: ['list.quick-add'] },
   { id: 'month.range-prev', keys: ['['], description: 'In Month: previous month', section: 'calendar', scope: 'view', views: ['month'], overrides: ['global.sidebar'] },
   { id: 'month.range-next', keys: [']'], description: 'In Month: next month', section: 'calendar', scope: 'view', views: ['month'] },
   { id: 'month.today', keys: ['t'], description: 'In Month: back to today', section: 'calendar', scope: 'view', views: ['month'] },
@@ -339,7 +355,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'plan.prev', keys: ['k'], description: 'In Plan: select the previous task', section: 'calendar', scope: 'view', views: ['plan'] },
   { id: 'plan.open', keys: ['Enter'], description: 'In Plan: open the selected task', section: 'calendar', scope: 'view', views: ['plan'] },
   { id: 'plan.complete', keys: ['c'], description: 'In Plan: complete the selected task', section: 'calendar', scope: 'view', views: ['plan'] },
-  { id: 'plan.quick-add', keys: ['q'], description: 'In Plan: add a task due on the focused day', section: 'calendar', scope: 'view', views: ['plan'], overrides: ['list.quick-add'] },
+  { id: 'plan.quick-add', keys: ['q'], description: 'In Plan: add a task to do on the focused day', section: 'calendar', scope: 'view', views: ['plan'], overrides: ['list.quick-add'] },
   { id: 'plan.range-prev', keys: ['['], description: 'In Plan: the span one week earlier', section: 'calendar', scope: 'view', views: ['plan'], overrides: ['global.sidebar'] },
   { id: 'plan.range-next', keys: [']'], description: 'In Plan: the span one week later', section: 'calendar', scope: 'view', views: ['plan'] },
   { id: 'plan.today', keys: ['t'], description: 'In Plan: back to today', section: 'calendar', scope: 'view', views: ['plan'] },
@@ -365,14 +381,14 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'arrange.group-section', keys: ['r g s'], label: 'Section', description: 'Group by section (in a project)', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-project', keys: ['r g j'], label: 'Project', description: 'Group by project (on a label page, in a saved view or on Today)', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-none', keys: ['r g n'], label: 'None', description: 'No grouping', section: 'arrange', scope: 'list' },
-  { id: 'arrange.group-due', keys: ['r g d'], label: 'Due date', description: 'Group by due date', section: 'arrange', scope: 'list' },
+  { id: 'arrange.group-due', keys: ['r g d'], label: 'Do date', description: 'Group by do date', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-deadline', keys: ['r g e'], label: 'Deadline', description: 'Group by deadline', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-priority', keys: ['r g p'], label: 'Priority', description: 'Group by priority', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-label', keys: ['r g l'], label: 'Label', description: 'Group by label (in a project, a saved view, Today or the Inbox)', section: 'arrange', scope: 'list' },
   { id: 'arrange.group-time', keys: ['r g t'], label: 'Time of day', description: 'Group by time of day (on Today)', section: 'arrange', scope: 'list' },
   { id: 'arrange.order-manual', keys: ['r o m'], label: 'Manual order', description: 'Order by manual order', section: 'arrange', scope: 'list' },
   { id: 'arrange.order-priority', keys: ['r o p'], label: 'Priority', description: 'Order by priority', section: 'arrange', scope: 'list' },
-  { id: 'arrange.order-due', keys: ['r o d'], label: 'Due date', description: 'Order by due date', section: 'arrange', scope: 'list' },
+  { id: 'arrange.order-due', keys: ['r o d'], label: 'Do date', description: 'Order by do date', section: 'arrange', scope: 'list' },
   { id: 'arrange.order-created', keys: ['r o c'], label: 'Created', description: 'Order by creation date', section: 'arrange', scope: 'list' },
   { id: 'arrange.order-deadline', keys: ['r o l'], label: 'Deadline', description: 'Order by deadline', section: 'arrange', scope: 'list' },
   { id: 'arrange.order-title', keys: ['r o t'], label: 'Title', description: 'Order by title', section: 'arrange', scope: 'list' },
@@ -419,6 +435,15 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'habits.check', keys: ['Space'], description: 'On the Habits screen: check in the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
   { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits', 'today'], local: true, when: 'focused habit' },
   { id: 'habits.open', keys: ['Enter'], description: "On the Habits screen: open the focused habit's page", section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
+  { id: 'habits.move', keys: ['Alt+↑', 'Alt+↓'], description: 'On the Habits screen: move the focused habit one place up / down within its part of the day', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit', overrides: ['list.move-up', 'list.move-down'] },
+
+  // ---- People (people-in-bulk D4): moving over the rows; the focused row takes the rest itself.
+  { id: 'people.down', keys: ['j', '↓'], description: 'In People: the next person', section: 'people', scope: 'view', views: ['people'] },
+  { id: 'people.up', keys: ['k', '↑'], description: 'In People: the previous person', section: 'people', scope: 'view', views: ['people'] },
+  { id: 'people.open', keys: ['Enter'], description: "In People: open the focused person's page", section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.heard', keys: ['c'], description: 'In People: you were in touch with the focused person today', section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.tick', keys: ['x', 'Space'], description: 'In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)', section: 'people', scope: 'view', views: ['people'], local: true, when: 'focused person' },
+  { id: 'people.clear', keys: ['Esc'], description: 'In Everyone: end the selection', section: 'people', scope: 'view', views: ['people'], hidden: true },
   // The routine editor (routines-editor D13): handled by the editor itself, only while it is open.
   { id: 'routines.move-up', keys: ['Alt+↑'], description: 'In the routine editor: move the focused step up (Alt+↓ moves it down)', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step' },
   { id: 'routines.move-down', keys: ['Alt+↓'], description: 'In the routine editor: move the focused step down', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step', hidden: true },
@@ -434,9 +459,10 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'resurface.keep', keys: ['→'], description: 'In Resurface: keep the note, it comes back later', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.task', keys: ['t'], description: 'In Resurface: make a task from the note, which stays', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.shelve', keys: ['e'], description: 'In Resurface: shelve the note', section: 'notes', scope: 'view', views: ['notes'] },
+  { id: 'resurface.delete', keys: ['Delete', 'Backspace'], description: 'In Resurface: move the note to the Trash', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.open', keys: ['Enter'], description: 'In Resurface: open the note to edit it', section: 'notes', scope: 'view', views: ['notes'] },
   { id: 'resurface.escape', keys: ['Esc'], description: 'In Resurface: back to Notes', section: 'notes', scope: 'view', views: ['notes'] },
-  { id: 'triage.today', keys: ['t'], description: 'Due today, then the next task', section: 'triage', scope: 'view', views: ['triage'] },
+  { id: 'triage.today', keys: ['t'], description: 'Do today, then the next task', section: 'triage', scope: 'view', views: ['triage'] },
   { id: 'triage.schedule', keys: ['s'], description: 'Schedule: pick a choice or a day, or type a date (fri, 3/11) and press Enter, then the next task', section: 'triage', scope: 'view', views: ['triage'] },
   { id: 'triage.relative', keys: ['1', '2', '3', '4', '5', '6'], description: 'In the scheduling sheet of a task with a deadline: on the deadline, 1 day, 3 days, 1 week, 2 weeks or 1 month before', section: 'triage', scope: 'view', views: ['triage'], dialog: true, overrides: ['vim.priority'] },
   { id: 'triage.move', keys: ['m'], description: 'Move to a project, then the next task', section: 'triage', scope: 'view', views: ['triage'] },
@@ -529,12 +555,12 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'vim.last', keys: ['Shift+G'], description: 'Select the last task; 4G selects the fourth', section: 'vim', scope: 'vim' },
   { id: 'vim.move-down', keys: ['Shift+J'], description: 'Move the selected task down one place (with a count, that many; manually ordered views only)', section: 'vim', scope: 'vim' },
   { id: 'vim.move-up', keys: ['Shift+K'], description: 'Move the selected task up one place', section: 'vim', scope: 'vim', overrides: ['list.skip', 'panel.skip'] },
-  { id: 'vim.delete', keys: ['d d'], label: 'Delete task', description: 'Delete the selected task (d alone does nothing after 1 s)', section: 'vim', scope: 'vim', overrides: ['list.deadline'] },
+  { id: 'vim.delete', keys: ['d d'], label: 'Delete task', description: 'Delete the selected task (d alone does nothing after 1 s)', section: 'vim', scope: 'vim', overrides: ['list.deadline', 'task.deadline'] },
   { id: 'vim.complete', keys: ['x'], description: 'Complete / reopen the selected task (same as c); Space ticks', section: 'vim', scope: 'vim', overrides: ['list.tick'] },
   { id: 'vim.open-below', keys: ['o'], description: 'Quick add; in project lists and the Inbox the new task lands after the selection', section: 'vim', scope: 'vim', overrides: ['dashboard.open-view'] },
   { id: 'vim.insert', keys: ['i'], description: 'Open the selected task and edit its title (Insert mode)', section: 'vim', scope: 'vim' },
   { id: 'vim.priority', keys: ['1', '2', '3', '4'], description: 'Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)', section: 'vim', scope: 'vim', overrides: ['list.priority', 'panel.priority'] },
-  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'resurface.escape', 'focus.escape', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
+  { id: 'vim.leave-field', keys: ['Esc'], description: 'In a field: leave it and return to Normal mode; the text is kept, the panel stays open. In Normal mode Esc closes the panel and clears the selection as usual', section: 'vim', scope: 'vim', typing: true, overrides: ['list.escape', 'list.dictate-stop', 'calendar.escape', 'month.escape', 'plan.escape', 'quarter.escape', 'panel.escape', 'trash.escape', 'dashboard.escape', 'share.escape', 'triage.escape', 'resurface.escape', 'focus.escape', 'people.clear', 'task.escape', 'routines.escape', 'display.exit', 'close.leave'] },
   { id: 'vim.command', keys: [':'], description: 'Open the command line (Tab completes, Enter runs, Esc cancels)', section: 'vim', scope: 'vim' },
 ]
 
@@ -579,7 +605,7 @@ const SPOTLIGHT_GROUPS: Record<string, SpotlightGroup> = {
   'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.start': 'views', 'go.trash': 'views', 'go.feed': 'views',
   'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar',
   'go.triage': 'method', 'go.review': 'method', 'go.waiting': 'method',
-  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.goals': 'method', 'go.people': 'views', 'go.dailyNote': 'views', 'go.resurface': 'views',
+  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.goals': 'method', 'go.people': 'views', 'go.space1': 'views', 'go.space2': 'views', 'go.space3': 'views', 'go.space4': 'views', 'go.space5': 'views', 'go.dailyNote': 'views', 'go.resurface': 'views',
 }
 export function spotlightGroup(id: string): SpotlightGroup {
   if (id.startsWith('arrange.group-')) return 'group'

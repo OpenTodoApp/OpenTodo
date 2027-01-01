@@ -68,6 +68,27 @@ async function seedToday() {
 const chosen = (root: ParentNode) => root.querySelector('[data-period-chooser]')?.getAttribute('data-period-chooser')
 
 describe('Statistics: time entries', () => {
+  it('groups by task and by top-level task, remembered on the device (#4244)', async () => {
+    const trip = await createTask({ title: 'Plan the trip' })
+    const book = await createTask({ title: 'Book the train', parent_id: trip })
+    await logTime(trip, at(14, 9), at(14, 10))
+    await logTime(book, at(14, 10), at(14, 10, 20))
+    await logTime(book, at(14, 11), at(14, 11, 10))
+    localStorage.setItem('ot.stats.period', 'today')
+    const r = await render(<StatsView />)
+    await waitFor(() => rows(r.container).length === 3, 'three entries')
+    const seg = (id: string) => r.container.querySelector<HTMLElement>(`[data-entries-by] [data-segment="${id}"]`)!
+    const groups = () => [...r.container.querySelectorAll('[data-entry-group]')].map((a) => `${a.querySelector('[data-group-duration]')!.textContent} ${a.querySelector('[data-group-meta]')!.textContent}`)
+    await click(seg('task'))
+    await waitFor(() => groups().length === 2, 'two tasks')
+    expect(groups()).toEqual(['1h 1 entry', '30m 2 entries'])
+    await click(seg('parent'))
+    await waitFor(() => groups().length === 1, 'one top-level task')
+    expect(groups()).toEqual(['1h 30m 3 entries, with subtasks'])
+    expect(localStorage.getItem('ot.stats.entries-by')).toBe('parent')
+    await r.unmount()
+  })
+
   it("Today's entries: newest first, the running one reading now, no day; only the user's own; no request; axe", async () => {
     const { report } = await seedToday()
     await logTime(report, at(13, 9), at(13, 10)) // yesterday: not in Today

@@ -282,6 +282,9 @@ func PlanLog(id string, row opsync.Entity, tasks []opsync.Entity, date, state, n
 	if !avoid && state == LogSlipped {
 		return nil, ErrInvalidState
 	}
+	if !avoid && IsGap(row) {
+		return planGapDay(id, row, tasks, date, state, note, now, today)
+	}
 	due := dueDate(row)
 	if !avoid && due != "" && (date == due || (date == today && due < today)) && state != LogClear {
 		// An overdue habit's own day is acted on as on that day, so the series moves to
@@ -365,6 +368,69 @@ func planCurrent(id string, row opsync.Entity, tasks []opsync.Entity, state, not
 	}
 	if plan.Series != nil {
 		out = append(out, Write{ID: id, Patch: plan.Series})
+	}
+	return out, nil
+}
+
+// planGapDay logs a day of a habit counted from its last check-in (habit-gap D3,
+// web planGapDay): any day up to today, its record written or cleared; then the
+// series is due the rule's days after the latest done, tiny or skipped day, or
+// today when none is left.
+func planGapDay(id string, row opsync.Entity, tasks []opsync.Entity, date, state, note string, now int64, today string) ([]Write, error) {
+	r, _ := Rule(row)
+	records := map[string]string{}
+	recordsByDate(id, tasks, records)
+	rid := opsync.OccurrenceID(id, date)
+	var existing opsync.Entity
+	for _, t := range tasks {
+		if t.String("id") == rid && !t.Deleted() {
+			existing = t
+		}
+	}
+	var out []Write
+	if state == LogClear {
+		if existing == nil {
+			return nil, nil
+		}
+		out = append(out, Write{ID: rid, Patch: map[string]json.RawMessage{"deleted_at": opsync.JSONOf(now)}})
+		delete(records, date)
+	} else {
+		patch := map[string]json.RawMessage{"completed_at": opsync.JSONOf(now), "skipped": opsync.JSONOf(state == LogSkipped), "slipped": opsync.JSONOf(false), "tiny": opsync.JSONOf(state == LogTiny)}
+		if note != "" {
+			patch["description"] = opsync.JSONOf(note)
+		}
+		if existing != nil {
+			out = append(out, Write{ID: rid, Patch: patch})
+		} else {
+			rec := opsync.HabitRecordFields(row, id, date, now)
+			maps.Copy(rec, patch)
+			out = append(out, Write{ID: rid, Create: true, Patch: rec})
+		}
+		switch state {
+		case LogSkipped:
+			records[date] = Skipped
+		case LogTiny:
+			records[date] = Tiny
+		default:
+			records[date] = Done
+		}
+	}
+	last := ""
+	for d, m := range records {
+		if m != markOpen && m != Slipped && d > last {
+			last = d
+		}
+	}
+	next := today
+	if last != "" {
+		n, err := r.NextAfterCompletion(last)
+		if err != nil {
+			return nil, err
+		}
+		next = n
+	}
+	if due := dueDate(row); due != "" && due != next {
+		out = append(out, Write{ID: id, Patch: opsync.MovedDates(row, due, next)})
 	}
 	return out, nil
 }

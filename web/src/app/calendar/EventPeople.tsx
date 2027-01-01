@@ -9,7 +9,7 @@ import { useFeature } from '../../lib/features'
 import { t } from '../../lib/i18n'
 import { NO_TASKS, useTasksOfEveryWorkspace } from '../../lib/liveTasks'
 import { useReferences } from '../../lib/noteLinks'
-import { heardFrom } from '../../lib/personActions'
+import { metIn } from '../../lib/personActions'
 import { begunOn, peopleIn } from '../../lib/personMeetings'
 import { openCount, PERSON_ROLES, type OpenWith, type Persons } from '../../lib/persons'
 import { comingDates, heardDays, isAway, SOON_DAYS } from '../../lib/touch'
@@ -80,7 +80,7 @@ function NotesAbout({ person, onDone }: { person: Person; onDone?: () => void })
   )
 }
 
-function PersonHere({ person, open, met, today, onDone }: { person: Person; open?: OpenWith; /** The meeting began today and nobody said so yet. */ met: boolean; today: string; onDone?: () => void }) {
+function PersonHere({ ev, person, open, met, today, onDone }: { ev: CalendarEvent; person: Person; open?: OpenWith; /** The meeting began today and nobody said so yet. */ met: boolean; today: string; onDone?: () => void }) {
   const to = { view: 'people', id: person.id } as const
   const page = (e: { preventDefault(): void }) => { e.preventDefault(); onDone?.(); navigate(to) }
   const link = 'rounded-control focus-visible:outline-2 focus-visible:outline-focus hover:underline'
@@ -93,7 +93,7 @@ function PersonHere({ person, open, met, today, onDone }: { person: Person; open
           <PersonFace person={person} size="sm" /><span className="user-text min-w-0 truncate">{person.name}</span>
         </a>
         {met && <Button size="sm" className="shrink-0" aria-label={t('In touch with {name} today', { name: person.name })} data-event-heard
-          onClick={() => act(heardFrom(person).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))}>{t('In touch today')}</Button>}
+          onClick={() => act(metIn(ev, [person], { on: today, how: 'met', what: ev.summary }).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))}>{t('In touch today')}</Button>}
       </div>
       <GoodToKnow person={person} today={today} />
       {open && PERSON_ROLES.map((role) => {
@@ -129,7 +129,7 @@ function Here({ persons, ev, onDone }: { persons: Persons; ev: CalendarEvent; on
   const began = begunOn(ev, `${today}T${formatTime(useNowMinutes())}`, zone)
   return here.length > 0 && (
     <div className="mt-2 space-y-4 border-t border-soft pt-2" data-event-people>
-      {here.map((p) => <PersonHere key={p.id} person={p} open={open.get(p.id)} met={began === today && !ev.allDay && p.heard_on !== today && !isAway(p)} today={today} onDone={onDone} />)}
+      {here.map((p) => <PersonHere key={p.id} ev={ev} person={p} open={open.get(p.id)} met={began === today && !ev.allDay && p.heard_on !== today && !isAway(p)} today={today} onDone={onDone} />)}
       {notes && <Button size="sm" icon="plus" onClick={() => { onDone?.(); void takeNotes(ev, began ?? ev.start.date, here) }} data-event-take-notes>{t('Take notes')}</Button>}
     </div>
   )

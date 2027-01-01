@@ -149,4 +149,11 @@
     <string name="widget_menu_refreshing">Uppdaterar widgeten…</string>
     <string name="widget_menu_configure">Widgetinställningar</string>
     <string name="widget_menu_open">Öppna i OpenTodo</string>
+    <string name="widget_next">Nästa uppgift</string>
+    <string name="widget_next_description">Dagens nästa uppgift, med Klar och I morgon</string>
+    <string name="widget_next_label">Nästa</string>
+    <string name="widget_next_done">Klar</string>
+    <string name="widget_next_tomorrow_label">Flytta till i morgon: %1$s</string>
+    <string name="widget_next_empty">Inget mer i dag</string>
+    <string name="widget_next_day">%1$s · %2$d</string>
 </resources>

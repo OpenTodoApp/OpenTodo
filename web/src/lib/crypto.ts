@@ -115,6 +115,8 @@ export interface KeyRecord {
   wrappedByRecovery: string
   createdAt?: number
   updatedAt?: number
+  /** counter(8) || nonce(12) || tag(16), base64url: the record's MAC under the account key (e2ee-rollback D9). */
+  seal?: string
 }
 
 // ---- encoding ----

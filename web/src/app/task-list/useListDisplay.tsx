@@ -8,7 +8,7 @@
 // `people`: how many others share a project with you; Today offers Group by Assignee with one or more.
 // `todayChanged`: Today keeps a day order, which Reset clears.
 import { useCallback, type ReactNode } from 'react'
-import { DISPLAY_KINDS, isBuiltinScope, isDefaultDisplay, listSortOptions, resetListDisplay, setListDisplay, useTodayTiles, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
+import { DISPLAY_KINDS, isBuiltinScope, isDefaultDisplay, listSortOptions, offeredGroups, resetListDisplay, setListDisplay, useTodayTiles, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
 import type { RowLayout } from '../../lib/rowLayout'
 import type { FieldDef } from '../../lib/types'
 import { act } from '../actionError'
@@ -31,7 +31,9 @@ export function useListDisplay(display: ListDisplay | undefined, scope: DisplayS
   }, [otherOrder, scope])
   const on = display && scope && kind && (shown || board)
   // Group by Assignee only when you share a project with someone, or while it is chosen (group-by-assignee).
-  const groups = board ? [] : kind && display && !people && display.groupBy !== 'assignee' ? kind.groups.filter((g) => g !== 'assignee') : kind?.groups ?? []
+  // Group by Project on a project's List while it includes its sub-projects, or while it is chosen (GitHub issue #4064).
+  const offered = scope && display ? offeredGroups(scope.kind, display) : kind?.groups ?? []
+  const groups = board ? [] : kind && display && !people && display.groupBy !== 'assignee' ? offered.filter((g) => g !== 'assignee') : offered
   // The board's columns are its grouping: the panel shows its order and Completed tasks. A view with a
   // fixed grouping and order (Anytime, Someday, Assigned to me, a place) shows Completed tasks and Nest subtasks.
   const value = board && display ? { groupBy: display.groupBy, sortBy: display.sortBy, sortDir: display.sortDir, showCompleted: display.showCompleted } as ListDisplay

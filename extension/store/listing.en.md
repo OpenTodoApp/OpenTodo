@@ -14,7 +14,7 @@ Capture a task without leaving the page you are on. Click the toolbar button or 
 
 Two ways to save, chosen in the options:
 
-- Capture screen (the default): Save opens your server's capture screen, where you check the task and save it. The extension holds no token and sends nothing itself.
+- Review in OpenTodo (the default): Save opens OpenTodo on your server, where you check the task and save it. The extension holds no token and sends nothing itself.
 - Quick save: with an API token from your server, Save creates the task at once. While you type, the line is previewed as chips (date, project, labels, priority, reminders) in your account's language.
 
 OpenTodo is open-source and self-hosted. The extension talks only to the server address you enter; it collects nothing and sends nothing to anyone else.

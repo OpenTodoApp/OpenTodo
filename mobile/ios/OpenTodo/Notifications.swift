@@ -16,6 +16,8 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
         case reminder(String, action: String)
         /// The Focus session-end notification (focus-live-activity D3): the Focus screen.
         case focus
+        /// Several reminders in one notification (ios-push-relay D9): the Today screen.
+        case today
         /// Only bring the app forward: the test notification, or nothing usable in it.
         case app
     }
@@ -27,8 +29,9 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
     /// address the web app reads (`web/src/lib/shellActions.ts`, bridge fixture actions.json).
     nonisolated static let actions = ["done", "snooze", "dismiss"]
 
-    nonisolated static func route(reminder: String?, task: String?, action: String, focus: Bool = false) -> Route {
+    nonisolated static func route(reminder: String?, task: String?, action: String, focus: Bool = false, several: Bool = false) -> Route {
         if focus { return .focus }
+        if several { return .today }
         let task = task.flatMap { $0.isEmpty ? nil : $0 }
         guard let reminder, !reminder.isEmpty, reminder != testReminder else {
             return task.map(Route.task) ?? .app
@@ -48,7 +51,7 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
                                             didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         let route = Self.route(reminder: info["reminder"] as? String, task: info["task"] as? String,
-                               action: response.actionIdentifier, focus: info["focus"] != nil)
+                               action: response.actionIdentifier, focus: info["focus"] != nil, several: info["due"] != nil)
         let at = (info["at"] as? NSNumber)?.int64Value
         await respond(route, at: at)
     }
@@ -66,6 +69,7 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
                 await NotificationActions.runNow()
             }
         case .focus: AppModel.shared.pendingPath = FocusLink.path(action: nil)
+        case .today: AppModel.shared.pendingPath = "/today"
         case .app: break
         }
     }

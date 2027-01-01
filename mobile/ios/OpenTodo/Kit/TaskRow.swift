@@ -25,6 +25,8 @@ struct RowModel: Equatable, Identifiable {
     var done = false
     /// Closed as Won't do (wont-do D4): faint like done, without the strike.
     var wontDo = false
+    /// A step waiting in sequence (project-flow-modes D6): the title muted, its first fact "After <step>".
+    var waiting = false
     var facts: [RowFact] = []
     /// The name VoiceOver reads for the row, as the web app words it; the title when nil.
     var accessibleName: String?
@@ -53,8 +55,8 @@ enum RowLook {
         return stride(from: 0, to: row.facts.count, by: maxFacts).map { Array(row.facts[$0..<min($0 + maxFacts, row.facts.count)]) }
     }
 
-    /// The title's role: faint and struck through when done, strong otherwise.
-    static func titleRole(_ row: RowModel) -> String { row.done ? "faint" : "textStrong" }
+    /// The title's role: faint and struck through when done, muted while it waits in sequence, strong otherwise.
+    static func titleRole(_ row: RowModel) -> String { row.done ? "faint" : row.waiting ? "muted" : "textStrong" }
 
     /// A fact's role by its tone.
     static func factRole(_ fact: RowFact) -> String {
@@ -91,18 +93,27 @@ struct TaskRow: View {
     var onAction: (String) -> Void = { _ in }
     /// A control at the row's end (a parent's fold).
     var trailing: AnyView?
+    /// While its list selects (native-list-select): whether the row is ticked. Its mark stands in
+    /// for the check, and the row's tap ticks it (`onOpen`). Nil: the list does not select.
+    var ticked: Bool?
     @Environment(\.kit) private var kit
 
     var body: some View {
         HStack(spacing: 0) {
-            PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, onAsk: onCheck)
+            if let ticked {
+                SelectMark(ticked: ticked)
+            } else {
+                PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, wontDo: row.wontDo, onAsk: onCheck)
+            }
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
                         .strikethrough(row.done && !row.wontDo).lineLimit(row.fullTitle ? nil : 2).frame(maxWidth: .infinity, alignment: .leading)
+                        .userTextDirection(row.title)
                     if let notes = row.notes, row.detailed {
                         Text(notes).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted"))
                             .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                            .userTextDirection(notes)
                     }
                     ForEach(Array(RowLook.factLines(row).enumerated()), id: \.offset) { _, facts in
                         HStack(spacing: 8) {
@@ -123,8 +134,8 @@ struct TaskRow: View {
             .buttonStyle(RowPress(color: kit.color("selected")))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(row.accessibleName ?? row.title)
-            .accessibilityAddTraits(.isButton)
-            .modifier(RowActions(actions: row.actions, onAction: onAction))
+            .accessibilityAddTraits(ticked == true ? AccessibilityTraits([.isButton, .isSelected]) : AccessibilityTraits.isButton)
+            .modifier(RowActions(actions: ticked == nil ? row.actions : [], onAction: onAction))
             if let trailing { trailing }
         }
         .frame(minHeight: RowLook.minHeight(kit.density))

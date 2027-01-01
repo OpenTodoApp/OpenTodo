@@ -9,9 +9,13 @@ order: 24
 ---
 # Themes
 
-A theme sets the colours of the whole interface, the way a theme does in a code editor, and optionally its corner radii and typeface. You choose one theme for when the app is light and one for when it is dark, in **Settings → Appearance**, under **Theme**. With the mode **System** both lists show, **Light** and **Dark**, and the app switches between your two themes when your device switches between light and dark. The choice follows your account to every device, also offline, and applies at once.
+A theme sets the colours of the whole interface, the way a theme does in a code editor, and optionally its corner radii and typeface. You choose one theme for when the app is light and one for when it is dark, in **Settings → Appearance**, under **Theme**. With the mode **System** both lists show, **Light** and **Dark**, and the app switches between your two themes when your device switches between light and dark. The choice follows your account to every device, also offline, and applies at once. [One device](#one-device) can have colours of its own.
 
 Besides the two OpenTodo themes, **OpenTodo Light** and **OpenTodo Dark** (the defaults), the app ships fourteen themes from well-known editor palettes: the [catalogue](#catalogue). A theme chosen on a newer version shows as **Made with a newer version of OpenTodo** on an older one, which then shows the OpenTodo theme for that side and keeps your choice for when it is updated.
+
+## One device
+
+Turn on **Own colours** at the top of **Settings → Appearance** and the mode, theme and accent you choose there stay on that device: **Graphite** on an e-ink tablet, something colourful on the laptop and the phone. It starts from your account's colours, and turning it off brings them back. A device with its own colours keeps them in every workspace, over the workspace's own look. The choice is never synced or exported; themes you make still are.
 
 ## Catalogue
 
@@ -186,7 +190,7 @@ A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**,
 | `kind` | yes | `light` or `dark`. A theme is one side; a light and dark pair is two files. |
 | `seeds` | yes | `canvas`, `surface`, `text` and `accent`, and optionally `success`, `warning`, `danger` and `info`. |
 | `tokens` | no | Explicit values for any token of the list below. A name this app does not know is kept and ignored. |
-| `bar` | no | The browser and phone bar colour. By default the accent of a light theme and the canvas of a dark one. |
+| `bar` | no | The browser and phone bar colour. By default the theme's canvas, so an installed app's title bar matches the page. |
 | `notes` | no | `adapted`, the published colour each adjusted token replaced, and `text`, up to 500 characters. |
 | `shape.radius` | no | Corner radii in whole pixels, 0 to 20: `chip`, `control`, `card`, `surface`, `popover`. A step left out keeps OpenTodo's proportion to the nearest given step. |
 | `type.family` | no | `inter` (the bundled typeface, the default), `system`, `serif`, `mono`, or `{ "local": "Font name" }` for a font installed on the device (letters, digits, spaces and hyphens). Never a font from another host. |

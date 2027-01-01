@@ -12,6 +12,11 @@ describe('fromHardwareKeyboard', () => {
     expect(fromHardwareKeyboard(press({ target: document.createElement('button'), key: 'Enter', keyCode: 13 }))).toBe(true)
   })
 
+  it('ignores a phone\'s own buttons: volume, Back and media keys (#4078)', () => {
+    for (const key of ['AudioVolumeUp', 'AudioVolumeDown', 'GoBack', 'BrowserBack', 'MediaPlayPause']) expect(fromHardwareKeyboard(press({ key, keyCode: 0 }))).toBe(false)
+    expect(fromHardwareKeyboard(press({ key: 'g', keyCode: 71 }))).toBe(true)
+  })
+
   it('ignores typing in a field, which an on-screen keyboard does too', () => {
     expect(fromHardwareKeyboard(press({ target: document.createElement('input') }))).toBe(false)
     expect(fromHardwareKeyboard(press({ target: document.createElement('textarea'), key: 'Enter', keyCode: 13 }))).toBe(false)

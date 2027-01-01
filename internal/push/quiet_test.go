@@ -63,7 +63,7 @@ func TestSchedulerSkipsArchivedProjects(t *testing.T) {
 	ctx := context.Background()
 	s := e.service()
 	var hooked []string
-	s.SetReminderHook(func(_ context.Context, r DueReminder) { hooked = append(hooked, r.ID) })
+	s.AddReminderHook(func(_ context.Context, r DueReminder) { hooked = append(hooked, r.ID) })
 	if _, _, err := s.Upsert(ctx, "u1", "", f.input("phone", false)); err != nil {
 		t.Fatal(err)
 	}

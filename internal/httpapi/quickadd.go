@@ -62,6 +62,9 @@ type parseReminder struct {
 	OffsetMinutes *int   `json:"offset_minutes,omitempty"`
 	Date          string `json:"date,omitempty"`
 	Time          string `json:"time,omitempty"`
+	// AtTime is the time of day a relative reminder was typed with: it stays
+	// that time when the due changes (reminder-keeps-time D1).
+	AtTime string `json:"at_time,omitempty"`
 }
 
 // parseChip is one preview chip: its kind, its text in the account's language and
@@ -228,7 +231,11 @@ func parseLine(line string, a parseAccountData, today, now string) parseResponse
 			res := quickadd.Resolve(rem, dueDate, dueTime, today, now)
 			if res.Relative {
 				off := res.OffsetMinutes
-				rs = append(rs, parseReminder{Kind: "relative", OffsetMinutes: &off})
+				pr := parseReminder{Kind: "relative", OffsetMinutes: &off}
+				if rem.Kind == "moment" {
+					pr.AtTime = rem.Time
+				}
+				rs = append(rs, pr)
 			} else {
 				rs = append(rs, parseReminder{Kind: "absolute", Date: res.Date, Time: res.Time})
 			}
@@ -388,12 +395,12 @@ type parseWords struct {
 }
 
 var parseWordTable = map[string]parseWords{
-	"en": {"Deadline", "This evening", "Someday", "No project named %s", "Morning", "Afternoon", map[string]string{"deep": "Deep energy", "medium": "Medium energy", "low": "Low energy"}, map[string]string{"this-week": "This week", "next-week": "Next week", "this-month": "This month", "next-month": "Next month", "this-quarter": "This quarter", "next-quarter": "Next quarter"}, "Starts %s"},
-	"de": {"Frist", "Heute Abend", "Irgendwann", "Kein Projekt heißt %s", "Vormittag", "Nachmittag", map[string]string{"deep": "Energie: tief", "medium": "Energie: mittel", "low": "Energie: niedrig"}, map[string]string{"this-week": "Diese Woche", "next-week": "Nächste Woche", "this-month": "Diesen Monat", "next-month": "Nächsten Monat", "this-quarter": "Dieses Quartal", "next-quarter": "Nächstes Quartal"}, "Beginnt am %s"},
-	"fr": {"Échéance", "Ce soir", "Un jour", "Aucun projet ne s’appelle %s", "Matin", "Après-midi", map[string]string{"deep": "Énergie profonde", "medium": "Énergie moyenne", "low": "Énergie faible"}, map[string]string{"this-week": "Cette semaine", "next-week": "Semaine prochaine", "this-month": "Ce mois-ci", "next-month": "Mois prochain", "this-quarter": "Ce trimestre", "next-quarter": "Trimestre prochain"}, "Commence le %s"},
-	"es": {"Fecha límite", "Esta tarde", "Algún día", "Ningún proyecto se llama %s", "Mañana", "Tarde", map[string]string{"deep": "Energía profunda", "medium": "Energía media", "low": "Energía baja"}, map[string]string{"this-week": "Esta semana", "next-week": "La próxima semana", "this-month": "Este mes", "next-month": "El próximo mes", "this-quarter": "Este trimestre", "next-quarter": "El próximo trimestre"}, "Empieza el %s"},
-	"it": {"Scadenza", "Stasera", "Un giorno", "Nessun progetto si chiama %s", "Mattina", "Pomeriggio", map[string]string{"deep": "Energia profonda", "medium": "Energia media", "low": "Energia bassa"}, map[string]string{"this-week": "Questa settimana", "next-week": "Prossima settimana", "this-month": "Questo mese", "next-month": "Prossimo mese", "this-quarter": "Questo trimestre", "next-quarter": "Prossimo trimestre"}, "Inizia il %s"},
-	"pt": {"Prazo", "Esta noite", "Um dia", "Nenhum projeto se chama %s", "Manhã", "Tarde", map[string]string{"deep": "Energia profunda", "medium": "Energia média", "low": "Energia baixa"}, map[string]string{"this-week": "Esta semana", "next-week": "Próxima semana", "this-month": "Este mês", "next-month": "Próximo mês", "this-quarter": "Este trimestre", "next-quarter": "Próximo trimestre"}, "Começa em %s"},
+	"en": {"Deadline", "This evening", "Someday", "No project named %s", "Morning", "Afternoon", map[string]string{"deep": "Deep energy", "medium": "Medium energy", "low": "Low energy", "minimal": "Minimal energy"}, map[string]string{"this-week": "This week", "next-week": "Next week", "this-month": "This month", "next-month": "Next month", "this-quarter": "This quarter", "next-quarter": "Next quarter"}, "Starts %s"},
+	"de": {"Frist", "Heute Abend", "Irgendwann", "Kein Projekt heißt %s", "Vormittag", "Nachmittag", map[string]string{"deep": "Energie: tief", "medium": "Energie: mittel", "low": "Energie: niedrig", "minimal": "Energie: minimal"}, map[string]string{"this-week": "Diese Woche", "next-week": "Nächste Woche", "this-month": "Diesen Monat", "next-month": "Nächsten Monat", "this-quarter": "Dieses Quartal", "next-quarter": "Nächstes Quartal"}, "Beginnt am %s"},
+	"fr": {"Échéance", "Ce soir", "Un jour", "Aucun projet ne s’appelle %s", "Matin", "Après-midi", map[string]string{"deep": "Énergie profonde", "medium": "Énergie moyenne", "low": "Énergie faible", "minimal": "Énergie minimale"}, map[string]string{"this-week": "Cette semaine", "next-week": "Semaine prochaine", "this-month": "Ce mois-ci", "next-month": "Mois prochain", "this-quarter": "Ce trimestre", "next-quarter": "Trimestre prochain"}, "Commence le %s"},
+	"es": {"Fecha límite", "Esta tarde", "Algún día", "Ningún proyecto se llama %s", "Mañana", "Tarde", map[string]string{"deep": "Energía profunda", "medium": "Energía media", "low": "Energía baja", "minimal": "Energía mínima"}, map[string]string{"this-week": "Esta semana", "next-week": "La próxima semana", "this-month": "Este mes", "next-month": "El próximo mes", "this-quarter": "Este trimestre", "next-quarter": "El próximo trimestre"}, "Empieza el %s"},
+	"it": {"Scadenza", "Stasera", "Un giorno", "Nessun progetto si chiama %s", "Mattina", "Pomeriggio", map[string]string{"deep": "Energia profonda", "medium": "Energia media", "low": "Energia bassa", "minimal": "Energia minima"}, map[string]string{"this-week": "Questa settimana", "next-week": "Prossima settimana", "this-month": "Questo mese", "next-month": "Prossimo mese", "this-quarter": "Questo trimestre", "next-quarter": "Prossimo trimestre"}, "Inizia il %s"},
+	"pt": {"Prazo", "Esta noite", "Um dia", "Nenhum projeto se chama %s", "Manhã", "Tarde", map[string]string{"deep": "Energia profunda", "medium": "Energia média", "low": "Energia baixa", "minimal": "Energia mínima"}, map[string]string{"this-week": "Esta semana", "next-week": "Próxima semana", "this-month": "Este mês", "next-month": "Próximo mês", "this-quarter": "Este trimestre", "next-quarter": "Próximo trimestre"}, "Começa em %s"},
 }
 
 func parseWordsFor(lang string) parseWords {

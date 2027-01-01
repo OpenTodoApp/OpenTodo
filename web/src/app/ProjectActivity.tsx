@@ -12,6 +12,7 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { useFieldDefs } from './useFields'
 import { t } from '../lib/i18n'
 import { isReusable, mergedDuplicates } from '../lib/reusable'
+import { useTitlesThen } from '../lib/activityTitles'
 
 /**
  * A project's activity (OpenSpec `comments-and-activity`; ux-overhaul): every
@@ -54,7 +55,8 @@ function ActivityList({ project }: { project: Project }) {
     if (shared && local.length > 0) markSeen(project.id, local[0].ts)
   }, [shared, local, project.id])
 
-  const events = useMemo(() => mergeOlder(local, older), [local, older])
+  // Each entry names its task as it was then (activity-title-then).
+  const events = useTitlesThen(useMemo(() => mergeOlder(local, older), [local, older]))
   // A reusable list's merged duplicates read as such (reusable-lists D4).
   const merged = useMemo(() => (isReusable(project) ? mergedDuplicates(project.id, tasks) : new Set<string>()), [project, tasks])
   const names = useMemo(() => {
@@ -108,7 +110,7 @@ function ActivityList({ project }: { project: Project }) {
       {shown.length === 0 && <p className="text-meta text-faint">{actor || kind ? t('No activity matches these filters.') : t('No activity on this device yet.')}</p>}
       <ol className="space-y-1" aria-label={t('Activity')}>
         {shown.map((e) => {
-          const title = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+          const title = e.taskId ? e.taskTitleThen || titles.get(e.taskId) || e.taskTitle || t('a task') : null
           const link = title && e.entity !== 'project' ? (
             <button type="button" className="text-muted underline decoration-dotted" onClick={() => e.taskId && openTask.request(e.taskId)}>
               {title}

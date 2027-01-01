@@ -135,7 +135,7 @@ export function labelMenuGroups(label: Label, labels: Label[], a: { rename: () =
     // A label always has a colour; its icon is optional (menus-one-order, label-icons).
     head: [renameItem(a.rename, { key: a.keys?.rename }), appearanceItem({
       colour: { value: label.color, pick: (hex) => { if (hex) act(updateLabel(label.id, { color: hex })) } },
-      icon: { value: label.icon, noneMark: <LabelDot color={label.color} />, pick: (icon) => act(updateLabel(label.id, { icon })) },
+      icon: { value: label.icon, noneMark: (colour) => <LabelDot color={colour ?? label.color} />, pick: (icon) => act(updateLabel(label.id, { icon })) },
     }), ...(a.pin ? [pinItem(a.pin.checked, a.pin.toggle)] : [])],
     moves: moveItems(a.move, { first, last }, { keys: a.keys?.move }),
     groups: [{ items: a.more ?? [] }],

@@ -15,6 +15,7 @@ import {
   currentDateTime, currentDayStart, formatDate, formatHour, formatInstant, formatTime, setDateTime, setDayStart, weekDays, weekStartOf,
   type DateStyle, type InstantStyle, type ResolvedDateTime,
 } from '../lib/dates'
+import { readOwnEnergy, setOwnEnergy } from '../lib/energy'
 import { useEncryption } from '../lib/e2ee'
 import { readAppLinkSchemes, setAppLinkSchemes } from '../lib/appLinks'
 import { useLanguageVersion } from '../lib/i18n'
@@ -45,11 +46,14 @@ export function DateTimePrefsProvider({ children }: { children: ReactNode }) {
   // The viewer's own list of app link schemes (app-links D1), for every renderer.
   const appLinks = readAppLinkSchemes(row, enc.enabled && !enc.unlocked).join(' ')
   useEffect(() => setAppLinkSchemes(appLinks ? appLinks.split(' ') : []), [appLinks])
-  const key = `${prefs.date_format}|${prefs.time_format}|${prefs.week_start}|${lang}|${dayStart}|${names.join('\n')}`
+  // The person's name for the energy level below Low (own-energy-level D2).
+  const energy = readOwnEnergy(row, enc.enabled && !enc.unlocked)
+  const key = `${prefs.date_format}|${prefs.time_format}|${prefs.week_start}|${lang}|${dayStart}|${names.join('\n')}|${energy}`
   // The snapshot is updated during render, before any child formats a date.
   const value = useMemo<DateTimeContextValue>(() => {
     setDayStart(dayStart)
     setPriorityNames(names)
+    setOwnEnergy(energy)
     return { prefs, resolved: setDateTime(prefs), dayStart }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- prefs is a new object every render; key holds every field it is made of
   }, [key])

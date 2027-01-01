@@ -47,7 +47,7 @@ jobs:
       contents: write
       pull-requests: write
       # A pull request the workflow's own token opens starts no pull_request run, so the
-      # fold starts CI on its branch by hand (the path tier, `base: main`).
+      # fold starts CI on its branch by hand (`base: main`, `whole`): the checks and "CI result".
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,7 +81,7 @@ jobs:
           if [ -z "$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[].number')" ]; then
             gh pr create --head "$BRANCH" --base main --title "$TITLE" --body "The baselines in web/src/ui/__screenshots__ are now on the ui-baselines branch (UI baselines workflow, run $GITHUB_RUN_ID). This removes them from main. Opened by the workflow; a later fold updates it."
           fi
-          gh workflow run ci.yml --ref "$BRANCH" -f base=main
+          gh workflow run ci.yml --ref "$BRANCH" -f base=main -f whole=true
 
   regenerate:
     name: Generate UI baselines

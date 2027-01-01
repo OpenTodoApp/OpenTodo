@@ -220,7 +220,7 @@ struct SidebarScreen: View {
         HStack {
             Text(title).kitFont(Tokens.TypeScale.meta, weight: 500).foregroundColor(kit.color("muted")).lineLimit(1)
             Spacer(minLength: 0)
-            if foldable { Image(systemName: folded ? "chevron.right" : "chevron.down").font(.system(size: 10)).foregroundColor(kit.color("faint")) }
+            if foldable { Image(systemName: folded ? "chevron.forward" : "chevron.down").font(.system(size: 10)).foregroundColor(kit.color("faint")) }
         }
         .frame(minHeight: 36)
         .padding(.top, 8)
@@ -259,7 +259,7 @@ struct SidebarScreen: View {
                 if let c = e.count, c > 0 { Text("\(c)").kitFont(Tokens.TypeScale.meta, tabular: true).foregroundColor(kit.color("faint")) }
                 if folds {
                     Button { surface.toggle(e.id, view: e.folded) } label: {
-                        Image(systemName: folded ? "chevron.right" : "chevron.down").font(.system(size: 10)).foregroundColor(kit.color("faint"))
+                        Image(systemName: folded ? "chevron.forward" : "chevron.down").font(.system(size: 10)).foregroundColor(kit.color("faint"))
                             .frame(width: 28, height: 28).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

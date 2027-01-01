@@ -64,6 +64,56 @@ describe('a device run', () => {
     expect(JSON.stringify(body)).not.toContain('bread')
   })
 
+  it('seals again past the field and commits once more when the server answers stale_ciphertext (e2ee-rollback 4.6)', async () => {
+    await db.projects.put({ id: 'p1', name: 'Groceries', description: '- oat milk', deleted_at: null, archived: false, position: 1 } as never)
+    await seedRule('g', [
+      { id: 'p', kind: 'find_project', in: { name: { literal: 'Groceries' } } },
+      { id: 'a', kind: 'note_text', in: { of: { ref: 'p' } } },
+      { id: 'b', kind: 'split_lines', in: { text: { ref: 'a' } } },
+      { id: 'c', kind: 'create_tasks', in: { text: { ref: 'b' } } },
+    ])
+    const commit = vi.spyOn(api, 'commitDeviceRun')
+      .mockRejectedValueOnce(new ApiError(409, 'stale_ciphertext', 'stamped before', undefined, Date.now() + 60_000))
+      .mockResolvedValueOnce({ run: { run_id: 'run-1', outcome: 'applied', writes: 1 } })
+    expect(await runOnDevice(req('g'))).toMatchObject({ outcome: 'applied', writes: 1 })
+    expect(commit).toHaveBeenCalledTimes(2)
+    const [first, second] = commit.mock.calls.map((c) => (c[1] as DeviceCommit).changes![0])
+    expect(second.id).toBe(first.id)
+    expect(second.fields.title).not.toBe(first.fields.title)
+    expect(await decryptValue(key.current!, 'task', second.id, 'title', second.fields.title as string)).toBe('oat milk')
+  })
+
+  it('does not commit a third time when the second commit is stale too', async () => {
+    await db.projects.put({ id: 'p1', name: 'Groceries', description: '- oat milk', deleted_at: null, archived: false, position: 1 } as never)
+    await seedRule('g', [
+      { id: 'p', kind: 'find_project', in: { name: { literal: 'Groceries' } } },
+      { id: 'a', kind: 'note_text', in: { of: { ref: 'p' } } },
+      { id: 'b', kind: 'split_lines', in: { text: { ref: 'a' } } },
+      { id: 'c', kind: 'create_tasks', in: { text: { ref: 'b' } } },
+    ])
+    const stale = () => new ApiError(409, 'stale_ciphertext', 'stamped before', undefined, Date.now())
+    const commit = vi.spyOn(api, 'commitDeviceRun').mockRejectedValueOnce(stale()).mockRejectedValueOnce(stale())
+    const fail = vi.spyOn(api, 'failDeviceRun').mockResolvedValue({ run: { run_id: 'run-1', outcome: 'failed' } })
+    expect((await runOnDevice(req('g'))).outcome).toBe('failed')
+    expect(commit).toHaveBeenCalledTimes(2)
+    expect(fail).toHaveBeenCalledOnce()
+  })
+
+  it('does not follow a currentTs far ahead of this device: the run fails', async () => {
+    await db.projects.put({ id: 'p1', name: 'Groceries', description: '- oat milk', deleted_at: null, archived: false, position: 1 } as never)
+    await seedRule('g', [
+      { id: 'p', kind: 'find_project', in: { name: { literal: 'Groceries' } } },
+      { id: 'a', kind: 'note_text', in: { of: { ref: 'p' } } },
+      { id: 'b', kind: 'split_lines', in: { text: { ref: 'a' } } },
+      { id: 'c', kind: 'create_tasks', in: { text: { ref: 'b' } } },
+    ])
+    const commit = vi.spyOn(api, 'commitDeviceRun').mockRejectedValueOnce(new ApiError(409, 'stale_ciphertext', 'x', undefined, Date.now() + 3_600_000))
+    const fail = vi.spyOn(api, 'failDeviceRun').mockResolvedValue({ run: { run_id: 'run-1', outcome: 'failed' } })
+    expect((await runOnDevice(req('g'))).outcome).toBe('failed')
+    expect(commit).toHaveBeenCalledOnce()
+    expect(fail).toHaveBeenCalledOnce()
+  })
+
   it('reports a failed step with its code', async () => {
     await seedRule('g', [{ id: 'p', kind: 'find_project', in: { name: { literal: 'Nowhere' } } }, { id: 'a', kind: 'note_text', in: { of: { ref: 'p' } } }])
     const fail = vi.spyOn(api, 'failDeviceRun').mockResolvedValue({ run: { run_id: 'run-1', outcome: 'failed' } })

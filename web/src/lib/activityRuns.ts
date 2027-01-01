@@ -62,7 +62,7 @@ type Part = { order: number; verb?: string; noun?: string }
 // its article ("das Fälligkeitsdatum und die Priorität"); the plain words stay for
 // other views. A literal t() per noun, so the extractor sees each context key.
 const NOUN_TEXT: Record<string, () => string> = {
-  'due date': () => t('due date', { context: 'activity' }), project: () => t('project', { context: 'activity' }),
+  'do date': () => t('do date', { context: 'activity' }), project: () => t('project', { context: 'activity' }),
   priority: () => t('priority', { context: 'activity' }), assignee: () => t('assignee', { context: 'activity' }),
   labels: () => t('labels', { context: 'activity' }), notes: () => t('notes', { context: 'activity' }),
   estimate: () => t('estimate', { context: 'activity' }), 'repeat rule': () => t('repeat rule', { context: 'activity' }),
@@ -71,7 +71,7 @@ const NOUN_TEXT: Record<string, () => string> = {
 }
 
 const FIELD_NOUNS: Record<string, [number, string]> = {
-  due: [3, msg('due date')], project_id: [4, msg('project')], priority: [5, msg('priority')], assignee_id: [6, msg('assignee')], labels: [7, msg('labels')],
+  due: [3, msg('do date')], project_id: [4, msg('project')], priority: [5, msg('priority')], assignee_id: [6, msg('assignee')], labels: [7, msg('labels')],
   description: [8, msg('notes')], notes_doc: [8, msg('notes')], estimate_minutes: [8, msg('estimate')], recurrence: [8, msg('repeat rule')],
   parent_id: [8, msg('parent task')], section_id: [8, msg('section')], position: [9, msg('order')],
 }
@@ -83,7 +83,7 @@ function partsOf(ev: ActivityEvent): Part[] {
     case 'reopened': return [{ order: 1, verb: msg('reopened the task') }]
     case 'deleted': return [{ order: 1, verb: msg('deleted the task') }]
     case 'restored': return [{ order: 1, verb: msg('restored the task') }]
-    case 'rescheduled': return [{ order: 3, noun: msg('due date') }]
+    case 'rescheduled': return [{ order: 3, noun: msg('do date') }]
     case 'moved': return [{ order: 4, verb: msg('moved the task') }]
     case 'assigned': case 'unassigned': return [{ order: 6, noun: msg('assignee') }]
     case 'time_tracked': case 'time_changed': return [{ order: 7, verb: msg('tracked time') }]

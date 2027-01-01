@@ -1,1 +1,0 @@
-- **The calendar guide names Google's "Error 401: invalid_client".** The section on a refused Google client now carries the error code in its heading, so searching the guide for it finds the fix.

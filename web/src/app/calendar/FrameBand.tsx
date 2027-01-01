@@ -14,28 +14,32 @@ import { showUndoToast } from '../bulk/toastStore'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useViews } from '../useViews'
 import { requestFrames } from './framesRequest'
-import { useGridScale } from './grid'
+import { frameVisualSpan } from '../../lib/dayAxis'
+import { useDayAxisStart, useGridScale } from './grid'
 import { openPlanPanel } from './PlanPanel'
 import { newSlot } from './slotActions'
 import { act } from '../actionError'
 import { clampSlotMinutes } from '../../lib/slots'
 
 /** The bands of one day column, below every block layer. */
-export function FrameBands({ frames, past }: { frames: readonly PlacedFrame[]; past: boolean }) {
-  return <>{frames.map((f) => <FrameBand key={`${f.frame.id}:${f.date}`} occ={f} past={past} />)}</>
+export function FrameBands({ frames, date, past }: { frames: readonly PlacedFrame[]; date: string; past: boolean }) {
+  return <>{frames.map((f) => <FrameBand key={`${f.frame.id}:${f.date}`} occ={f} colDate={date} past={past} />)}</>
 }
 
-function FrameBand({ occ, past }: { occ: PlacedFrame; past: boolean }) {
+function FrameBand({ occ, colDate, past }: { occ: PlacedFrame; colDate: string; past: boolean }) {
   const pxPerMin = useGridScale()
+  const axisStart = useDayAxisStart()
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
+  const span = frameVisualSpan(occ, axisStart, occ.date !== colDate)
+  if (!span) return null
   const title = occ.frame.title || t('Untitled')
   const times = `${formatTime(occ.frame.start)}–${formatTime(occ.frame.end)}`
   return (
     <div data-frame-band={occ.frame.id} data-hue={hueFor(occ.frame.color)}
       className={`ui-frame-band pointer-events-none absolute z-0 overflow-hidden ${past ? 'ui-frame-band--past' : ''}`}
       style={{
-        top: occ.start * pxPerMin, height: (occ.end - occ.start) * pxPerMin,
+        top: span.start * pxPerMin, height: (span.end - span.start) * pxPerMin,
         insetInlineStart: `${(occ.lane / occ.lanes) * 100}%`, width: `${100 / occ.lanes}%`,
       }}>
       <button ref={anchor} type="button" data-frame-name={occ.frame.id} aria-haspopup="dialog" aria-expanded={open}

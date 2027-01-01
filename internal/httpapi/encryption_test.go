@@ -398,3 +398,37 @@ func TestKeyRecordUploadOfLaterEnablement(t *testing.T) {
 		t.Fatalf("a later enablement kept createdAt %v", got)
 	}
 }
+
+// TestKeyRecordSealStored: the server keeps a record's seal as sent, drops it
+// with an upload that has none, and refuses one of the wrong size
+// (e2ee-rollback D9).
+func TestKeyRecordSealStored(t *testing.T) {
+	e := ownerEnv(t)
+	seal := base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{9}, e2ee.SealBytes))
+	first := keyRecord(1, 1)
+	first["seal"] = seal
+	resp, out := e.do("PUT", "/api/v1/encryption/keys", first)
+	e.mustStatus(resp, 201, out)
+	resp, out = e.do("GET", "/api/v1/encryption/keys", nil)
+	e.mustStatus(resp, 200, out)
+	if got := out["keys"].(map[string]any)["seal"]; got != seal {
+		t.Fatalf("seal = %v, want %v", got, seal)
+	}
+	bad := keyRecord(2, 2)
+	bad["seal"] = seal[:30]
+	resp, out = e.do("PUT", "/api/v1/encryption/keys", bad)
+	e.mustStatus(resp, 400, out)
+	resp, out = e.do("PUT", "/api/v1/encryption/keys", keyRecord(2, 2))
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("GET", "/api/v1/encryption/keys", nil)
+	e.mustStatus(resp, 200, out)
+	if got, ok := out["keys"].(map[string]any)["seal"]; ok {
+		t.Fatalf("a record uploaded without a seal kept the old one: %v", got)
+	}
+	resp, out = e.do("DELETE", "/api/v1/encryption/keys", nil)
+	e.mustStatus(resp, 204, out)
+	var n int
+	if err := e.db.QueryRow("SELECT COUNT(*) FROM encryption_key_seals").Scan(&n); err != nil || n != 0 {
+		t.Fatalf("seals left after delete: %d, %v", n, err)
+	}
+}

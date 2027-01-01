@@ -15,7 +15,9 @@ func TestPeopleRoundTrip(t *testing.T) {
 			{"id":"p3","name":"","position":3,"created_at":1,"deleted_at":null}],
 		"person_links":[{"id":"l1","person_id":"p1","task_id":"t1","role":"talk","created_at":1,"deleted_at":null}],
 		"circles":[{"id":"c1","name":"Family","every":7,"position":1,"created_at":1,"deleted_at":null}],
-		"person_ties":[{"id":"t1","person_id":"p1","other_id":"p2","kind":"sibling","created_at":1,"deleted_at":null}]}`
+		"person_ties":[{"id":"t1","person_id":"p1","other_id":"p2","kind":"sibling","created_at":1,"deleted_at":null}],
+		"person_touches":[{"id":"h1","person_id":"p1","on":"2025-12-20","how":"call","what":"The move is on","created_at":1,"deleted_at":null},
+			{"id":"h2","person_id":"p1","on":null,"how":"","what":"","created_at":0,"deleted_at":5}]}`
 	job := h.run(file, Options{})
 	if job.Status != StatusDone {
 		t.Fatalf("job = %+v", job)
@@ -43,10 +45,19 @@ func TestPeopleRoundTrip(t *testing.T) {
 	if t1, _ := h.sync.Get(ctx, h.uid, "person_tie", "t1"); t1 == nil || t1.String("kind") != "sibling" || t1.String("other_id") != "p2" {
 		t.Fatalf("t1 = %v", t1)
 	}
+	if h1, _ := h.sync.Get(ctx, h.uid, "person_touch", "h1"); h1 == nil || h1.String("on") != "2025-12-20" || h1.String("how") != "call" || h1.String("what") != "The move is on" {
+		t.Fatalf("h1 = %v", h1)
+	}
+	if h2, _ := h.sync.Get(ctx, h.uid, "person_touch", "h2"); h2 == nil || !h2.Deleted() {
+		t.Fatalf("h2 tombstone = %v", h2)
+	}
 	if _, err := h.svc.Undo(ctx, h.uid, job.ID); err != nil {
 		t.Fatal(err)
 	}
 	if p1, _ := h.sync.Get(ctx, h.uid, "person", "p1"); p1 == nil || !p1.Deleted() {
 		t.Fatalf("p1 after undo = %v", p1)
+	}
+	if h1, _ := h.sync.Get(ctx, h.uid, "person_touch", "h1"); h1 == nil || !h1.Deleted() {
+		t.Fatalf("h1 after undo = %v", h1)
 	}
 }

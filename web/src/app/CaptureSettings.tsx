@@ -4,6 +4,7 @@ import { Button, LinkButton } from '../ui'
 import { Tooltip } from '../ui'
 import { Notice, useCopy } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
+import { CHROME_STORE_URL, FIREFOX_STORE_URL } from '../lib/captureWays'
 import { bookmarklet } from '../lib/share'
 import { navigate } from './router'
 import { t } from '../lib/i18n'
@@ -11,9 +12,7 @@ import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCop
 
 // The extension's listings, the same as in docs/capture.md; the stores' names are not translated.
 const CHROME_STORE = 'Chrome Web Store'
-const CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/opentodo-capture/aohlkamgjanbbmkobfhhemdbliadlned'
 const FIREFOX_STORE = 'Firefox Add-ons'
-const FIREFOX_STORE_URL = 'https://addons.mozilla.org/firefox/addon/opentodo-capture/'
 
 /**
  * Bookmarklet for this server. The href is set through the DOM because React refuses

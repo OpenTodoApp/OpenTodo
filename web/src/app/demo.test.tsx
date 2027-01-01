@@ -36,12 +36,14 @@ describe('sign-in screen', () => {
     expect(html).not.toContain('demo@example.com')
     expect(html).not.toContain('opentodo-demo')
     expect(html).not.toContain('type="password"')
+    expect(html).toContain('href="https://open-todo.app"')
   })
 
   it('shows nothing of the kind on a normal server', () => {
     const html = renderToStaticMarkup(<AuthScreen status={base} onAuthenticated={() => {}} />)
     expect(html).not.toContain('Try the demo')
     expect(html).not.toContain('demo-panel')
+    expect(html).not.toContain('demo-website')
   })
 })
 
@@ -115,6 +117,7 @@ describe('expired sandbox', () => {
     const html = renderToStaticMarkup(<DemoExpiredScreen onStarted={() => {}} />)
     expect(html).toContain('Your demo sandbox has expired')
     expect(html).toContain('Start a new sandbox')
+    expect(html).toContain('href="https://open-todo.app"')
   })
 })
 

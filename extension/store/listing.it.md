@@ -14,7 +14,7 @@ Annota un’attività senza lasciare la pagina. Fai clic sul pulsante nella barr
 
 Due modi per salvare, da scegliere nelle impostazioni:
 
-- Schermata di acquisizione (predefinita): Salva apre la schermata di acquisizione del tuo server, dove controlli l’attività e la salvi. L’estensione non ha token e non invia nulla da sola.
+- Rivedi in OpenTodo (predefinita): Salva apre OpenTodo sul tuo server, dove controlli l’attività e la salvi. L’estensione non ha token e non invia nulla da sola.
 - Salvataggio diretto: con un token API del tuo server, Salva crea subito l’attività. Mentre scrivi, la riga viene mostrata in anteprima come etichette (data, progetto, etichette, priorità, promemoria) nella lingua del tuo account.
 
 OpenTodo è open source e self-hosted. L’estensione comunica solo con l’indirizzo del server che inserisci; non raccoglie nulla e non invia nulla a nessun altro.

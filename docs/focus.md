@@ -28,7 +28,7 @@ Without a task chosen, Focus takes the first open task of **today's focus**, pic
 
 ## The screen
 
-From the top: the project, the title, the next open subtask (tick it there), the timer, and a line such as **Pomodoro · Work · 2 of 4**. Under it: **Start**, **Pause** or **Resume**, **Complete**, and small buttons for the next task and a break. **Notes and subtasks** opens the notes, the due date and the checklist, and stays open on this device.
+From the top: the project, the title, the next open subtask (tick it there), the timer, and a line such as **Pomodoro · Work · 2 of 4**. Under it: **Start**, **Pause** or **Resume**, **Complete**, and small buttons for the next task and a break. **Notes and subtasks** opens the notes, the do date and the checklist, and stays open on this device.
 
 Breaks show **Break · 4 min** and **End the break**; elsewhere the pill shows **Break 4:32**. The **⋯** menu holds the timer, **Change task**, the noise and **Today's sessions**: today's sessions with their length and the total.
 

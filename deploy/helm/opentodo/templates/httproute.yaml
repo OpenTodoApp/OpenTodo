@@ -8,6 +8,9 @@ metadata:
   name: {{ include "opentodo.fullname" . }}
   labels:
     {{- include "opentodo.labels" . | nindent 4 }}
+    {{- with .Values.httpRoute.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
   {{- with .Values.httpRoute.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

@@ -4,7 +4,7 @@
 import { type CSSProperties, Fragment, isValidElement, Suspense, type ReactElement, type ReactNode, use, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { t, useLanguageVersion } from '../../lib/i18n'
-import { BLOCKED_OPEN_KEY, flatRow, SUB_PROJECTS, subProjectLead, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
+import { BLOCKED_OPEN_KEY, EMPTY_SECTIONS, flatRow, SUB_PROJECTS, subProjectLead, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
 import type { DropAt } from '../listDrop'
 import { peopleNames } from '../../lib/sharing'
 import { taskPeople } from '../../lib/people'
@@ -12,7 +12,7 @@ import type { Progress } from '../../lib/subtasks'
 import type { HabitStats } from '../../lib/habits'
 import type { RowLayout } from '../../lib/rowLayout'
 import type { FieldDef, Label, Membership, Project, RowProperty, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, GroupBarContext, ListGroupHeader, useMediaQuery, type HueName } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, Icon, GroupBarContext, ListGroupHeader, useMediaQuery, type HueName } from '../../ui'
 
 // Upcoming's projected rows load with their switch (series-occurrences D4).
 const ProjectedGroupRows = lazy(() => import('./ProjectedGroupRows'))
@@ -21,7 +21,7 @@ import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'
-import { FieldColumnsRow, FieldColumnsTable, FieldColumnsTotalRow } from '../FieldColumns'
+import { FieldColumnsRow, FieldColumnsTable, FieldColumnsTotalRow, FieldTotalsLine } from '../FieldColumns'
 import { SectionHeader, SectionQuickAdd } from '../Sections'
 import { SubProjectsGroup } from '../SubProjects'
 import { taskDrop } from '../taskDrop'
@@ -196,7 +196,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           assigneeOthers={peopleNames(r.task, c.memberMap, c.userId)?.names.slice(1)}
           assignedToMe={!!c.userId && taskPeople(r.task)[0] === c.userId}
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
-            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
+            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf && !r.implied?.project)}
           logbook={c.view === 'completed'}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}
@@ -412,6 +412,8 @@ export interface GroupedListProps {
   view: ListRoute['view']
   project?: Project
   fieldColumns: boolean
+  /** A phone's project list with Number fields (#3791): the Columns sums as a line at the end, and per section. */
+  fieldTotals?: boolean
   projectFieldDefs: FieldDef[]
   editable: boolean
   renderRow: RenderRow
@@ -440,6 +442,8 @@ export interface GroupedListProps {
   siblingPos?: ReadonlyMap<string, { pos: number; size: number }>
   /** Whether the person may edit tasks of a project: its sub-project row takes a dropped task (subproject-inline D5). */
   canEdit?: (projectId: string) => boolean
+  /** A task is being dragged: hidden empty sections show as drop targets (hide-empty-sections). */
+  dragging?: boolean
 }
 
 /** Rows drawn in the first frame of a list, and added in each later idle moment. */
@@ -490,7 +494,10 @@ export function GroupedList(p: GroupedListProps) {
     : <RowList extra={extra}>{flatRows(children)}</RowList>)
   // The Sub-projects group leads a project's list, its open sub-projects' rows inside it (subproject-inline D1).
   const lead = subProjectLead(p.groups)
-  const groups = lead ? p.groups.slice(lead.length) : p.groups
+  // Hidden empty sections (hide-empty-sections) are left out, and come back while a task is dragged.
+  const all = lead ? p.groups.slice(lead.length) : p.groups
+  const groups = p.dragging ? all : all.filter((g) => !g.hiddenEmpty)
+  const emptyLine = groups.find((g) => g.key === EMPTY_SECTIONS)
   const subs = lead && <SubProjectsGroup key={SUB_PROJECTS} groups={lead} projects={p.projects} toggle={p.toggleCollapsed} canEdit={p.canEdit ?? (() => false)}
     rows={(g) => rowList(renderListRows(g.rows, p.renderRow), { 'aria-label': g.heading ?? '' })} />
   // First and last among the real sections: "No section" is not always there (a project
@@ -502,20 +509,23 @@ export function GroupedList(p: GroupedListProps) {
   const laterOf = new Map(sectioned ? groups.flatMap((g) => (g.laterOf !== undefined ? [[g.laterOf, g] as const] : [])) : [])
   // The open rows drawn in the columns table (custom-fields "Total row under Number columns"):
   // departing ghosts and completed tasks kept in place are left out.
-  const totalTasks = p.fieldColumns
+  const sums = p.fieldColumns || !!p.fieldTotals
+  const totalTasks = sums
     ? groups.flatMap((g) => g.rows).filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)
     : []
   // A subtotal under each section while more than one section holds open rows (#3498); with one, it would repeat the total.
-  const subtotals = p.fieldColumns && sectioned && groups.filter((g) => g.section !== undefined && g.laterOf === undefined && g.rows.some((r) => !r.task.completed_at)).length > 1
-  const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && sectioned ? null : g.section !== undefined && sectioned
+  const subtotals = sums && sectioned && groups.filter((g) => g.section !== undefined && g.laterOf === undefined && g.rows.some((r) => !r.task.completed_at)).length > 1
+  const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && sectioned ? null : g.key === EMPTY_SECTIONS ? (p.fieldColumns ? null : <EmptySectionsLine key={g.key} g={g} toggle={p.toggleCollapsed} />)
+    : g.section !== undefined && sectioned
     ? <SectionGroup key={g.key} g={g} subtotal={subtotals} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project ?? null} />
     : <HeadedGroup key={g.key} g={g} rowList={rowList} {...p} />)),
   p.fieldColumns && <FieldColumnsTotalRow key="total" defs={p.projectFieldDefs} tasks={totalTasks} />,
+  !p.fieldColumns && p.fieldTotals && <FieldTotalsLine key="total" defs={p.projectFieldDefs} tasks={totalTasks} />,
   p.completed && p.completed.tasks.length > 0 && <CompletedGroup key="completed" c={p.completed} rowList={rowList} renderRow={p.renderRow} fieldColumns={p.fieldColumns} />]
   const aria = p.siblingPos ? <SiblingAria key="aria" positions={p.siblingPos} drawn={Math.min(limit, total)} /> : null
   const estimate = total > ROWS_PER_STEP ? <RowEstimate key="estimate" list={`${p.view}:${p.project?.id ?? ''}`} /> : null
   // The columns layout offers no arrow, so the Sub-projects group has no rows and stays outside the table (D6).
-  return p.fieldColumns ? <>{subs}<FieldColumnsTable defs={p.projectFieldDefs}>{body.slice(1)}{aria}{estimate}</FieldColumnsTable></> : <>{body}{aria}{estimate}</>
+  return p.fieldColumns ? <>{subs}<FieldColumnsTable defs={p.projectFieldDefs}>{body.slice(1)}{aria}{estimate}</FieldColumnsTable>{emptyLine && <EmptySectionsLine g={emptyLine} toggle={p.toggleCollapsed} />}</> : <>{body}{aria}{estimate}</>
 }
 
 /** Rows read to estimate the height of the rows not drawn yet. */
@@ -675,6 +685,22 @@ function RowList({ children, extra }: { children: ReactNode[]; extra?: Record<st
   )
 }
 
+/**
+ * The line after a project's sections while its empty ones are hidden (hide-empty-sections):
+ * how many there are, and Show or Hide on this device.
+ */
+function EmptySectionsLine({ g, toggle }: { g: ListGroup; toggle: (key: string) => void }) {
+  return (
+    <p className="mx-2 mb-3 flex items-center gap-1 border-t border-soft pt-3 text-meta text-muted" data-empty-sections>
+      <Icon name="eye-off" size="xs" className="text-faint" />
+      <span>{g.heading}</span>
+      <button type="button" className="rounded-chip px-1.5 py-0.5 text-meta text-accent hover:bg-sunken dark:hover:bg-raised" aria-expanded={!g.folded} onClick={() => toggle(g.openKey!)}>
+        {g.folded ? t('Show') : t('Hide')}
+      </button>
+    </p>
+  )
+}
+
 /** Project list grouped by section (board-view). */
 function SectionGroup({ g, later, first, last, rowList, project, subtotal = false, ...p }: Omit<GroupedListProps, 'project'> & { g: ListGroup; later?: ListGroup; first: boolean; last: boolean; rowList: RowList; project: Project | null; subtotal?: boolean }) {
   const key = g.section?.id ?? ''
@@ -708,8 +734,10 @@ function SectionGroup({ g, later, first, last, rowList, project, subtotal = fals
         { 'data-revealed-completed': '' },
       )}
       {later && <SectionLater g={later} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
-      {subtotal && <FieldColumnsTotalRow defs={p.projectFieldDefs} section
-        tasks={[...g.rows, ...(later?.rows ?? [])].filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)} />}
+      {subtotal && (p.fieldColumns ? <FieldColumnsTotalRow defs={p.projectFieldDefs} section
+        tasks={[...g.rows, ...(later?.rows ?? [])].filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)} />
+        : <FieldTotalsLine defs={p.projectFieldDefs} section
+        tasks={[...g.rows, ...(later?.rows ?? [])].filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)} />)}
     </section>
   )
 }

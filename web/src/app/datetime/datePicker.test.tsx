@@ -65,7 +65,7 @@ describe('DatePicker', () => {
   it('refuses a date the caller does not allow, with its message, and writes nothing', async () => {
     const onChange = vi.fn()
     const r = await render(<DatePicker label="Start date" value={null} choices={quickChoices('start')} onChange={onChange}
-      validate={(iso) => (iso > '2026-10-25' ? 'The start must be on or before the due date.' : null)} />)
+      validate={(iso) => (iso > '2026-10-25' ? 'The start must be on or before the do date.' : null)} />)
     field(r.container).focus()
     await type(field(r.container), '2026-10-30')
     await key(field(r.container), 'Enter')

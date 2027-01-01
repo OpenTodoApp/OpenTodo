@@ -234,6 +234,11 @@ func recordMore(x *exampleRecorder, note string) {
 	x.call("PUT /api/v1/people/{id}/ties/{other}", ties+"/"+ines["id"].(string), map[string]any{"kind": "sibling"}, 200)
 	x.call("GET /api/v1/people/{id}/ties", ties, nil, 200)
 	x.call("DELETE /api/v1/people/{id}/ties/{other}", ties+"/"+ines["id"].(string), nil, 200)
+	history := "/api/v1/people/" + marco["id"].(string) + "/history"
+	line := x.call("POST /api/v1/people/{id}/history", history, map[string]any{"on": "2026-11-10", "how": "call", "what": "The boiler"}, 201)
+	x.call("GET /api/v1/people/{id}/history", history, nil, 200)
+	x.call("PATCH /api/v1/people/{id}/history/{line}", history+"/"+line["id"].(string), map[string]any{"how": "met"}, 200)
+	x.call("DELETE /api/v1/people/{id}/history/{line}", history+"/"+line["id"].(string), nil, 200)
 	days := "/api/v1/people/" + ines["id"].(string)
 	resp, born := x.e.do("PATCH", days, map[string]any{"dates": []any{map[string]any{"kind": "birthday", "label": "", "date": "1986-01-05"}}})
 	x.e.mustStatus(resp, 200, born)

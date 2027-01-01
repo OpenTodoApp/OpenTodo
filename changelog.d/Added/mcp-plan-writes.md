@@ -1,1 +1,0 @@
-- **AI assistants can add and change your objectives, frames and slots.** Through MCP, when you let assistants make changes: the same limits as the app (five open objectives per period, 50 frames, 20 tasks in a slot), tasks put in a slot are dated to its day, and each change is in the history and can be undone. The in-app assistant and the API are unchanged.

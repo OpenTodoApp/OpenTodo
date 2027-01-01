@@ -4,9 +4,9 @@ import { peoplePlaces, timeIn } from '../../lib/peoplePlaces'
 import type { Person } from '../../lib/types'
 import { EmptyState } from '../../ui'
 import { useNowMinutes } from '../calendar/useNowMinutes'
-import { PersonRow } from './PersonRow'
+import { PeopleList, type Listed } from './PeopleList'
 
-export function Places({ people }: { people: readonly Person[] }) {
+export function Places({ people, listed }: { people: readonly Person[]; listed: Listed }) {
   useNowMinutes()
   const places = peoplePlaces(people)
   if (!places.length) return <EmptyState title={t('Nobody has a place yet. Edit a person to say where they live.')} />
@@ -20,13 +20,13 @@ export function Places({ people }: { people: readonly Person[] }) {
             <h2 className="user-text min-w-0 text-h3 text-strong">{place.name}</h2>
             {place.timezone && <span className="shrink-0 text-meta tabular-nums text-muted">{timeIn(place.timezone)}</span>}
           </header>
-          <ul className="-mx-2 pt-1">{place.people.map((p) => <li key={p.id} className="row-offscreen"><PersonRow person={p} /></li>)}</ul>
+          <div className="pt-1"><PeopleList label={place.name} people={place.people} {...listed} /></div>
         </section>
       ))}
       {rest.length > 0 && (
         <section aria-label={t('No place yet')}>
           <h2 className="border-b border-soft pb-2 text-meta font-semibold text-muted">{t('No place yet')}</h2>
-          <ul className="-mx-2 pt-1">{rest.map((p) => <li key={p.id} className="row-offscreen"><PersonRow person={p} /></li>)}</ul>
+          <div className="pt-1"><PeopleList label={t('No place yet')} people={rest} {...listed} /></div>
         </section>
       )}
     </div>

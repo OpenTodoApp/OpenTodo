@@ -54,6 +54,11 @@ class NavStack<P : Any>(private val pictures: Int = 8, private val drop: (P) -> 
     /** Lets every picture go (`memory-low`, a lock, a sign-out). */
     fun forgetPictures() = screens.forEach { forget(it) }
 
+    /** A place of the bar was chosen (android-back-tab-start-over): only the top screen stays, so Back leaves from it. */
+    fun startOver() {
+        while (screens.size > 1) forget(screens.removeAt(0))
+    }
+
     /** Starts over (a new document): no screens, no pictures. */
     fun clear() {
         forgetPictures()
@@ -83,6 +88,16 @@ class NavStack<P : Any>(private val pictures: Int = 8, private val drop: (P) -> 
             step == ShellNavStep.POP -> Move.POP
             else -> Move.NONE
         }
+
+        /** How long after a press of the bar its place's `navigated` still starts the history over. */
+        const val START_OVER_MS = 1500L
+
+        /**
+         * Whether a screen reached after a press of the bar starts the history over (android-back-tab-start-over):
+         * a new screen of a place of the bar, soon after a plain press. A hold, which can open a task, never does.
+         */
+        fun startsOver(pressedAt: Long?, now: Long, step: ShellNavStep?, depth: Long, barPlace: Boolean): Boolean =
+            pressedAt != null && now - pressedAt in 0..START_OVER_MS && step == ShellNavStep.PUSH && depth == 0L && barPlace
 
         /** The frame draws the chrome with the setting on, in a window under 600 dp, on the server's own pages (D7). */
         fun framed(setting: Boolean, widthDp: Int, onServerPage: Boolean): Boolean = setting && widthDp in 1 until 600 && onServerPage

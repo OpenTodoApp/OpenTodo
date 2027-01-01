@@ -159,6 +159,20 @@ describe('Occurrence panel scope', () => {
     done()
   })
 
+  it('Skip the current occurrence from the panel: the series stays open on its next date (#4062)', async () => {
+    const id = await createTask({ title: 'Study', due: { date: '2026-10-12' }, recurrence: 'every week' })
+    const done = setTaskSplit(true)
+    setPanelTaskId(id, '2026-10-12')
+    const d = await render(<TaskDetail taskId={id} userId="u" projects={[]} labelMap={new Map()} onClose={() => {}} />)
+    await waitFor(() => d.container.querySelector('[data-occurrence-action="skip"]') !== null, 'the actions')
+    await click(d.container.querySelector('[data-occurrence-action="skip"]')!)
+    await waitFor(() => d.container.querySelector('[data-segment="all"]')?.getAttribute('aria-checked') === 'true', 'All occurrences')
+    expect(panelTaskId()).toBe(id)
+    expect((await db.tasks.get(id))?.due?.date).not.toBe('2026-10-12')
+    await d.unmount()
+    done()
+  })
+
   it('Edit one occurrence from the panel: Edit this occurrence writes its record and opens it on This occurrence', async () => {
     const id = await createTask({ title: 'Study', due: { date: '2026-10-12', time: '18:00' }, recurrence: 'every weekday' })
     const done = setTaskSplit(true)

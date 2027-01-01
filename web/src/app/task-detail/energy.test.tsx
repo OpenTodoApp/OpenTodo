@@ -6,7 +6,7 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { db } from '../../lib/db'
-import { setEnergyLevels } from '../../lib/energy'
+import { setEnergyLevels, setOwnEnergy } from '../../lib/energy'
 import { createTask } from '../../lib/ops'
 import type { Label, Project, Task } from '../../lib/types'
 import { click, flush, key, render, visibleText } from '../../ui/test-utils'
@@ -19,6 +19,25 @@ const energyOf = async (id: string) => ((await db.tasks.get(id)) as Task | undef
 const radios = () => [...document.querySelectorAll<HTMLButtonElement>('[data-energy-choice] [role="radio"]')]
 
 describe('energy on the docked panel', () => {
+  it('the own level is offered under its name, and kept as Minimal without one (own-energy-level)', async () => {
+    await setEnergyLevels(true)
+    setOwnEnergy('Sick day')
+    const id = await createTask({ title: 'Drink water', energy: 'low' })
+    const view = await open(id)
+    await waitFor(() => !!view.row('energy'), 'the energy part')
+    await click(view.valueButton('energy'))
+    await waitFor(() => radios().length === 4, 'the energy choice')
+    expect(radios().map((r) => r.textContent)).toEqual(['Deep', 'Medium', 'Low', 'Sick day'])
+    await click(radios()[3])
+    await waitFor(async () => (await energyOf(id)) === 'minimal', 'the write')
+    await waitFor(() => visibleText(view.row('energy')).includes('Sick day'), 'the part')
+    await view.unmount()
+    setOwnEnergy('')
+    const again = await open(id)
+    await waitFor(() => !!again.row('energy') && visibleText(again.row('energy')).includes('Minimal'), 'the default name')
+    await again.unmount()
+  })
+
   it('switch on: Add offers Energy, a tap chooses Low and the How line reads it', async () => {
     await setEnergyLevels(true)
     const id = await createTask({ title: 'Inbox zero' })

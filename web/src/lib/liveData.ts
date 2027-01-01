@@ -12,7 +12,7 @@ import { hiddenIn, readCalendarsHidden } from './calendarVisibility'
 import { useUserPrefsRow, useWorkspaceStateLoaded } from './localData'
 import { compareByPosition } from './ordering'
 import { loadCollapsedSections, loadListColumns, loadProjectCompleted, loadViewMode, type ProjectCompleted, type ProjectViewMode } from './sections'
-import type { CalendarEvent, CalendarSubscription, ProjectPrefs, Section, Task } from './types'
+import type { CalendarEvent, CalendarSubscription, ProjectPrefs, Reminder, Section, Task } from './types'
 import { ALL_WORKSPACES } from './workspaces'
 
 // Shared with the rest of the app (web-layering): one live query each, one visibility rule.
@@ -86,6 +86,13 @@ export function useProjectTasks(projectId: string | null): Task[] {
 /** Number of live reminders of a task. */
 export function useReminderCount(taskId: string): number {
   return useLiveQuery(() => db.reminders.where('task_id').equals(taskId).filter((r) => !r.deleted_at).count(), [taskId], 0)
+}
+
+const NO_REMINDERS: Reminder[] = []
+
+/** A task's reminders that are not deleted (native-reminders D1: the task page's Reminder menu). */
+export function useTaskReminders(taskId: string): Reminder[] {
+  return useLiveQuery(() => db.reminders.where('task_id').equals(taskId).filter((r) => !r.deleted_at).toArray(), [taskId], NO_REMINDERS)
 }
 
 /** Cached events of subscribed calendars (calendar-feeds). */

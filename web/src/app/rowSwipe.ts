@@ -63,6 +63,9 @@ export const revealed = (dx: number): boolean => Math.abs(dx) >= SWIPE.reveal
 export interface SwipeHandlers {
   /** A short left swipe edits the title on this row. */
   titleOnLeft?: boolean
+  /** A multi-action side reserves short releases for its tray, including a fast flick. */
+  tray?: (dir: SwipeDir) => boolean
+  onTray?: (dir: SwipeDir) => void
   /** Asked when the move locks: false leaves the row alone (a hold already selected it). */
   canStart?: () => boolean
   /** The gesture took the row, in this direction (once per gesture; the direction may flip). */
@@ -116,7 +119,10 @@ export function beginSwipe(e: { pointerId: number; pointerType: string; clientX:
     stop()
     if (state !== 'swipe') return
     swallowClick()
-    h.onEnd(releaseOf(dx, velocity, h.titleOnLeft))
+    if (dir && h.tray?.(dir) && Math.abs(dx) < SWIPE.commit) {
+      h.onEnd(null)
+      if (Math.abs(dx) >= SWIPE.title) h.onTray?.(dir)
+    } else h.onEnd(releaseOf(dx, velocity, h.titleOnLeft))
   }
   const cancel = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return

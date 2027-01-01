@@ -70,7 +70,7 @@ The app SHALL apply the active theme's tokens, radius scale and type to the whol
 - **THEN** the first frame shows the default theme and the app then applies the synced choice
 
 ### Requirement: Theme choice per light and dark side, synced
-Each user SHALL have a theme choice for the light side and one for the dark side, empty by default, meaning OpenTodo Light and OpenTodo Dark. The light side's theme SHALL apply whenever the app is light and the dark side's whenever it is dark; with mode `system` the app SHALL switch between them when the operating system switches. A side SHALL accept only a theme of its kind. A choice naming an unknown, unavailable or invalid theme, or a theme of the other kind, SHALL read as that side's default without writing an op, and SHALL apply once the theme becomes available. The choices SHALL be written as operations on the user's personal data, editable offline with effect at once, converge per side by last writer wins, never apply to another user, and be part of the JSON export and import. Theme choices and theme documents are not user content and SHALL NOT be end-to-end encrypted; the documentation SHALL say so.
+Each user SHALL have a theme choice for the light side and one for the dark side, empty by default, meaning OpenTodo Light and OpenTodo Dark. The light side's theme SHALL apply whenever the app is light and the dark side's whenever it is dark; with mode `system` the app SHALL switch between them when the operating system switches. A side SHALL accept only a theme of its kind. A choice naming an unknown, unavailable or invalid theme, or a theme of the other kind, SHALL read as that side's default without writing an op, and SHALL apply once the theme becomes available. Except on a device with its own colours (`appearance-preferences` "Own colours on one device"), the choices SHALL be written as operations on the user's personal data, editable offline with effect at once, converge per side by last writer wins, never apply to another user, and be part of the JSON export and import. Theme choices and theme documents are not user content and SHALL NOT be end-to-end encrypted; the documentation SHALL say so.
 
 #### Scenario: Day and night palettes
 - **WHEN** the mode is `system`, the light side is a light palette and the dark side a dark palette, and the operating system turns dark at sunset
@@ -118,7 +118,7 @@ The accent preference (the eight accent themes and the custom accent) SHALL appl
 - **THEN** `make check` fails naming the seed set, the pair and the ratio
 
 ### Requirement: System bars follow the theme
-The browser and system bar colour SHALL be the active theme's bar colour when it gives one, and otherwise its accent for a light theme and its canvas for a dark theme, following the mode and the operating system live. In a native shell that offers it, the phone's status and navigation bars SHALL take the same colour with icons that stay legible on it, from the first frame of the shell. The install splash screen and the instance's icons SHALL stay neutral.
+The browser and system bar colour SHALL be the active theme's bar colour when it gives one, and otherwise its canvas, light or dark, so an installed app's title bar matches the page (GitHub issue #3996), following the mode and the operating system live. Without a theme, OpenTodo's own look SHALL keep its accent bar in light mode and its canvas in dark mode. In a native shell that offers it, the phone's status and navigation bars SHALL take the same colour with icons that stay legible on it, from the first frame of the shell. The install splash screen and the instance's icons SHALL stay neutral.
 
 #### Scenario: Phone in a dark palette
 - **WHEN** the Android app shows a dark palette whose bar colour is its canvas
@@ -127,6 +127,10 @@ The browser and system bar colour SHALL be the active theme's bar colour when it
 #### Scenario: Older shell
 - **WHEN** a shell without the system bar capability runs a non-default theme
 - **THEN** the page is themed and the shell's bars stay as they were
+
+#### Scenario: A light theme without a bar colour
+- **WHEN** the installed app runs a light theme whose document names no bar colour
+- **THEN** the window's title bar has the theme's canvas, not its accent
 
 ### Requirement: Built-in theme catalogue
 The app SHALL ship, beside OpenTodo Light and OpenTodo Dark, these built-in themes: Solarized Light and Solarized Dark, Gruvbox Light and Gruvbox Dark, Catppuccin Latte and Catppuccin Mocha, Rosé Pine Dawn and Rosé Pine, Tokyo Night Light and Tokyo Night, One Light and One Dark, Nord, and Dracula. Each SHALL be listed only on the side of its kind, set colours only (no font, text size or radius change), and keep a stable id across versions. A built-in theme SHALL be available offline once the app is installed. When the user chooses one theme of a light and dark family for one side and the other side is not that family, Settings SHALL offer to set the other side to its counterpart, writing that op only when the user accepts.

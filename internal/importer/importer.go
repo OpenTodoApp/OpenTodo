@@ -94,6 +94,8 @@ const (
 	KindCircle = "circle"
 	// KindPersonTie is what one of them is to another (people-orbit D1).
 	KindPersonTie = "person_tie"
+	// KindPersonTouch is a day the user was in touch with one of them (people-history D1).
+	KindPersonTouch = "person_touch"
 	// KindComment is a comment on a task (OpenSpec change todoist-notes-comments):
 	// only the Todoist CSV profile creates one, from a note row.
 	KindComment = "comment"
@@ -337,7 +339,7 @@ type Profile interface {
 var Profiles = []Profile{opentodoProfile{}, tududiProfile{}, thingsDBProfile{},
 	vikunjaProfile{}, superProductivityProfile{}, googleTasksProfile{}, trelloProfile{}, msTodoProfile{}, appleRemindersProfile{}, anydoProfile{}, icsProfile{}, enexProfile{}, omnifocusBackupProfile{},
 	itemsProfile{}, listsProfile{}, genericProfile{},
-	todoistProfile{}, tickTickProfile{}, tickTickHabitsProfile{}, linearProfile{}, omnifocusProfile{}, asanaProfile{}, csvProfile{}, notionProfile{}, markdownProfile{}}
+	todoistProfile{}, tickTickProfile{}, tickTickHabitsProfile{}, loopHabitsProfile{}, linearProfile{}, omnifocusProfile{}, asanaProfile{}, csvProfile{}, notionProfile{}, markdownProfile{}}
 
 // formatAliases are format names that select a profile for a container: a
 // Todoist backup is a ZIP of todoist-csv files.

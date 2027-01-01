@@ -13,8 +13,8 @@ import type { Step } from '../../lib/move'
 import { allCompleted, applyBulk, commonSharedProject, readTicked, reviewAssign, reviewMove, staysScheduledLabel, type BulkAction, type ReviewPlan, useTickedTasks } from '../../lib/bulk'
 import { useAllLabels, useLabelsLoaded, useLiveSections, useProjects, useProjectsOfEveryWorkspace, useWorkspaceState, useMembershipMapOrLoading, useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { DAY_PARTS, dayPartName, dayPartOf, dayPartsOn, type DayPart } from '../../lib/dayParts'
-import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable } from '../../lib/undoActions'
-import { ENERGY_LEVELS, energyLevelsOn, energyName, energyOf, type Energy } from '../../lib/energy'
+import { dayPartUndoable, energyUndoable, moveManyUndoable, originsRemovedUndoable, skipOccurrence } from '../../lib/undoActions'
+import { energyLevelsOn, energyName, energyOf, offeredEnergies, type Energy } from '../../lib/energy'
 import { INBOX_KEY, itemKeywords, projectSource, sectionSource, type PickerItem } from '../../lib/pickerSources'
 import { projectsByWorkspace } from '../task-detail/projectsByWorkspace'
 import type { WorkspaceState } from '../../lib/workspaces'
@@ -216,7 +216,7 @@ export function energyItem(ids: readonly string[], d: Pick<Data, 'tasks' | 'memb
     const r = await energyUndoable(ids, e)
     if (r.entry) showUndoToast(r.label, r.entry.id)
   }
-  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...ENERGY_LEVELS, null] as (Energy | null)[]).map((e) => ({
+  return [{ kind: 'submenu', id: 'energy', label: t('Energy'), icon: 'zap', items: ([...offeredEnergies(common), null] as (Energy | null)[]).map((e) => ({
     kind: 'check' as const, id: `energy-${e ?? 'none'}`, label: e ? energyName(e) : t('No energy'), checked: common === e, onSelect: set(e),
   })) }]
 }
@@ -338,6 +338,10 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   const complete: ActionItem = { kind: 'action', id: 'complete', label: reopen ? t('Reopen') : t('Complete'), icon: 'check', shortcut: keysOf('list.complete'), onSelect: run({ kind: 'complete' }) }
   // Won't do (wont-do D3): closed without counting as done, offered while a chosen task is open.
   const wontDo: ActionItem[] = reopen || !d.tasks.some((task) => canEditTask(task, d.memberships)) ? [] : [{ kind: 'action', id: 'wont-do', label: t("Won't do"), icon: 'minus', onSelect: run({ kind: 'wont-do' }) }]
+  // Skip this occurrence (#4062): beside Complete for one open repeating task, as Shift+K and the panel do.
+  const one = n === 1 ? d.tasks[0] : undefined
+  const skip: ActionItem[] = one && !one.completed_at && one.recurrence && canEditTask(one, d.memberships)
+    ? [{ kind: 'action', id: 'skip', label: t('Skip this occurrence'), icon: 'arrow-right', shortcut: keysOf('list.skip'), onSelect: () => { act(skipOccurrence(one.id)) } }] : []
   // On touch, one task's menu starts with the two swipe actions (phone-v2 D3, WCAG 2.2 2.5.7).
   const swipeTwins = n === 1 && a.schedule
   const editTitle = n === 1 && a.editTitle && d.tasks[0] && canEditTask(d.tasks[0], d.memberships) ? a.editTitle : null
@@ -363,7 +367,7 @@ export function bulkMenuGroups(ids: readonly string[], d: Data, a: RowMenuItems 
   return [
     ...(swipeTwins ? [{ items: [complete, { kind: 'action', id: 'schedule', label: t('Schedule…'), icon: 'calendar-days', onSelect: a.schedule } as ActionItem] }] : []),
     ...(n === 1 ? [{ items: [...whyItem(a.why), ...slotItem(d.tasks[0], d.slot), ...todayFocusItem(d.tasks[0], d.focus), ...(d.trackingOff ? [] : trackingItem(d.tasks[0], d.runningTask, d.memberships)), ...(d.focusOff ? [] : focusItem(d.tasks[0], d.memberships)), ...makeHabitItem(d.tasks[0], d)] }] : []),
-    ...(swipeTwins ? (wontDo.length ? [{ items: wontDo }] : []) : [{ items: [complete, ...wontDo] }]),
+    ...(swipeTwins ? (wontDo.length || skip.length ? [{ items: [...skip, ...wontDo] }] : []) : [{ items: [complete, ...skip, ...wontDo] }]),
     ...(editItems.length ? [{ items: editItems }] : []),
     // Beside a row its own Priority and Schedule buttons already offer these.
     // Priority and Date are one row each (a submenu), so the menu fits on the screen;
@@ -630,7 +634,8 @@ function useFrameBox(active: boolean): { left: number; width: number } | null {
  */
 export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPicker, onDone, menu }: {
   ids: readonly string[]
-  onClear: () => void
+  /** Without it the bar has no Clear: its Close clears too (people-in-bulk D1). */
+  onClear?: () => void
   menuOpen: boolean
   onMenuOpenChange: (open: boolean) => void
   startPicker?: string | null
@@ -669,7 +674,7 @@ export function SelectionBar({ ids, onClear, menuOpen, onMenuOpenChange, startPi
           ? menu(<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>, 'ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body')
           : <BulkActionsMenu ids={ids} open={menuOpen} onOpenChange={onMenuOpenChange} startPicker={startPicker}
             trigger={<>{t('Actions')} <Kbd hint k={keysOf('list.actions')} only className="ms-1" /></>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body" />)}
-        {ids.length > 0 && (
+        {ids.length > 0 && onClear && (
           <Tooltip label={t('Clear the selection')} shortcut="Esc">
             <Button variant="ghost" size="sm" icon="x" className="px-2 py-1 text-body" onClick={onClear}>{t('Clear', { context: 'selection' })}</Button>
           </Tooltip>

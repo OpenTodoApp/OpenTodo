@@ -27,7 +27,7 @@ func Sign(wakeKey []byte, kind string, ts int64, handle string) string {
 // verifyWake checks a wake's signature with the handle's own key and its time
 // against now. Both failures are the same answer to the caller.
 func verifyWake(d Device, kind string, ts int64, handle, sig string, now time.Time) bool {
-	got, err := base64.RawURLEncoding.DecodeString(sig)
+	got, err := decodeB64(sig)
 	if err != nil {
 		return false
 	}

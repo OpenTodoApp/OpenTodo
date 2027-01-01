@@ -12,6 +12,7 @@ import { completeTask, createProject, createTask, resetDeviceId } from '../../li
 import { setListDisplay } from '../../lib/listDisplay'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import type { ShellListView } from '../../generated/bridge'
+import { swipeSettings, defaults } from '../swipeSettings'
 import { resetPanel } from '../panel'
 import { TaskListView } from '../TaskListView'
 import { useTodayView } from './useTodayView'
@@ -75,6 +76,26 @@ async function open() {
 }
 
 describe('the today view', () => {
+  it('keeps Today native when both swipes are turned off and on again', async () => {
+    const { call } = await seed()
+    await open()
+    const row = () => seen?.sections.flatMap(s => s.rows).find(r => r.id === call)
+    await waitFor(() => !!row(), 'native Today row')
+    try {
+      swipeSettings.set({ left: [], right: [] })
+      await waitFor(() => !!row()?.swipeRight, 'disabled gestures')
+      expect(seen?.view).toBe('today')
+      expect(seen?.native).not.toBe(false)
+      expect(row()?.swipeLeft).toEqual({ more: [] })
+      expect(row()?.swipeRight).toEqual({ more: [] })
+      swipeSettings.set({ left: ['today'], right: ['tomorrow'] })
+      await waitFor(() => row()?.swipeRight?.primary?.action === 'swipe-tomorrow', 'new primary')
+      expect(row()?.swipeLeft?.primary?.action).toBe('swipe-today')
+    } finally {
+      swipeSettings.set(defaults)
+    }
+  })
+
   it('holds the groups and rows the web Today draws, with the phone row facts', async () => {
     const ids = await seed()
     await open()
@@ -203,5 +224,8 @@ describe('the today view', () => {
     expect(todayView(input).menu[1].task).toEqual({ action: 'sheet', ids: [], sheet: 'display', view: 'today' })
     expect(todayView({ ...input, eventsShown: false }).menu[2]).toEqual({ id: 'events', label: 'Show calendar events', icon: 'calendar-range', task: { action: 'events', ids: [], view: 'today', open: true } })
     expect(todayView({ ...input, eventsShown: true }).menu[2]).toMatchObject({ label: 'Hide calendar events', task: { open: false } })
+    // A shell that selects on the native screen gets the selection's words (native-list-select).
+    expect(todayView(input).select).toBeUndefined()
+    expect(todayView({ ...input, select: true }).select).toMatchObject({ title: '{count} selected', done: 'Done', actions: [{ id: 'complete' }, { id: 'more', task: { sheet: 'select', view: 'today' } }, { id: 'delete' }] })
   })
 })

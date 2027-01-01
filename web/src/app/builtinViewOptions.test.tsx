@@ -76,7 +76,7 @@ describe('Today', () => {
     await waitFor(() => titles().length === 4, 'rows')
     await openPanel()
     expect(options('Group by')).toEqual(['Time of day', 'Project', 'Deadline', 'Priority', 'Label', 'None'])
-    expect(options('Order by')).toEqual(['Due date', 'Priority', 'Created', 'Deadline', 'Title', 'Manual order'])
+    expect(options('Order by')).toEqual(['Do date', 'Priority', 'Created', 'Deadline', 'Title', 'Manual order'])
     expect(panel()!.querySelector<HTMLSelectElement>('select[aria-label="Group by"]')!.value).toBe('day')
     expect(panel()!.querySelector('[data-display-subtasks] [role="switch"]')!.getAttribute('aria-checked')).toBe('false')
     expect(panel()!.querySelector('[data-display-layout]')).toBeNull()
@@ -119,13 +119,14 @@ describe('Today', () => {
     await waitFor(() => titles().join() === 'Dated pick,Report', 'back to the dates')
   })
 
-  it('Wait for start times is off by default and stored for the account when switched on (#3195)', async () => {
+  it('Hide until start time says what it does, is off by default and is stored for the account when switched on (#3195)', async () => {
     await createTask({ title: 'Report', due: { date: TODAY } })
     await show('today')
     await waitFor(() => titles().length === 1, 'rows')
     await openPanel()
     const sw = () => panel()!.querySelector('[data-display-start-hold] [role="switch"]')!
     expect(sw().getAttribute('aria-checked')).toBe('false')
+    expect(panel()!.querySelector('[data-display-start-hold]')!.textContent).toBe('Hide until start timeTasks due today appear at their start time.')
     await click(sw())
     await waitFor(async () => (await prefs()).start_time_hold === 'on', 'stored')
   })
@@ -172,7 +173,7 @@ describe('Upcoming', () => {
     await waitFor(() => titles().length === 2, 'rows')
     await openPanel()
     expect(panel()!.querySelector('select[aria-label="Group by"]')).toBeNull()
-    expect(options('Order by')).toEqual(['Due date', 'Priority', 'Created', 'Deadline', 'Title', 'Manual order'])
+    expect(options('Order by')).toEqual(['Do date', 'Priority', 'Created', 'Deadline', 'Title', 'Manual order'])
     expect(panel()!.querySelector('[data-display-subtasks]')).not.toBeNull()
     await key(document.body, 'Escape')
     const before = titles().join()
@@ -194,7 +195,7 @@ describe('the Inbox', () => {
     await show('inbox')
     await waitFor(() => titles().length === 3, 'rows')
     await openPanel()
-    expect(options('Group by')).toEqual(['Section', 'None', 'Due date', 'Deadline', 'Priority', 'Label'])
+    expect(options('Group by')).toEqual(['Section', 'None', 'Do date', 'Deadline', 'Priority', 'Label'])
     expect(options('Order by')[0]).toBe('Manual order')
     expect(panel()!.querySelector('[data-display-subtasks]')).toBeNull()
     await choose('Group by', 'priority')

@@ -14,7 +14,7 @@ Two ways to plan faster in [Day, Week, Month and Plan](calendar-views.md): add a
 
 ## Add a task at a time
 
-Double-click an empty quarter hour of Day or Week to add a task due then: type its name (and anything [quick add](quick-add.md) understands) and press <kbd>Enter</kbd>. It appears as a block at once, even offline. A double-click in a day's Unscheduled lane adds one with the date only, and in the Month a double-click on an empty part of a day adds one due that day. Under a mouse, the quarter hour (or the Month day) under the pointer is lightly highlighted.
+Double-click an empty quarter hour of Day or Week to add a task due then: type its name (and anything [quick add](quick-add.md) understands) and press <kbd>Enter</kbd>. It appears as a block at once, even offline. A double-click on a day's name adds one with the date only, and in the Month a double-click on an empty part of a day adds one due that day. Under a mouse, the quarter hour (or the Month day) under the pointer is lightly highlighted.
 
 Right-click an empty place instead, or press and hold it on a touch screen, for a small menu: **Add task here…**, and in Day and Week **New frame here…** (a [frame](frames.md) on that weekday, from that time) and **New slot here…** (a 30-minute [slot](slots.md)). Holding a task block keeps its usual meaning, and a double-click on a task still opens it.
 

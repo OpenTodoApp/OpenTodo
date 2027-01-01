@@ -473,7 +473,7 @@ Rules for the draft:
 - **THEN** the server accepts it as valid
 
 ### Requirement: Energy terms
-`energy` SHALL match tasks that have an energy (OpenSpec `task-energy`), `no energy` tasks that have none, and `energy: value` (quotes allowed, case ignored) tasks whose energy equals `deep`, `medium` or `low`. Any other value SHALL be an error naming the three valid values. All three SHALL be keywords in the published grammar, accepted by the server's validation of saved views, and evaluated on the device from local data with the same open-only default as every other term, offline included; `energy` SHALL be a reserved word. A value a client does not know SHALL match `no energy`.
+`energy` SHALL match tasks that have an energy (OpenSpec `task-energy`), `no energy` tasks that have none, and `energy: value` (quotes allowed, case ignored) tasks whose energy equals `deep`, `medium`, `low` or `minimal`, the last whatever name the person gave it. Any other value SHALL be an error naming the four valid values. All three SHALL be keywords in the published grammar, accepted by the server's validation of saved views, and evaluated on the device from local data with the same open-only default as every other term, offline included; `energy` SHALL be a reserved word. A value a client does not know SHALL match `no energy`.
 
 #### Scenario: End of the day list
 - **WHEN** the user enters `energy: low & unblocked & today`
@@ -481,7 +481,7 @@ Rules for the draft:
 
 #### Scenario: Unknown value
 - **WHEN** the user enters `energy: high`
-- **THEN** the query is not run and the error says the energy is deep, medium or low
+- **THEN** the query is not run and the error says the energy must be deep, medium, low or minimal
 
 #### Scenario: Saved and offline
 - **WHEN** the user saves `energy: deep & #Work` as a view and later opens it on an offline device
@@ -494,6 +494,10 @@ Rules for the draft:
 #### Scenario: Works with the switch off
 - **WHEN** the Energy levels switch is off and the user enters `no energy`
 - **THEN** open tasks without an energy are listed
+
+#### Scenario: A sick day
+- **WHEN** the user named the level below Low "Plague" and enters `energy: minimal`
+- **THEN** the open tasks in that level are listed, and the condition reads with the name "Plague" in the builder
 
 ### Requirement: Query filter on the calendar and Upcoming
 The Calendar (Day, Week, Month and Plan together) and Upcoming SHALL each offer a filter by query in the published grammar, with label checkboxes that add and remove `@label` terms in the query, from Filter… in the Calendar's overflow menu and from Upcoming's Filter action. An active filter SHALL be one chip with its words and a clear control in the header's lead line, adding no row of chrome. The filter SHALL narrow the tasks drawn and listed and the deadline markers shown, SHALL leave calendar events, frames and the planning list unaffected, and SHALL leave the day's capacity counting every task, its tooltip saying how many are hidden by the filter. An invalid query SHALL keep the last valid filter active and show the parser's error. Each filter SHALL be remembered per device across reloads, never synced, and evaluated on the device from local data, offline and on unlocked encrypted accounts.

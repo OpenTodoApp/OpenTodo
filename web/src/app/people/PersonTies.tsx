@@ -7,7 +7,7 @@ import { tiePeople } from '../../lib/personActions'
 import { MAX_TIE_KIND, TIE_KINDS, tiesOf, type Tie } from '../../lib/ties'
 import type { Person } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
-import { Button, ComboboxPanel, Dialog, DialogFooter, Field, Icon, IconButton, Input, Menu, MenuItem, Popover, Select } from '../../ui'
+import { Button, ComboboxPanel, Dialog, DialogFooter, Field, Icon, Input, Menu, MenuItem, Popover, Select } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { PersonFace } from './PersonFace'
@@ -79,36 +79,34 @@ function TieForm({ person, tie, choices, words, onClose }: {
   )
 }
 
-export function PersonTies({ person, people }: { person: Person; people: readonly Person[] }) {
+/** Shown while there is one; a new one is asked for by the page's Add (person-page D2). */
+export function PersonTies({ person, people, adding, onAdded }: { person: Person; people: readonly Person[]; adding: boolean; onAdded: () => void }) {
   const rows = usePersonTieRows()
-  const [form, setForm] = useState<{ tie?: Tie } | null>(null)
+  const [form, setForm] = useState<Tie | null>(null)
   const ties = useMemo(() => tiesOf(person.id, rows ?? [], new Map(people.map((p) => [p.id, p]))), [person.id, rows, people])
   const words = useMemo(() => {
     const known = new Set<string>(TIE_KINDS)
     return [...new Set((rows ?? []).flatMap((r) => (r.deleted_at || !r.kind || r._e2ee?.raw?.kind || known.has(r.kind) ? [] : [r.kind])))].sort()
   }, [rows])
   const free = people.filter((p) => p.id !== person.id && !ties.some((x) => x.person.id === p.id))
-  if (people.length < 2) return null
+  if (!ties.length && !adding) return null
   return (
-    <section data-person-ties>
-      <div className="flex items-center justify-between">
-        <h2 className="text-meta font-semibold text-muted">{t('Ties')}</h2>
-        {free.length > 0 && <IconButton icon="plus" size="sm" label={t('New tie')} onClick={() => setForm({})} />}
-      </div>
-      {ties.length > 0 && (
+    <>
+      {ties.length > 0 && <section data-person-ties>
+        <h2 className="flex min-h-8 items-center text-meta font-semibold text-muted">{t('Ties')}</h2>
         <ul className="-mx-2 pt-1 @max-3xl:mx-0 @max-3xl:overflow-hidden @max-3xl:rounded-phone-card @max-3xl:bg-surface @max-3xl:px-2 @max-3xl:shadow-1 @max-3xl:dark:bg-raised">
           {ties.map((tie) => (
             <li key={tie.id} className="flex items-center" data-person-tie={tie.person.id}>
               <div className="min-w-0 flex-1"><PersonRow person={tie.person} under={tieWords(tie.kind, person.name)} /></div>
               <Menu kind="menu" align="end" label={t('Actions for {name}', { name: tie.person.name })} trigger={<Icon name="ellipsis" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">
-                <MenuItem icon="pencil" label={t('Edit')} onSelect={() => setForm({ tie })} />
+                <MenuItem icon="pencil" label={t('Edit')} onSelect={() => setForm(tie)} />
                 <MenuItem icon="x" label={t('Remove')} onSelect={() => run(tiePeople(person, tie.person, ''))} />
               </Menu>
             </li>
           ))}
         </ul>
-      )}
-      {form && <TieForm person={person} tie={form.tie} choices={form.tie ? [form.tie.person] : free} words={words} onClose={() => setForm(null)} />}
-    </section>
+      </section>}
+      {(form || adding) && <TieForm person={person} tie={form ?? undefined} choices={form ? [form.person] : free} words={words} onClose={() => { setForm(null); onAdded() }} />}
+    </>
   )
 }

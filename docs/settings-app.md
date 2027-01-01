@@ -49,7 +49,7 @@ Four choices that follow your account to every device:
 - **Week starts on**: **System**, **Monday**, **Sunday** or **Saturday**. It decides where the Week view and the calendar of a date field start, and which days `this week` and `last week` cover in [filters](filters.md#periods).
 - **My day starts at**: **Midnight** (the default) or a time up to 06:00. If you work past midnight, set it to when your day really ends: until then the app still treats it as the previous day. See [When a day ends](dates-and-times.md#when-a-day-ends).
 
-The **Sample** shows which day is today, a due date, a date, a due time, a comment time and this week as they will appear. A change applies at once everywhere in the app, without a reload. With a numeric date order on **Automatic**, quick add reads dates like `3/11` in your date format too.
+The **Sample** shows which day is today, a do date, a date, a do time, a comment time and this week as they will appear. A change applies at once everywhere in the app, without a reload. With a numeric date order on **Automatic**, quick add reads dates like `3/11` in your date format too.
 
 ## Notifications
 
@@ -59,7 +59,8 @@ The **Sample** shows which day is today, a due date, a date, a due time, a comme
 
 ## Capture
 
-- **Quick add**: turn natural-language parsing on or off, and pick the languages it understands. Dates like `12/11` follow your date format. See [Quick add syntax](quick-add.md#languages).
-- **Voice capture**: dictate tasks into quick add. Off until you turn it on, and the app explains first what your browser does with the audio. See [Quick add syntax](quick-add.md#voice).
-- **Bookmarklet and extension**: the **Add to OpenTodo** bookmarklet, to save the page you're reading as a task. See [Capturing pages](capture.md).
+- **Fastest on this device**: add tasks from outside OpenTodo on [Android](android-app.md), [iPhone](ios-app.md) or a computer.
+- **Quick add**: turn natural-language parsing on or off, and pick its languages. Dates like `12/11` follow your date format. See [Quick add syntax](quick-add.md#languages).
+- **Voice capture**: dictate tasks into quick add. Off until you turn it on. See [Quick add syntax](quick-add.md#voice).
+- **Bookmarklet and extension**: the **Add to OpenTodo** bookmarklet, to save a page as a task. See [Capturing pages](capture.md).
 - **Email to task**: your own secret address; an email sent there becomes an Inbox task, with the subject as its title, the text as its description and the attachment names listed, up to an hourly limit. Anyone who knows the address can add tasks, so keep it private: **New address** replaces it, and the old one stops working at once. See [Email to task](email.md).

@@ -21,8 +21,6 @@ import { completeWithUndo } from '../undoable'
 import { useListKeys, useListState } from '../useListKeys'
 
 export interface TaskGroup extends MethodGroup {
-  /** The header's always visible actions. */
-  actions?: ReactNode
   /** What follows the group's rows (the line a task is added on). */
   after?: ReactNode
 }
@@ -64,8 +62,8 @@ export function TaskGroups({ label, groups, tasks, countLabel, lead, after }: {
         {groups.map((g) => (
           <section key={g.key} data-group={g.key} className="mb-4" aria-labelledby={`method-group-${g.key}`}>
             <div id={`method-group-${g.key}`}>
-              <ListGroupHeader title={g.heading} count={g.tasks.length || !g.actions ? g.tasks.length : undefined} countLabel={countLabel} actions={g.actions} actionsAlwaysVisible={!!g.actions}
-                kind={g.key === 'anywhere' || g.key === 'blocked' || g.actions ? 'generated' : 'named'} />
+              <ListGroupHeader title={g.heading} count={g.tasks.length || !g.after ? g.tasks.length : undefined} countLabel={countLabel}
+                kind={g.key === 'anywhere' || g.key === 'blocked' || 'after' in g ? 'generated' : 'named'} />
             </div>
             {g.tasks.length > 0 && <ul>
               {g.tasks.map((task) => {

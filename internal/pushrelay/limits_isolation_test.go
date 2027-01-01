@@ -16,18 +16,22 @@ import (
 // refused instead of evicting another device's counters, so a capped device
 // stays capped; the next UTC day starts over.
 func TestDeviceCountersNeverEvicted(t *testing.T) {
-	l := newLimiter(10)
+	l := newKeepLimiter(10)
 	now := time.Unix(1_800_000_000, 0)
 	victim := []byte("victim-token")
+	due := func(now time.Time, value []byte) (string, int64) {
+		_, name, after := l.take(now, slot{"ddue", value, dueWindows})
+		return name, after
+	}
 	for range DuePerDeviceHour {
-		if name, _ := l.takeNoEvict(now, "ddue", victim, dueWindows); name != "" {
+		if name, _ := due(now, victim); name != "" {
 			t.Fatalf("victim refused early: %s", name)
 		}
 	}
 	// Valid handles of other tokens fill the LRU (two counters each).
 	refused := 0
 	for i := range 100 {
-		if name, after := l.takeNoEvict(now, "ddue", []byte{byte(i)}, dueWindows); name == "device.full" {
+		if name, after := due(now, []byte{byte(i)}); name == refusedFull {
 			refused++
 			if after < 1 || after > 86400 {
 				t.Fatalf("Retry-After %d", after)
@@ -37,10 +41,10 @@ func TestDeviceCountersNeverEvicted(t *testing.T) {
 	if refused == 0 || l.len() > 10 {
 		t.Fatalf("refused %d, held %d", refused, l.len())
 	}
-	if name, _ := l.takeNoEvict(now, "ddue", victim, dueWindows); name != "device.due.hour" {
+	if name, _ := due(now, victim); name != "device.due.hour" {
 		t.Fatalf("the victim's cap after the flood: %q", name)
 	}
-	if name, _ := l.takeNoEvict(now.Add(24*time.Hour), "ddue", []byte("new"), dueWindows); name != "" {
+	if name, _ := due(now.Add(24*time.Hour), []byte("new")); name != "" {
 		t.Fatalf("the next day: %q", name)
 	}
 }
