@@ -6,7 +6,7 @@
 // with the user's token, previewing the line with the server's parse route.
 import { createApi, localNow } from './api.js'
 import { PENDING_KEY, captureFromTab, descriptionOf } from './capture.js'
-import { HEADER_SELECTORS, mailClientOf, readMailHeader, recognizeMail } from './mail.js'
+import { mailOf } from './mail.js'
 import { debounceParse, descriptionFor, failureOf, labelsFor, onceAtATime, originFor, parseForSave, prefill, projectFor, quickSave, sharePage } from './popup-state.js'
 import { MODE_QUICK, canParse, effectiveMode, ext, readSettings } from './settings.js'
 import { MAX_TEXT, buildShareUrl, encodePending } from './share-url.js'
@@ -48,20 +48,6 @@ async function selectionOf(tab) {
   }
 }
 
-/** A message open in Gmail or Outlook on the web, or null (share-capture "Mail message recognition"). */
-async function mailOf(tab) {
-  const client = mailClientOf(tab?.url)
-  if (!client) return null
-  let header = null
-  try {
-    const [res] = await ext.scripting.executeScript({ target: { tabId: tab.id }, func: readMailHeader, args: [HEADER_SELECTORS[client.provider]] })
-    header = res?.result ?? null
-  } catch {
-    header = null
-  }
-  return recognizeMail({ url: tab.url, title: tab.title, header })
-}
-
 // What was clicked: a context-menu capture handed over by the background script, else the tab.
 const [tab] = await ext.tabs.query({ active: true, currentWindow: true })
 let capture = null
@@ -72,7 +58,8 @@ try {
   capture = null
 }
 if (!capture) capture = captureFromTab(tab, await selectionOf(tab))
-const mail = !capture.imageUrl && capture.url === tab?.url ? await mailOf(tab) : null
+// A message open in Gmail or Outlook on the web, or null (share-capture "Mail message recognition").
+const mail = !capture.imageUrl && capture.url === tab?.url ? await mailOf(ext, tab) : null
 const start = prefill(capture, mail)
 
 const state = {

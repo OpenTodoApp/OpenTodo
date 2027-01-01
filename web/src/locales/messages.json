@@ -417,6 +417,9 @@
   "A desk isn’t available: {detail}": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "A device signed in with a code can't sign out other apps, devices or tokens.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -985,6 +988,7 @@
     "web/src/app/assistant/AssistantConsent.tsx"
   ],
   "Access": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/IssueEditor.tsx",
     "web/src/app/TokensSection.tsx"
   ],
@@ -1242,11 +1246,15 @@
     "web/src/app/FirstDay.tsx",
     "web/src/app/MonthView.tsx",
     "web/src/app/QuickAdd.tsx",
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/calendar/PlanAgenda.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/method/MethodListView.tsx",
     "web/src/app/palette/BarParts.tsx"
+  ],
+  "Add a task about this person…": [
+    "web/src/app/QuickAddPanelView.tsx"
   ],
   "Add a task assigned to you…": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -1274,6 +1282,9 @@
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Add a task for {day}…": [
+    "web/src/app/QuickAddPanelView.tsx"
+  ],
   "Add a task labelled {label}…": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -1287,6 +1298,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to your Inbox…": [
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task to {project}…": [
@@ -1513,6 +1525,7 @@
   ],
   "Add task": [
     "web/src/app/FastestCapturePicture.tsx",
+    "web/src/app/QuickAdd.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/calendar/EventTasks.tsx",
@@ -1758,6 +1771,7 @@
   ],
   "After {title}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Afternoon": [
@@ -2438,6 +2452,9 @@
   "Apply without asking was turned off because an AI assistant changed this routine": [
     "web/src/lib/rules/ai.ts"
   ],
+  "Approve": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "Apps such as Claude or ChatGPT that use your tasks, and what they may do.": [
     "web/src/app/SettingsView.tsx"
   ],
@@ -2611,6 +2628,9 @@
   ],
   "Ask for your fingerprint or screen lock when the app opens.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Ask how it went after each check-in": [
+    "web/src/app/habits/HabitForm.tsx"
   ],
   "Ask how much at each check-in": [
     "web/src/app/habits/HabitForm.tsx"
@@ -3509,6 +3529,21 @@
     "web/src/app/ConnectedApps.tsx",
     "web/src/app/OAuthClients.tsx"
   ],
+  "Can see and change everything": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see and change everything in {workspaces}": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see everything": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see everything in {workspaces}": [
+    "web/src/app/AppSessions.tsx"
+  ],
+  "Can see nothing any more": [
+    "web/src/app/AppSessions.tsx"
+  ],
   "Can tick items": [
     "web/src/app/PublicLinksSection.tsx"
   ],
@@ -3527,6 +3562,7 @@
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/DigestCard.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/FeedbackDialog.tsx",
@@ -3557,7 +3593,7 @@
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UnlockScreen.tsx",
     "web/src/app/UsersPanel.tsx",
-    "web/src/app/VoiceSettings.tsx",
+    "web/src/app/VoiceConsent.tsx",
     "web/src/app/WebhooksPanel.tsx",
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
@@ -3593,6 +3629,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/surfaces/projectsView.ts",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/Composer.tsx",
     "web/src/app/task-detail/TimeBlocksLine.tsx",
@@ -3719,7 +3756,7 @@
     "web/src/app/people/PersonTies.tsx"
   ],
   "Change who recognises speech?": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Change who takes turns…": [
     "web/src/app/task-detail/AssigneeEditor.tsx"
@@ -3952,7 +3989,8 @@
     "web/src/app/CalendarSyncPanel.tsx"
   ],
   "Choose a date": [
-    "web/src/app/datetime/DateField.tsx"
+    "web/src/app/datetime/DateField.tsx",
+    "web/src/app/surfaces/taskSheetView.ts"
   ],
   "Choose a day": [
     "web/src/app/notes/DailyNote.tsx"
@@ -4263,6 +4301,7 @@
     "web/src/app/AppSignIn.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/OAuthConsent.tsx",
     "web/src/app/OutgoingEmailPanel.tsx",
     "web/src/app/PanelFrame.tsx",
@@ -4377,6 +4416,9 @@
   ],
   "Code from your authenticator app": [
     "web/src/app/ReauthDialogView.tsx"
+  ],
+  "Code on the device": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Collapse all": [
     "web/src/app/ProjectsView.tsx",
@@ -4628,9 +4670,9 @@
   ],
   "Completed": [
     "web/src/app/AppearanceSection.tsx",
-    "web/src/app/BoardView.tsx",
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/goals/GoalsScreen.tsx",
     "web/src/app/notes/NoteRow.tsx",
@@ -4848,6 +4890,7 @@
   ],
   "Continue": [
     "web/src/app/AgentAccountsSection.tsx",
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/ReauthDialogView.tsx",
     "web/src/app/SecurityPanel.tsx",
@@ -5379,6 +5422,9 @@
   "Credited on the theme card.": [
     "web/src/app/themes/templateText.ts"
   ],
+  "Ctrl-click or ⌘-click to open": [
+    "web/src/lib/richtextEditor.ts"
+  ],
   "Current logo": [
     "web/src/app/BrandingPanel.tsx"
   ],
@@ -5437,6 +5483,7 @@
     "web/src/app/PlanView.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/quickadd/reminderChoices.ts",
+    "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "Cut at the limit": [
@@ -6071,7 +6118,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Depending on the browser, your audio may be sent to the browser vendor’s speech service (for example Google for Chrome, Apple for Safari) and handled under their privacy policy.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Depth": [
     "web/src/app/notes-graph/GraphView.tsx"
@@ -6366,6 +6413,9 @@
   "Does not repeat (e.g. {example})": [
     "web/src/app/RecurrenceField.tsx"
   ],
+  "Does the device show this code?": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "Doesn’t fit today": [
     "web/src/app/calendar/ReplanPreview.tsx"
   ],
@@ -6534,7 +6584,7 @@
   "Drag a task onto a time, or focus one and press {key}.": [
     "web/src/app/calendar/PlanPanel.tsx"
   ],
-  "Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.": [
+  "Drag or use a row's menu to reorder.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Drag small tasks here, or press s on a task and Shift+Enter over the slot.": [
@@ -6695,7 +6745,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Each phrase is recorded in this browser while the microphone is on, then sent once to your OpenTodo server.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Each request to read your text shows here before this device sends it.": [
     "web/src/lib/settingsCopy.ts"
@@ -6839,7 +6889,7 @@
   "Edit the query of a saved view; Enter saves it, Esc discards": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Edit the selected task's title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the details": [
+  "Edit the selected task's title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the notes": [
     "web/src/lib/shortcuts.ts"
   ],
   "Edit the title. Tab, Enter or a click away saves it and the decision keys work again. Esc restores it": [
@@ -6873,7 +6923,7 @@
     "web/src/lib/calendarEventEdits.ts",
     "web/src/lib/i18n/errors.ts"
   ],
-  "Editing. Enter saves, Escape cancels, Shift+Enter opens the details.": [
+  "Editing. Enter saves, Escape cancels, Shift+Enter opens the notes.": [
     "web/src/app/task-list/InlineEditor.tsx"
   ],
   "Editor": [
@@ -7390,9 +7440,9 @@
   "Every day": [
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/habitRule.ts",
-    "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/frames.ts",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every day at {time}": [
     "web/src/lib/backups.ts"
@@ -7439,8 +7489,8 @@
     "web/src/lib/reviewCadence.ts"
   ],
   "Every month on day {day}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every month on days {days}": [
     "web/src/lib/recurrenceWords.ts"
@@ -7520,15 +7570,15 @@
     "web/src/lib/backups.ts"
   ],
   "Every week on {weekday}": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every week or two": [
     "web/src/app/people/words.ts"
   ],
   "Every weekday": [
-    "web/src/app/task-detail/WhenControl.tsx",
-    "web/src/lib/recurrenceWords.ts"
+    "web/src/lib/recurrenceWords.ts",
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every workspace": [
     "web/src/app/routines/StepCard.tsx"
@@ -7541,7 +7591,7 @@
     "web/src/lib/recurrenceWords.ts"
   ],
   "Every year on {date}": [
-    "web/src/app/task-detail/WhenControl.tsx"
+    "web/src/lib/repeatPresets.ts"
   ],
   "Every {h} hours": [
     "web/src/app/IssueEditor.tsx",
@@ -8382,6 +8432,9 @@
   ],
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
     "web/src/app/routines/DescribeIt.tsx"
+  ],
+  "For example: start task titles with a verb, and use only labels that already exist.": [
+    "web/src/app/AiInstructions.tsx"
   ],
   "For phones that hold reminders back. Android lists them as alarms.": [
     "web/src/lib/settingsCopy.ts"
@@ -9402,6 +9455,9 @@
   "Hide this one": [
     "web/src/app/calendar/HideEventActions.tsx"
   ],
+  "Hide until start time": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Hide what is not now|method": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -10200,6 +10256,11 @@
   "Instruction": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Instructions for AI apps": [
+    "web/src/app/AiInstructions.tsx",
+    "web/src/app/auditFormat.ts",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Integrations": [
     "web/src/app/settingsSections.ts"
   ],
@@ -10333,6 +10394,12 @@
   ],
   "It can no longer reach your tasks. Connect it again to use it.": [
     "web/src/app/ConnectedApps.tsx"
+  ],
+  "It can see everything in these workspaces.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "It can see everything in your account.": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "It disappears from your devices.": [
     "web/src/app/ShareDialog.tsx"
@@ -11230,6 +11297,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/connections/ConnectionsDialog.tsx",
     "web/src/app/notes/NotesPage.tsx",
+    "web/src/app/surfaces/listView.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/app/views/DisplayPanel.tsx",
@@ -11717,7 +11785,8 @@
   ],
   "Manage workspaces": [
     "web/src/app/AllWorkspacesEmpty.tsx",
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/surfaces/sidebarView.ts"
   ],
   "Manager": [
     "web/src/app/people/words.ts"
@@ -12155,6 +12224,9 @@
   "More actions…": [
     "web/src/app/surfaces/listParts.ts"
   ],
+  "More details": [
+    "web/src/app/quickadd/LineTools.tsx"
+  ],
   "More features": [
     "web/src/app/MoreFeaturesSheet.tsx"
   ],
@@ -12172,6 +12244,7 @@
     "web/src/app/calendar/FramesDialog.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "More than 30 days ago": [
@@ -12610,6 +12683,10 @@
   "Name to keep": [
     "web/src/app/people/MergePeople.tsx"
   ],
+  "Named by the device": [
+    "web/src/app/AppSessions.tsx",
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "Names": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -12685,7 +12762,7 @@
     "web/src/lib/boardTemplates.ts"
   ],
   "Neither the server nor the app keeps the audio or the text. Only the task you save with Enter is stored and synced.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Nest subtasks": [
     "web/src/app/views/DisplayOptionsBody.tsx"
@@ -13305,6 +13382,7 @@
     "web/src/app/menus/stylePickers.tsx",
     "web/src/app/quickadd/TickedSuggest.tsx",
     "web/src/app/routines/pickers.tsx",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/ui/Combobox/Combobox.tsx",
     "web/src/ui/Combobox/useCombobox.ts",
     "web/src/ui/IconPicker.tsx"
@@ -13522,11 +13600,11 @@
     "web/src/app/locations/PlacesView.tsx"
   ],
   "No section": [
-    "web/src/app/BoardView.tsx",
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/method/chooseNext.ts",
@@ -13556,6 +13634,9 @@
   ],
   "No shortcut matches “{q}”.": [
     "web/src/app/ShortcutHelp.tsx"
+  ],
+  "No sign-in is waiting for this code. Check it on the device, or start again there.": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "No snippet matches.": [
     "web/src/app/task-detail/BillingGroup.tsx"
@@ -13755,7 +13836,7 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Not a request": [
-    "web/src/app/BoardView.tsx"
+    "web/src/app/boardColumnName.ts"
   ],
   "Not a rule I understand: {error}. The previous rule is kept.": [
     "web/src/app/RecurrenceField.tsx"
@@ -13858,6 +13939,9 @@
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/ServerArchivePanel.tsx"
   ],
+  "Not end-to-end encrypted: the server stores this text as you write it.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Not enough free disk space on the server: {detail}": [
     "web/src/lib/restore.ts"
   ],
@@ -13891,6 +13975,7 @@
     "web/src/app/ProjectInviteScreen.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
     "web/src/app/focus/BreakReminder.tsx",
+    "web/src/app/habits/CheckInNote.tsx",
     "web/src/app/menus/ListModeStep.tsx"
   ],
   "Not run": [
@@ -14895,6 +14980,9 @@
   "Only an app with its own API token can do this.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Only approve a device you are signing in now and have in front of you.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "Only confirm if you started signing in from the app just now.": [
     "web/src/app/AppSignIn.tsx"
   ],
@@ -14939,6 +15027,12 @@
   ],
   "Only photos can be added: JPEG, PNG, WebP, GIF or HEIC.": [
     "web/src/lib/assistantImages.ts"
+  ],
+  "Only see everything in these workspaces": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "Only see everything in your account": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": [
     "web/src/app/CalendarSyncPanel.tsx"
@@ -15258,7 +15352,7 @@
     "web/src/app/AppSessions.tsx"
   ],
   "OpenTodo asks the browser to recognise speech on this device when it offers that choice.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "OpenTodo can't reach the server.": [
     "web/src/app/App.tsx"
@@ -17174,6 +17268,9 @@
   "Remembered browsers": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
+  "Remind at {time}": [
+    "web/src/app/ParseChips.tsx"
+  ],
   "Remind me": [
     "web/src/app/LocationReminderEditor.tsx",
     "web/src/app/habits/HabitForm.tsx"
@@ -17369,6 +17466,7 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/quickadd/BarSuggestions.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
@@ -18602,7 +18700,8 @@
   "Search and commands": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/palette/BarParts.tsx",
-    "web/src/app/palette/CommandPalette.tsx"
+    "web/src/app/palette/CommandPalette.tsx",
+    "web/src/app/surfaces/searchView.ts"
   ],
   "Search and commands: find any task, project, label, view or setting, or run a command by name (also while typing, except in notes)": [
     "web/src/lib/shortcuts.ts"
@@ -18668,6 +18767,9 @@
   ],
   "Search tasks, projects and commands": [
     "web/src/app/palette/CommandPalette.tsx"
+  ],
+  "Search tasks, projects and labels": [
+    "web/src/app/surfaces/searchView.ts"
   ],
   "Search templates": [
     "web/src/app/templates/TemplateLibrary.tsx"
@@ -18768,6 +18870,12 @@
   ],
   "See all runs": [
     "web/src/app/routines/RoutinesInboxCard.tsx"
+  ],
+  "See and change everything in these workspaces": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "See and change everything in your account, except your sign-in settings": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "See statistics": [
     "web/src/app/review/MonthlyLook.tsx",
@@ -18934,6 +19042,9 @@
   ],
   "Sending ping…": [
     "web/src/app/WebhooksPanel.tsx"
+  ],
+  "Sent to every AI app and agent when it connects.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Sent to the requester": [
     "web/src/app/task-detail/CommentsTab.tsx"
@@ -19265,6 +19376,9 @@
   "Share project": [
     "web/src/app/ProjectHeader.tsx"
   ],
+  "Share projects, assign tasks and publish pages.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Share project…": [
     "web/src/app/menus/useProjectMenu.tsx"
   ],
@@ -19298,6 +19412,10 @@
   ],
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
     "web/src/app/ShareSubprojects.tsx"
+  ],
+  "Sharing": [
+    "web/src/lib/features.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Sharing changes: {note}": [
     "web/src/app/ShareDialog.tsx"
@@ -19578,6 +19696,9 @@
   "Show to AI apps": [
     "web/src/app/people/PersonPage.tsx"
   ],
+  "Show today's schedule at the bottom of the sidebar.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Show welcome note": [
     "web/src/app/AboutSection.tsx"
   ],
@@ -19648,6 +19769,9 @@
   "Sign in": [
     "web/src/app/AppSignIn.tsx",
     "web/src/app/AuthScreen.tsx"
+  ],
+  "Sign in a device": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Sign in again before linking an account.": [
     "web/src/lib/i18n/errors.ts"
@@ -20187,7 +20311,7 @@
     "web/src/app/habits/HabitForm.tsx"
   ],
   "Speech is recognised by your browser, not by OpenTodo.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Speech to text": [
     "web/src/app/settingsSections.ts",
@@ -20692,6 +20816,7 @@
   ],
   "Suggestions": [
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/quickadd/BarSuggestions.tsx",
     "web/src/app/task-detail/BillingGroup.tsx"
   ],
   "Suggests projects or labels; Enter or Tab picks, #Home/Docs picks a sub-project": [
@@ -20935,6 +21060,9 @@
     "web/src/app/surfaces/taskPageView.ts",
     "web/src/app/task-detail/TaskActionsMenu.tsx"
   ],
+  "Task added": [
+    "web/src/app/task-list/announceAdded.ts"
+  ],
   "Task completed": [
     "web/src/app/focus/FocusView.tsx",
     "web/src/lib/webhooks.ts"
@@ -21053,6 +21181,9 @@
   ],
   "Tasks by the energy they need": [
     "web/src/app/personalFeatures.ts"
+  ],
+  "Tasks due today appear at their start time.": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Tasks for a place, on a map": [
     "web/src/lib/features.ts"
@@ -21574,6 +21705,15 @@
   "The demo is busy. Try again in a moment.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "The device can’t read the content: your account is end-to-end encrypted.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
+  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": [
+    "web/src/app/DeviceSignIn.tsx"
+  ],
   "The diary and photos are not brought over.": [
     "web/src/app/people/ImportPeople.tsx"
   ],
@@ -21794,7 +21934,7 @@
     "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "The microphone is used only while you dictate; the browser asks for permission the first time.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "The model on this device does not read photos. Remove them and send the message without them.": [
     "web/src/lib/assistantImages.ts"
@@ -22066,6 +22206,7 @@
     "web/src/app/PublicListScreen.tsx"
   ],
   "The server could not be reached.": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/ShellNotifications.tsx",
     "web/src/lib/errorText.ts"
   ],
@@ -22218,7 +22359,7 @@
     "web/src/app/SyncStatus.tsx"
   ],
   "The server passes it to the speech service the owner connected, {host}, and returns the text.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "The server paused this routine because it ran too often. Turn it on again first.": [
     "web/src/lib/i18n/errors.ts"
@@ -22747,6 +22888,9 @@
     "web/src/app/routines/RoutinesDevice.tsx",
     "web/src/lib/settingsCopy.ts",
     "web/src/ui/patterns/SettingsSection.tsx"
+  ],
+  "This device asks for a workspace you are not in, so you can’t approve it.": [
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "This device couldn't keep that picture. Try a smaller one.": [
     "web/src/app/AppearanceSection.tsx",
@@ -23668,7 +23812,6 @@
     "web/src/app/filter/conditionText.ts"
   ],
   "Title:": [
-    "web/src/app/QuickAdd.tsx",
     "web/src/app/quickadd/FieldRows.tsx"
   ],
   "Titles": [
@@ -24076,6 +24219,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Try again": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/EmailScreens.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/locations/NearbyView.tsx",
@@ -24160,7 +24304,7 @@
     "web/src/app/FeatureOff.tsx",
     "web/src/app/TrySomethingNew.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Turn on Daily notes to use this": [
     "web/src/lib/rules/catalogue.ts"
@@ -24193,7 +24337,7 @@
     "web/src/lib/rules/catalogue.ts"
   ],
   "Turn on voice capture?": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Turn on what you need.": [
     "web/src/app/Setup.tsx"
@@ -24358,7 +24502,7 @@
   ],
   "Unassigned": [
     "web/src/app/AssigneePicker.tsx",
-    "web/src/app/BoardView.tsx",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -24408,7 +24552,9 @@
     "web/src/app/routines/RoutinesInboxCard.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/quickAddView.ts",
+    "web/src/app/surfaces/searchView.ts",
     "web/src/app/surfaces/taskPageView.ts",
+    "web/src/app/task-list/announceAdded.ts",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "Undo import": [
@@ -24572,6 +24718,10 @@
     "web/src/app/WorkspaceGeneral.tsx",
     "web/src/app/WorkspaceGroups.tsx",
     "web/src/app/WorkspaceMembers.tsx"
+  ],
+  "Unnamed device": [
+    "web/src/app/AppSessions.tsx",
+    "web/src/app/DeviceSignIn.tsx"
   ],
   "Unnamed link": [
     "web/src/app/PublicLinksSection.tsx"
@@ -24795,10 +24945,10 @@
     "web/src/app/routines/RunHistory.tsx"
   ],
   "Untitled section": [
-    "web/src/app/BoardView.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/Sections.tsx",
     "web/src/app/assistant/blocks/BoardBlock.tsx",
+    "web/src/app/boardColumnName.ts",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/useListView.ts",
@@ -24988,7 +25138,7 @@
     "web/src/app/IssueEditor.tsx"
   ],
   "Use it": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Use it with your email ({email}) in the calendar app.": [
     "web/src/app/CaldavPanel.tsx"
@@ -25247,9 +25397,6 @@
     "web/src/app/EmailScreens.tsx",
     "web/src/app/LinkCard.tsx"
   ],
-  "Wait for start times": [
-    "web/src/app/views/DisplayOptionsBody.tsx"
-  ],
   "Waiting": [
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/app/IssuesPanel.tsx",
@@ -25290,15 +25437,18 @@
   ],
   "Waiting on": [
     "web/src/app/people/words.ts",
-    "web/src/app/task-detail/AssigneeEditor.tsx"
+    "web/src/app/task-detail/AssigneeEditor.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on another task": [
     "web/src/app/filter/conditionText.ts"
   ],
   "Waiting on someone": [
-    "web/src/app/task-detail/Facets.tsx"
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "Waiting on {name}": [
+    "web/src/app/quickadd/BarSuggestions.tsx",
     "web/src/lib/undoActions.ts"
   ],
   "Waiting on {name} since today": [
@@ -25325,6 +25475,7 @@
   ],
   "Waits for the previous step: {title}": [
     "web/src/app/TaskRow.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Waits for {tasks}": [
@@ -25722,7 +25873,8 @@
   ],
   "With {name}": [
     "web/src/app/habits/partners/PartnerPage.tsx",
-    "web/src/app/habits/partners/PartnerSections.tsx"
+    "web/src/app/habits/partners/PartnerSections.tsx",
+    "web/src/app/quickadd/BarSuggestions.tsx"
   ],
   "Withdraw consent": [
     "web/src/app/assistant/AssistantDevice.tsx",
@@ -25854,6 +26006,7 @@
     "web/src/app/WorkspaceControl.tsx"
   ],
   "Workspaces": [
+    "web/src/app/DeviceSignIn.tsx",
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
     "web/src/app/WorkspacesSettings.tsx",
@@ -26194,7 +26347,7 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Your OpenTodo server never receives audio or transcripts. Only the task you save with Enter is stored and synced, like a typed one.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Your UnifiedPush app needs attention. Open it, then try again.": [
     "web/src/app/ShellNotifications.tsx"
@@ -26206,7 +26359,7 @@
     "web/src/app/import/SwitchFromPicker.tsx"
   ],
   "Your account is end-to-end encrypted: while the request runs, the phrase and its text are readable by this server and the speech service.": [
-    "web/src/app/VoiceSettings.tsx"
+    "web/src/app/VoiceConsent.tsx"
   ],
   "Your account uses end-to-end encryption, so a remote assistant sees your text as “Encrypted item” and can change only colours, icons, order and dates. To let an assistant on your computer read and write your text, run {unlock} once, then connect it with {bridge}. Your AI provider then receives that text in plain form; the server still receives only ciphertext.": [
     "web/src/app/AssistantsPanel.tsx"
@@ -28699,6 +28852,7 @@
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
   "today": [
+    "web/src/app/QuickAddPanelView.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx",
@@ -28724,6 +28878,9 @@
   "tomorrow": [
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx"
+  ],
+  "tomorrow 10:00 · #project · @label · !1": [
+    "web/src/app/quickadd/exampleUses.tsx"
   ],
   "tomorrow 3pm, next fri": [
     "web/src/app/task-detail/WhenControl.tsx"
@@ -29530,6 +29687,9 @@
   ],
   "{n, plural, one {# character left} other {# characters left}}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
+  ],
+  "{n, plural, one {# character too long} other {# characters too long}}": [
+    "web/src/app/AiInstructions.tsx"
   ],
   "{n, plural, one {# check-in with a note} other {# check-ins with a note}}": [
     "web/src/app/habits/CheckIns.tsx"

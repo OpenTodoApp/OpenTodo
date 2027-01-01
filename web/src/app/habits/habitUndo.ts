@@ -9,21 +9,22 @@ import { success } from '../motion'
 
 /** Check in (or the tiny version) with the Undo toast and the haptic tick. */
 export async function checkInWithUndo(seriesId: string, tiny: boolean): Promise<void> {
-  const { asksAmount, checkIn } = await import('../../lib/habitActions')
+  const { asksAmount, asksNote, checkIn } = await import('../../lib/habitActions')
   // A habit that asks how much opens the amount field instead (habit-ask-amount D1).
   if (!tiny && await asksAmount(seriesId)) return openAddAmount(seriesId, logicalToday())
   const r = await checkIn(seriesId, tiny)
   if (r?.entry) { success(); showUndoToast(r.label, r.entry.id) }
-  // "How did it go?" opens under what made the check-in (habit-notes D2).
-  if (r?.recordId && r.recordId !== seriesId) (await import('./checkInNoteStore')).offerNote(seriesId, r.recordId)
+  // "How did it go?" opens under what made the check-in (habit-notes D2), only on a
+  // habit that asks for it (habit-note-ask D1).
+  if (r?.recordId && r.recordId !== seriesId && await asksNote(seriesId)) (await import('./checkInNoteStore')).offerNote(seriesId, r.recordId)
 }
 
 /** Set a past day (or an avoidance habit's day) with the Undo toast. */
 export async function pickDay(seriesId: string, date: string, choice: DayChoice): Promise<void> {
-  const { setPastDay } = await import('../../lib/habitActions')
+  const { asksNote, setPastDay } = await import('../../lib/habitActions')
   const r = await setPastDay(seriesId, date, choice)
   if (r?.entry) showUndoToast(r.label, r.entry.id)
-  if (choice === 'slipped' && r?.recordId) (await import('./checkInNoteStore')).offerNote(seriesId, r.recordId)
+  if (choice === 'slipped' && r?.recordId && await asksNote(seriesId)) (await import('./checkInNoteStore')).offerNote(seriesId, r.recordId)
   if (choice === 'clear') {
     const notes = await import('./checkInNoteStore')
     if (notes.pendingFor(seriesId)) notes.closeNote()

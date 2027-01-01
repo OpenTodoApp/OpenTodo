@@ -64,9 +64,11 @@ While day parts are on, the user SHALL be able to set a part in five ways:
 
 `Shift+E` SHALL keep toggling Evening. Each SHALL write the pairing of the Day part field requirement with Undo, offline included. Viewers SHALL see the part as text and get no control.
 
-Only in the Do on segment's row, a part and a due time SHALL be exclusive:
+In the Do on segment's row, a part and a due time SHALL be exclusive:
 - choosing a part SHALL also remove the due time and its zone in the same batch;
 - choosing a time SHALL also write the Any time pairing.
+
+A drop on a part's heading, or at a line between the rows of a part, SHALL also remove the due time and its zone of a task that has one, in the same batch and Undo, so the task stays where it was dropped (#4123).
 
 Every other way of setting a part, and every other writer, SHALL leave the due time as it is. When a task holds both, the stored part SHALL keep winning over the time for placement.
 
@@ -76,7 +78,7 @@ Every other way of setting a part, and every other writer, SHALL leave the due t
 
 #### Scenario: A timed task between two Afternoon rows
 - **WHEN** a task due today at 09:00 is dropped at the line between two tasks under Afternoon
-- **THEN** its `day_part` is `afternoon`, it keeps 09:00, it is listed between them, and one Undo restores its part and place
+- **THEN** its `day_part` is `afternoon`, it has no due time, it is listed between them, and one Undo restores its part, its 09:00 and its place
 
 #### Scenario: Evening from the keyboard
 - **WHEN** the user presses `Shift+E` on a Morning task
@@ -97,6 +99,10 @@ Every other way of setting a part, and every other writer, SHALL leave the due t
 #### Scenario: An older client reads the result
 - **WHEN** the user chose Afternoon in the Do on row and a 1.0 client syncs the task
 - **THEN** the 1.0 client shows the task as Afternoon without a due time
+
+#### Scenario: A timed task dropped on the Evening heading
+- **WHEN** a task due today at 09:00 is dragged onto the This Evening heading
+- **THEN** it is Evening without a due time, listed under This Evening, and one Undo restores 09:00
 
 ### Requirement: Part of the day in the due order
 While day parts are on, ordered by Due date, the tasks of one day SHALL be listed by part of the day, in the order Time of day groups them: tasks with neither a part nor a due time first, then Morning, Afternoon and This Evening, a task's part being its stored part or, without one, the part its due time falls in. Within a part, tasks with a due time SHALL come by time, then those without, then by the existing tie-breaks. This SHALL apply in Upcoming's days, in Today under every grouping and in Earlier (each day apart). In Upcoming, Manual order SHALL keep the part as the first key within a day. It SHALL apply only while day parts are on; with them off, the order SHALL be as before. The order is computed on the device without writes and follows synced changes live.

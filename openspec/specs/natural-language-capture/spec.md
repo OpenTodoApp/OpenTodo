@@ -135,11 +135,11 @@ Date, time, recurrence and reminder vocabulary SHALL be bundled for English, Ger
 - **THEN** every row produces the same title, due, recurrence and reminder as the web parser
 
 ### Requirement: Live preview chips
-While the user types, the client SHALL show each recognised attribute (due, project, label, priority, estimate, recurrence, reminder) and the title as it will be saved, and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
+While the user types, the client SHALL show each recognised attribute (due, project, label, priority, estimate, recurrence, reminder) and the title as it will be saved (under the list's line only when the line has no title left, since the field shows it), and SHALL tint each recognised span inside the field itself in that attribute's soft colour, aligned with the typed text, so the preview explains and the field shows where. The preview and the tints SHALL update on every keystroke and be announced without stealing focus; the tints SHALL be decorative, so assistive technology reads the field's text and the preview only. A dismissed token SHALL lose its tint. Under the high-contrast presentation the tint SHALL be a one-pixel underline in the attribute's colour. A link to the quick add guide SHALL appear beside the chips during the first three uses on a device and in the input's tooltip afterwards; no shortcut badge SHALL be printed unless shortcut hints are on. The same field, parsing and tints SHALL be used by every quick add: the list's line, the phone's sheet, the capture screen and the command bar's Add mode. The preview SHALL take the form of its place: one dismissible chip per attribute under the list's line, the capture screen and the title editors; one field row per attribute in the command bar's Add mode (`command-palette` "Add mode"); and one neutral dismissible chip per attribute in the phone's sheet ("Quick add tools on a phone"). Every form SHALL offer the same dismissal and SHALL produce the same task for the same line.
 
 #### Scenario: Chips appear as tokens are typed
 - **WHEN** the user has typed `Buy milk tomorrow p2`
-- **THEN** a due chip reading tomorrow's date and a priority chip reading `P2` are shown, the title preview reads `Buy milk`, and in the field `tomorrow` carries the due tint and `p2` the priority tint
+- **THEN** a due chip reading tomorrow's date and a priority chip reading `P2` are shown, the task will be saved as `Buy milk`, and in the field `tomorrow` carries the due tint and `p2` the priority tint
 
 #### Scenario: Chips disappear when text changes
 - **WHEN** the user deletes `p2` from the line
@@ -151,7 +151,7 @@ While the user types, the client SHALL show each recognised attribute (due, proj
 
 #### Scenario: Recurrence and reminder chips
 - **WHEN** today is Friday 2026-10-09 and the user has typed `Water plants every Monday remind me at 8`
-- **THEN** a recurrence chip reads `every monday · Mon 12 Oct`, a reminder chip reads `1 hour before`, and the title preview reads `Water plants`
+- **THEN** a recurrence chip reads `every monday · Mon 12 Oct`, a reminder chip reads `1 hour before`, and the task will be saved as `Water plants`
 
 #### Scenario: Dismissing the recurrence chip keeps the text
 - **WHEN** the user dismisses the recurrence chip, or presses Backspace twice with the caret at the end of `Water plants every Monday`
@@ -921,7 +921,7 @@ A connector directly before a recurrence phrase, or before the start phrase in f
 ### Requirement: A wrapping line and notes in quick add
 Quick add's field SHALL wrap a long title onto further lines and grow with it up to five lines, then scroll vertically; it SHALL never scroll sideways. The title SHALL stay one line of text: Enter SHALL add the task, and a line break pasted into a field that holds text, or dictated, SHALL become a space (a multi-line paste into an empty field stays the paste offer). The controls beside the field SHALL stay beside its first line, and the inline tints SHALL wrap with the text.
 
-Shift+Enter in the field SHALL open a notes field under it and move the caret there, except in the command bar's Add mode, where Shift+Enter keeps adding and opening the task, and on a screen that has its own notes field for the new task (the share screen). The text of the notes field SHALL be saved as the new task's notes, trimmed and never parsed, in the same local operation that creates the task, so it works offline and converges like any task field. In the notes field Enter SHALL add the task, Shift+Enter SHALL insert a line break, and Backspace in the empty field SHALL close it and put the caret at the end of the title. The notes field SHALL grow up to six lines, then scroll. After an add both fields SHALL be empty and the notes field closed.
+Shift+Enter in the field SHALL open a notes field under it and move the caret there, except in the command bar's Add mode, where Shift+Enter keeps adding and opening the task, and on a screen that has its own notes field for the new task (the share screen). On a touch screen where no hardware keyboard has been seen, Shift is the on-screen keyboard's own capital (iOS turns it on after a full stop), never a chord: there Enter SHALL add the task whether or not Shift is reported, in the field and in the command bar's Add mode alike, and the notes field opens with its button. The text of the notes field SHALL be saved as the new task's notes, trimmed and never parsed, in the same local operation that creates the task, so it works offline and converges like any task field. In the notes field Enter SHALL add the task, Shift+Enter SHALL insert a line break, and Backspace in the empty field SHALL close it and put the caret at the end of the title. The notes field SHALL grow up to six lines, then scroll. After an add both fields SHALL be empty and the notes field closed.
 
 #### Scenario: A long title wraps
 - **WHEN** the user types a title longer than the field's width
@@ -942,6 +942,11 @@ Shift+Enter in the field SHALL open a notes field under it and move the caret th
 #### Scenario: The command bar keeps add and open
 - **WHEN** the user presses Shift+Enter in the command bar's Add mode
 - **THEN** the task is added and opened, and no notes field opens
+
+#### Scenario: The on-screen keyboard's capital does not open the notes
+- **GIVEN** a phone with no hardware keyboard, its on-screen keyboard showing a capital after a dictated full stop
+- **WHEN** the user presses Enter in quick add's field and the press says Shift
+- **THEN** the task is added and no notes field opens
 
 ### Requirement: Quick add keeps its draft
 Quick add in a list, the phone's quick-add sheet and the command bar's Add mode SHALL each keep its unsent line, its notes and the words kept as text in this browser's storage, so leaving the field, closing the sheet or the bar, moving to a view without quick add, or reloading the page SHALL bring the same draft back the next time that quick add opens. The draft SHALL be removed when the task is added and when both the line and the notes are emptied. Text the quick add is opened with (a share, a widget, a notification) SHALL take the place of the draft. Signing out SHALL remove every draft, so the next person on the device never sees it. The draft is kept on the device only and is never synced.
@@ -1602,3 +1607,16 @@ Quick add SHALL read Chinese reminders when `zh` is among the active languages: 
 #### Scenario: Traditional repeat
 - **WHEN** the user types `每週一買菜`
 - **THEN** the task 買菜 repeats every Monday
+### Requirement: A reminder time on a date-only due reads as that time
+
+When the quick add line gives a reminder time and the task's due has a date and no time, the reminder chip SHALL read that time ("Remind at 14:00"), with its day when the day is not the due day, and never an offset from the 09:00 anchor. The task page SHALL name such a reminder by the moment it fires. The reminder SHALL still be stored as an offset from 09:00 on the due day, so it fires at the typed time on the due day and keeps that time when the due date moves. A chip's tooltip SHALL open under the chip, never over the line being typed.
+
+#### Scenario: A time on a dated task
+
+- **WHEN** the person types "Call the tax office on 2 Jan 2027 remind me at 14:00"
+- **THEN** the reminder chip reads "Remind at 14:00", and the reminder fires at 14:00 on 2 January
+
+#### Scenario: The due moves
+
+- **WHEN** that task's due date moves to 5 January
+- **THEN** the reminder fires at 14:00 on 5 January

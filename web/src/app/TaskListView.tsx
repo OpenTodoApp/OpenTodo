@@ -124,9 +124,9 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
 
           {route.view !== 'completed' && (
             // Sticks under the page header from 768 px, so adding never needs a scroll back up (add-position D4).
-            <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 pb-2 ${STICKY_QUICK_ADD}`} data-quick-add-row>
+            <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 ${STICKY_QUICK_ADD}`} data-quick-add-row>
               {m.projectReadOnly ? <ReadOnlyQuickAdd /> : (
-                <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany} reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={route.view === 'project' ? route.id : null} projects={m.projects} labels={m.labels} placeholder={placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut />
+                <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany} reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={route.view === 'project' ? route.id : null} projects={m.projects} labels={m.labels} placeholder={placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut suggestions={!phone} />
               )}
             </div>
           )}

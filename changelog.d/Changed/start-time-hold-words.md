@@ -1,0 +1,1 @@
+- **Hide until start time.** Today's Display options call the switch that was **Wait for start times** by what it does, **Hide until start time**, with a line under it: tasks due today appear at their start time. It works as before and is still off by default.

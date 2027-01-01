@@ -28,11 +28,12 @@ Click the date on a task's **When** line. Type in the field, which previews what
 
 For the app, a new day begins at midnight. If you often work past midnight, set **Settings → Account → Language and region → Date and time → My day starts at** to a time up to 06:00. With 04:00, at 01:30 on Thursday it is still Wednesday:
 
-- **Today** still lists Wednesday's tasks, nothing moves to **Earlier**, and Thursday's tasks are **Tomorrow** in **Upcoming**.
-- A task you complete now counts for Wednesday in **Completed**, [Statistics](statistics.md), and a habit keeps its streak.
-- `today`, `tomorrow` and `overdue` in quick add and [filters](filters.md) mean the day you are living in.
+- **Today** keeps Wednesday's tasks; **Upcoming** puts Thursday as **Tomorrow**.
+- **Day** and **Week** columns run `04:00`–`04:00 (+1)`; **Grid ends** and sidebar **Schedule** extend past midnight with `+1`.
+- Completions count for Wednesday in **Completed**, [Statistics](statistics.md), and habits.
+- `today`, `tomorrow`, and `overdue` in quick add and [filters](filters.md) mean the day you are living in.
 
-At 04:00 the views move on by themselves. Nothing stored changes: due dates stay calendar days, and reminders and times fixed to a zone still happen at their real moment.
+At 04:00 the views move on automatically. Stored dates stay calendar days, and reminders and fixed-zone times fire at their real moment.
 
 ## Fix a time to a time zone
 

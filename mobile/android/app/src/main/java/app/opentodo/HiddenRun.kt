@@ -252,12 +252,15 @@ object HiddenRun {
     /**
      * After a pushed reminder or a changed push endpoint (shell-push D4): one run that syncs and
      * hands over the schedule, the widget and the endpoint. Several messages at once share it.
+     * Expedited when the system allows, so it also runs while the phone sleeps
+     * (android-withdraw-without-push D6), where an ordinary job can wait for hours.
      */
     fun enqueueRefresh(context: Context) {
         if (Prefs(context).server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
             .setInputData(workDataOf("path" to "/"))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(PUSHED, ExistingWorkPolicy.KEEP, req)
     }

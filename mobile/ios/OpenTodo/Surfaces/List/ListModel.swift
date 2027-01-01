@@ -86,28 +86,37 @@ enum ListModel {
     /// The blocks of `items`: the rows of a section together, everything else on its own.
     static func blocks(_ items: [ListItem], across: Set<String> = []) -> [ListBlock] {
         var out: [ListBlock] = []
+        // The run being gathered stays out of `out` until it ends: a run appended to inside `out`
+        // was copied at every row, so a section of 3,000 rows took seconds to draw.
+        var run: [ListItem] = []
+        var kind: (span: Bool, section: String, reorderable: Bool)?
+        func close() {
+            guard let k = kind else { return }
+            out.append(k.span ? .span(run) : .rows(section: k.section, reorderable: k.reorderable, run))
+            run = []
+            kind = nil
+        }
         for item in items {
             // The sections a row moves across (native-list-move): one run from the first heading to the last row.
             if let s = item.section, across.contains(s) {
-                if case .span(var run)? = out.last {
-                    run.append(item)
-                    out[out.count - 1] = .span(run)
-                } else {
-                    out.append(.span([item]))
-                }
+                if kind?.span != true { close(); kind = (true, "", false) }
+                run.append(item)
                 continue
             }
             guard case .row(_, let section, let reorderable, _, _, _) = item else {
+                close()
                 out.append(.item(item))
                 continue
             }
-            if case .rows(let s, let r, var run)? = out.last, s == section {
+            if let k = kind, !k.span, k.section == section {
                 run.append(item)
-                out[out.count - 1] = .rows(section: s, reorderable: r, run)
             } else {
-                out.append(.rows(section: section, reorderable: reorderable, [item]))
+                close()
+                kind = (false, section, reorderable)
+                run.append(item)
             }
         }
+        close()
         return out
     }
 

@@ -37,7 +37,7 @@ export function useTodayViewOption(on: boolean): { value: string; views: readonl
   } : undefined, [on, row, views])
 }
 
-/** Today's Wait for start times (#3195, start-time-due-today): the account's choice, off by default. */
+/** Today's Hide until start time (#3195, start-time-due-today): the account's choice, off by default. */
 export function useStartHoldOption(on: boolean): { on: boolean; onChange: (on: boolean) => void } | undefined {
   const row = useUserPrefsRow()
   return useMemo(() => on ? { on: startTimeHolds(row), onChange: (next: boolean) => act(setStartTimeHolds(next)) } : undefined, [on, row])

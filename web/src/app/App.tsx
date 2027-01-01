@@ -80,7 +80,8 @@ type Phase =
   | { kind: 'anonymous'; status: AuthStatus }
   // `confirmed: false`: opened from the local copy while the first status read is still
   // unanswered (#2296). Sync waits until the answer or a failure confirms the account.
-  | { kind: 'ready'; user: User; confirmed?: false }
+  // `true`: the server answered. Absent: the read failed, so the copy is open as offline.
+  | { kind: 'ready'; user: User; confirmed?: boolean }
   // The owner's policy requires a second factor this account lacks (OpenSpec `mfa-totp`).
   | { kind: 'restricted'; user: User }
 
@@ -236,7 +237,7 @@ function useAccount() {
         // Ask the browser not to evict the local copy (Safari drops unpersisted
         // storage after weeks without a visit); its answer changes nothing else.
         void requestPersistentStorage()
-        setPhase({ kind: status.mfa?.restricted ? 'restricted' : 'ready', user: status.user })
+        setPhase({ kind: status.mfa?.restricted ? 'restricted' : 'ready', user: status.user, confirmed: true })
       } else {
         // The session was revoked on purpose and the server proved it with this
         // device's key: the local copy goes (revoked-device-wipe D4).
@@ -290,8 +291,9 @@ export function App() {
   const { phase, refresh, signInNotice, setSignInNotice, demoExpired, setDemoExpired } = useAccount()
 
   // A signed-out visit to a client's /oauth/authorize comes back here with the
-  // address to return to (mcp-oauth D5).
-  useOauthAuthorizeReturn(phase.kind === 'ready')
+  // address to return to (mcp-oauth D5). Followed only once the server says signed in:
+  // from the local copy alone, an expired session would be sent back here in a loop.
+  useOauthAuthorizeReturn(phase.kind === 'ready' && phase.confirmed === true)
 
   // A request refused with mfa_enrolment_required (policy changed while signed
   // in), or a click on the sync status, re-reads the status and shows the gate.

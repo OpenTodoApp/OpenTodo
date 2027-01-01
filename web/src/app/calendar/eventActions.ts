@@ -99,8 +99,8 @@ export async function undoAssistantChange(ev: CalendarEvent): Promise<void> {
  * ones by block id, the selection order with them, their queued changes, and how a drop or a
  * key changes one (`settle` waits for more key presses).
  */
-export function useCalendarEvents(days: readonly DayData[], base: readonly string[], zone: string | undefined, select: (id: string) => void) {
-  const events = useMemo(() => gridEvents(days), [days])
+export function useCalendarEvents(days: readonly DayData[], base: readonly string[], zone: string | undefined, select: (id: string) => void, axisStart = 0) {
+  const events = useMemo(() => gridEvents(days, axisStart), [days, axisStart])
   const order = useMemo(() => withEvents(base, events), [base, events])
   const eventCommands = useEventCommands()
   const commitEvent = useCallback((id: string, target: DropTarget | 'delete', settle = 0) => {

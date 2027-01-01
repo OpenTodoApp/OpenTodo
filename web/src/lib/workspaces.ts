@@ -329,10 +329,27 @@ export async function storeWorkspacesFromSync(entries: readonly WorkspaceEntry[]
   }
 }
 
+/** A task and its parent tasks, up to the depth a partition follows. */
+async function taskWithParents(id: string): Promise<TaskLike[]> {
+  const rows: TaskLike[] = []
+  let next: string | null | undefined = id
+  for (let i = 0; next && i <= MAX_DEPTH; i++) {
+    const row: TaskLike | undefined = await db.tasks.get(next)
+    if (!row) break
+    rows.push(row)
+    next = row.parent_id
+  }
+  return rows
+}
+
 /** The workspace an entity belongs to, from the local data. */
 export async function workspaceOfEntity(kind: PartitionedKind, id: string): Promise<string | null> {
-  const [state, projects, tasks] = await Promise.all([readWorkspaceState(), db.projects.toArray(), kind !== 'task' ? Promise.resolve([]) : db.tasks.toArray()])
+  const state = await readWorkspaceState()
   if (state.list.length <= 1) return null
+  // A task's workspace needs only the task and its parents, read by key: opening a task read
+  // every task first, a second each in a big account, and the reads queued behind each other
+  // while the cursor moved through a list with the side panel open (#4191).
+  const [projects, tasks] = await Promise.all([db.projects.toArray(), kind !== 'task' ? Promise.resolve([]) : taskWithParents(id)])
   const p = new Partition(state.defaultId, state.list.map((w) => w.id), projects, tasks)
   let ws: string
   if (kind === 'project') ws = p.project(id)

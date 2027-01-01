@@ -224,7 +224,9 @@ function finish(g: Group, parentTask: Map<string, string>): ActivityEvent | null
     return finishTime(ev, g, changed, parentTask)
   } else {
     if (ev.entity === 'task') ev.taskId = ev.entityId
-    if (has('created_at')) kind = 'created'
+    // An occurrence record written already completed is a completion, not a new task (#4203).
+    if (has('created_at') && has('series_id') && has('completed_at') && !isNull('completed_at') && !isNull('series_id')) kind = 'completed'
+    else if (has('created_at')) kind = 'created'
     else if (has('completed_at')) kind = isNull('completed_at') ? 'reopened' : 'completed'
     else if (has('deleted_at')) kind = isNull('deleted_at') ? 'restored' : 'deleted'
     else if (has('due')) kind = 'rescheduled'

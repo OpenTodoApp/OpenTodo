@@ -9,6 +9,7 @@ import { setDateTime } from '../../lib/dates'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import { openedTask, resetTaskPage } from '../taskPage.testkit'
+import { focusNotesNext, notesFocusWanted } from '../task-detail/notesFocus'
 import { TaskListView } from '../TaskListView'
 
 let coarse = false
@@ -105,13 +106,15 @@ describe('inline title editing', () => {
     await r.unmount()
   })
 
-  it('Shift+Enter saves and opens the task page', async () => {
+  it('Shift+Enter saves and opens the task page, asking for the caret in its notes (#4096)', async () => {
     const id = await createTask({ title: 'Plan' })
     const r = await list()
     await clickTitle(r.container, 'Plan')
     await waitFor(() => !!editorTitle())
     await key(editorTitle()!, 'Enter', { shiftKey: true })
     await waitFor(() => openedTask() === id)
+    expect(notesFocusWanted(id)).toBe(true)
+    focusNotesNext(null)
     await r.unmount()
   })
 

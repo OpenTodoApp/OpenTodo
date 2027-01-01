@@ -20,17 +20,17 @@ afterEach(() => {
 
 describe('voice settings', () => {
   it('are off by default and stored on this device only', () => {
-    expect(loadVoiceSettings()).toEqual({ enabled: false, lang: null, recognizer: 'browser' })
+    expect(loadVoiceSettings()).toEqual({ enabled: false, decided: false, lang: null, recognizer: 'browser' })
     saveVoiceSettings({ enabled: true, lang: 'it', recognizer: 'browser' })
     expect(JSON.parse(store.get('opentodo.voice')!)).toEqual({ enabled: true, lang: 'it', recognizer: 'browser' })
-    expect(loadVoiceSettings()).toEqual({ enabled: true, lang: 'it', recognizer: 'browser' })
+    expect(loadVoiceSettings()).toEqual({ enabled: true, decided: true, lang: 'it', recognizer: 'browser' })
   })
 
   it('ignore junk and unknown languages', () => {
     store.set('opentodo.voice', JSON.stringify({ enabled: 'yes', lang: 'xx' }))
-    expect(loadVoiceSettings()).toEqual({ enabled: false, lang: null, recognizer: 'browser' })
+    expect(loadVoiceSettings()).toEqual({ enabled: false, decided: false, lang: null, recognizer: 'browser' })
     store.set('opentodo.voice', '{not json')
-    expect(loadVoiceSettings()).toEqual({ enabled: false, lang: null, recognizer: 'browser' })
+    expect(loadVoiceSettings()).toEqual({ enabled: false, decided: false, lang: null, recognizer: 'browser' })
   })
 
   it('survive blocked storage', () => {

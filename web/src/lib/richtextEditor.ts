@@ -27,6 +27,7 @@ import { APP_HREF, canOpenAppLink, isAppLink } from './appLinks'
 import { MAX_DOC_CHARS, parseMarkdown, toModel, updateBody, type Marks, type RNode, type Run } from './richtext'
 import { suggestPlugin, type SuggestBridge } from './editorSuggest'
 import { noteTitle, readableNote, refOf, titleOf } from './noteLinks'
+import { t } from './i18n'
 import { noteText } from './noteList'
 import { sectionOf } from './noteSection'
 import { tablePlugins, tableShiftTab, tableTab } from './editorTables'
@@ -141,7 +142,9 @@ export const schema = new Schema({
         if (isAppLink(href)) {
           return ['a', { [APP_HREF]: href, title: href, 'data-app-link': canOpenAppLink(href) ? 'open' : 'text' }, 0]
         }
-        return ['a', { href: safeHref(href) ?? (/^\?task=[\w-]+$/.test(href) ? href : undefined), title: href, rel: LINK_REL, target: '_blank' }, 0]
+        // While writing, a plain click places the caret: the tooltip says how to open it (#4113).
+        const hint = t('Ctrl-click or ⌘-click to open')
+        return ['a', { href: safeHref(href) ?? (/^\?task=[\w-]+$/.test(href) ? href : undefined), title: refOf(href) ? hint : `${href}\n${hint}`, rel: LINK_REL, target: '_blank' }, 0]
       },
     },
     strong: { parseDOM: [{ tag: 'strong' }, { tag: 'b' }], toDOM: () => ['strong', 0] },

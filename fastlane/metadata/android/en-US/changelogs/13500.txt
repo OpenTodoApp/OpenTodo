@@ -1,0 +1,1 @@
+Choose up to three swipe actions per side for task rows. Give each Quick add widget or shortcut its own workspace, project, labels and date, and it opens as a floating sheet. Back no longer replays every tab. A calmer add row, a Sharing switch if you work alone, instructions for AI apps, and many fixes: Upcoming's week strip, slow first lists, Won't do shows a dash.

@@ -83,17 +83,20 @@ describe('sidebarView', () => {
     expect(v.groups.map((g) => g.id)).toEqual(['projects'])
   })
 
-  it('lists the other workspaces first, under the current one, with two or more (#3537)', () => {
+  it('lists the other workspaces first, under the current one, then Manage workspaces (#3537, #4125)', () => {
     const list = [{ id: 'w1', name: 'Personal', color: '', default: true }, { id: 'w2', name: 'Family', color: '#16a34a', default: false }]
-    expect(sidebarView(input({ workspaces: { list: list.slice(0, 1), current: 'w1', all: false } })).groups[0].id).toBe('more')
+    // One workspace: the group still names it and leads to Manage workspaces, where another is made (#4125).
+    const one = sidebarView(input({ workspaces: { list: list.slice(0, 1), current: 'w1', all: false } })).groups[0]
+    expect(one).toMatchObject({ id: 'workspaces', title: 'Workspace: Personal' })
+    expect(one.entries.map((e) => [e.title, e.route])).toEqual([['Manage workspaces', '/settings/workspaces']])
     const v = sidebarView(input({ workspaces: { list, current: 'w1', all: false } }))
     expect(v.groups[0]).toMatchObject({ id: 'workspaces', title: 'Workspace: Personal' })
     expect(v.groups[0].folded).toBeUndefined()
     expect(v.groups[0].entries.map((e) => [e.title, e.route, e.icon ?? e.hue])).toEqual([
-      ['All workspaces', '/workspaces/*', 'layers'], ['Family', '/workspaces/w2', expect.stringMatching(/^#/)]])
+      ['All workspaces', '/workspaces/*', 'layers'], ['Family', '/workspaces/w2', expect.stringMatching(/^#/)], ['Manage workspaces', '/settings/workspaces', 'settings']])
     const all = sidebarView(input({ workspaces: { list, current: 'w1', all: true } }))
     expect(all.groups[0].title).toBe('Workspace: All workspaces')
-    expect(all.groups[0].entries.map((e) => [e.title, e.icon ?? 'hue'])).toEqual([['Personal', 'circle'], ['Family', 'hue']])
+    expect(all.groups[0].entries.map((e) => [e.title, e.icon ?? 'hue'])).toEqual([['Personal', 'circle'], ['Family', 'hue'], ['Manage workspaces', 'settings']])
     expect(sidebarView(input({ locked: true, workspaces: { list, current: 'w1', all: false } })).groups).toEqual([])
   })
 

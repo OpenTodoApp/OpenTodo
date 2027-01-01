@@ -429,7 +429,9 @@ final class OfflineStartTests: XCTestCase {
 @MainActor
 final class BridgeOnAServerTests: XCTestCase {
     func testThePageSeesTheBridge() async throws {
-        let host = try XCTUnwrap(PageServer.networkAddress(), "this device has a network address besides loopback")
+        guard let host = PageServer.networkAddress() else {
+            throw XCTSkip("needs a private network address (a Mac with only a public one, as a rented Mac, has none): App Transport Security allows plain HTTP only on the local network")
+        }
         let server = try await PageServer.start(host: host)
         defer { server.stop() }
         let origin = try XCTUnwrap(URL(string: "http://\(host):\(server.port)"))
@@ -589,7 +591,9 @@ final class ShellRouteTests: XCTestCase {
 @MainActor
 final class SignInOnAServerTests: XCTestCase {
     func testSingleSignOnReturnsToTheApp() async throws {
-        let host = try XCTUnwrap(PageServer.networkAddress(), "this device has a network address besides loopback")
+        guard let host = PageServer.networkAddress() else {
+            throw XCTSkip("needs a private network address (a Mac with only a public one, as a rented Mac, has none): App Transport Security allows plain HTTP only on the local network")
+        }
         let server = try await PageServer.start(host: host)
         defer { server.stop() }
         let provider = try await PageServer.start(host: "127.0.0.1")
@@ -657,8 +661,10 @@ final class PageServer: @unchecked Sendable {
 
     var port: UInt16 { listener.port?.rawValue ?? 0 }
 
-    /// The first IPv4 address of an interface that is up and not loopback (the simulator
-    /// shares the Mac's interfaces), or nil.
+    /// The first private IPv4 address (10/8, 172.16/12, 192.168/16) of an interface that is
+    /// up and not loopback (the simulator shares the Mac's interfaces), or nil. Only a private
+    /// one: App Transport Security (`NSAllowsLocalNetworking`) refuses plain HTTP to a public
+    /// address, which is all a rented Mac in a data centre has.
     static func networkAddress() -> String? {
         var list: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&list) == 0, let first = list else { return nil }
@@ -671,9 +677,15 @@ final class PageServer: @unchecked Sendable {
             guard getnameinfo(address, socklen_t(address.pointee.sa_len), &name, socklen_t(name.count),
                               nil, 0, NI_NUMERICHOST) == 0 else { continue }
             let text = String(cString: name)
-            if !text.hasPrefix("169.254.") { return text }
+            if isPrivate(text) { return text }
         }
         return nil
+    }
+
+    static func isPrivate(_ address: String) -> Bool {
+        let parts = address.split(separator: ".").compactMap { Int($0) }
+        guard parts.count == 4 else { return false }
+        return parts[0] == 10 || (parts[0] == 172 && (16...31).contains(parts[1])) || (parts[0] == 192 && parts[1] == 168)
     }
 
     static func start(host: String) async throws -> PageServer {

@@ -86,6 +86,7 @@
       "properties": {
         "enabled": { "type": "boolean" },
         "annotations": { "type": "object", "additionalProperties": { "type": "string" } },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } },
         "parentRefs": {
           "type": "array",
           "items": {

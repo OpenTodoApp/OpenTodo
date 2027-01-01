@@ -165,6 +165,9 @@ var lateColumns = []column{
 	// Whether the user lets AI apps see their people (people D8), beside
 	// allow_writes. Off until they say so.
 	{table: "user_agent_access", name: "allow_people", def: "INTEGER NOT NULL DEFAULT 0"},
+	// What the user tells every AI app that connects (mcp-custom-instructions
+	// D2), as written: the server sends it, so it is never encrypted.
+	{table: "user_agent_access", name: "instructions", def: "TEXT NOT NULL DEFAULT ''"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

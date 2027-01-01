@@ -78,17 +78,19 @@ describe('the day order', () => {
     expect((await db.tasks.get(mon))?.due?.date).toBe(thursday)
   })
 
-  it('a line in another part sets the part, keeps the due time, and places the task, undone together', async () => {
+  it('a line in another part sets the part, drops the due time so it stays there (#4123), and places the task, undone together', async () => {
     const nine = await createTask({ title: 'Nine', due: { date: today, time: '09:00' } })
     const a = await createTask({ title: 'A', due: { date: today }, day_part: 'afternoon' })
     const b = await createTask({ title: 'B', due: { date: today }, day_part: 'afternoon' })
     await mutate('user_prefs', 'me', { day_parts: 'on', today_manual_order: [a, b], today_sort_by: 'position' })
     const r = await dropInDay(todayHost, await tasksOf([nine, a, b]), nine, { kind: 'day', at: { after: a }, part: 'afternoon' })
     expect(r?.label).toBe('Moved to Afternoon')
-    expect(await db.tasks.get(nine)).toMatchObject({ day_part: 'afternoon', evening: false, due: { date: today, time: '09:00' } })
+    expect(await db.tasks.get(nine)).toMatchObject({ day_part: 'afternoon', evening: false, due: { date: today } })
+    expect((await db.tasks.get(nine))?.due?.time).toBeUndefined()
     expect((await db.userPrefs.get('me'))?.today_manual_order).toEqual([a, nine, b])
     await undoBatch(r!.entry!.id)
     expect((await db.tasks.get(nine))?.day_part ?? null).toBeNull()
+    expect((await db.tasks.get(nine))?.due).toEqual({ date: today, time: '09:00' })
     expect((await db.userPrefs.get('me'))?.today_manual_order).toEqual([a, b])
   })
 

@@ -68,6 +68,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
   const [unit, setUnit] = useState(task?.habit_unit ?? '')
   const [step, setStep] = useState(String(task?.habit_step || 1))
   const [ask, setAsk] = useState(!!task?.habit_ask)
+  const [askNote, setAskNote] = useState(!!task?.habit_ask_note)
   const shownRemind = remindTimeOf(task, reminders.filter((r) => r.task_id === task?.id))
   const [remind, setRemind] = useState<string | null>(shownRemind || null)
   const shownAlso = remindAlsoOf(task, reminders.filter((r) => r.task_id === task?.id))
@@ -89,7 +90,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
     if (!title.trim() || problem) return
     const amount = Number(goal)
     const input: HabitInput = {
-      title, rule, mode, tiny: avoid ? '' : tiny, anchor, part: part === 'any' ? null : part, color,
+      title, rule, mode, tiny: avoid ? '' : tiny, anchor, part: part === 'any' ? null : part, color, askNote,
       target: periodic ? { count, period: often } : null,
       amount: !avoid && !periodic && amount > 0 ? { goal: amount, unit, step: Number(step) > 0 ? Number(step) : 1, ask } : null,
       ...remindInput(remind, also, shownRemind, shownAlso),
@@ -267,6 +268,8 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
             <Input value={tiny} maxLength={200} onChange={(e) => setTiny(e.target.value)} placeholder={t('Just 2 minutes')} data-habit-tiny />
           </Field>
         )}
+
+        <Checkbox label={t('Ask how it went after each check-in')} checked={askNote} onChange={(e) => setAskNote(e.target.checked)} data-habit-ask-note />
 
         <Field label={t('Remind me')}>
           <div className="space-y-1.5" data-habit-remind>

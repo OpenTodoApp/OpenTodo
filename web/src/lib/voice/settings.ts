@@ -7,6 +7,11 @@ import { createStoredValue, jsonCodec } from '../deviceStorage'
 export interface VoiceSettings {
   /** Off by default; switched on only after the privacy statement was confirmed. */
   enabled: boolean
+  /**
+   * Whether the person ever answered on this device (turned it on, or off in Settings). Until
+   * then quick add offers the microphone, and its first press shows the statement (spec "Opt-in per device").
+   */
+  decided?: boolean
   /** Recognition language override (a bundled quick-add language), or null to follow quick add. */
   lang: string | null
   /**
@@ -19,13 +24,14 @@ export interface VoiceSettings {
 
 export type Recognizer = 'browser' | 'server'
 
-export const DEFAULT_VOICE_SETTINGS: VoiceSettings = { enabled: false, lang: null, recognizer: 'browser' }
+export const DEFAULT_VOICE_SETTINGS: VoiceSettings = { enabled: false, decided: false, lang: null, recognizer: 'browser' }
 
 const stored = createStoredValue('opentodo.voice', jsonCodec<VoiceSettings>(DEFAULT_VOICE_SETTINGS, (raw) => {
   if (raw === null || typeof raw !== 'object') return null
   const v = raw as Partial<VoiceSettings>
   return {
     enabled: v.enabled === true,
+    decided: v.decided === true || v.enabled === true,
     lang: typeof v.lang === 'string' && hasVocabulary(v.lang) ? v.lang : null,
     recognizer: v.recognizer === 'server' ? 'server' : 'browser',
   }

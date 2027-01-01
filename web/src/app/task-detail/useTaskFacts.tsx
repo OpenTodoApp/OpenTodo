@@ -11,6 +11,8 @@ import { canAddBlock } from '../../lib/timeBlockEdits'
 import { addNextBlock } from './TimeBlocksLine'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFeature } from '../../lib/features'
+import { taskPeople } from '../../lib/people'
+import { useSharing } from '../../lib/sharingFeature'
 import type { FacetPart } from '../../lib/facets'
 import { t } from '../../lib/i18n'
 import { ReadAs, type IconName } from '../../ui'
@@ -71,6 +73,7 @@ export function useTaskFacts(props: PropertiesProps) {
   const energyOn = energyLevelsOn(useUserPrefsRow())
   // Locations off in the current workspace: a set location still shows, none is offered (workspace-feature-switches D4).
   const locationsOn = useFeature('locations')
+  const sharing = useSharing().inProject(task.project_id)
   const sectorsOn = useTimeSectors()
   const dt = useDateTimeFormat()
   const due = text('due')
@@ -96,7 +99,10 @@ export function useTaskFacts(props: PropertiesProps) {
       value: isNoPriority(task.priority) ? null : <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={`h-3 w-3 rounded-full border-2 ${RING[task.priority] ?? 'border-p4'}`} /><ReadAs label={priorityAccessibleName(task.priority)}>{priorityName(task.priority)}</ReadAs></span> },
     { id: 'estimate', label: t('Estimate'), icon: 'clock', value: tracked !== undefined && task.estimate_minutes ? <ReadAs label={trackedLabel(tracked, task.estimate_minutes)}><TrackedPair tracked={tracked} estimate={task.estimate_minutes} /></ReadAs> : text('estimate'), empty: t('Add an estimate') },
     { id: 'energy', label: t('Energy'), icon: 'zap', value: text('energy'), empty: t('Set energy'), onlySet: !energyOn },
-    ...(userId ? [{ id: 'assignee', label: t('Assignee'), icon: 'user-check' as const, value: text('assignee'), empty: m.solo ? t('Assign to me') : t('Assign') }] : []),
+    // Sharing off on a personal task: who it waits on, not whom it is assigned to (sharing-switch D3).
+    ...(userId ? [m.solo && !sharing && !taskPeople(task).length
+      ? { id: 'assignee', label: t('Waiting on'), icon: 'user-round' as const, value: text('assignee'), empty: t('Waiting on someone') }
+      : { id: 'assignee', label: t('Assignee'), icon: 'user-check' as const, value: text('assignee'), empty: m.solo ? t('Assign to me') : t('Assign') }] : []),
     { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', value: text('blocked-by'), empty: t('Add a blocker') },
     { id: 'blocks', label: t('Blocks'), icon: 'arrow-right', value: text('blocks'), empty: '', onlySet: true },
     { id: 'location', label: t('Location'), icon: 'map-pin', value: text('location'), empty: t('Add a place'), onlySet: !locationsOn },

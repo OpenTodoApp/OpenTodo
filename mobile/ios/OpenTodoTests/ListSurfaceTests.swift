@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import OpenTodo
 
@@ -35,6 +36,19 @@ final class ListSurfaceTests: XCTestCase {
 
     // MARK: - The items
 
+    func testGlanceCardsStackWhenEitherDoesNotFitItsHalf() {
+        // #4199: side by side only while each card's whole count fits its half of the width.
+        XCTAssertTrue(HalvesOrStack.fits([100, 120], width: 300, spacing: 10))
+        XCTAssertFalse(HalvesOrStack.fits([100, 150], width: 300, spacing: 10), "one wide card stacks both")
+        let cards = HalvesOrStack(spacing: 10) {
+            Color.red.frame(idealWidth: 150, idealHeight: 40)
+            Color.blue.frame(idealWidth: 90, idealHeight: 40)
+        }
+        let host = UIHostingController(rootView: cards)
+        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 400, height: 1000)).height, 40, accuracy: 0.5)
+        XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 300, height: 1000)).height, 90, accuracy: 0.5)
+    }
+
     func testTheSeededDayInThePhonesOrder() throws {
         let v = try view("today-seeded.json")
         let items = ListModel.items(v)
@@ -50,6 +64,19 @@ final class ListSurfaceTests: XCTestCase {
         // A section's rows are one block, which a drag reorders.
         XCTAssertEqual(ListModel.blocks(items).map(\.id), ["card:briefing:\(v.cards[0].title)", "tiles", "head:earlier", "rows:earlier", "rows:today", "card:close-day:\(v.cards.last!.title)"])
         XCTAssertEqual(ListModel.blocks(items)[4].rowIds, ["call", "plain"])
+    }
+
+    /// A project of thousands of tasks: its section is one block, made in one pass (a run was
+    /// copied at every row before, so 3,000 rows took seconds).
+    func testALongSectionIsOneBlockMadeInOnePass() throws {
+        let items = ListModel.items(try view("today-seeded.json"))
+        guard case .row(let r, _, _, _, _, _)? = items.first(where: { if case .row = $0 { return true } else { return false } }) else { return XCTFail("no row") }
+        let long = (0..<20_000).map { _ in ListItem.row(r, section: "s", reorderable: true, first: false, last: false, open: nil) }
+        let start = Date()
+        let blocks = ListModel.blocks(long + [.row(r, section: "t", reorderable: false, first: false, last: false, open: nil)])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1)
+        XCTAssertEqual(blocks.map(\.id), ["rows:s", "rows:t"])
+        XCTAssertEqual(blocks[0].rowIds.count, 20_000)
     }
 
     func testEmptyLockedAndPaged() throws {
@@ -116,6 +143,15 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(keys(ListModel.items(v)), ["card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"])
         // The parent carries its fold; its subtask none.
         XCTAssertEqual(rows(ListModel.items(v)).map(\.open), [true, nil])
+    }
+
+    func testTheProjectsTabHasCardsAndNoRows() throws {
+        let v = try view("list-projects.json")
+        XCTAssertEqual(v.projects?.map(\.id), ["home", "shop"])
+        XCTAssertEqual(v.projects?.first?.menu.map(\.project.action), ["favourite", "archive"])
+        XCTAssertEqual(v.places?.map(\.route), ["/notes"])
+        XCTAssertNotNil(v.create)
+        XCTAssertEqual(rows(ListModel.items(v)).count, 0)
     }
 
     /// A project whose sections take each other's rows (native-list-move).

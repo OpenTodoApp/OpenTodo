@@ -175,6 +175,14 @@ class ReminderScheduleTest {
         assertTrue(ReminderSchedule.wasShown(ReminderSchedule.markShown("not json", "r1", now, now), "r1", now))
     }
 
+    /** android-withdraw-without-push D6: every 15 minutes while a reminder of the last 12 hours shows. */
+    @Test fun shownCheckAtFollowsTheRemindersShowing() {
+        assertEquals(null, ReminderSchedule.shownCheckAt(emptyList(), now))
+        assertEquals(now + 15 * 60_000L, ReminderSchedule.shownCheckAt(listOf(now), now))
+        assertEquals(now + 15 * 60_000L, ReminderSchedule.shownCheckAt(listOf(now - 30 * hour, now - 11 * hour), now))
+        assertEquals(null, ReminderSchedule.shownCheckAt(listOf(now - 12 * hour), now))
+    }
+
     /** android-reminders-on-time: one refresh ten minutes before the earliest reminder far enough away. */
     @Test fun checkAtIsTenMinutesBeforeTheNextReminderFarEnoughAway() {
         val min = 60_000L

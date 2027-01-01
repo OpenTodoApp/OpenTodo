@@ -45,7 +45,7 @@ A habit's page shows **Check in**, its streak, best, strength, last 30 days and 
 ## Notes
 
 - **The habit's note** is its task note: why you keep it.
-- **How did it go?** After a check-in, one line opens under it. `Enter` keeps it as that day's note; `Escape` writes nothing. On a touch screen it is **Add a note** first.
+- **How did it go?** With **Ask how it went after each check-in** ticked, a line opens after each check-in. `Enter` keeps the day's note; `Escape` or **×** skips.
 - **A past day**: in the month history, choose it, then **Note**.
 - A day with a note has a small mark, read as "with a note"; **Check-ins with a note** lists them newest first.
 

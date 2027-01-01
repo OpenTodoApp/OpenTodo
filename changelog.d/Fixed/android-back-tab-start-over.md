@@ -1,1 +1,0 @@
-- **Back on Android no longer replays every tab.** Choosing a place in the bottom bar starts Back over from there, so Back from a task goes to that place, then opens the sidebar, then leaves. Leaving with Back brings the app back on your start view.

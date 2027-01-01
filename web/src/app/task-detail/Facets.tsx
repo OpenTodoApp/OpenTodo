@@ -5,6 +5,7 @@
 // one segment at a time. The Add menu offers what is not set, grouped by facet.
 // Every editor writes exactly the operation its chip wrote (usePropertiesModel).
 import { useFeature } from '../../lib/features'
+import { useSharing } from '../../lib/sharingFeature'
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import { facetsOf, type FacetId, type FacetPart, type WhenSegmentId } from '../../lib/facets'
@@ -336,6 +337,8 @@ export function PartEditor({ id, props, m, anchor, segment, onSegment, onClose }
 /** The Add menu (task-panel-facets D5): what is not set, grouped by facet, then Attach. */
 function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: PropertiesModel; layout: FieldLayout }) {
   const { solo, offerSection, editing: ed } = m
+  // With Sharing off a personal task offers only who it waits on (sharing-switch D3).
+  const sharing = useSharing().inProject(task.project_id)
   // Energy is offered only while the account has Energy levels on (task-energy D3).
   const energyOn = energyLevelsOn(useUserPrefsRow())
   // A location is offered only while the current workspace has Locations on (workspace-feature-switches D4).
@@ -362,7 +365,7 @@ function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: 
       { id: 'labels', label: t('Labels'), icon: 'tag', shortcut: keysOf('list.labels') },
     ] },
     { title: t('Who'), offers: [
-      { id: 'assignee', label: solo ? t('Show in Assigned to me') : t('Assignee'), icon: 'user-check', shortcut: solo ? undefined : keysOf('list.assign'), when: !!userId, run: solo && userId ? () => act(assigneeWithUndo(task.id, userId)) : undefined },
+      { id: 'assignee', label: solo ? t('Show in Assigned to me') : t('Assignee'), icon: 'user-check', shortcut: solo ? undefined : keysOf('list.assign'), when: !!userId && (!solo || sharing), run: solo && userId ? () => act(assigneeWithUndo(task.id, userId)) : undefined },
       // A personal task's other person: someone outside the app it waits on (people-outside-the-app D2).
       { id: 'assignee', label: t('Waiting on someone'), icon: 'user-round', when: !!userId && solo },
       { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', shortcut: keysOf('list.blocked-by') },

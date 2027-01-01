@@ -21,6 +21,7 @@ final class ListSurface: ObservableObject {
     static let navigate = "navigate"
     static let sync = "sync"
     static let drawerIntent = "open-drawer"
+    static let projectIntent = "project"
 
     /// The list's route for the `list` view; nil for Today's own `today` view.
     let route: String?
@@ -59,6 +60,9 @@ final class ListSurface: ObservableObject {
     /// A task row's quick sheet (native-task-sheet D3): true when the frame opened it, so the
     /// row's page does not open too; nil or false on a tablet and with a web app without it.
     var sheetWanted: ((ShellRowView) -> Bool)?
+    /// The menu button's way to the web app's menu, set by the frame: it waits for the page's
+    /// chrome as a tab does (#4198). Nil outside a frame: straight to the channel.
+    var drawerWanted: (() -> Void)?
 
     let overlay: ListOverlay
     private var channel: SurfaceChannel?
@@ -288,6 +292,20 @@ final class ListSurface: ObservableObject {
         }
     }
 
+    /// A change from the native Projects tab (native-projects D2): New project, a card's hold menu,
+    /// the header's menu. The answer's route (a new project) opens; its message shows as the toast.
+    func project(_ p: ShellProjectIntent) {
+        guard let ch = channel, let args = try? ContractRaw(encoding: p) else { return }
+        ch.intent(Self.projectIntent, args: args) { [weak self] a in
+            guard let self, case .data(let d) = a, let r = try? d?.decode(ShellIntentResult.self) else { return }
+            if let route = r.route { self.open(route) }
+            if let message = r.message, !message.isEmpty {
+                self.serial += 1
+                self.toast = ListToast(message: message, undo: r.undo, serial: self.serial)
+            }
+        }
+    }
+
     /// The toast's Undo: the answer's token back to the web app.
     func undo(_ t: ListToast) {
         if let ch = channel, let token = t.undo { Undo.send(ch, token: token) }
@@ -322,6 +340,7 @@ final class ListSurface: ObservableObject {
 
     /// The header's menu button: the web app opens its menu of places, as the frame's edge swipe does.
     func drawer() {
+        if let drawerWanted { return drawerWanted() }
         channel?.intent(Self.drawerIntent) { _ in }
     }
 

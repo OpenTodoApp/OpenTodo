@@ -1,1 +1,0 @@
-- **Choose your swipe actions.** In Settings → Appearance, set up to three actions per side for task rows on this device, including in native Android and iPhone lists. Swipe partway to choose or all the way for the first action. Delete always requires a tap.

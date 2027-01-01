@@ -13,6 +13,7 @@ import { useNoteRow } from '../../lib/noteRows'
 import { setNoteProject, toggleNoteLabel } from '../../lib/noteOps'
 import { mutate } from '../../lib/ops'
 import { canEditTasks, roleOf, useMe } from '../../lib/sharing'
+import { useSharing } from '../../lib/sharingFeature'
 import { noteParent } from '../../lib/attachments'
 import { requestAttach } from '../task-detail/attachRequest'
 import { pushPendingNotes } from '../../lib/sync'
@@ -250,6 +251,7 @@ export function NoteActions({ note, editable, details }: { note: Note; editable:
   // admin of a shared project; pages are server data, so offline there is no marker.
   const role = roleOf(note.project_id, useMembershipMap())
   const canPublish = role === 'owner' || role === 'admin'
+  const sharing = useSharing().inProject(note.project_id)
   useSyncExternalStore(subscribeTaskPages, taskPagesVersion)
   const page = canPublish && online ? knownNotePage(note.id) : null
   const [pageDialog, setPageDialog] = useState(false)
@@ -292,7 +294,7 @@ export function NoteActions({ note, editable, details }: { note: Note; editable:
       onMakeTask={editable ? () => void makeTask(note.id) : undefined}
       shelved={!!note.shelved_at} onShelve={editable ? () => shelveTickedNotes([note.id], note.shelved_at ? new Set([note.id]) : undefined) : undefined}
       onTurnIntoTask={editable ? () => void turnNoteIntoTask(note.id).then((id) => { if (id) toList() }) : undefined}
-      onPublish={canPublish ? () => setPageDialog(true) : undefined} published={!!page}
+      onPublish={canPublish && (sharing || page) ? () => setPageDialog(true) : undefined} published={!!page}
       onPrint={canPrint() ? () => printNote(note) : undefined} onDownload={() => downloadNote(note)}
       onDelete={editable ? () => { toList(); void deleteNote(note.id) } : undefined} />
     {pageDialog && <Suspense fallback={null}><NotePageDialog note={note} status={page} onClose={() => setPageDialog(false)} /></Suspense>}

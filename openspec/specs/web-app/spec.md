@@ -1772,3 +1772,65 @@ The origin part of a task whose origin is a `note`, in the task panel and on the
 #### Scenario: Note gone
 - **WHEN** the user activates the origin part of a task whose note is in the Trash
 - **THEN** the app says "This note is no longer here." and stays where it was
+
+### Requirement: Suggestions under the add row
+
+While a person types in a list's quick add on a computer, it SHALL offer at most three suggestions at the end of the line under the field, after a short pause in typing, each one a pill that a click or Tab applies and that is never applied on its own: a project and a label, when the line names none and the open tasks of this device whose titles share words with it point at one (a label only when two words or two tasks point at it); a day, when the line names none and most of the similar open tasks with a date fall on the same weekday (today's word when it is today); and, when the line has the words for it in the language of the app, "with {person}" to link the person and "waiting for {person}" to wait on them, both as chips that write nothing until the task is added. The words for "with" and "waiting for" SHALL be known in every language the quick add parser reads, and the app's language picks them; in another language the row offers neither. Waiting on someone outside People SHALL need a capitalised name. A suggestion SHALL leave the text as typed. Suggestions SHALL be announced politely and SHALL be computed on the device: no request leaves it. While the row has focus or text, the line under it SHALL keep its room, so the list under it does not move as chips and suggestions come and go; new chips SHALL NOT move the suggestions sideways, and the suggestions SHALL fade in only when they first appear, without motion when reduced motion is on.
+
+#### Scenario: A project from similar tasks
+
+- **WHEN** the person types "Book the workshop" and two open tasks of Work share those words
+- **THEN** a "Work" pill shows at the end of the line under the field, and Tab sets the project
+
+#### Scenario: Waiting for someone in Italian
+
+- **WHEN** the app is in Italian and the person types "Preventivo, aspetto Marco"
+- **THEN** a pill offers "In attesa di Marco Bianchi", and once taken the task is added waiting on Marco
+
+#### Scenario: Nothing to suggest
+
+- **WHEN** the line shares no words with any open task and names no day word or person
+- **THEN** no pill shows
+
+#### Scenario: The list stays still while typing
+
+- **WHEN** the person types "Call the plumber tomorrow #Work" in Today's add row
+- **THEN** the date and project chips appear under the field and the first row of the list does not move
+
+### Requirement: The add row in use
+A list's add row on a computer SHALL show the date and reminder buttons and one `⋯` button; the other tools (project, label, priority and the rest) SHALL be in a small card under `⋯`, each with its name. A tool whose field the line sets SHALL be drawn in the accent, and `⋯` SHALL be too when a tool in its card is set. The card SHALL close on Escape, on a press outside it and when a tool is chosen; Escape with the card closed SHALL behave as before. No button in sight SHALL move or appear while typing, except that the `+` SHALL become a Send button in the same place and size while the field has text; Enter SHALL still add. The words of a chip SHALL open that chip's field to change it, as its tool does. Until this device has added three tasks with at least one chip from a line row, the room under a focused, empty row SHALL show a quiet example of what the row understands; the count is device state and writes no op. When an added task lands in sight, its row SHALL be tinted for a moment (a still tint with reduced motion) and a toast "Task added" SHALL offer Undo, which deletes the task through an op; a task out of sight keeps the "Added to …" note. Everything here SHALL work offline, and an Undo converges like any delete.
+
+#### Scenario: Send in place of +
+- **WHEN** the person types "Call the plumber" in Today's row
+- **THEN** the `+` becomes a filled Send button in the same place, no other button moves, and Enter or a click adds the task
+
+#### Scenario: A tool in the card
+- **WHEN** the person types "#Home" and opens `⋯`
+- **THEN** `⋯` is in the accent, the card lists Project in the accent with its name, and Escape closes the card while the row keeps focus
+
+#### Scenario: Editing a chip
+- **WHEN** the person clicks the words of the "Tomorrow 10:00" chip
+- **THEN** the date picker opens for that date, as the date button does
+
+#### Scenario: Undo
+- **WHEN** the person adds "Water the plants" in Today and it lands in sight
+- **THEN** its row is tinted for a moment and "Task added · Undo" shows; Undo removes it
+
+#### Scenario: The example goes away
+- **WHEN** the person has added three tasks with chips on this device
+- **THEN** the focused, empty row no longer shows the example
+
+### Requirement: Quick add panel
+On a computer, a page without a list of its own (the calendar, habits, people, notes and the others except Settings) SHALL offer the quick add in a small panel near the top of the page, opened by `q` (`keyboard-shortcuts`) and the sidebar's Add task. The panel SHALL hold the same row as a list's, with the same look, tools, chips and suggestions, and SHALL take the page's context: the calendar's day (or today) as the due date when the line names none, and the person of a person's page. It SHALL close on Escape, on a press outside it and on leaving the page, and SHALL stay open after an add with an empty field. Adding SHALL go through the same local-first path as the list's row, offline included, with the same "Added to …" note.
+
+#### Scenario: On a person's page
+- **WHEN** the person opens Mara's page, presses `q`, types "Send the photos" and presses Enter
+- **THEN** a task "Send the photos" linked to Mara is added to the Inbox, and the panel stays open with an empty field
+
+#### Scenario: Closing
+- **WHEN** the panel is open and the person presses Escape with the row empty
+- **THEN** the panel closes and focus returns to the page
+
+#### Scenario: Offline
+- **WHEN** the device is offline and a task is added from the panel
+- **THEN** it is saved on the device and syncs when the connection returns

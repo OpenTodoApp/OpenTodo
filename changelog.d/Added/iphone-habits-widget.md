@@ -1,0 +1,1 @@
+- **Habits widget on iPhone.** Today's habits as rings, or this week as dots in the large size; tap a ring to check the habit in without opening the app. A habit ticked from any widget, on iPhone or Android, now checks in as it does in the app, so an amount habit goes up one step.

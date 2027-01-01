@@ -222,7 +222,7 @@ final class Reminders {
                     && Self.withdrawn(withdrawals, delivered: shown.reminders.map { (identifier: $0, date: shown.date) }).count == shown.reminders.count
             }
             .map(\.identifier)
-        if !gone.isEmpty { center.removeDeliveredNotifications(withIdentifiers: gone) }
+        await NotificationRemoval.delivered(gone)
         AlarmScheduler.stop(withdrawals)
     }
 
@@ -244,17 +244,23 @@ final class Reminders {
     /// The app icon badge (ios-app-icon-badge D2): the count the stored publication gives for the
     /// app's today, set when it is published, when the app becomes active and once notifications
     /// are allowed. Never asks: iOS shows it only once notifications (with `.badge`, which every
-    /// request here includes) are allowed, and refuses quietly before that.
-    nonisolated static func showBadge(_ publication: WidgetPublication.Publication? = WidgetPublication.load(), now: Date = Date()) {
+    /// request here includes) are allowed, and refuses quietly before that. The count is set on
+    /// `badgeQueue`: the center waits there for a removal in progress (`NotificationRemoval`),
+    /// which held the main thread for 30 s after Connect on a fresh install.
+    nonisolated static func showBadge(_ publication: WidgetPublication.Publication? = WidgetPublication.load(), now: Date = Date(),
+                                      set: @escaping @Sendable (Int) -> Void = { UNUserNotificationCenter.current().setBadgeCount($0) { _ in } }) {
         guard let count = publication?.badgeCount(now: now) else { return }
-        UNUserNotificationCenter.current().setBadgeCount(count) { _ in }
+        badgeQueue.async { set(count) }
     }
+
+    /// Serial, so the counts are set in the order they were published.
+    nonisolated static let badgeQueue = DispatchQueue(label: "app.open-todo.badge", qos: .utility)
 
     /// Deletes the schedule: sign-out, a locked encrypted account, a changed server.
     func clear() async {
         await removeScheduled()
         _ = await AlarmScheduler.replace([], interactive: false, force: true)
-        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        await NotificationRemoval.allDelivered()
     }
 
     /// Whether notifications are allowed. Asks nothing.
@@ -278,7 +284,26 @@ final class Reminders {
     private func removeScheduled() async {
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
         let ids = pending.map(\.identifier).filter { $0.hasPrefix(Self.identifierPrefix) }
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        await NotificationRemoval.pending(ids)
+    }
+}
+
+/// The notification center's removals: each is a synchronous call to the system's notification
+/// service, which can take many seconds (the first one after an install held the main thread past
+/// 30 s in the simulator), so they run off the main thread. Awaiting one keeps the order of what follows.
+enum NotificationRemoval {
+    static func pending(_ ids: [String]) async {
+        guard !ids.isEmpty else { return }
+        await Task.detached { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }.value
+    }
+
+    static func delivered(_ ids: [String]) async {
+        guard !ids.isEmpty else { return }
+        await Task.detached { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids) }.value
+    }
+
+    static func allDelivered() async {
+        await Task.detached { UNUserNotificationCenter.current().removeAllDeliveredNotifications() }.value
     }
 }
 

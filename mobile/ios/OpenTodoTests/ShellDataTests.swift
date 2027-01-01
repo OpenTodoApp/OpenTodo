@@ -595,6 +595,35 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(WidgetPublication.Badge(counts: [:]).count(today: "2026-10-22"), 0)
     }
 
+    /// The badge is set off the main thread, in order: the center can wait there behind a removal
+    /// (`NotificationRemoval`), which froze the app for 30 s after Connect on a fresh install.
+    func testTheBadgeIsSetOffTheMainThreadInOrder() throws {
+        func publication(_ count: Int) throws -> WidgetPublication.Publication {
+            try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(
+                #"{"updatedAt":1,"locked":false,"today":"2026-10-22","count":0,"overdue":0,"tasks":[],"badge":{"counts":{"2026-10-22":\#(count)}}}"#.utf8))
+        }
+        XCTAssertTrue(Thread.isMainThread)
+        let busy = DispatchSemaphore(value: 0)
+        final class Log: @unchecked Sendable { let lock = NSLock(); var set: [Int] = []; var onMain = false }
+        let log = Log()
+        let done = expectation(description: "both counts set")
+        done.expectedFulfillmentCount = 2
+        let record: @Sendable (Int) -> Void = { count in
+            if count == 3 { busy.wait() }
+            log.lock.withLock { log.set.append(count); log.onMain = log.onMain || Thread.isMainThread }
+            done.fulfill()
+        }
+        let start = Date()
+        Reminders.showBadge(try publication(3), set: record)
+        Reminders.showBadge(try publication(5), set: record)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 0.5, "a busy center does not hold the caller")
+        busy.signal()
+        // The queue is the app's own: on a busy simulator a badge of the app itself can hold it for 30 s.
+        wait(for: [done], timeout: 60)
+        XCTAssertEqual(log.set, [3, 5])
+        XCTAssertFalse(log.onMain)
+    }
+
     /// The cases of Android's CompletedModelTest.
     func testTheCompletedModelKeepsOnlyWhatItCanShow() {
         XCTAssertEqual(Completed.parse(Data(#"{"updatedAt":5,"locked":true,"completed":{"today":3,"days":[{"day":"2026-11-21","done":3}]}}"#.utf8)),
@@ -653,7 +682,8 @@ final class WidgetPublicationTests: XCTestCase {
                 tasks: try rows.map { r in
                     WidgetPublication.Task(id: try XCTUnwrap(r["id"] as? String, name), title: r["title"] as? String, time: r["time"] as? String,
                                            priority: try XCTUnwrap(r["priority"] as? Int, name), overdue: try XCTUnwrap(r["overdue"] as? Bool, name),
-                                           due: r["due"] as? String, deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]))
+                                           due: r["due"] as? String, deadline: r["deadline"] as? String, subtasks: subtasks(r["subtasks"]),
+                                           project: r["project"] as? String, projectColor: WidgetPublication.colour(r["projectColor"] as? String))
                 },
                 actions: decoded.actions,
                 // inbox-widget D1: the Inbox in the app's order, title and priority only.
@@ -768,6 +798,75 @@ final class WidgetPublicationTests: XCTestCase {
             let ids = try XCTUnwrap(c["taskIds"] as? [String])
             XCTAssertEqual(WidgetPublication.completePath(ids), c["path"] as? String, ids.joined(separator: ","))
         }
+    }
+
+    /// Tomorrow from the Next task widget rides the ticks' address as `tomorrow=` (iphone-widgets-glance D3).
+    func testTomorrowHidesTheRowAndRidesTheTicksAddress() throws {
+        try publishFixture()
+        let now = Date(timeIntervalSince1970: 1_792_670_400)
+        XCTAssertTrue(try XCTUnwrap(WidgetPublication.load()).canTomorrow)
+        XCTAssertTrue(WidgetPublication.tomorrow(taskID: "call", now: now))
+        XCTAssertTrue(WidgetPublication.complete(taskID: "late", now: now))
+        XCTAssertEqual(WidgetPublication.hidden(now: now), ["call", "late"])
+        XCTAssertEqual(WidgetPublication.takeCompletePath(now: now), "/?tomorrow=call&complete=late%402026-10-20")
+        XCTAssertEqual(WidgetPublication.completePath(["tomorrow:t 1/ü"]), "/?tomorrow=t+1%2F%C3%BC")
+    }
+
+    /// The shared fixture widget-habits.json, as the web app publishes it (iphone-habits-widget D1).
+    func testTheHabitsAreReadAsTheFixtureSays() throws {
+        let f = try bridgeFixture("widget-habits")
+        let expect = try XCTUnwrap(f["expect"] as? [String: Any])
+        let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(try XCTUnwrap(f["payload"] as? String).utf8))
+        let habits = try XCTUnwrap(publication.habits)
+        XCTAssertEqual(habits.kept, expect["kept"] as? Int)
+        XCTAssertEqual(habits.due, expect["due"] as? Int)
+        XCTAssertEqual(habits.weekStart, expect["weekStart"] as? String)
+        let rows = try XCTUnwrap(expect["rows"] as? [[String: Any]])
+        XCTAssertEqual(habits.rows.map(\.id), rows.map { $0["id"] as? String ?? "" })
+        for (habit, row) in zip(habits.rows, rows) {
+            XCTAssertEqual(habit.title, row["title"] as? String)
+            XCTAssertEqual(habit.today.rawValue, row["today"] as? String)
+            XCTAssertEqual(habit.week.map(\.rawValue), row["week"] as? [String])
+            XCTAssertEqual(habit.goal, row["goal"] as? Double)
+            XCTAssertEqual(habit.color, WidgetPublication.colour(row["color"] as? String))
+        }
+        // An amount habit's tap shows one step more; a plain one shows done.
+        let water = try XCTUnwrap(habits.rows.first { $0.goal != nil })
+        XCTAssertEqual(water.shown(tapped: true).fraction, ((water.amount ?? 0) + (water.step ?? 1)) / (water.goal ?? 1), accuracy: 0.001)
+        let read = try XCTUnwrap(habits.rows.first { $0.today == .open })
+        XCTAssertEqual(read.shown(tapped: true).day, .done)
+    }
+
+    /// The shared fixture widget-events.json: today's events for the day widget (iphone-widget-events D1).
+    func testTheEventsAreReadAsTheFixtureSays() throws {
+        let f = try bridgeFixture("widget-events")
+        let expect = try XCTUnwrap(f["expect"] as? [[String: Any]])
+        let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(try XCTUnwrap(f["payload"] as? String).utf8))
+        let events = try XCTUnwrap(publication.events)
+        XCTAssertEqual(events.map(\.title), expect.map { $0["title"] as? String ?? "" })
+        XCTAssertEqual(events.map(\.start), expect.map { $0["start"] as? String ?? "" })
+        XCTAssertEqual(events.map(\.end), expect.map { $0["end"] as? String ?? "" })
+        XCTAssertEqual(events.map(\.color), expect.map { WidgetPublication.colour($0["color"] as? String) })
+    }
+
+    /// A ring's tap queues the habit's id beside the ticks, once, and only for a habit still to do.
+    func testAHabitTapQueuesItsCheckIn() throws {
+        try publishFixture("widget-habits")
+        let now = Date(timeIntervalSince1970: 1_792_670_400)
+        XCTAssertFalse(WidgetPublication.logHabit(id: "stretch", now: now), "done today")
+        XCTAssertFalse(WidgetPublication.logHabit(id: "nope", now: now))
+        XCTAssertTrue(WidgetPublication.logHabit(id: "read", now: now))
+        XCTAssertTrue(WidgetPublication.logHabit(id: "read", now: now))
+        XCTAssertTrue(WidgetPublication.hidden(now: now).contains("read"))
+        XCTAssertEqual(WidgetPublication.takeCompletePath(now: now), "/?complete=read")
+    }
+
+    func testAProjectColourIsSixHexDigits() {
+        XCTAssertEqual(WidgetPublication.colour("#1A2B3C"), 0x1A2B3C)
+        XCTAssertNil(WidgetPublication.colour("1A2B3C"))
+        XCTAssertNil(WidgetPublication.colour("#12345"))
+        XCTAssertNil(WidgetPublication.colour("#GGGGGG"))
+        XCTAssertNil(WidgetPublication.colour(nil))
     }
 
     func testATickHidesTheRowLowersTheCountsAndQueuesTheOccurrence() throws {

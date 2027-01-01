@@ -5,22 +5,53 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
+	"unicode"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 )
 
-// AccessSetting and PeopleSetting name the per-user switches in settings.changed audit events.
+// AccessSetting, PeopleSetting and InstructionsSetting name the per-user
+// choices in settings.changed audit events.
 const (
-	AccessSetting = "agent.writes"
-	PeopleSetting = "agent.people"
+	AccessSetting       = "agent.writes"
+	PeopleSetting       = "agent.people"
+	InstructionsSetting = "agent.instructions"
 )
 
-// Grants are a user's switches: AI apps may make changes, and may see the
-// people the user keeps (OpenSpec change people, design D8).
-type Grants struct{ Writes, People bool }
+// MaxInstructions is how many characters a user's instructions for AI apps may
+// have: with the server's own they stay under the 2,048 some clients keep
+// (mcp-custom-instructions D3).
+const MaxInstructions = 1000
 
-// Access stores each user's switches (mcp-write-tools D3) in user_agent_access. No row means off. It is account state,
+// Grants are a user's choices about AI apps: they may make changes, may see the
+// people the user keeps (OpenSpec change people, design D8), and the text sent
+// to each when it connects (mcp-custom-instructions). The text permits nothing.
+type Grants struct {
+	Writes, People bool
+	Instructions   string
+}
+
+// GrantsPatch is a change to Grants; nil keeps what is there.
+type GrantsPatch struct {
+	Writes, People *bool
+	Instructions   *string
+}
+
+// CleanInstructions is the stored form of a user's instructions: trimmed, line
+// breaks as \n, without other control characters than tabs.
+func CleanInstructions(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	return strings.TrimSpace(strings.Map(func(r rune) rune {
+		if r != '\n' && r != '\t' && unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, s))
+}
+
+// Access stores each user's choices (mcp-write-tools D3) in user_agent_access. No row means off and no text. It is account state,
 // not an op: never synced, exported or changed by an assistant.
 type Access struct {
 	db  *sql.DB
@@ -39,7 +70,7 @@ func readGrants(ctx context.Context, q interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }, userID string) (Grants, error) {
 	var g Grants
-	err := q.QueryRowContext(ctx, `SELECT allow_writes, allow_people FROM user_agent_access WHERE user_id = ?`, userID).Scan(&g.Writes, &g.People)
+	err := q.QueryRowContext(ctx, `SELECT allow_writes, allow_people, instructions FROM user_agent_access WHERE user_id = ?`, userID).Scan(&g.Writes, &g.People, &g.Instructions)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return Grants{}, fmt.Errorf("read agent access: %w", err)
 	}
@@ -52,9 +83,9 @@ func (a *Access) AllowsWrites(ctx context.Context, userID string) (bool, error) 
 	return g.Writes, err
 }
 
-// Set changes the user's own switches (nil: as it is) and, for each that
-// changes, records settings.changed in the same transaction.
-func (a *Access) Set(ctx context.Context, userID string, writes, people *bool, rec *audit.Recorder) (Grants, error) {
+// Set changes the user's own choices and, for each that changes, records
+// settings.changed in the same transaction, never with the instructions' text.
+func (a *Access) Set(ctx context.Context, userID string, p GrantsPatch, rec *audit.Recorder) (Grants, error) {
 	tx, err := a.db.BeginTx(ctx, nil)
 	if err != nil {
 		return Grants{}, err
@@ -65,27 +96,52 @@ func (a *Access) Set(ctx context.Context, userID string, writes, people *bool, r
 		return Grants{}, err
 	}
 	next := old
-	if writes != nil {
-		next.Writes = *writes
+	if p.Writes != nil {
+		next.Writes = *p.Writes
 	}
-	if people != nil {
-		next.People = *people
+	if p.People != nil {
+		next.People = *p.People
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO user_agent_access(user_id, allow_writes, allow_people, updated_at) VALUES(?,?,?,?)
-		ON CONFLICT(user_id) DO UPDATE SET allow_writes = excluded.allow_writes, allow_people = excluded.allow_people, updated_at = excluded.updated_at`,
-		userID, next.Writes, next.People, a.now().UnixMilli()); err != nil {
+	if p.Instructions != nil {
+		next.Instructions = *p.Instructions
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO user_agent_access(user_id, allow_writes, allow_people, instructions, updated_at) VALUES(?,?,?,?,?)
+		ON CONFLICT(user_id) DO UPDATE SET allow_writes = excluded.allow_writes, allow_people = excluded.allow_people,
+			instructions = excluded.instructions, updated_at = excluded.updated_at`,
+		userID, next.Writes, next.People, next.Instructions, a.now().UnixMilli()); err != nil {
 		return Grants{}, fmt.Errorf("store agent access: %w", err)
 	}
-	for _, c := range []struct {
-		setting  string
-		old, new bool
-	}{{AccessSetting, old.Writes, next.Writes}, {PeopleSetting, old.People, next.People}} {
-		if c.old == c.new || rec == nil {
-			continue
+	for _, c := range []struct{ setting, old, new string }{
+		{AccessSetting, fmt.Sprint(old.Writes), fmt.Sprint(next.Writes)},
+		{PeopleSetting, fmt.Sprint(old.People), fmt.Sprint(next.People)},
+	} {
+		if err := recordChange(ctx, tx, rec, userID, c.setting, c.old, c.new); err != nil {
+			return Grants{}, err
 		}
-		if err := rec.RecordTx(ctx, tx, audit.SettingsChanged(userID, c.setting, fmt.Sprint(c.old), fmt.Sprint(c.new))); err != nil {
+	}
+	if old.Instructions != next.Instructions {
+		from, to := textState(old.Instructions), textState(next.Instructions)
+		if from == to {
+			to = "(changed)"
+		}
+		if err := recordChange(ctx, tx, rec, userID, InstructionsSetting, from, to); err != nil {
 			return Grants{}, err
 		}
 	}
 	return next, tx.Commit()
+}
+
+// textState stands for a text in the audit log: set, or empty.
+func textState(s string) string {
+	if s == "" {
+		return ""
+	}
+	return "set"
+}
+
+func recordChange(ctx context.Context, tx *sql.Tx, rec *audit.Recorder, userID, setting, from, to string) error {
+	if from == to || rec == nil {
+		return nil
+	}
+	return rec.RecordTx(ctx, tx, audit.SettingsChanged(userID, setting, from, to))
 }

@@ -2,7 +2,8 @@
 // chunk when a note is first opened (task 3.1), the rendered Markdown while it loads,
 // and plain text when it cannot load. Notes are shown in full in the panel and on the
 // task page; long ones grow with the panel's own scrolling (task-panel-notes-below).
-import { Component, type ReactNode, Suspense, useState } from 'react'
+import { Component, type ReactNode, Suspense, useEffect, useState } from 'react'
+import { notesFocusTaken, notesFocusWanted, onNotesFocus } from './notesFocus'
 import { preloadable } from '../../lib/lazy'
 import { updateTask } from '../../lib/ops'
 import type { Task } from '../../lib/types'
@@ -17,11 +18,15 @@ export const preloadNotesEditor = NotesEditor.preload
 
 /** The notes editor with its loading and failure fallbacks, then what links to the task (note-links). */
 export function TaskNotes({ task, readOnly, outline }: { task: Task; readOnly: boolean; outline?: 'auto' | 'menu' }) {
+  // Asked to take the caret (#4096): the editor is drawn again with the caret at the end.
+  const [focus, setFocus] = useState(() => (notesFocusWanted(task.id) ? 1 : 0))
+  useEffect(() => onNotesFocus(() => { if (notesFocusWanted(task.id)) setFocus((n) => n + 1) }), [task.id])
+  useEffect(() => { if (focus) notesFocusTaken(task.id) }, [focus, task.id])
   return (
     <>
       <NotesBoundary task={task} readOnly={readOnly}>
         <Suspense fallback={<NotesPreview text={task.description} />}>
-          <NotesEditor key={task.id} note={{ ...task, entity: 'task' }} readOnly={readOnly} outline={outline} />
+          <NotesEditor key={`${task.id}:${focus}`} note={{ ...task, entity: 'task' }} readOnly={readOnly} outline={outline} autoFocus={focus ? '' : false} />
         </Suspense>
       </NotesBoundary>
       <LinkedRefs kind="task" id={task.id} />

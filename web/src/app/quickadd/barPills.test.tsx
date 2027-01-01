@@ -1,0 +1,43 @@
+// @vitest-environment happy-dom
+// The pills under a list's add row (OpenSpec change add-row-as-before, "Suggestions under the add row"):
+// offered after a pause, announced politely, taken with Tab, written only when the task is added.
+import 'fake-indexeddb/auto'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { db, useDatabase } from '../../lib/db'
+import { saveQuickAddSettings } from '../../lib/nlp/settings'
+import { resetDeviceId } from '../../lib/ops'
+import { key, render, type, waitFor } from '../../ui/test-utils'
+import { QuickAdd } from '../QuickAdd'
+
+let n = 0
+beforeEach(async () => {
+  localStorage.clear()
+  useDatabase(`bar-pills-${Date.now()}-${n++}`)
+  resetDeviceId()
+  await db.meta.put({ key: 'userId', value: 'u-bar' })
+  saveQuickAddSettings({ enabled: true, languages: null })
+})
+
+const field = () => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Add a task"]')!
+const pills = () => document.querySelector('[data-bar-suggestions]')
+
+describe('the pills under the add row', () => {
+  it('offers waiting on someone in a polite group, takes it with Tab and writes it with the task', async () => {
+    const onAdd = vi.fn()
+    await render(<QuickAdd placeholder="Add a task" suggestions onAdd={onAdd} />)
+    await type(field(), 'Waiting for Marco to send the plan')
+    await waitFor(() => !!document.querySelector('[data-offer="waiting"]'), 'waiting pill offered')
+    expect(pills()?.getAttribute('role')).toBe('group')
+    expect(pills()?.getAttribute('aria-live')).toBe('polite')
+    expect(field().value).toBe('Waiting for Marco to send the plan')
+
+    await key(field(), 'Tab')
+    await waitFor(() => !!document.querySelector('[data-taken="waiting"]'), 'waiting pill taken')
+    expect(field().value).toBe('Waiting for Marco to send the plan')
+
+    await key(field(), 'Enter')
+    await waitFor(() => onAdd.mock.calls.length > 0, 'task added')
+    expect(onAdd.mock.calls[0][0]).toMatchObject({ waiting_on: 'Marco' })
+    await waitFor(() => !pills(), 'pills cleared after adding')
+  })
+})

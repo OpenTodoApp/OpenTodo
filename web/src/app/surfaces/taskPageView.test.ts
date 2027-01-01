@@ -29,6 +29,41 @@ describe('taskPageView', () => {
     expect(v.words.progress).toBe('1 of 2')
   })
 
+  it('offers Repeat as a menu of the task panel\u2019s presets, Doesn\u2019t repeat and Custom\u2026 (native-repeat D1)', () => {
+    const repeat = (t: Task) => taskPageView(t, input()).schedule.find((r) => r.id === 'repeat')!
+    const none = repeat(task({ due: { date: '2026-10-22' } }))
+    expect(none.action).toBeUndefined()
+    expect(none.choices?.map((c) => [c.id, c.label, c.selected ?? false])).toEqual([
+      ['repeat:daily', 'Every day', false], ['repeat:weekdays', 'Every weekday', false], ['repeat:weekly', 'Every week on Thursday', false],
+      ['repeat:monthly', 'Every month on day 22', false], ['repeat:yearly', expect.stringContaining('Every year on'), false],
+      ['repeat:none', 'Doesn\u2019t repeat', true], ['repeat:custom', 'Custom\u2026', false],
+    ])
+    expect(none.choices?.[2].task).toEqual({ action: 'repeat', ids: ['t1'], rule: 'every thursday' })
+    expect(none.choices?.[5].task).toEqual({ action: 'repeat', ids: ['t1'] })
+    expect(none.choices?.[6].task).toEqual({ action: 'page', ids: [], route: '/task/t1' })
+    expect(repeat(task({ recurrence: 'every day' })).choices?.find((c) => c.selected)?.id).toBe('repeat:daily')
+    expect(repeat(task({ recurrence: 'every 3 days' })).choices?.find((c) => c.selected)?.id).toBe('repeat:custom')
+    expect(validate('ShellTaskPage', taskPageView(task(), input()))).toBeNull()
+  })
+
+  it('offers Reminder as a menu of the presets, a reminder the task has checked and removed when picked again (native-reminders D1)', () => {
+    const reminders = (t: Task, list: TaskPageInput['reminderList']) => taskPageView(t, input({ reminderList: list })).schedule.find((r) => r.id === 'reminders')!
+    const none = reminders(task(), [])
+    expect(none.action).toBeUndefined()
+    expect(none.choices?.map((c) => [c.id, c.selected ?? false])).toEqual([
+      ['remind:relative:0', false], ['remind:relative:-10', false], ['remind:relative:-30', false], ['remind:relative:-60', false], ['remind:relative:-1440', false], ['remind:custom', false],
+    ])
+    expect(none.choices?.[3].task).toEqual({ action: 'remind', ids: ['t1'], offset: -60 })
+    expect(none.choices?.[5].task).toEqual({ action: 'page', ids: [], route: '/task/t1' })
+    const some = reminders(task({ deadline: '2026-10-30' }), [{ id: 'r1', kind: 'relative', offset_minutes: -30 }])
+    expect(some.choices?.find((c) => c.selected)).toMatchObject({ id: 'remind:relative:-30', task: { action: 'unremind', ids: ['t1'], reminder: 'r1' } })
+    expect(some.choices?.find((c) => c.id === 'remind:deadline:-1440')?.task).toEqual({ action: 'remind', ids: ['t1'], offset: -1440, from: 'deadline' })
+    expect(some.choices).toHaveLength(8)
+    expect(validate('ShellTaskPage', taskPageView(task({ deadline: '2026-10-30' }), input({ reminderList: [] })))).toBeNull()
+    // Without the list the row still opens the web page.
+    expect(taskPageView(task(), input()).schedule[0].action?.task).toEqual({ action: 'page', ids: [], route: '/task/t1' })
+  })
+
   it('lets each subtask be ticked or reopened', () => {
     const v = taskPageView(task(), input())
     expect(v.subtasks.map((s) => [s.id, s.done, s.toggle?.action])).toEqual([['s1', true, 'reopen'], ['s2', false, 'complete']])

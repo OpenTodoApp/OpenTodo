@@ -1,0 +1,1 @@
+- **Next task widget on Android.** One task of Today in large type, readable at a glance, with **Done** and **Tomorrow** that work without opening the app.

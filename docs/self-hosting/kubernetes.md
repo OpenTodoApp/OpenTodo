@@ -59,7 +59,7 @@ Put your settings in a values file and pass it with `-f my-values.yaml` on insta
 | `persistence.storageClass` | empty | Empty uses the cluster's default StorageClass. |
 | `persistence.existingClaim` | empty | Use a PersistentVolumeClaim you created. |
 | `ingress.enabled`, `ingress.host`, `ingress.className`, `ingress.annotations`, `ingress.tls` | off | An Ingress for one host, see below. |
-| `httpRoute.enabled`, `httpRoute.parentRefs`, `httpRoute.hostnames`, `httpRoute.annotations` | off | A Gateway API `HTTPRoute` attached to your Gateway, see [Gateway API](#gateway-api). |
+| `httpRoute.enabled`, `httpRoute.parentRefs`, `httpRoute.hostnames`, `httpRoute.annotations`, `httpRoute.labels` | off | A Gateway API `HTTPRoute` attached to your Gateway, see [Gateway API](#gateway-api). |
 | `image.tag` | empty | Empty runs the chart's own release. Set it only to pin a different version. |
 
 ## https and the Ingress
@@ -101,6 +101,14 @@ env:
 ```
 
 TLS ends at the Gateway's listener, so the chart cannot tell whether it serves https: set `env.OPENTODO_BASE_URL` to the https address yourself. Empty `hostnames` matches every hostname of the listener. The Gateway must allow routes from the release's namespace (its listener's `allowedRoutes`).
+
+`httpRoute.labels` adds your own labels to the route, for tools that select routes by label, such as external-dns with `--label-filter`:
+
+```yaml
+httpRoute:
+  labels:
+    dns.example.com/public: "true"
+```
 
 ## One pod, by design
 

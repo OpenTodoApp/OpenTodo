@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { validate } from '../../generated/bridgeSchema'
 import type { ListRow } from '../../lib/listGroups'
 import type { Project, RowProperty, Task } from '../../lib/types'
+import { nextFlowView } from '../../lib/useFlow'
 import { rowView, type RowDetails, type RowInput } from './listParts'
 
 const TODAY = '2026-10-14'
@@ -112,5 +113,34 @@ describe('a native row', () => {
     const v = rowView({ ...many }, input({ details: details('detailed'), progress: new Map([['t', { done: 1, total: 2 }]]) }))
     expect(kinds(v)).toEqual(['due', 'deadline', 'subtasks', 'repeat', 'project', 'start', 'estimate', 'energy', 'assignee', 'origin'])
     expect(validate('ShellRowView', v)).toBeNull()
+  })
+})
+
+// #4049: in a Sequential project the steps after the first are dimmed and say after which step, as the web row.
+describe('a native row in a sequential project', () => {
+  const paint = { id: 'p2', name: 'Paint the fence', color: 'green', flow_mode: 'sequential' } as Project
+  const steps = ['Choose paint', 'Buy paint', 'Paint the fence'].map((title, i) =>
+    ({ id: `s${i}`, title, priority: 4, project_id: paint.id, child_order: i, created_at: i }) as unknown as Task)
+  const flow = nextFlowView(null, steps, [paint], [], TODAY)
+  const view = (task: Task) => rowView({ ...row({}), task }, input({ projectMap: new Map([[paint.id, paint]]), flow, showProject: false }))
+
+  it('leaves the first step as it is', () => {
+    const v = view(steps[0])
+    expect(v.waiting).toBeUndefined()
+    expect(kinds(v)).not.toContain('waits')
+  })
+
+  it('dims a later step and names the step it waits for first', () => {
+    const v = view(steps[1])
+    expect(v.waiting).toBe(true)
+    expect(v.facts[0]).toEqual({ kind: 'waits', text: 'After Choose paint' })
+    expect(v.a11y).toContain('Waits for the previous step: Choose paint')
+    expect(validate('ShellRowView', v)).toBeNull()
+    expect(view(steps[2]).facts[0]?.text).toBe('After Choose paint')
+  })
+
+  it('does not wait once done, nor without the flow', () => {
+    expect(view({ ...steps[1], completed_at: 1 } as Task).waiting).toBeUndefined()
+    expect(rowView({ ...row({}), task: steps[1] }, input()).waiting).toBeUndefined()
   })
 })

@@ -317,7 +317,7 @@ The routes SHALL be registered with the signed-in policy and cover only the call
 - **THEN** the response is 400 `invalid_input` naming `project_id`
 
 ### Requirement: Cross-origin requests with an API token
-The server SHALL accept an optional `OPENTODO_CORS_ORIGINS`: exact origins (`http` or `https`, a host and an optional port) separated by commas. Unset, the server SHALL send no CORS headers and answer an `OPTIONS` request as any other unserved method. An entry with a path, a query, a fragment, credentials, a wildcard or another scheme SHALL stop startup with a message naming the variable, and so SHALL the variable together with `OPENTODO_DEMO` or host mode. While it is set, for a path under `/api/v1/` other than `/api/v1/auth/*`, `/api/v1/app/*` and `/api/v1/demo/*`:
+The server SHALL accept an optional `OPENTODO_CORS_ORIGINS`: exact origins (`http` or `https`, a host and an optional port) separated by commas. Unset, the server SHALL send no CORS headers and answer an `OPTIONS` request as any other unserved method. An entry with a path, a query, a fragment, credentials, a wildcard or another scheme SHALL stop startup with a message naming the variable, and so SHALL the variable together with `OPENTODO_DEMO` or host mode. While it is set, for a path under `/api/v1/` other than `/api/v1/auth/*`, `/api/v1/app/*`, `/api/v1/device/*` and `/api/v1/demo/*`:
 - a request whose `Origin` is listed and that carries `Authorization: Bearer` SHALL get `Access-Control-Allow-Origin` naming that origin and `Access-Control-Expose-Headers`;
 - an `OPTIONS` request with `Access-Control-Request-Method` whose `Origin` is listed SHALL answer 204 with `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, `Access-Control-Allow-Headers` (at least `Authorization`, `Content-Type` and `Idempotency-Key`) and `Access-Control-Max-Age`, without reaching any route;
 - every response SHALL carry `Vary: Origin`.
@@ -348,7 +348,7 @@ The server SHALL accept an optional `OPENTODO_CORS_ORIGINS`: exact origins (`htt
 - **THEN** the response has no CORS headers, and a `POST`, `PUT`, `PATCH` or `DELETE` is refused with 403 `bad_origin` and nothing changes
 
 #### Scenario: Sign-in stays same-origin
-- **WHEN** a page on a listed origin sends a preflight for `/api/v1/auth/login`, `/api/v1/app/token`, `/dav/` or `/mcp`
+- **WHEN** a page on a listed origin sends a preflight for `/api/v1/auth/login`, `/api/v1/app/token`, `/api/v1/device/token`, `/dav/` or `/mcp`
 - **THEN** it gets no CORS headers
 
 #### Scenario: Invalid entry

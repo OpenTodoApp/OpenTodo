@@ -43,7 +43,7 @@ export function BrandMark({ size = 24, variant = 'mono', title, className }: Bra
   )
 }
 
-const FAMILY = { family: brandSymbol(family, 'family'), read: brandSymbol(family, 'read') }
+const FAMILY = { family: brandSymbol(family, 'family'), read: brandSymbol(family, 'read'), wall: brandSymbol(family, 'wall') }
 
 /** The mark of another app of the family (your-apps D6), decorative: what holds it carries the name. */
 export function AppMark({ app, size = 20 }: { app: keyof typeof FAMILY; size?: 20 | 24 }) {

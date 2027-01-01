@@ -27,6 +27,10 @@ The activity log SHALL be derived only from the operation log; no separate event
 - **WHEN** a task is completed, rescheduled, reassigned, moved to another project or commented on
 - **THEN** each appears as a distinct event wording the change, such as "completed", "moved the due date to 2026-10-12", "assigned to Bob", "commented"
 
+#### Scenario: Completing a repeating task's occurrence
+- **WHEN** a person completes an occurrence of a repeating task or habit, which writes a new occurrence record already completed
+- **THEN** the record's activity shows "completed" by that person at that time, not "created the task"; a record written without a completion (an occurrence moved alone) still reads as created
+
 ### Requirement: Public link operations form their own events
 Operations written through a public link (device `public:<link-id>`, OpenSpec `public-links`) SHALL form their own events, attributed to the link and never folded into the creator's events. Operations written through a task page (device `page:<page-id>`, OpenSpec change `task-pages`) SHALL likewise form their own events, attributed to the page and the guest's typed name, never folded into the publisher's events.
 

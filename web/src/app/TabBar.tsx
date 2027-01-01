@@ -190,12 +190,18 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
  * In the native frame (native-chrome-android D3, D4) the app draws the tab bar and the add
  * button: this hands it what the web ones do (never minimised: calm-steady-bar), and keeps the room the native bar takes under the last row (`--tab-bar-h`).
  */
-export function FramedChrome({ onSearch, onDrawer, onQuickAdd, chrome, insetBottom }: { onSearch: () => void; onDrawer: () => void; onQuickAdd: () => void; chrome: FrameChrome; insetBottom: number }) {
+export function FramedChrome({ onSearch, onSearchFor, onDrawer, onQuickAdd, chrome, insetBottom }: { onSearch: () => void; onSearchFor: (text: string) => void; onDrawer: () => void; onQuickAdd: () => void; chrome: FrameChrome; insetBottom: number }) {
   const { tap, holds } = useTabActions(onSearch)
-  const latest = useRef({ tap, holds, onDrawer, onQuickAdd })
-  latest.current = { tap, holds, onDrawer, onQuickAdd }
+  const latest = useRef({ tap, holds, onDrawer, onQuickAdd, onSearchFor })
+  latest.current = { tap, holds, onDrawer, onQuickAdd, onSearchFor }
   useLayoutEffect(() => setFrameActions({
-    tab: (id, hold) => { const l = latest.current; const act = hold ? l.holds[id] : undefined; if (act) act(); else l.tap(id) },
+    tab: (id, hold, text) => {
+      const l = latest.current
+      // Native search's Search and commands: the bar opens with its text (native-search D3).
+      if (id === 'search' && text) return l.onSearchFor(text)
+      const act = hold ? l.holds[id] : undefined
+      if (act) act(); else l.tap(id)
+    },
     openDrawer: () => latest.current.onDrawer(),
     openQuickAdd: () => latest.current.onQuickAdd(),
   }), [])

@@ -85,7 +85,7 @@ export const PhoneDrawer: StoryObj = {
 /** The person's other apps of the family (your-apps): their marks above the account row, and stacked on the icon rail. */
 async function seedApps() {
   await seedInbox()
-  await mutate('user_prefs', 'me', { apps: appsValue([{ app: 'read', url: 'https://read.example.com', by: '' }, { app: 'family', url: 'https://family.example.com', by: '' }]) })
+  await mutate('user_prefs', 'me', { apps: appsValue([{ app: 'wall', url: 'https://wall.example.com', by: '' }, { app: 'read', url: 'https://read.example.com', by: '' }, { app: 'family', url: 'https://family.example.com', by: '' }]) })
 }
 export const YourApps: StoryObj = {
   ...withSeed(seedApps),

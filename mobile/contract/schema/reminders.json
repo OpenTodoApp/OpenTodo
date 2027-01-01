@@ -64,7 +64,7 @@
         },
         "before": {
           "type": "integer",
-          "description": "The completion of its task (for a repeating task, of the occurrence), milliseconds since the epoch."
+          "description": "The latest firing that is over, milliseconds since the epoch: now for a completed task; for a repeating task the completion of its occurrence, or later up to the firing its reminder stands on."
         }
       },
       "required": [

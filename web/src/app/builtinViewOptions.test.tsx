@@ -119,13 +119,14 @@ describe('Today', () => {
     await waitFor(() => titles().join() === 'Dated pick,Report', 'back to the dates')
   })
 
-  it('Wait for start times is off by default and stored for the account when switched on (#3195)', async () => {
+  it('Hide until start time says what it does, is off by default and is stored for the account when switched on (#3195)', async () => {
     await createTask({ title: 'Report', due: { date: TODAY } })
     await show('today')
     await waitFor(() => titles().length === 1, 'rows')
     await openPanel()
     const sw = () => panel()!.querySelector('[data-display-start-hold] [role="switch"]')!
     expect(sw().getAttribute('aria-checked')).toBe('false')
+    expect(panel()!.querySelector('[data-display-start-hold]')!.textContent).toBe('Hide until start timeTasks due today appear at their start time.')
     await click(sw())
     await waitFor(async () => (await prefs()).start_time_hold === 'on', 'stored')
   })

@@ -11,8 +11,14 @@
   "views:quick-add": {
     "type": "args ShellQuickAddLine, data ShellQuickAddPreview"
   },
+  "views:search": {
+    "type": "args ShellSearchQuery, data ShellSearchResults"
+  },
   "views:sidebar": {
     "type": "data ShellSidebarView"
+  },
+  "views:task-page": {
+    "type": "args ShellTaskRef, data ShellTaskPage"
   },
   "views:task-sheet": {
     "type": "args ShellTaskRef, data ShellTaskSheet"
@@ -35,8 +41,14 @@
   "intents:open-quick-add": {
     "type": "data ShellIntentResult"
   },
+  "intents:project": {
+    "type": "args ShellProjectIntent, data ShellIntentResult"
+  },
   "intents:quick-add": {
     "type": "args ShellQuickAdd, data ShellIntentResult"
+  },
+  "intents:quick-add-preset": {
+    "type": "args ShellQuickAddPresetRequest, data ShellQuickAddPresetDraft"
   },
   "intents:shortcut": {
     "type": "args ShellShortcut, data ShellIntentResult"
@@ -217,7 +229,12 @@
       "workspace-lists",
       "add-tile",
       "add-widget",
-      "apple-push"
+      "apple-push",
+      "projects-native",
+      "day-picker",
+      "search",
+      "board-native",
+      "frame-drawer"
     ]
   },
   "ShellCapture": {
@@ -325,10 +342,26 @@
   },
   "ShellCovered": {
     "fields": {
-      "covered": "boolean"
+      "covered": "boolean",
+      "drawer": "boolean"
     },
     "required": [
       "covered"
+    ]
+  },
+  "ShellDayPicker": {
+    "fields": {
+      "day": "string",
+      "weekStart": "integer",
+      "task": "ShellTaskIntent",
+      "more": "ShellRowAction",
+      "label": "string"
+    },
+    "required": [
+      "label",
+      "more",
+      "task",
+      "weekStart"
     ]
   },
   "ShellDensity": {
@@ -502,7 +535,8 @@
     "fields": {
       "status": "ShellIntentStatus",
       "undo": "string",
-      "message": "string"
+      "message": "string",
+      "route": "string"
     },
     "required": [
       "status"
@@ -556,6 +590,19 @@
     "required": [
       "title",
       "when"
+    ]
+  },
+  "ShellListPlace": {
+    "fields": {
+      "id": "string",
+      "label": "string",
+      "icon": "string",
+      "route": "string"
+    },
+    "required": [
+      "id",
+      "label",
+      "route"
     ]
   },
   "ShellListRef": {
@@ -661,10 +708,15 @@
       "locked": "boolean",
       "hue": "string",
       "strip": "ShellListStripDay[]",
+      "board": "boolean",
       "native": "boolean",
       "primary": "ShellListButton",
       "mark": "string",
-      "select": "ShellListSelect"
+      "select": "ShellListSelect",
+      "projects": "ShellProjectCard[]",
+      "places": "ShellListPlace[]",
+      "create": "ShellProjectCreate",
+      "projectMenu": "ShellProjectAction[]"
     },
     "required": [
       "cards",
@@ -762,6 +814,69 @@
     "enum": [
       "added",
       "not-added"
+    ]
+  },
+  "ShellProjectAction": {
+    "fields": {
+      "id": "string",
+      "label": "string",
+      "icon": "string",
+      "destructive": "boolean",
+      "project": "ShellProjectIntent"
+    },
+    "required": [
+      "id",
+      "label",
+      "project"
+    ]
+  },
+  "ShellProjectCard": {
+    "fields": {
+      "id": "string",
+      "name": "string",
+      "mark": "string",
+      "count": "string",
+      "done": "integer",
+      "total": "integer",
+      "next": "string",
+      "favourite": "boolean",
+      "route": "string",
+      "a11y": "string",
+      "menu": "ShellProjectAction[]"
+    },
+    "required": [
+      "a11y",
+      "id",
+      "menu",
+      "name",
+      "route"
+    ]
+  },
+  "ShellProjectCreate": {
+    "fields": {
+      "label": "string",
+      "title": "string",
+      "field": "string",
+      "confirm": "string",
+      "cancel": "string"
+    },
+    "required": [
+      "cancel",
+      "confirm",
+      "field",
+      "label",
+      "title"
+    ]
+  },
+  "ShellProjectIntent": {
+    "fields": {
+      "action": "string",
+      "id": "string",
+      "name": "string",
+      "on": "boolean"
+    },
+    "required": [
+      "action"
     ]
   },
   "ShellPushError": {
@@ -875,6 +990,24 @@
     "required": [
       "label",
       "tool"
+    ]
+  },
+  "ShellQuickAddPresetDraft": {
+    "fields": {
+      "status": "ShellIntentStatus",
+      "text": "string"
+    },
+    "required": [
+      "status",
+      "text"
+    ]
+  },
+  "ShellQuickAddPresetRequest": {
+    "fields": {
+      "path": "string"
+    },
+    "required": [
+      "path"
     ]
   },
   "ShellQuickAddPreview": {
@@ -1083,12 +1216,15 @@
       "priority": "integer",
       "depth": "integer",
       "contextual": "boolean",
+      "waiting": "boolean",
       "fold": "ShellRowFold",
       "facts": "ShellRowFact[]",
       "detailed": "boolean",
       "fullTitle": "boolean",
       "notes": "string",
       "actions": "ShellRowAction[]",
+      "swipeRight": "ShellSwipeSide",
+      "swipeLeft": "ShellSwipeSide",
       "route": "string",
       "a11y": "string"
     },
@@ -1103,13 +1239,72 @@
       "title"
     ]
   },
+  "ShellSearchPlace": {
+    "fields": {
+      "kind": "ShellSearchPlaceKind",
+      "name": "string",
+      "route": "string",
+      "color": "string"
+    },
+    "required": [
+      "kind",
+      "name",
+      "route"
+    ]
+  },
+  "ShellSearchPlaceKind": {
+    "enum": [
+      "project",
+      "label"
+    ]
+  },
+  "ShellSearchQuery": {
+    "fields": {
+      "text": "string"
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "ShellSearchResults": {
+    "fields": {
+      "tasks": "ShellRowView[]",
+      "places": "ShellSearchPlace[]",
+      "words": "ShellSearchWords",
+      "locked": "const true"
+    },
+    "required": [
+      "places",
+      "tasks",
+      "words"
+    ]
+  },
+  "ShellSearchWords": {
+    "fields": {
+      "field": "string",
+      "cancel": "string",
+      "none": "string",
+      "more": "string",
+      "undo": "string"
+    },
+    "required": [
+      "cancel",
+      "field",
+      "more",
+      "none",
+      "undo"
+    ]
+  },
   "ShellSheet": {
     "enum": [
       "date",
       "move",
       "display",
       "select",
-      "win"
+      "win",
+      "edit-title",
+      "priority",
+      "labels"
     ]
   },
   "ShellShortcut": {
@@ -1179,6 +1374,29 @@
       "menu"
     ]
   },
+  "ShellSwipeAction": {
+    "fields": {
+      "id": "string",
+      "label": "string",
+      "action": "string",
+      "sheet": "ShellSheet",
+      "destructive": "boolean"
+    },
+    "required": [
+      "action",
+      "id",
+      "label"
+    ]
+  },
+  "ShellSwipeSide": {
+    "fields": {
+      "primary": "ShellSwipeAction",
+      "more": "ShellSwipeAction[]"
+    },
+    "required": [
+      "more"
+    ]
+  },
   "ShellSyncSeverity": {
     "enum": [
       "warning",
@@ -1207,7 +1425,8 @@
   "ShellTabPress": {
     "fields": {
       "tab": "ShellTab",
-      "hold": "boolean"
+      "hold": "boolean",
+      "text": "string"
     },
     "required": [
       "tab"
@@ -1227,11 +1446,97 @@
       "sheet": "ShellSheet",
       "view": "string",
       "layout": "string",
-      "title": "string"
+      "title": "string",
+      "notes": "string",
+      "rule": "string",
+      "offset": "integer",
+      "from": "string",
+      "reminder": "string"
     },
     "required": [
       "action",
       "ids"
+    ]
+  },
+  "ShellTaskLabel": {
+    "fields": {
+      "name": "string",
+      "color": "string"
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "ShellTaskPage": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "done": "boolean",
+      "priority": "integer",
+      "readOnly": "boolean",
+      "route": "string",
+      "notes": "string",
+      "notesNative": "boolean",
+      "when": "string",
+      "picks": "ShellRowAction[]",
+      "choose": "ShellRowAction",
+      "schedule": "ShellTaskSheetRow[]",
+      "details": "ShellTaskSheetRow[]",
+      "labels": "ShellTaskLabel[]",
+      "subtasks": "ShellTaskSubtask[]",
+      "more": "ShellTaskSheetRow[]",
+      "menu": "ShellRowAction[]",
+      "words": "ShellTaskPageWords"
+    },
+    "required": [
+      "details",
+      "done",
+      "id",
+      "labels",
+      "menu",
+      "more",
+      "notes",
+      "notesNative",
+      "picks",
+      "route",
+      "schedule",
+      "subtasks",
+      "title",
+      "when",
+      "words"
+    ]
+  },
+  "ShellTaskPageWords": {
+    "fields": {
+      "back": "string",
+      "title": "string",
+      "notes": "string",
+      "schedule": "string",
+      "details": "string",
+      "subtasks": "string",
+      "progress": "string",
+      "addSubtask": "string",
+      "done": "string",
+      "menu": "string",
+      "when": "string",
+      "undo": "string",
+      "complete": "string",
+      "reopen": "string"
+    },
+    "required": [
+      "addSubtask",
+      "back",
+      "complete",
+      "details",
+      "done",
+      "menu",
+      "notes",
+      "reopen",
+      "schedule",
+      "subtasks",
+      "title",
+      "undo",
+      "when"
     ]
   },
   "ShellTaskRef": {
@@ -1253,7 +1558,8 @@
       "picks": "ShellRowAction[]",
       "choose": "ShellRowAction",
       "rows": "ShellTaskSheetRow[]",
-      "words": "ShellTaskSheetWords"
+      "words": "ShellTaskSheetWords",
+      "dayPicker": "ShellDayPicker"
     },
     "required": [
       "done",
@@ -1295,6 +1601,21 @@
       "when"
     ]
   },
+  "ShellTaskSubtask": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "done": "boolean",
+      "route": "string",
+      "toggle": "ShellTaskIntent"
+    },
+    "required": [
+      "done",
+      "id",
+      "route",
+      "title"
+    ]
+  },
   "ShellTheme": {
     "fields": {
       "id": "string",
@@ -1306,7 +1627,8 @@
       "typeface": "ShellTypeface",
       "listSize": "integer",
       "titleWeight": "integer",
-      "textScale": "number"
+      "textScale": "number",
+      "priorityOutline": "boolean"
     },
     "required": [
       "dark",
@@ -1404,6 +1726,8 @@
       "projects": "ShellWidgetProject[]",
       "views": "ShellWidgetProject[]",
       "workspaceLists": "ShellWorkspaceLists[]",
+      "workspaces": "ShellWidgetWorkspace[]",
+      "labels": "ShellWidgetLabel[]",
       "deadlineDates": "const true",
       "badge": "ShellWidgetBadge"
     },
@@ -1448,10 +1772,21 @@
       "priority"
     ]
   },
+  "ShellWidgetLabel": {
+    "fields": {
+      "id": "string",
+      "name": "string",
+      "workspaceId": "string"
+    },
+    "required": [
+      "id"
+    ]
+  },
   "ShellWidgetProject": {
     "fields": {
       "id": "string",
       "name": "string",
+      "workspaceId": "string",
       "count": "integer",
       "tasks": "ShellWidgetProjectRow[]"
     },
@@ -1544,6 +1879,16 @@
       "date",
       "id",
       "priority"
+    ]
+  },
+  "ShellWidgetWorkspace": {
+    "fields": {
+      "id": "string",
+      "name": "string",
+      "default": "boolean"
+    },
+    "required": [
+      "id"
     ]
   },
   "ShellWorkspaceLists": {

@@ -277,6 +277,8 @@ class Bridge(
             if (surfaces && hasScreen) caps += "list-select"
             // native-row-details: the native rows draw Detailed rows, their notes and every fact.
             if (surfaces && hasScreen) caps += "row-details"
+            // #3642: the phone drawer alone over the list leaves the native list in view behind it.
+            if (surfaces && hasScreen) caps += "frame-drawer"
             // android-reminders-on-time: the notice and its Allow live in the visible app's Settings.
             if (hasScreen) caps += "battery-settings"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.

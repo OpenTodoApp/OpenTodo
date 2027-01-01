@@ -40,6 +40,8 @@ export interface QuickAddInput {
   person_id?: string
   /** Files pasted into the field (quick-add-files D1), attached to the new task. */
   files?: File[]
+  /** Someone the task waits on, taken from the add bar's suggestions (bottom-bar D4). */
+  waiting_on?: string
   /** The member an `&name` named (quick-add-assignee); the server re-checks membership. */
   assignee_id?: string
 }

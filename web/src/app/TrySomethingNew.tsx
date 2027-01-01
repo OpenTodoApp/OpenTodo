@@ -62,7 +62,9 @@ export function TrySomethingNew() {
   return (
     <section aria-labelledby="settings-try-new" className="space-y-3" data-settings-try-new>
       <h2 id="settings-try-new" className="text-h3 font-semibold text-strong">{t('Try something new')}</h2>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      {/* At most three across; fewer when the text is large, so a card never gets narrower than 11rem
+          (with large text on an iPad the three cards broke their words one per line). */}
+      <ul className="grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(max(11rem,calc((100%-1.5rem)/3)),1fr))]">
         {pinned.shown.map((id) => {
           const on = turned.includes(id)
           return (

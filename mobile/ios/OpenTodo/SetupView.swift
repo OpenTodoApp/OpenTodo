@@ -26,8 +26,17 @@ struct SetupView: View {
         return false
     }
 
+    private static let connectRow = "setup-connect"
+
+    private func reveal(_ scroller: ScrollViewProxy, after delay: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            withAnimation { scroller.scrollTo(Self.connectRow, anchor: .bottom) }
+        }
+    }
+
     var body: some View {
         NavigationStack {
+            ScrollViewReader { scroller in
             Form {
                 Section {
                     TextField("https://todo.example.com", text: $address)
@@ -37,6 +46,9 @@ struct SetupView: View {
                         .autocorrectionDisabled()
                         .focused($editing)
                         .onChange(of: editing) { focused in if !focused { showScheme() } }
+                        // The keyboard's key says Go and connects: at the largest text sizes Connect
+                        // sits below the keyboard (rented-Mac defect tour, #7).
+                        .submitLabel(.go)
                         .onSubmit { Task { await connect() } }
                         // "Sign in here" belongs to the address it was offered for: an edit takes it away.
                         .onChange(of: address) { _ in
@@ -86,7 +98,13 @@ struct SetupView: View {
                     .disabled(checking || parsed == .invalid)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                    .id(Self.connectRow)
                 }
+            }
+            // While the field has the keyboard, Connect stays in view above it: once the keyboard is
+            // up, and again as the address grows the notes under it.
+            .onChange(of: editing) { focused in if focused { reveal(scroller, after: 0.35) } }
+            .onChange(of: address) { _ in if editing { reveal(scroller, after: 0.1) } }
             }
             .navigationTitle("OpenTodo")
             .onAppear { if address.isEmpty { address = Prefs.shared.serverOrigin ?? "" } }

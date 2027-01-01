@@ -21,6 +21,7 @@ enum KitGallery {
         RowModel(id: "3", title: "Water the plants", priority: 3, facts: [RowFact(id: "repeat", text: "Every 3 days")], checkLabel: "Complete task"),
         RowModel(id: "4", title: "Buy oat milk", priority: 4, checkLabel: "Complete task"),
         RowModel(id: "5", title: "Book the train to Turin", priority: 2, done: true, facts: [RowFact(id: "date", text: "Today")], checkLabel: "Reopen task"),
+        RowModel(id: "7", title: "Renew the old passport", priority: 3, done: true, wontDo: true, checkLabel: "Reopen task"),
         RowModel(id: "6", title: "A task shared read-only", priority: 1, facts: [RowFact(id: "project", text: "Family", mark: "hueGreenSolid"), RowFact(id: "date", text: "Fri"), RowFact(id: "time", text: "9:00"), RowFact(id: "labels", text: "home"), RowFact(id: "extra", text: "hidden: fifth fact")], checkLabel: "Complete task", readOnly: true),
     ]
 
@@ -217,9 +218,9 @@ private struct TypeScaleState: View {
 
 private struct PriorityCircles: View {
     @Environment(\.kit) private var kit
-    private let rows: [(String, CheckState, Bool)] = [
-        ("open", .open, true), ("done", .done, true), ("pending", .pending, true),
-        ("read-only", .open, false), ("read-only done", .done, false),
+    private let rows: [(String, CheckState, Bool, Bool)] = [
+        ("open", .open, true, false), ("done", .done, true, false), ("won't do", .done, true, true), ("pending", .pending, true, false),
+        ("read-only", .open, false, false), ("read-only done", .done, false, false),
     ]
 
     var body: some View {
@@ -227,7 +228,7 @@ private struct PriorityCircles: View {
             ForEach(rows, id: \.0) { row in
                 HStack(spacing: 0) {
                     ForEach(1...4, id: \.self) { p in
-                        PriorityCircle(priority: p, state: row.1, label: "Complete task", enabled: row.2) { _ in }
+                        PriorityCircle(priority: p, state: row.1, label: "Complete task", enabled: row.2, wontDo: row.3) { _ in }
                             .frame(height: Tokens.Size.phoneRow)
                     }
                     Text(row.0).kitFont(Tokens.TypeScale.hint).foregroundColor(kit.color("muted"))

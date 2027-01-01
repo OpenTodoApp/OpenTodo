@@ -367,8 +367,11 @@ class ListSurface(
     }
 
     companion object {
-        /** How long a list waits for its first view on the canvas before the page shows. */
-        const val WAIT_MS = 400L
+        /**
+         * How long a list waits for its first view on the canvas before the page shows. 400 ms was
+         * too short for a slow phone: the web list showed, then the native one over it (#4141).
+         */
+        const val WAIT_MS = 1_000L
         const val VIEW = "today"
         const val LIST = "list"
         const val TASK = "task"

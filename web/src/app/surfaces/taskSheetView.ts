@@ -1,7 +1,7 @@
 // The `task-sheet` view (native-task-sheet D1): what the iPhone's quick sheet over a native list
 // shows for one task, every word and every change prepared here, as a row's actions are. The
 // shell draws it and sends the picks back as `task` intents; it decides nothing about tasks.
-import type { ShellRowAction, ShellTaskSheet, ShellTaskSheetRow } from '../../generated/bridge'
+import type { ShellDayPicker, ShellRowAction, ShellTaskSheet, ShellTaskSheetRow } from '../../generated/bridge'
 import { dateOfPick } from '../../lib/bulk'
 import { describeDue, type ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
@@ -21,6 +21,8 @@ export interface TaskSheetInput {
   readOnly?: boolean
   /** The names of whom of People the task is with (task-shows-its-people D3); none while People is off. */
   people?: readonly string[]
+  /** The shell lists `day-picker`: Choose… is a month calendar in the sheet (native-day-picker D1). */
+  dayPicker?: boolean
 }
 
 /** The sheet for `task`. */
@@ -47,7 +49,16 @@ export function taskSheetView(task: Task, input: TaskSheetInput): ShellTaskSheet
     { id: 'no-date', label: t('No date'), icon: 'calendar-x', task: intent('clear-date', [id]), ...(due === null ? { selected: true } : {}) },
   ]
   const choose: ShellRowAction = { id: 'choose', label: t('Choose…'), icon: 'calendar-days', task: intent('sheet', [id], { sheet: 'date' }) }
-  return { ...base, picks, choose, rows: rowsOf(task, input, true) }
+  const dayPicker: ShellDayPicker | undefined = input.dayPicker
+    ? {
+        ...(due ? { day: due } : {}),
+        weekStart: input.dateTime?.weekStart ?? 1,
+        task: intent('reschedule', [id]),
+        more: { id: 'more', label: t('More options'), icon: 'ellipsis', task: choose.task },
+        label: t('Choose a date'),
+      }
+    : undefined
+  return { ...base, picks, choose, rows: rowsOf(task, input, true), ...(dayPicker ? { dayPicker } : {}) }
 }
 
 function rowsOf(task: Task, input: TaskSheetInput, editable: boolean): ShellTaskSheetRow[] {
