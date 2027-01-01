@@ -1,0 +1,1 @@
+- **Subtasks at every depth in Today and in a task.** With Nest subtasks on, Today shows a task's undated and later subtasks at every level, not only the first, with the usual fold arrows. In a task's Subtasks, a subtask with subtasks of its own has a fold arrow to see and tick them there ([#4307](https://github.com/OpenTodoApp/OpenTodo/issues/4307)).

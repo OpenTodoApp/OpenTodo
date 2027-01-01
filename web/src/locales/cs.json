@@ -9039,5 +9039,7 @@
   "Turn into a project": "Převést na projekt",
   "Its subtasks become the project’s tasks": "Jeho podúkoly se stanou úkoly projektu",
   "Turned into a project": "Převedeno na projekt",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Přejít na záhlaví sekce vybraného úkolu: . otevře její nabídku, F2 ji přejmenuje, Alt+↑ / Alt+↓ ji přesunou"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Přejít na záhlaví sekce vybraného úkolu: . otevře její nabídku, F2 ji přejmenuje, Alt+↑ / Alt+↓ ji přesunou",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "Uzavřít vybraný úkol nebo zaškrtnuté úkoly jako „Neudělám“; úkol „Neudělám“ znovu otevřít",
+  "On a task page: close the task as Won't do, or reopen it": "Na stránce úkolu: uzavřít úkol jako „Neudělám“, nebo ho znovu otevřít"
 }

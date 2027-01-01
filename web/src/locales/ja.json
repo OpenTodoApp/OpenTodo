@@ -9039,5 +9039,7 @@
   "Turn into a project": "プロジェクトにする",
   "Its subtasks become the project’s tasks": "サブタスクがプロジェクトのタスクになります",
   "Turned into a project": "プロジェクトにしました",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "選択したタスクのセクション見出しへ移動: . でメニュー、F2 で名前変更、Alt+↑ / Alt+↓ で移動"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "選択したタスクのセクション見出しへ移動: . でメニュー、F2 で名前変更、Alt+↑ / Alt+↓ で移動",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "選択したタスク、またはチェックしたタスクを「やらない」として閉じる。「やらない」のタスクは再び開く",
+  "On a task page: close the task as Won't do, or reopen it": "タスクページ：タスクを「やらない」として閉じる、または再び開く"
 }

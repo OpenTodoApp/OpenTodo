@@ -9039,5 +9039,7 @@
   "Turn into a project": "Omzetten in een project",
   "Its subtasks become the project’s tasks": "De subtaken worden de taken van het project",
   "Turned into a project": "Omgezet in een project",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Naar de sectiekop van de geselecteerde taak: . opent het menu, F2 hernoemt, Alt+↑ / Alt+↓ verplaatsen"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Naar de sectiekop van de geselecteerde taak: . opent het menu, F2 hernoemt, Alt+↑ / Alt+↓ verplaatsen",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "De geselecteerde taak, of de aangevinkte taken, sluiten als ‘Niet doen’; een ‘Niet doen’-taak weer openen",
+  "On a task page: close the task as Won't do, or reopen it": "Op een taakpagina: de taak sluiten als ‘Niet doen’, of weer openen"
 }

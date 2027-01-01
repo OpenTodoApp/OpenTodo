@@ -126,6 +126,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>k</kbd> / <kbd>↑</kbd> | Move the selection up |
 | <kbd>Enter</kbd> | Open the selected task; accept "complete parent too?" |
 | <kbd>c</kbd> | Complete / reopen the selected task (and its subtasks), or the ticked tasks |
+| <kbd>w</kbd> | Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it |
 | <kbd>a</kbd> | Add a subtask to the selected task |
 | <kbd>Shift+A</kbd> | Assign the selected task, or the ticked tasks (type to find a member, Enter assigns) |
 | <kbd>Tab</kbd> | Indent the selected task under the previous sibling |
@@ -177,6 +178,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>u</kbd> | On a task page: open the parent task |
 | <kbd>F2</kbd> | On a task page: edit the title (Enter saves, Esc cancels) |
 | <kbd>c</kbd> | On a task page: complete or reopen the task |
+| <kbd>w</kbd> | On a task page: close the task as Won't do, or reopen it |
 | <kbd>t</kbd> | On a task page: set the date |
 | <kbd>d</kbd> | On a task page: set the deadline |
 | <kbd>e</kbd> | On a task page: edit the estimate |

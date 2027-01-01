@@ -9039,5 +9039,7 @@
   "Turn into a project": "تحويل إلى مشروع",
   "Its subtasks become the project’s tasks": "تصبح مهامها الفرعية مهام المشروع",
   "Turned into a project": "حُوّلت إلى مشروع",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "الانتقال إلى عنوان قسم المهمة المحددة: . يفتح قائمته، F2 يعيد تسميته، Alt+↑ / Alt+↓ ينقلانه"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "الانتقال إلى عنوان قسم المهمة المحددة: . يفتح قائمته، F2 يعيد تسميته، Alt+↑ / Alt+↓ ينقلانه",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "إغلاق المهمة المحددة، أو المهام المؤشَّرة، كـ«لن أفعلها»؛ وإعادة فتح مهمة «لن أفعلها»",
+  "On a task page: close the task as Won't do, or reopen it": "في صفحة مهمة: إغلاق المهمة كـ«لن أفعلها» أو إعادة فتحها"
 }
