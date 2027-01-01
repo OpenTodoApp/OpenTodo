@@ -1,0 +1,1 @@
+- **Quick add reads Chinese reminders.** `明天下午3点开会提前1小时提醒` now sets the reminder instead of leaving it in the title; 准时提醒 and 明天9点提醒我 work too, and Traditional forms like 每週一 and 後天 parse as their Simplified twins do.
