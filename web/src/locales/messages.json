@@ -24486,7 +24486,7 @@
     "web/src/ui/AccentPicker.tsx"
   ],
   "Turned into a project": [
-    "web/src/lib/undoActions.ts"
+    "web/src/lib/taskToProject.ts"
   ],
   "Turned into a task": [
     "web/src/lib/noteOps.ts",
