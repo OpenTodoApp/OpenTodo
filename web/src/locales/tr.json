@@ -9021,5 +9021,7 @@
   "Tasks found": "Bulunan görevler",
   "Link a task that exists": "Var olan bir görevi bağla",
   "Link “{title}”": "“{title}” görevini bağla",
-  "closes as Won't do": "\"Yapılmayacak\" olarak kapatır"
+  "closes as Won't do": "\"Yapılmayacak\" olarak kapatır",
+  "Image size": "Görsel boyutu",
+  "Full width": "Tam genişlik"
 }

@@ -1143,6 +1143,11 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 .notes-editor .selectedCell { @apply bg-accent-soft; }
 .notes-editor figure.note-image { @apply my-1; }
 .notes-editor figure.note-image.ProseMirror-selectednode { @apply rounded-control ring-2 ring-focus; }
+/* A picture made smaller in a note (GitHub issue #4114): a share of the text column, never past its edges; its controls keep the column. */
+.notes-editor figure.note-image:is([data-width="small"], [data-width="medium"]) { margin-inline: 0 !important; max-width: 100%; }
+.notes-editor figure.note-image[data-width="small"] img { width: 40% !important; min-width: 8rem; }
+.notes-editor figure.note-image[data-width="medium"] img { width: 70% !important; }
+.notes-editor figure.note-image:is([data-width="small"], [data-width="medium"]) img { @apply rounded-popover!; }
 /* A recording in a note (voice-notes D3): one row, the waveform takes the room. */
 .voice-player { @apply flex min-h-11 max-w-[42rem] items-center gap-2 rounded-control bg-sunken px-1 dark:bg-raised; }
 .voice-wave { @apply flex h-8 min-w-0 max-w-64 flex-1 cursor-pointer touch-none items-center gap-0 rounded-control sm:gap-px focus-visible:outline-2 focus-visible:outline-focus; }

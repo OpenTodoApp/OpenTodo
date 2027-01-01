@@ -14,3 +14,7 @@
 ## 4. Habits
 
 - [x] 4.1 A habit logged part-way moves to its next reminder time on the calendar. Verify: `npx vitest run src/lib/habitCalendar.test.ts`.
+
+## 5. Notes
+
+- [x] 5.1 Small, Medium or Full width for a note's image. Verify: `npx vitest run src/lib/richtextBlocks.test.ts`.

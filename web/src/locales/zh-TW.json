@@ -9021,5 +9021,7 @@
   "Tasks found": "找到的任務",
   "Link a task that exists": "連結現有任務",
   "Link “{title}”": "連結「{title}」",
-  "closes as Won't do": "以「不做了」關閉"
+  "closes as Won't do": "以「不做了」關閉",
+  "Image size": "圖片大小",
+  "Full width": "全寬"
 }

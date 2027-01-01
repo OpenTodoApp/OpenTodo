@@ -9021,5 +9021,7 @@
   "Tasks found": "Знайдені завдання",
   "Link a task that exists": "Прив’язати наявне завдання",
   "Link “{title}”": "Прив’язати «{title}»",
-  "closes as Won't do": "закриває як «Не робитиму»"
+  "closes as Won't do": "закриває як «Не робитиму»",
+  "Image size": "Розмір зображення",
+  "Full width": "На всю ширину"
 }

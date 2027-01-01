@@ -9021,5 +9021,7 @@
   "Tasks found": "Fundne opgaver",
   "Link a task that exists": "Knyt en eksisterende opgave",
   "Link “{title}”": "Knyt “{title}”",
-  "closes as Won't do": "lukker som «Gøres ikke»"
+  "closes as Won't do": "lukker som «Gøres ikke»",
+  "Image size": "Billedstørrelse",
+  "Full width": "Fuld bredde"
 }

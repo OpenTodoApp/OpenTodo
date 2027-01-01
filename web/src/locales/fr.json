@@ -9021,5 +9021,7 @@
   "Tasks found": "Tâches trouvées",
   "Link a task that exists": "Lier une tâche existante",
   "Link “{title}”": "Lier « {title} »",
-  "closes as Won't do": "la ferme comme « Ne pas faire »"
+  "closes as Won't do": "la ferme comme « Ne pas faire »",
+  "Image size": "Taille de l'image",
+  "Full width": "Pleine largeur"
 }

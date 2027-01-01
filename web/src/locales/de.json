@@ -9021,5 +9021,7 @@
   "Tasks found": "Gefundene Aufgaben",
   "Link a task that exists": "Vorhandene Aufgabe verknüpfen",
   "Link “{title}”": "„{title}“ verknüpfen",
-  "closes as Won't do": "schließt als „Wird nicht erledigt“"
+  "closes as Won't do": "schließt als „Wird nicht erledigt“",
+  "Image size": "Bildgröße",
+  "Full width": "Volle Breite"
 }

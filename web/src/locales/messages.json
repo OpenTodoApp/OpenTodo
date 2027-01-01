@@ -8664,6 +8664,9 @@
   "Full quick add syntax": [
     "web/src/app/ShortcutHelp.tsx"
   ],
+  "Full width": [
+    "web/src/app/editorImage.tsx"
+  ],
   "Furthest away": [
     "web/src/app/people/Orbit.tsx"
   ],
@@ -9697,6 +9700,9 @@
   "Image": [
     "web/src/app/MarkdownView.tsx",
     "web/src/app/editorCommands.ts"
+  ],
+  "Image size": [
+    "web/src/app/editorImage.tsx"
   ],
   "Images and files are not shown on encrypted pages": [
     "web/src/page/NotePageScreen.tsx"
@@ -11910,6 +11916,7 @@
     "web/src/lib/aisles/index.ts"
   ],
   "Medium": [
+    "web/src/app/editorImage.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/lib/bentoSlots.ts",
     "web/src/lib/energy.ts"
@@ -20110,6 +20117,7 @@
     "web/src/app/DataSettings.tsx"
   ],
   "Small": [
+    "web/src/app/editorImage.tsx",
     "web/src/lib/bentoSlots.ts"
   ],
   "Small changes without review": [

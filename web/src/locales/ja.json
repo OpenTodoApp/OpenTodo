@@ -9021,5 +9021,7 @@
   "Tasks found": "見つかったタスク",
   "Link a task that exists": "既存のタスクをリンク",
   "Link “{title}”": "「{title}」をリンク",
-  "closes as Won't do": "「やらない」で閉じる"
+  "closes as Won't do": "「やらない」で閉じる",
+  "Image size": "画像のサイズ",
+  "Full width": "全幅"
 }
