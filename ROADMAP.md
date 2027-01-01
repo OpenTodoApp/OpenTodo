@@ -6,6 +6,17 @@ Every item is an [OpenSpec](https://github.com/Fission-AI/OpenSpec) change: a pr
 
 To pick something up, read the change, comment on its issue and open a pull request. A new idea starts as an [issue](https://github.com/OpenTodoApp/OpenTodo/issues), then `/opsx:propose "<idea>"` ([the workflow](docs/contributing/openspec.md)). After editing this file, run `make docs`.
 
+## The plan for 2027
+
+OpenTodo has grown a lot since its first release in October 2026, and a project this size needs more structure than a small one. This is how we keep it solid, sustainable and secure in the months ahead.
+
+- **One release a week, every Monday**, from 4 January 2027, for OpenTodo, Family, Read and Wall, the Android and iOS apps included. An app with nothing ready skips the week. Security hotfixes are the one exception: they ship as soon as they are ready. Phone updates can arrive a little later, because Apple and Google review them first.
+- **Four apps, and making them great.** No new official apps until at least July 2027. Community apps are the happy exception: [keep building them](README.md#companion-apps).
+- **Even stricter about quality and security.** Automated tests and security scans run before changes ship, and the maintainer approves every OpenTodo release. Making those checks more thorough is a main technical focus ([how we verify security](docs/security/how-we-verify.md)).
+- **What stays as it is.** Within 1.x, the API, sync, exports and command line you rely on only grow ([stability](docs/stability.md)). Your data lives on your server, you can export it at any time, and the code is AGPL-3.0.
+- **Your voice, in the right place.** Feedback, questions and help on [Discord](https://discord.gg/mmSsuCRduD), ideas and brainstorming on Reddit, bugs in [issues](https://github.com/OpenTodoApp/OpenTodo/issues), and polls on the big decisions in [Discussions](https://github.com/OpenTodoApp/OpenTodo/discussions). Polls carry real weight; if a decision goes another way, we explain why.
+- **Growing the team.** Two new moderators have joined, and we would love to reach at least six. If you enjoy helping people and have a little time each week, say so on Discord. No coding needed.
+
 ## Principles that do not change
 
 - **The device is the source of truth.** The server syncs. Nothing should require the network to work, and each feature works offline, on end-to-end encrypted accounts and through the API, `ot` and MCP, or says clearly where it degrades.
