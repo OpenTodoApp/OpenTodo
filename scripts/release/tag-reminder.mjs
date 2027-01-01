@@ -12,6 +12,12 @@ export function newestVersion(changelog) {
   return /^## \[(\d+\.\d+\.\d+(?:-rc\.\d+)?)\]/m.exec(changelog)?.[1] ?? null
 }
 
+/** The version a push brought: the newest one, when the changelog before the push did not have it. */
+export function newVersion(before, after) {
+  const version = newestVersion(after)
+  return version && !before.includes(`\n## [${version}]`) ? version : null
+}
+
 /** The commit to tag: the pull request's head when a merge commit brought it to main as it was tested, else the push. */
 export function commitToTag(pushed, parents, head) {
   return parents.includes(head) ? head : pushed
@@ -33,9 +39,8 @@ Then approve the signatures in [the tag's run](https://github.com/${repo}/action
 function main({ GITHUB_REPOSITORY: repo, GITHUB_SHA: sha, MAINTAINER: maintainer }) {
   const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }).trim()
   const api = (...args) => JSON.parse(execFileSync('gh', ['api', ...args], { encoding: 'utf8', maxBuffer: 64 << 20 }))
-  const version = newestVersion(git('show', `${sha}:CHANGELOG.md`))
-  if (!version) return 'CHANGELOG.md has no version'
-  if (newestVersion(git('show', `${sha}^:CHANGELOG.md`)) === version) return `${version} was on main before`
+  const version = newVersion(git('show', `${sha}^:CHANGELOG.md`), git('show', `${sha}:CHANGELOG.md`))
+  if (!version) return 'no new version in CHANGELOG.md'
   const pr = api(`repos/${repo}/commits/${sha}/pulls`).find((p) => p.merged_at && p.base.ref === 'main')
   if (!pr) return `${sha} came with no pull request`
   const parents = git('show', '--no-patch', '--format=%P', sha).split(' ')
