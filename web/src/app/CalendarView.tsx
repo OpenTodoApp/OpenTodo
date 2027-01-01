@@ -7,6 +7,7 @@
 import { openQuickAddPanel } from './QuickAddPanel'
 import { Button, DESKTOP_HEADER_QUERY, MenuItem, PageBody, useMediaQuery } from '../ui'
 import { CalendarLoading } from './calendar/calendarLoading'
+import { useHabitTimes } from './calendar/useHabitTimes'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { calendarTasks, dayLoad, daysFrom, DEFAULT_BLOCK_MINUTES, formatTime as toHHMM, PHONE_WEEK_DAYS, placementStart, weekDates, type GridPrefs } from '../lib/calendar'
@@ -166,7 +167,8 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   const rawMap = useMemo(() => new Map(rawTasks.map((item) => [item.id, item])), [rawTasks])
   const taskMap = useMemo(() => new Map(allTasks.map((task) => [task.id, task])), [allTasks])
   const chrome = useCalendarChrome(allTasks, projects, { projections: true }) // Colour by, the filter, the project scope, adding with the pointer (calendar-clarity)
-  const shown = useMemo(() => calendarTasks(allTasks, projects, dates[0], dates[dates.length - 1], showCompleted), [allTasks, projects, dates, showCompleted])
+  // A habit logged part-way through its day is drawn at its next reminder time (#3903); edits still read taskMap.
+  const shown = useHabitTimes(useMemo(() => calendarTasks(allTasks, projects, dates[0], dates[dates.length - 1], showCompleted), [allTasks, projects, dates, showCompleted]))
   const { drawn, hidden, deadlines } = useDrawn(chrome, shown, allTasks, projects, dates[0], dates[dates.length - 1]) // capacity counts `shown`, the grid draws `drawn` (D4)
 
   const from = dates[0], to = dates[dates.length - 1]

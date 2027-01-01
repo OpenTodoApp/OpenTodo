@@ -10,3 +10,7 @@
 ## 3. Rules and routines
 
 - [x] 3.1 Status Won't do in rules, routines and on-drop rules, server and device. Verify: `go test ./internal/rules -run 'WontDo|PlanFixture'` and `npx vitest run src/lib/rules`.
+
+## 4. Habits
+
+- [x] 4.1 A habit logged part-way moves to its next reminder time on the calendar. Verify: `npx vitest run src/lib/habitCalendar.test.ts`.
