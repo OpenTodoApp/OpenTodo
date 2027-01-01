@@ -142,6 +142,8 @@ async function taskOpen(p, base, value) {
 async function unfold(p, button) { if ((await button.getAttribute('aria-expanded')) === 'false') { await button.click(); await settle(p, 300) } }
 async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
+  // The projects arrive with the first sync: wait for the tree before looking for a folded parent.
+  await sidebar(p).getByRole('button', { name: /^(Expand|Collapse) / }).first().waitFor({ timeout: 15000 }).catch(() => {})
   if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click()
   // A sub-project's heading is named "Project path" (project-ancestors-path), so match its text.
   await link.click(); await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
