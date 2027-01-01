@@ -7,7 +7,7 @@ import { drawKind } from './drawKind'
 const BODY_MAX = 900
 const DRAWING_MAX = 4000
 
-const FILE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)\s*$/
+const FILE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)(?: "(?:small|medium)")?\)\s*$/
 const EMBED = /^( {0,3})!(\[(?:\\.|[^\]\\])*\]\(\?note=[A-Za-z0-9_-]+\))\s*$/
 /** A list line with nothing on it yet, such as a template's empty box. */
 const EMPTY_ITEM = /^\s*(?:[-*+]|\d+[.)])(?:\s+\[[ xX]\])?\s*$/

@@ -34,7 +34,7 @@ const EMPTY_REF = translatedMap<string>({ project_id: msg('Inbox'), parent_id: m
 
 /** "due date" → "Due date": field names as row labels. */
 export function changeLabel(field: string): string {
-  const l = field === 'due' ? t('due date') : field === 'description' || field === 'notes_doc' ? t('notes') : field === 'completed_at' ? t('completed')
+  const l = field === 'due' ? t('do date') : field === 'description' || field === 'notes_doc' ? t('notes') : field === 'completed_at' ? t('completed')
     : field === 'deleted_at' ? t('deleted') : field === 'estimate_minutes' ? t('estimate') : fieldLabel(field)
   return l[0].toUpperCase() + l.slice(1)
 }

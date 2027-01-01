@@ -21,7 +21,7 @@ import { GAMUT_TOLERANCE, type ThemeDocument, type ThemeKind } from './format'
 import { CSS_TOKENS, cssName, DEFAULT_RADIUS, FONT_STACKS, HUES, isGroupTint, RADIUS_STEPS, type RadiusStep } from './tokens'
 
 /** Bumped when a derivation step changes, so devices re-derive their cached themes. */
-export const DERIVE_VERSION = 1
+export const DERIVE_VERSION = 2
 
 /** A resolved theme: every token's value as the app writes it, plus shape, type and the bar. */
 export interface ResolvedTheme {
@@ -483,7 +483,8 @@ export function deriveTheme(doc: ThemeDocument): ResolvedTheme {
     id: doc.id,
     kind: doc.kind,
     tokens,
-    bar: doc.bar ? hex(parseColour(doc.bar)) : hex(s.get(doc.kind === 'light' ? 'accent' : 'canvas')!),
+    // The window's bar takes the theme's canvas unless the theme names one, so it matches the page (GitHub issue #3996).
+    bar: doc.bar ? hex(parseColour(doc.bar)) : hex(s.get('canvas')!),
     ...(doc.shape?.radius ? { radius: radiusScale(doc.shape.radius) } : {}),
     ...fontOf(doc),
     adjusted: [...s.adjusted].sort(),

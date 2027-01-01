@@ -22291,6 +22291,181 @@
     "recurrence": null,
     "reminders": []
    }
+  },
+  {
+   "name": "Annual checklist (every year on the first weekday in a month, #4057)",
+   "line": "Annual checklist every year on the first Thursday in January",
+   "ctx": {
+    "today": "2027-01-01",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Annual checklist",
+    "due": {
+     "date": "2027-01-07"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 1st thursday of january",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Taxes (every year on an ordinal weekday: January, #4057)",
+   "line": "Taxes every year on the third Monday",
+   "ctx": {
+    "today": "2027-01-01",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Taxes",
+    "due": {
+     "date": "2027-01-18"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3rd monday of january",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Change the clocks (every year on the last weekday of a month, #4057)",
+   "line": "Change the clocks every year on the last Saturday of March",
+   "ctx": {
+    "today": "2027-01-01",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Change the clocks",
+    "due": {
+     "date": "2027-03-27"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last saturday of march",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Litter (every 3 months on an ordinal weekday, #4057)",
+   "line": "Replace the litter every 3 months on the first Sunday",
+   "ctx": {
+    "today": "2027-01-01",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Replace the litter",
+    "due": {
+     "date": "2027-01-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 months on the 1st sunday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Water filter (every other month on an ordinal weekday, #4057)",
+   "line": "Water filter every other month on the last Monday",
+   "ctx": {
+    "today": "2027-01-01",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Water filter",
+    "due": {
+     "date": "2027-01-25"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 months on the last monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Italian: every year on the first Thursday in January (#4057)",
+   "line": "Lista annuale ogni anno il primo giovedì di gennaio",
+   "ctx": {
+    "today": "2027-01-01",
+    "now": "10:00",
+    "languages": [
+     "it"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Lista annuale",
+    "due": {
+     "date": "2027-01-07"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 1st thursday of january",
+    "reminders": []
+   }
+  },
+  {
+   "name": "German: every 3 months on the first Sunday (#4057)",
+   "line": "Filter alle 3 Monate am ersten Sonntag",
+   "ctx": {
+    "today": "2027-01-01",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Filter",
+    "due": {
+     "date": "2027-01-03"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 months on the 1st sunday",
+    "reminders": []
+   }
   }
  ]
 }

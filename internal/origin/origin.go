@@ -277,6 +277,7 @@ var importApps = map[string]string{
 	"asana":              "Asana",
 	"google-tasks":       "Google Tasks",
 	"ics":                "iCalendar",
+	"loop":               "Loop Habit Tracker",
 	"microsoft-todo":     "Microsoft To Do",
 	"notion":             "Notion",
 	"omnifocus":          "OmniFocus",

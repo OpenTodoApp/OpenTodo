@@ -1,0 +1,2 @@
+- The calendar's planning list has **Find a task**, across every open task (#3439).
+- An event can link a task you already have, not only a new one (#3897).

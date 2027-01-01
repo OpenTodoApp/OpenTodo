@@ -142,6 +142,9 @@ func archiveFormatOf(entries []archiveEntry) string {
 			return thingsFormat
 		}
 	}
+	if _, ok := loopHabitsIndex(entries); ok {
+		return loopHabitsFormat
+	}
 	if isNotionArchive(entries) {
 		return notionFormat
 	}
@@ -231,6 +234,10 @@ func parseArchive(data []byte, opts Options) (*Parsed, error) {
 			}
 			return parseOne(thingsDBProfile{}, e.data, opts)
 		}
+	}
+	// Loop Habit Tracker's CSV export: Habits.csv, a folder of Checkmarks.csv per habit.
+	if index, ok := loopHabitsIndex(entries); ok {
+		return parseLoopArchive(index, entries, opts)
 	}
 	// A Notion export: database CSVs named with their page id, row pages beside them.
 	if isNotionArchive(entries) {

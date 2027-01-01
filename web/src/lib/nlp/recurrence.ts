@@ -247,6 +247,8 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: Date
     const pattern = count && count !== 1 ? `${count} ${unit.unit}s` : unit.unit
     const on = unit.unit === 'week' ? weeksOnAt(tokens, k + n, v) : null
     if (on) return { n: n + on.n, pattern: `${pattern} on ${on.days}`, monthly: false }
+    const nth = nthWeekdayTailAt(tokens, k + n, v, unit.unit, count || 1)
+    if (nth) return { n: n + nth.n, pattern: nth.pattern ?? `${pattern} on the ${nth.day}`, monthly: false }
     return { n, pattern, monthly: false }
   }
   if (count && anyUnitAt(tokens, k + skip, v)) return null // "every 3 hours": not expressible
@@ -302,6 +304,28 @@ function ofAMonth(tokens: readonly Token[], k: number, v: Vocabulary, p: { n: nu
   return month ? { n: p.n + of + 1, pattern: `${p.pattern} of ${MONTH_EN[month]}`, monthly: false } : p
 }
 
+/**
+ * An ordinal weekday after a month or year unit ("every 3 months on the first
+ * Thursday", "every year on the last Saturday of March"; #4057): `day` is the
+ * rule's "1st thursday". After one year it is the yearly pattern itself, in the
+ * month named or January ("every year on the third Monday"); other units and
+ * counts of years have none.
+ */
+function nthWeekdayTailAt(tokens: readonly Token[], k: number, v: Vocabulary, unit: string, count: number): { n: number; day: string; pattern?: string } | null {
+  if (unit !== 'month' && !(unit === 'year' && count === 1)) return null
+  const on = phraseAt(tokens, k, v.weekOnWords, `${v.code}:weekon`)
+  if (!on) return null
+  const art = phraseAt(tokens, k + on, v.ordinalArticles, `${v.code}:ordart`)
+  const j = k + on + art
+  const nth = weekdayOrdinalAt(tokens, j, v, (w) => weekdayPluralAt(tokens, w, v) >= 0)
+  if (!nth) return null
+  const day = `${ORDINAL_EN[nth.value]} ${WEEKDAY_EN[weekdayPluralAt(tokens, j + nth.n, v)]}`
+  const n = on + art + nth.n + 1
+  if (unit === 'month') return { n, day }
+  const of = ofAMonth(tokens, k + n, v, { n, pattern: day, monthly: true })
+  return { n: of.n, day, pattern: of.monthly ? `${day} of january` : of.pattern }
+}
+
 /** A weekday list at k ("Mon, Wed and Fri") as the rule's English list, or null. */
 function weekdayListAt(tokens: readonly Token[], k: number, v: Vocabulary): { n: number; days: string } | null {
   const days: number[] = []
@@ -354,8 +378,10 @@ function everyOtherAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: 
     const unit = recUnitAt(tokens, k, v)
     if (unit) {
       const on = unit.unit === 'week' ? weeksOnAt(tokens, k + unit.n, v) : null
-      return on
-        ? { n: unit.n + on.n, pattern: `2 weeks on ${on.days}` }
+      if (on) return { n: unit.n + on.n, pattern: `2 weeks on ${on.days}` }
+      const nth = unit.unit === 'month' ? nthWeekdayTailAt(tokens, k + unit.n, v, 'month', 2) : null
+      return nth
+        ? { n: unit.n + nth.n, pattern: `2 months on the ${nth.day}` }
         : { n: unit.n, pattern: `2 ${unit.unit}s` }
     }
     const wd = weekdayPluralAt(tokens, k, v)

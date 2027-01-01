@@ -143,7 +143,8 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
  * pill on the leading edge. The tabs are the tab bar's, in the person's order.
  */
 export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; onMenu: () => void; onSearch: () => void; onAdd: () => void }) {
-  const tabs = useTabBarPlaces()
+  // The rail has its own Search button (#3763).
+  const tabs = useTabBarPlaces().filter((p) => p.id !== 'search')
   const current = currentPlace(tabs, route)
   const counts = useTabCounts()
   const projects = useProjects()

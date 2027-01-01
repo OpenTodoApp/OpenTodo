@@ -102,7 +102,7 @@ describe('The dialog', () => {
     await click(document.querySelector('[data-away-show-details]')!)
     const rows = () => [...document.querySelectorAll('[data-away-details] [data-away-series]')].map((e) => e.textContent)
     await waitFor(() => rows().length === 2, 'two rows')
-    expect(rows()).toEqual(['Bins1 skipped · Due Fri, Dec 4', 'Water plants7 skipped · Due Wed, Dec 2'])
+    expect(rows()).toEqual(['Bins1 skipped · Do on Fri, Dec 4', 'Water plants7 skipped · Do on Wed, Dec 2'])
     expect(document.querySelector(`[data-away-series="${water}"]`)).not.toBeNull()
     // A shorter period updates the list.
     const toField = document.querySelector<HTMLInputElement>('[data-away-to]')!

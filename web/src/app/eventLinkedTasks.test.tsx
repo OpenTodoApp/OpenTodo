@@ -47,6 +47,18 @@ describe('event-linked tasks', () => {
     expect(made).toMatchObject({ title: 'Prepare the slides', due: { date: '2026-12-10' }, event_link: 'L1', event_at: '2026-12-10T14:00' })
   })
 
+  it('links a task that exists, keeping its time (#3897)', async () => {
+    const id = await createTask({ title: 'Print the agenda', due: { date: '2026-12-01', time: '09:30' } })
+    await createTask({ title: 'Water the plants' })
+    const r = await render(<EventTasks ev={meeting} />)
+    await type(r.container.querySelector<HTMLInputElement>('[data-event-task-add] input')!, 'agenda')
+    await waitFor(() => r.container.querySelectorAll('[data-event-task-link]').length === 1, 'one match')
+    await click(r.container.querySelector<HTMLElement>(`[data-event-task-link="${id}"]`)!)
+    await waitFor(async () => (await task(id))?.event_link === 'L1', 'linked')
+    expect(await task(id)).toMatchObject({ due: { date: '2026-12-10', time: '09:30' }, event_at: '2026-12-10T14:00' })
+    await waitFor(() => !!r.container.querySelector('[data-event-task]'), 'listed under the event')
+  })
+
   it('sets the day before, then unlinks', async () => {
     await db.calendarEvents.put(meeting)
     const id = await createTask({ title: 'Prepare the slides', ...linkedTaskFields(meeting) })

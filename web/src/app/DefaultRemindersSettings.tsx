@@ -17,7 +17,7 @@ type Kind = 'timed' | 'dated'
 /** The presets of each default (default-reminders D8), in minutes from the due time (09:00 for a date only). */
 const PRESETS: Record<Kind, readonly { minutes: number; label: string }[]> = {
   timed: translatedList([
-    { minutes: 0, label: msg('At the due time') },
+    { minutes: 0, label: msg('At the do time') },
     { minutes: -10, label: msg('10 minutes before') },
     { minutes: -30, label: msg('30 minutes before') },
     { minutes: -60, label: msg('1 hour before') },

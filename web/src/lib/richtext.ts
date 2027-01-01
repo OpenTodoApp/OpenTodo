@@ -66,7 +66,17 @@ const LEAVES = new Set(['image'])
 const CELLS = new Set(['table_cell', 'table_header'])
 const KNOWN_ATTRS: Record<string, string[]> = {
   heading: ['level'], ordered_list: ['order'], list_item: ['checked'], code_block: ['lang'],
-  table_cell: ['align'], table_header: ['align'], image: ['id', 'alt'],
+  table_cell: ['align'], table_header: ['align'], image: ['id', 'alt', 'width'],
+}
+
+/** An image's width in a note (GitHub issue #4114): small or medium; absent is the note's full width. */
+export const IMAGE_WIDTHS = ['small', 'medium'] as const
+export type ImageWidth = (typeof IMAGE_WIDTHS)[number]
+
+/** An image node's attributes, its width only when it has one, so a full-width image writes nothing new. */
+export function imageAttrs(a: Record<string, unknown>): Record<string, unknown> {
+  const width = IMAGE_WIDTHS.find((w) => w === a.width)
+  return { id: String(a.id ?? ''), alt: String(a.alt ?? ''), ...(width ? { width } : {}) }
 }
 const ALIGNS = ['left', 'center', 'right']
 
@@ -398,10 +408,7 @@ function attrsOf(type: string, el: Y.XmlElement): Record<string, unknown> {
   if (type === 'list_item') out.checked = typeof all.checked === 'boolean' ? all.checked : null
   if (type === 'code_block') out.lang = typeof all.lang === 'string' ? all.lang : ''
   if (CELLS.has(type)) out.align = ALIGNS.includes(all.align as string) ? all.align : null
-  if (type === 'image') {
-    out.id = typeof all.id === 'string' ? all.id : ''
-    out.alt = typeof all.alt === 'string' ? all.alt : ''
-  }
+  if (type === 'image') Object.assign(out, imageAttrs({ id: typeof all.id === 'string' ? all.id : '', alt: typeof all.alt === 'string' ? all.alt : '', width: all.width }))
   return out
 }
 
@@ -505,7 +512,7 @@ export function normalizeModel(nodes: RNode[]): RNode[] {
           : CELLS.has(n.type) ? { align: ALIGNS.includes(n.attrs.align as string) ? n.attrs.align : null } : {}
       return { type: n.type, attrs, runs }
     }
-    if (n.type === 'image') return { type: n.type, attrs: { id: String(n.attrs.id ?? ''), alt: String(n.attrs.alt ?? '') } }
+    if (n.type === 'image') return { type: n.type, attrs: imageAttrs(n.attrs) }
     const attrs: Record<string, unknown> = n.type === 'ordered_list' ? { order: clampInt(n.attrs.order, 1, 1e9, 1) }
       : n.type === 'list_item' ? { checked: typeof n.attrs.checked === 'boolean' ? n.attrs.checked : null } : {}
     return { type: n.type, attrs, content: normalizeModel(n.content ?? []) }

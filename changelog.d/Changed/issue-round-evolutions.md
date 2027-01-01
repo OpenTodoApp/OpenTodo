@@ -1,0 +1,13 @@
+- **A project with its sub-projects can be grouped by project.** Each sub-project gets its own heading under **Group by → Project** (#4064).
+- **Board columns move by dragging their heading** with a mouse or pen (#3860).
+- **A theme's browser and phone bars take its page colour** instead of OpenTodo's accent (#3996).
+- **Rules, routines and board columns can close a task as Won't do** (#4202).
+- **A habit reminded several times a day moves to its next time** on the calendar after each check-in (#3903).
+- **A note's picture can be Small, Medium or Full width** (#4114).
+- **Search can be a tab of the phone's tab bar** (#3763).
+- **A task page answers the list's keys**: F2, c, t, d, e and b (#4022).
+- **Link a task you already have from a person's page**, and add With from a task's Add (#4236).
+- **Todoist import keeps a rule's time, its start and every!** (#3738).
+- **Turn a task with subtasks into a project** from its menu, with Undo (#1499).
+- **A phone shows the totals of Number fields** at the end of a project and of each section (#3791).
+- **Shift+U goes to the selected task's section heading**, where . opens its menu and F2 renames it (#3784).

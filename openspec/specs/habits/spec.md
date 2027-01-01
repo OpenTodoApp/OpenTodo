@@ -945,9 +945,23 @@ A build habit whose rule is counted from completion (`every N days after complet
 - **WHEN** a habit with `every 2 days` is checked in on a day its calendar did not plan
 - **THEN** it behaves as before: the next planned occurrence is kept early
 
+### Requirement: Not today for a habit with a target
+A due habit with a target per week or month SHALL offer "Not today" in its menus. It SHALL move the habit to the next day its rule allows after today, without writing a check-in, a skip or a slip, and SHALL offer undo. A habit without a target SHALL NOT offer it.
+
+#### Scenario: Put off to tomorrow
+- **WHEN** the person chooses "Not today" on a habit due today with a target of 3 a week
+- **THEN** the habit is due tomorrow, today has no record, and the week's count is unchanged
+
 ### Requirement: A habit's time on Today
 A habit pill on Today SHALL show the habit's time, in the user's time format and zone, before its title when the habit has one.
 
 #### Scenario: A morning run
 - **WHEN** a daily habit Run is due today at 07:30
 - **THEN** its pill on Today reads "07:30 Run"
+
+### Requirement: A habit reminded several times a day moves on the calendar
+A habit with a daily amount and later reminder times on the same day SHALL be drawn on the calendar grid at its due time until a step is logged that day, then at the next reminder time for each logged step (the amount logged over the habit's step), and at its last time beyond that, until the day's goal is met. Only the drawing SHALL move: the habit's due time, its reminders and every edit from the calendar SHALL keep reading the habit as stored.
+
+#### Scenario: Logged once of three
+- **WHEN** a habit of 30 push-ups in steps of 10, due 10:00 with reminders at 15:00 and 20:00, has 10 logged today
+- **THEN** the calendar draws it at 15:00 today, and its due time stays 10:00

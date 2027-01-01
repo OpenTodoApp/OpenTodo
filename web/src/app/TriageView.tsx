@@ -147,7 +147,7 @@ function Card({ task, n, total, projects, labels, swipe, onComplete, onSchedule,
       <TriageTitle task={task} projects={projects} labels={labels} onLeave={() => cardRef.current?.focus()} />
       {(task.due || task.labels.length > 0 || reminders > 0) && (
         <p className="mt-2 flex flex-wrap gap-2 text-meta text-muted">
-          {task.due && <span>{t('Due {date}', { date: formatDueLong(task.due, zone) })}</span>}
+          {task.due && <span>{t('Do on {date}', { date: formatDueLong(task.due, zone) })}</span>}
           {task.labels.map((l) => <span key={l} className="rounded-chip bg-sunken px-1.5">@{label(l)}</span>)}
           {reminders > 0 && <span>{t('{count} reminder(s)', { count: reminders })}</span>}
         </p>
@@ -285,7 +285,7 @@ function Triage({ embedded }: { embedded?: { onLeave: () => void; onLeft?: (n: n
     if (!item) return
     if (kind !== 'skip') hold(item.id)
     switch (kind) {
-      case 'today': await setDueWithUndo(item.id, { ...(item.due ?? {}), date: logicalToday() }); next(t('Due today: {title}.', { title: item.title || t('Untitled') })); break
+      case 'today': await setDueWithUndo(item.id, { ...(item.due ?? {}), date: logicalToday() }); next(t('Do today: {title}.', { title: item.title || t('Untitled') })); break
       case 'complete': await completeWithUndo(item.id, true); next(t('Completed: {title}.', { title: item.title || t('Untitled') })); break
       case 'trash': await deleteWithUndo(item.id); next(t('Moved to the Trash: {title}.', { title: item.title || t('Untitled') })); break
       case 'someday': await parkWithUndo(item.id); next(t('Parked in Someday: {title}.', { title: item.title || t('Untitled') })); break

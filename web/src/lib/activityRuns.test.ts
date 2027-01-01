@@ -21,7 +21,7 @@ describe('groupRuns', () => {
     expect(runs).toHaveLength(1)
     expect(runs[0].events).toHaveLength(3)
     expect(runs[0].id).toBe(list[0].id)
-    expect(summarizeRun(runs[0], 'You')).toBe('You renamed the task and changed the due date and priority')
+    expect(summarizeRun(runs[0], 'You')).toBe('You renamed the task and changed the do date and priority')
   })
   it('another actor in between splits the run', () => {
     const runs = groupRuns([ev('rescheduled', 'me', 3 * MIN), ev('edited', 'bob', 2 * MIN, [{ field: 'priority' }]), ev('edited', 'me', 1 * MIN, [{ field: 'title' }])])
@@ -50,7 +50,7 @@ describe('groupRuns', () => {
 describe('summarizeRun', () => {
   it('names at most three changes and counts the rest', () => {
     const run = groupRuns([ev('edited', 'me', 4, [{ field: 'priority' }, { field: 'labels' }, { field: 'estimate_minutes' }]), ev('rescheduled', 'me', 3), ev('edited', 'me', 2, [{ field: 'recurrence' }])])[0]
-    expect(summarizeRun(run, 'Ana')).toBe('Ana changed the due date, priority and labels and 2 more')
+    expect(summarizeRun(run, 'Ana')).toBe('Ana changed the do date, priority and labels and 2 more')
   })
   it('lists verbs before the changed fields', () => {
     const run = groupRuns([ev('completed', 'me', 2), ev('created', 'me', 1)])[0]
@@ -75,17 +75,17 @@ describe('activity lines in a language that conjugates (German)', () => {
     expect(summarizeRun(run, 'Du', true)).toBe('Du hast die Aufgabe erstellt und die Aufgabe erledigt')
     expect(summarizeRun(run, 'Anna', false)).toBe('Anna hat die Aufgabe erstellt und die Aufgabe erledigt')
     const renamed = groupRuns([ev('edited', 'me', 2, [{ field: 'title' }, { field: 'section_id' }]), ev('rescheduled', 'me', 1)])[0]
-    expect(summarizeRun(renamed, 'Du', true)).toBe('Du hast die Aufgabe umbenannt und das Fälligkeitsdatum und den Abschnitt geändert')
+    expect(summarizeRun(renamed, 'Du', true)).toBe('Du hast die Aufgabe umbenannt und den Erledigungstag und den Abschnitt geändert')
   })
   it('says "eine weitere" for one more change', () => {
     german()
     const run = groupRuns([ev('edited', 'me', 3, [{ field: 'priority' }, { field: 'labels' }, { field: 'section_id' }]), ev('rescheduled', 'me', 2)])[0]
-    expect(summarizeRun(run, 'Anna')).toBe('Anna hat das Fälligkeitsdatum, die Priorität und die Labels geändert (und eine weitere)')
+    expect(summarizeRun(run, 'Anna')).toBe('Anna hat den Erledigungstag, die Priorität und die Labels geändert (und eine weitere)')
   })
   it('keeps changed fields and the count after the verbs', () => {
     german()
     const run = groupRuns([ev('edited', 'me', 4, [{ field: 'priority' }, { field: 'labels' }, { field: 'estimate_minutes' }]), ev('rescheduled', 'me', 3), ev('edited', 'me', 2, [{ field: 'recurrence' }])])[0]
-    expect(summarizeRun(run, 'Anna')).toBe('Anna hat das Fälligkeitsdatum, die Priorität und die Labels geändert (und 2 weitere)')
+    expect(summarizeRun(run, 'Anna')).toBe('Anna hat den Erledigungstag, die Priorität und die Labels geändert (und 2 weitere)')
   })
   it('reads a single event as a sentence, and a comment run too', () => {
     german()
@@ -94,7 +94,7 @@ describe('activity lines in a language that conjugates (German)', () => {
     const line = (e: ActivityEvent, self = false) => activitySentence(self, self ? 'Du' : 'Anna', describeEvent(e, name, project))
     expect(line(ev('completed', 'me', 1), true)).toBe('Du hast die Aufgabe erledigt')
     expect(line(ev('reopened', 'me', 1))).toBe('Anna hat die Aufgabe wieder geöffnet')
-    expect(line(ev('rescheduled', 'me', 1, [{ field: 'due', to: { date: '2026-10-12' } }]), true)).toBe('Du hast das Fälligkeitsdatum auf 2026-10-12 verschoben')
+    expect(line(ev('rescheduled', 'me', 1, [{ field: 'due', to: { date: '2026-10-12' } }]), true)).toBe('Du hast den Erledigungstag auf 2026-10-12 verschoben')
     expect(line(ev('assigned', 'me', 1, [{ field: 'assignee_id', to: 'bob' }]))).toBe('Anna hat Bob die Aufgabe zugewiesen')
     const toMe = (self: boolean) => activitySentence(self, self ? 'Du' : 'Anna', describeEvent(ev('assigned', 'me', 1, [{ field: 'assignee_id', to: 'me' }]), () => 'Du', project, undefined, undefined, (id) => id === 'me'))
     expect(toMe(false)).toBe('Anna hat dir die Aufgabe zugewiesen')

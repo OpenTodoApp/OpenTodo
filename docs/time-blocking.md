@@ -61,4 +61,4 @@ In **Settings → Account → Language and region → Calendar grid** set start 
 - Keep weekday mornings for deep work with [frames](frames.md).
 - Batch small tasks into one [slot](slots.md).
 - **Quick wins**, under the **Filter** action in a list's header, shows tasks of 15 minutes or less, good for filling a short gap.
-- Dates and times you set on the calendar are ordinary due dates, so they show up in Today and Upcoming as well, and in calendar apps connected over [CalDAV](caldav.md), estimate included.
+- Dates and times you set on the calendar are ordinary do dates, so they show up in Today and Upcoming as well, and in calendar apps connected over [CalDAV](caldav.md), estimate included.

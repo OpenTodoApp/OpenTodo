@@ -51,7 +51,7 @@ A person's page lists your open tasks with them, from every workspace:
 - **To do**: everything else that is about them.
 - **Lent** and **Borrowed**, while there is something: what they have of yours, and what you have of theirs.
 
-A group stands there while something is in it. **Add** puts a task in one; it also goes to your Inbox. Completing it on the page completes it everywhere.
+A group stands there while something is in it. **Add** puts a task in one; it also goes to your Inbox. Typing there also offers open tasks with those words: choose one to link it instead. On a task, **Add** → **With** links people to it. Completing it on the page completes it everywhere.
 
 ## Lent and borrowed
 

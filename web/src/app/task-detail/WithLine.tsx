@@ -4,7 +4,7 @@
 // off (people D3), one step of Undo each. With one person, a tap calls or writes to them
 // (people-circle-task-extras D2). Nothing while People is off or the task is
 // with nobody; the person it waits on stays on the Who line.
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { currentPeople, waysOf } from '../../lib/persons'
 import { wayHref } from '../../lib/wayHref'
@@ -15,6 +15,7 @@ import { PersonFace } from '../people/PersonFace'
 import { usePersons } from '../people/usePeopleModel'
 import { navigate, routePath } from '../router'
 import { personRoleWithUndo } from '../undoable'
+import { withPick } from '../signals'
 import { FacetEditor } from './FacetEditor'
 
 const ICON = 'inline-flex h-8 w-8 items-center justify-center rounded-control text-faint hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-11 pointer-coarse:w-11 dark:hover:bg-raised'
@@ -38,9 +39,11 @@ const PART = 'inline-flex min-h-8 min-w-0 max-w-full items-center gap-1.5 rounde
 export function WithLine({ task, readOnly, labelled = false, className = '' }: { task: Task; readOnly?: boolean; labelled?: boolean; className?: string }) {
   const persons = usePersons()
   const people = useMemo(() => (persons ? persons.with(task) : []), [persons, task])
-  const [picking, setPicking] = useState(false)
+  // Add › With opens the picker, also on a task with nobody yet (#4236).
+  const [picking, setPicking] = useState(() => !!withPick.take(task.id))
+  useEffect(() => withPick.subscribe((id) => { if (id === task.id && withPick.take(id)) setPicking(true) }), [task.id])
   const add = useRef<HTMLButtonElement>(null)
-  if (!persons || people.length === 0) return null
+  if (!persons || (people.length === 0 && !(picking && !readOnly))) return null
   const linked = persons.of(task)
   return (
     <div role="group" aria-label={t('With')} data-with-line="" className={`${labelled ? 'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start' : 'flex items-start'} min-w-0 gap-2 ${className}`}>
@@ -92,4 +95,10 @@ export function WithLine({ task, readOnly, labelled = false, className = '' }: {
       )}
     </div>
   )
+}
+
+/** Whether Add offers With on the task (#4236): People is on and nobody is linked to it yet. */
+export function useWithOffered(task: Task): boolean {
+  const persons = usePersons()
+  return !!persons && persons.with(task).length === 0
 }

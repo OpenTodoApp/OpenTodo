@@ -1,0 +1,4 @@
+- A habit with a target per week or month offers **Not today**: it moves to tomorrow without a check-in (#3816).
+- A task with subtasks shows its time with theirs, "2h with subtasks", in the row and the details (#4243).
+- Statistics groups time entries by entry, task or top-level task (#4244).
+- Quick add and the Repeat field understand "every year on the first Thursday in January" and "every 3 months on the first Sunday" (#4057).

@@ -60,6 +60,12 @@ function channel() {
 /** `e` on a selected row: the detail panel for that task focuses its estimate input. */
 export const estimateFocus = channel()
 
+/** Add › With on a task: its With line opens the people picker, also while nobody is linked (GitHub issue #4236). */
+export const withPick = channel()
+
+/** `t` on a task page: the page opens its date field (GitHub issue #4022). */
+export const dueFocus = channel()
+
 /** `d` on a selected row: the detail panel for that task opens its deadline field (deadlines). */
 export const deadlineFocus = channel()
 

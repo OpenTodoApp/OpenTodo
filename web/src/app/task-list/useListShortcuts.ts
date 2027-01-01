@@ -192,6 +192,14 @@ export function useListShortcuts(c: ShortcutContext) {
     'list.select-all': () => { if (selection.ticked.size === 0) return false; selection.selectAll() },
     'list.tick': () => { if (!row) return false; selection.toggle(row.task.id) },
     'list.extend-down': extend(1), 'list.extend-up': extend(-1),
+    // The heading of the selected task's section takes focus (#3784): its menu, rename and move keys work there.
+    'list.section-heading': () => {
+      const sid = row?.task.section_id
+      const head = sid ? document.querySelector<HTMLElement>(`[data-section-heading="${CSS.escape(sid)}"]`) : null
+      const target = head?.querySelector<HTMLElement>('[data-group-toggle], button')
+      if (!target) return false
+      target.focus()
+    },
     'list.actions': () => { if (!ticked.length && !selectedId) return false; ui.openActions() },
     'list.down': () => { leaveSidebar(); setSelectedId(rows[Math.min(rows.length - 1, idx + 1)]?.task.id ?? null) },
     'list.up': () => { leaveSidebar(); setSelectedId(rows[Math.max(0, idx - 1)]?.task.id ?? null) },

@@ -3,7 +3,7 @@
 // creating or turning a task into a habit. The planners are pure functions of the
 // local rows; the actions apply them as one batch with one Undo, locally first, so
 // everything works offline and converges as ordinary field operations.
-import { addDaysISO, logicalToday } from './dates'
+import { addDaysISO, formatDate, logicalToday } from './dates'
 import { db, tableOf } from './db'
 import { habitDays, habitGoal, habitRule, habitStep, habitTarget, isAvoidHabit, isGraduated, scheduled, type HabitMode } from './habits'
 import { planAmount, type AmountChange } from './habitAmounts'
@@ -412,6 +412,24 @@ export async function uncheckToday(seriesId: string, now = Date.now(), today = l
   if (!series) return null
   const changes = planUncheck(series, await lineageRows(seriesId), today, now)
   return changes ? apply(changes, t('Check-in taken back')) : null
+}
+
+/**
+ * Not today (#3816): a habit with a weekly or monthly target leaves Today until its next
+ * scheduled day after today, nothing counted: no record is written, only the series' date
+ * moves, so the target, the period's check-ins, the streak and strength stay as they are.
+ * Null when the habit has no target or is not offered today.
+ */
+export async function notToday(seriesId: string, opts: { today?: string } = {}) {
+  const series = await db.tasks.get(seriesId)
+  const today = opts.today ?? logicalToday()
+  if (!series?.due || !series.recurrence || !habitTarget(series) || series.due.date > today) return null
+  const rule = parseRule(series.recurrence)
+  if (!rule.ok) return null
+  const tomorrow = addDaysISO(today, 1)
+  const next = firstOccurrence(rule.rule, tomorrow)
+  const label = next === tomorrow ? t('Not today: back tomorrow') : t('Not today: back {date}', { date: formatDate(next, 'long') })
+  return apply([{ entity: 'task', entityId: seriesId, patch: { due: { ...series.due, date: next } } }], label)
 }
 
 /** Skip today (habits-complete D5): the current occurrence skipped as a repeating task's Skip does, with an Undo offer. For an avoidance habit, writes today's skipped record without moving the series. */
