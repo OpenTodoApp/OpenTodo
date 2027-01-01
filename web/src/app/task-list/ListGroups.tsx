@@ -21,7 +21,7 @@ import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'
-import { FieldColumnsRow, FieldColumnsTable, FieldColumnsTotalRow } from '../FieldColumns'
+import { FieldColumnsRow, FieldColumnsTable, FieldColumnsTotalRow, FieldTotalsLine } from '../FieldColumns'
 import { SectionHeader, SectionQuickAdd } from '../Sections'
 import { SubProjectsGroup } from '../SubProjects'
 import { taskDrop } from '../taskDrop'
@@ -196,7 +196,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           assigneeOthers={peopleNames(r.task, c.memberMap, c.userId)?.names.slice(1)}
           assignedToMe={!!c.userId && taskPeople(r.task)[0] === c.userId}
           showProject={(c.view !== 'project' && c.view !== 'label' && c.view !== 'inbox' && !r.implied?.project)
-            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf)}
+            || (!!c.withSubProjectsOf && r.task.project_id !== c.withSubProjectsOf && !r.implied?.project)}
           logbook={c.view === 'completed'}
           implied={r.implied}
           omitLabel={c.view === 'label' ? c.labelId : undefined}
@@ -412,6 +412,8 @@ export interface GroupedListProps {
   view: ListRoute['view']
   project?: Project
   fieldColumns: boolean
+  /** A phone's project list with Number fields (#3791): the Columns sums as a line at the end, and per section. */
+  fieldTotals?: boolean
   projectFieldDefs: FieldDef[]
   editable: boolean
   renderRow: RenderRow
@@ -507,16 +509,18 @@ export function GroupedList(p: GroupedListProps) {
   const laterOf = new Map(sectioned ? groups.flatMap((g) => (g.laterOf !== undefined ? [[g.laterOf, g] as const] : [])) : [])
   // The open rows drawn in the columns table (custom-fields "Total row under Number columns"):
   // departing ghosts and completed tasks kept in place are left out.
-  const totalTasks = p.fieldColumns
+  const sums = p.fieldColumns || !!p.fieldTotals
+  const totalTasks = sums
     ? groups.flatMap((g) => g.rows).filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)
     : []
   // A subtotal under each section while more than one section holds open rows (#3498); with one, it would repeat the total.
-  const subtotals = p.fieldColumns && sectioned && groups.filter((g) => g.section !== undefined && g.laterOf === undefined && g.rows.some((r) => !r.task.completed_at)).length > 1
+  const subtotals = sums && sectioned && groups.filter((g) => g.section !== undefined && g.laterOf === undefined && g.rows.some((r) => !r.task.completed_at)).length > 1
   const body = [subs, ...groups.map((g) => (g.laterOf !== undefined && sectioned ? null : g.key === EMPTY_SECTIONS ? (p.fieldColumns ? null : <EmptySectionsLine key={g.key} g={g} toggle={p.toggleCollapsed} />)
     : g.section !== undefined && sectioned
     ? <SectionGroup key={g.key} g={g} subtotal={subtotals} later={laterOf.get(g.section?.id ?? '')} first={!g.section || g.key === sectionKeys[0]} last={!g.section || g.key === sectionKeys[sectionKeys.length - 1]} rowList={rowList} {...p} project={p.project ?? null} />
     : <HeadedGroup key={g.key} g={g} rowList={rowList} {...p} />)),
   p.fieldColumns && <FieldColumnsTotalRow key="total" defs={p.projectFieldDefs} tasks={totalTasks} />,
+  !p.fieldColumns && p.fieldTotals && <FieldTotalsLine key="total" defs={p.projectFieldDefs} tasks={totalTasks} />,
   p.completed && p.completed.tasks.length > 0 && <CompletedGroup key="completed" c={p.completed} rowList={rowList} renderRow={p.renderRow} fieldColumns={p.fieldColumns} />]
   const aria = p.siblingPos ? <SiblingAria key="aria" positions={p.siblingPos} drawn={Math.min(limit, total)} /> : null
   const estimate = total > ROWS_PER_STEP ? <RowEstimate key="estimate" list={`${p.view}:${p.project?.id ?? ''}`} /> : null
@@ -730,8 +734,10 @@ function SectionGroup({ g, later, first, last, rowList, project, subtotal = fals
         { 'data-revealed-completed': '' },
       )}
       {later && <SectionLater g={later} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
-      {subtotal && <FieldColumnsTotalRow defs={p.projectFieldDefs} section
-        tasks={[...g.rows, ...(later?.rows ?? [])].filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)} />}
+      {subtotal && (p.fieldColumns ? <FieldColumnsTotalRow defs={p.projectFieldDefs} section
+        tasks={[...g.rows, ...(later?.rows ?? [])].filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)} />
+        : <FieldTotalsLine defs={p.projectFieldDefs} section
+        tasks={[...g.rows, ...(later?.rows ?? [])].filter((r) => !r.task.completed_at && !isGhost(r.task)).map((r) => r.task)} />)}
     </section>
   )
 }

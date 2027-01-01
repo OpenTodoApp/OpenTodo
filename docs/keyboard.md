@@ -158,6 +158,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Shift+↓</kbd> | Extend the ticked range down |
 | <kbd>Shift+↑</kbd> | Extend the ticked range up |
 | <kbd>Ctrl+A</kbd> / <kbd>⌘+A</kbd> | Once something is ticked: tick every task in the list |
+| <kbd>Shift+U</kbd> | Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it |
 | <kbd>.</kbd> | Actions for the ticked tasks (or the selected one): complete, priority, labels, date, move, assign, Trash |
 | <kbd>t</kbd> | Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter) |
 | <kbd>Shift+M</kbd> | Move the selected task, or the ticked tasks, to a project (type to find, Enter) |
@@ -174,6 +175,12 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>k</kbd> | On a task page: open the previous task of that list |
 | <kbd>Esc</kbd> | On a task page: back to the list, with the task selected where it was |
 | <kbd>u</kbd> | On a task page: open the parent task |
+| <kbd>F2</kbd> | On a task page: edit the title (Enter saves, Esc cancels) |
+| <kbd>c</kbd> | On a task page: complete or reopen the task |
+| <kbd>t</kbd> | On a task page: set the date |
+| <kbd>d</kbd> | On a task page: set the deadline |
+| <kbd>e</kbd> | On a task page: edit the estimate |
+| <kbd>b</kbd> | On a task page: add a task it waits for |
 | <kbd>f</kbd> | In Today: put the selected task in today's focus, or take it out |
 
 ### Board and timeline
@@ -187,7 +194,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>z</kbd> | Fold or unfold the selected card’s column; on a folded column, unfold it |
 | <kbd>a</kbd> | Add a task to the selected task’s column |
 | <kbd>←</kbd> / <kbd>→</kbd> | Timeline: move the selected task’s dates one day earlier / later |
-| <kbd>Shift+←</kbd> / <kbd>Shift+→</kbd> | Timeline: move the selected task’s deadline one day (from the due date when it has none) |
+| <kbd>Shift+←</kbd> / <kbd>Shift+→</kbd> | Timeline: move the selected task’s deadline one day (from the do date when it has none) |
 | <kbd>[</kbd> | Timeline: show the previous week (or four with the week zoom) |
 | <kbd>]</kbd> | Timeline: show the next week (or four) |
 | <kbd>t</kbd> | Timeline: back to today |
@@ -211,7 +218,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>e</kbd> | Edit the estimate of the selected task |
 | <kbd>c</kbd> | Complete the selected task |
 | <kbd>Delete</kbd> / <kbd>Backspace</kbd> | Delete the selected event of a connected calendar (Undo for 8 seconds) |
-| <kbd>q</kbd> | In Day and Week: add a task due on the focused day (the selected task's day, else today) |
+| <kbd>q</kbd> | In Day and Week: add a task to do on the focused day (the selected task's day, else today) |
 | <kbd>[</kbd> | Previous day or week |
 | <kbd>]</kbd> | Next day or week |
 | <kbd>t</kbd> | Back to today |
@@ -221,7 +228,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>j</kbd> | In Month: select the next task of the month |
 | <kbd>k</kbd> | In Month: select the previous task |
 | <kbd>Enter</kbd> | In Month: open the selected task |
-| <kbd>q</kbd> | In Month: add a task due on the focused day |
+| <kbd>q</kbd> | In Month: add a task to do on the focused day |
 | <kbd>[</kbd> | In Month: previous month |
 | <kbd>]</kbd> | In Month: next month |
 | <kbd>t</kbd> | In Month: back to today |
@@ -237,7 +244,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>k</kbd> | In Plan: select the previous task |
 | <kbd>Enter</kbd> | In Plan: open the selected task |
 | <kbd>c</kbd> | In Plan: complete the selected task |
-| <kbd>q</kbd> | In Plan: add a task due on the focused day |
+| <kbd>q</kbd> | In Plan: add a task to do on the focused day |
 | <kbd>[</kbd> | In Plan: the span one week earlier |
 | <kbd>]</kbd> | In Plan: the span one week later |
 | <kbd>t</kbd> | In Plan: back to today |
@@ -261,14 +268,14 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>s</kbd> | Group by section (in a project) |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>j</kbd> | Group by project (on a label page, in a saved view or on Today) |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>n</kbd> | No grouping |
-| <kbd>r</kbd> then <kbd>g</kbd> then <kbd>d</kbd> | Group by due date |
+| <kbd>r</kbd> then <kbd>g</kbd> then <kbd>d</kbd> | Group by do date |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>e</kbd> | Group by deadline |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>p</kbd> | Group by priority |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>l</kbd> | Group by label (in a project, a saved view, Today or the Inbox) |
 | <kbd>r</kbd> then <kbd>g</kbd> then <kbd>t</kbd> | Group by time of day (on Today) |
 | <kbd>r</kbd> then <kbd>o</kbd> then <kbd>m</kbd> | Order by manual order |
 | <kbd>r</kbd> then <kbd>o</kbd> then <kbd>p</kbd> | Order by priority |
-| <kbd>r</kbd> then <kbd>o</kbd> then <kbd>d</kbd> | Order by due date |
+| <kbd>r</kbd> then <kbd>o</kbd> then <kbd>d</kbd> | Order by do date |
 | <kbd>r</kbd> then <kbd>o</kbd> then <kbd>c</kbd> | Order by creation date |
 | <kbd>r</kbd> then <kbd>o</kbd> then <kbd>l</kbd> | Order by deadline |
 | <kbd>r</kbd> then <kbd>o</kbd> then <kbd>t</kbd> | Order by title |
@@ -292,7 +299,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 
 | Keys | What it does |
 | --- | --- |
-| <kbd>t</kbd> | Due today, then the next task |
+| <kbd>t</kbd> | Do today, then the next task |
 | <kbd>s</kbd> | Schedule: pick a choice or a day, or type a date (fri, 3/11) and press Enter, then the next task |
 | <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> / <kbd>5</kbd> / <kbd>6</kbd> | In the scheduling sheet of a task with a deadline: on the deadline, 1 day, 3 days, 1 week, 2 weeks or 1 month before |
 | <kbd>m</kbd> | Move to a project, then the next task |
@@ -336,6 +343,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>→</kbd> | In Resurface: keep the note, it comes back later |
 | <kbd>t</kbd> | In Resurface: make a task from the note, which stays |
 | <kbd>e</kbd> | In Resurface: shelve the note |
+| <kbd>Delete</kbd> / <kbd>Backspace</kbd> | In Resurface: move the note to the Trash |
 | <kbd>Enter</kbd> | In Resurface: open the note to edit it |
 | <kbd>Esc</kbd> | In Resurface: back to Notes |
 

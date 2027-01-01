@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"sort"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -298,23 +299,52 @@ func (s *Server) handleAppSignOut(w http.ResponseWriter, r *http.Request) {
 // handleListAppSessions lists the person's signed-in apps for the sessions
 // list in Settings.
 func (s *Server) handleListAppSessions(w http.ResponseWriter, r *http.Request) {
-	grants, err := s.mcpOAuth.AppGrants(r.Context(), userFrom(r.Context()).ID)
+	uid := userFrom(r.Context()).ID
+	grants, err := s.mcpOAuth.AppGrants(r.Context(), uid)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	out := make([]map[string]any, 0, len(grants))
-	for _, g := range grants {
-		out = append(out, map[string]any{"id": g.ID, "device": g.Device, "createdAt": g.CreatedAt, "lastUsedAt": g.LastUsedAt})
+	devices, err := s.mcpOAuth.DeviceGrants(r.Context(), uid)
+	if err != nil {
+		s.internal(w, err)
+		return
 	}
+	out := make([]map[string]any, 0, len(grants)+len(devices))
+	for _, g := range grants {
+		out = append(out, map[string]any{"id": g.ID, "kind": "app", "device": g.Device, "createdAt": g.CreatedAt, "lastUsedAt": g.LastUsedAt})
+	}
+	for _, g := range devices {
+		out = append(out, map[string]any{"id": g.ID, "kind": "device", "device": g.Device, "scope": g.Scope, "workspaces": g.Workspaces,
+			"createdAt": g.CreatedAt, "lastUsedAt": g.LastUsedAt})
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i]["lastUsedAt"].(int64) > out[j]["lastUsedAt"].(int64) })
 	writeJSON(w, http.StatusOK, map[string]any{"apps": out})
 }
 
-// handleRevokeAppSession signs one of the person's apps out: its next request
-// is refused.
+// handleRevokeAppSession signs one of the person's apps or devices out: its
+// next request is refused.
 func (s *Server) handleRevokeAppSession(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	u := userFrom(r.Context())
 	g, err := s.mcpOAuth.AppGrantByID(r.Context(), r.PathValue("id"))
+	if errors.Is(err, mcpoauth.ErrNotFound) {
+		d, derr := s.mcpOAuth.DeviceGrantByID(r.Context(), r.PathValue("id"))
+		if derr == nil && d.UserID == u.ID {
+			if err := s.revokeDeviceGrant(r.Context(), d, false); err != nil {
+				s.internal(w, err)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		if derr != nil && !errors.Is(derr, mcpoauth.ErrNotFound) {
+			s.internal(w, derr)
+			return
+		}
+	}
 	if errors.Is(err, mcpoauth.ErrNotFound) || (err == nil && g.UserID != u.ID) {
 		writeError(w, http.StatusNotFound, "not_found", "no such signed-in app")
 		return

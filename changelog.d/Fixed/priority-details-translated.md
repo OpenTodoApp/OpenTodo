@@ -1,1 +1,0 @@
-- **"Priority details" in German.** The switch in Display options showed in English with the app in German; it now reads "Priorität".

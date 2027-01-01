@@ -30,8 +30,13 @@ updates:
       semver-major-days: 30
     open-pull-requests-limit: 5
     groups:
+      # Storybook's packages ask for one another at the same version: one alone does not install. Without the exclusion
+      # below Dependabot puts some of them in the other group.
+      storybook:
+        patterns: ["storybook", "@storybook/*"]
       web-minor-and-patch:
         update-types: [minor, patch]
+        exclude-patterns: ["storybook", "@storybook/*"]
     # Node 22: typescript-eslint 8.73 adds the optional peer @typescript/native, and
     # npm 10 (Node 22's npm) then rejects the lockfile in `npm ci`.
     ignore:
@@ -46,6 +51,9 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 30
+      # Google's Maven repository gives a release date only for the newest version, often an alpha: with the cooldown
+      # Dependabot drops every stable version it cannot date. Only Google publishes androidx.
+      exclude: ["androidx.*"]
     groups:
       android:
         patterns: ["*"]

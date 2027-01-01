@@ -61,6 +61,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   note_ahead: msg('This note has newer text than this copy. Edit it in the app, or append to it.'),
   note_required: msg('This routine works on a note: open one, then run it.'),
   demo_token: msg('This demo link is not valid.'),
+  device_refused: msg("A device signed in with a code can't sign out other apps, devices or tokens."),
   destination_error: msg('The backup destination answered with an error: {detail}'),
   email_disabled: msg('Email to task is not enabled on this server.'),
   email_failed: msg('The email could not be sent; nothing was created. Try again or create a link to copy.'),

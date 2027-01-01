@@ -1,1 +1,0 @@
-- **Up next on the iPhone's Today keeps its words whole at large text.** The task's title goes under the time, where it was beside it and broke inside a word on narrow screens.

@@ -1,1 +1,0 @@
-- **Labels on one-line rows no longer flicker between a chip and "+1"** when the rows share a narrow labels column (#4091).

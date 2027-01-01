@@ -147,8 +147,9 @@ self.addEventListener('message', (event) => {
 // is never a navigation, but a GET of it is the server's 405, not the app.
 // The OpenTodo app's sign-in (app-sign-in) is the same kind of address:
 // answered with the app shell, the sign-in sheet showed the web app instead of the
-// confirmation, in every browser that had opened the web app before.
-const SERVER_PAGES = [/^\/app\/sign-in$/]
+// confirmation, in every browser that had opened the web app before. The link a
+// device shows (device-sign-in) is one too.
+const SERVER_PAGES = [/^\/app\/sign-in$/, /^\/device$/]
 // A task page, a note page, a routine email's stop page and a request form (task-pages D8,
 // note-public-links D1, routines-shared-email D5, desk-forms D4) are t.html, never the app:
 // answered with the app shell, a form's link showed the sign-in screen (#3425).

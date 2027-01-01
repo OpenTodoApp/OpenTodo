@@ -1,0 +1,1 @@
+- **Edit notes without leaving Weekly review or Resurface.** Select a title or the text to edit in place; click outside the editor or press Esc to return to the same note and decide what to do with it. Long notes scroll within the card so the decision buttons and review navigation stay visible. Focusing the title or body preserves the text layout and scroll position.

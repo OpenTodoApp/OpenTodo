@@ -130,8 +130,8 @@ describe('AppSessions', () => {
     const now = Date.UTC(2026, 10, 10, 12)
     const revoke = vi.fn(async () => {})
     const load = async () => [
-      { id: 'g1', device: 'iPhone', createdAt: now - 86_400_000, lastUsedAt: now - 60_000 },
-      { id: 'g2', device: '', createdAt: now - 86_400_000, lastUsedAt: now - 3_600_000 },
+      { id: 'g1', kind: 'app' as const, device: 'iPhone', createdAt: now - 86_400_000, lastUsedAt: now - 60_000 },
+      { id: 'g2', kind: 'app' as const, device: '', createdAt: now - 86_400_000, lastUsedAt: now - 3_600_000 },
     ]
     const { unmount } = await render(<AppSessions load={load} revoke={revoke} now={now} />)
     const rows = () => document.querySelector<HTMLElement>('[data-testid="app-sessions"]')

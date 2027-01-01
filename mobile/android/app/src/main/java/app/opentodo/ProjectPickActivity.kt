@@ -114,6 +114,7 @@ class ProjectPickActivity : ComponentActivity() {
             ComposeView(this).apply {
                 setContent {
                     var selectedTheme by remember { mutableStateOf(prefs.widgetTheme(widgetId)) }
+                    var opacity by remember { mutableStateOf(prefs.widgetOpacity(widgetId).let { o -> WIDGET_OPACITIES.minByOrNull { kotlin.math.abs(it - o) } ?: 100 }) }
                     var source by rememberSaveable { mutableStateOf<String?>(null) }
                     var scope by rememberSaveable { mutableStateOf<List<String>?>(null) }
                     val editing = source
@@ -162,6 +163,24 @@ class ProjectPickActivity : ComponentActivity() {
                                         }
                                     },
                                 )
+                                // How solid the background is, as on every other widget (calendar-widget-titles D4, #4251).
+                                if (editing == null) {
+                                    Spacer(Modifier.height(12.dp))
+                                    WidgetSegmented(
+                                        label = stringResource(R.string.widget_background_label),
+                                        options = WIDGET_OPACITIES.map { it to "$it%" },
+                                        selected = opacity,
+                                        onSelect = { next ->
+                                            opacity = next
+                                            changed = true
+                                            prefs.setWidgetOpacity(widgetId, next)
+                                            if (chosen != null || projects.isEmpty()) {
+                                                ProjectWidget.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
+                                                setResult(RESULT_OK, result())
+                                            }
+                                        },
+                                    )
+                                }
                                 Spacer(Modifier.height(14.dp))
                                 if (projects.isEmpty()) {
                                     val boxShape = RoundedCornerShape(Tokens.Radius.CARD.dp)

@@ -4,7 +4,7 @@
 // person moves on from it. Calendar is in every start, as in a new account (simple-core).
 import type { IconName } from '../ui'
 import { msg, t } from './i18n'
-import { FEATURES, featureOn, type FeatureId } from './features'
+import { FEATURE_DISCOVERY_ORDER, FEATURES, featureOn, type FeatureId } from './features'
 import type { Workspace } from './types'
 
 export type SetupPresetId = 'personal' | 'work' | 'study' | 'home'
@@ -31,10 +31,13 @@ export function featuresOn(ws: Pick<Workspace, 'features'> | null | undefined): 
   return FEATURES.filter((id) => featureOn(ws, id))
 }
 
-/** The switches that differ between the workspace and the chosen set: one PATCH body, or null when nothing changes. */
+/**
+ * The switches that differ between the workspace and the chosen set: one PATCH body, or
+ * null when nothing changes. Only what the setup shows: Sharing stays as it is (sharing-switch D2).
+ */
 export function featureChanges(ws: Pick<Workspace, 'features'>, chosen: readonly FeatureId[]): Record<string, boolean> | null {
   const out: Record<string, boolean> = {}
-  for (const id of FEATURES) {
+  for (const id of FEATURE_DISCOVERY_ORDER) {
     const want = chosen.includes(id)
     if (want !== featureOn(ws, id)) out[id] = want
   }

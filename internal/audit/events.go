@@ -314,6 +314,10 @@ var allowedDetailKeys = map[string]bool{
 	// OAuth clients (mcp-oauth): the client's id, never its secret or a token it
 	// was given, and never a client name it chose for itself.
 	"oauth_client_id": true,
+	// A signed-in device (device-sign-in): the name it gave itself, cleaned,
+	// and the number of workspaces it was limited to (0 for all of them).
+	"device_name":     true,
+	"workspace_count": true,
 	// A notification channel's id and kind (ntfy, pushover, gotify, webhook),
 	// never its address, topic, token or user key.
 	"notification_channel_id": true,

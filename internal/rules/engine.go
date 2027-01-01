@@ -262,6 +262,11 @@ func (e *Engine) load(ctx context.Context, uid string) (*world, error) {
 	if found, err := settings.New(e.db).Get(ctx, "tz_offset:"+uid, &w.offset); err != nil || !found {
 		w.offset = 0
 	}
+	// A kept zone name gives today's offset, also after a change of season
+	// that no device has reported yet (server-zone-name).
+	if off, ok := zoneOffsetNow(ctx, settings.New(e.db), uid, e.now()); ok {
+		w.offset = off
+	}
 	if prefs, err := e.Sync.Get(ctx, uid, "user_prefs", "me"); err == nil && prefs != nil {
 		w.dayStart = prefs.String("day_start")
 		w.keep = prefs.String("complete_subtasks") == "keep"
@@ -480,4 +485,19 @@ func (e *Engine) Test(ctx context.Context, uid, ruleID, taskID string) (DryRun, 
 		out.Skipped = p.Skipped
 	}
 	return out, nil
+}
+
+// zoneOffsetNow is the offset (minutes east of UTC) at now of the zone name the
+// user's devices reported, kept by the sync route under tz_name:<uid>.
+func zoneOffsetNow(ctx context.Context, st *settings.Store, uid string, now time.Time) (int, bool) {
+	name := ""
+	if found, err := st.Get(ctx, "tz_name:"+uid, &name); err != nil || !found || name == "" {
+		return 0, false
+	}
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		return 0, false
+	}
+	_, off := now.In(loc).Zone()
+	return off / 60, true
 }

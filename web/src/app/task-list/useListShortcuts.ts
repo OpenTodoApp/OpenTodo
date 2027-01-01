@@ -25,6 +25,7 @@ import { runFocusPress } from '../focus/focusRequest'
 import { deleteWithUndo, parkWithUndo, stepRowWithUndo, unparkWithUndo } from '../undoable'
 import type { ListRoute } from './useListModel'
 import { t } from '../../lib/i18n'
+import { useSharing } from '../../lib/sharingFeature'
 import { eveningUndoable, parentUndoable, priorityUndoable, skipOccurrence } from '../../lib/undoActions'
 import { announceOnBoard } from '../boardShared'
 import type { AddingBelow } from './belowLine'
@@ -112,6 +113,8 @@ export function useListShortcuts(c: ShortcutContext) {
   const writable = !!row && !isReadOnly(row.task)
   // `y` does nothing while the task's workspace has Time tracking off (workspace-feature-switches D4, all-workspaces D5).
   const taskOn = useTaskFeature()
+  // Shift+A does nothing with Sharing off, but in a project that has other people (sharing-switch D3).
+  const sharing = useSharing()
   // Placing in the Day view is the Calendar's time blocking.
 
   const indent = (r: ListRow, at: number) => {
@@ -189,6 +192,14 @@ export function useListShortcuts(c: ShortcutContext) {
     'list.select-all': () => { if (selection.ticked.size === 0) return false; selection.selectAll() },
     'list.tick': () => { if (!row) return false; selection.toggle(row.task.id) },
     'list.extend-down': extend(1), 'list.extend-up': extend(-1),
+    // The heading of the selected task's section takes focus (#3784): its menu, rename and move keys work there.
+    'list.section-heading': () => {
+      const sid = row?.task.section_id
+      const head = sid ? document.querySelector<HTMLElement>(`[data-section-heading="${CSS.escape(sid)}"]`) : null
+      const target = head?.querySelector<HTMLElement>('[data-group-toggle], button')
+      if (!target) return false
+      target.focus()
+    },
     'list.actions': () => { if (!ticked.length && !selectedId) return false; ui.openActions() },
     'list.down': () => { leaveSidebar(); setSelectedId(rows[Math.min(rows.length - 1, idx + 1)]?.task.id ?? null) },
     'list.up': () => { leaveSidebar(); setSelectedId(rows[Math.max(0, idx - 1)]?.task.id ?? null) },
@@ -247,8 +258,8 @@ export function useListShortcuts(c: ShortcutContext) {
       ui.setPickerFor(row.task.id)
     },
     'list.assign': () => {
-      if (ticked.length) { ui.openActions('assign'); return }
-      if (!row || !writable || !c.userId) return false
+      if (ticked.length) { if (!sharing.anywhere) return false; ui.openActions('assign'); return }
+      if (!row || !writable || !c.userId || !sharing.inProject(row.task.project_id)) return false
       ui.setAssignFor(row.task.id)
     },
     // Date and project keys (date-and-move-keys): the actions menu's own date dialog and Move picker.

@@ -157,6 +157,8 @@ function useProjectLayout(projectId: string | null, sectionHome: string | null) 
   return {
     sections, liveSections, viewMode, collapsedSections, projectFieldDefs, columnsPref, offerColumns, sectionMap,
     fieldColumns: offerColumns && columnsPref,
+    // A phone, where Columns can't show: the sums as a line (#3791).
+    fieldTotals: !!projectId && viewMode === 'list' && !wideScreen && projectFieldDefs.some((d) => d.type === 'number'),
     board: !!projectId && viewMode === 'board',
     timeline: !!projectId && viewMode === 'timeline',
   }
@@ -354,7 +356,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   )).current
   const routeRef = useRef<ListScope>(scope)
   routeRef.current = scope
-  const viewTasks = viewOf.get(allTasks, route.view, listId, projects, today, startTimeHolds(accountPrefs) ? `${zone}|hold` : zone /* Wait for start times (#3195) changes Today's tasks */, userId, upcomingToday, othersShown)
+  const viewTasks = viewOf.get(allTasks, route.view, listId, projects, today, startTimeHolds(accountPrefs) ? `${zone}|hold` : zone /* Hide until start time (#3195) changes Today's tasks */, userId, upcomingToday, othersShown)
   // The last day Upcoming lists, before its filters, so calendar events stay when a filter hides the tasks.
   // viewTasks already recomputes when the zone changes, so this follows it.
   const upcomingThrough = useMemo(() => {

@@ -125,6 +125,7 @@ class BridgeFixtureTest {
                 }
             },
             canCompleteOn = want.getBoolean("canCompleteOn"),
+            canTomorrow = want.optBoolean("canTomorrow"),
             today = nullableString(want, "today"),
             dayStart = if (want.isNull("dayStart")) null else want.getInt("dayStart"),
             deadlineDates = want.getBoolean("deadlineDates"),

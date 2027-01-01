@@ -165,3 +165,10 @@ When the server checks the blocked_by ops of a sync batch for cycles, it SHALL r
 #### Scenario: Older op in the batch does not clear a stored edge
 - **WHEN** a batch holds an op that empties a task's blocked_by with a timestamp older than the stored value, followed by an op that would close a cycle through the stored edge
 - **THEN** the first op does not win and the second is refused with `cycle`
+
+### Requirement: Blockers open from the Blocked-by editor
+The Blocked-by editor in the detail panel SHALL list, above its search, the tasks this one waits for, each a button named with its title that opens that task.
+
+#### Scenario: Open a blocker
+- **WHEN** a task waits for "Book the venue" and the user opens its Blocked-by editor and clicks "Book the venue"
+- **THEN** the editor closes and "Book the venue" opens in the panel

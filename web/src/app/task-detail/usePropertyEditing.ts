@@ -3,7 +3,7 @@
 // Properties (web-component-structure). List keys (`b`, `Shift+N`, `d`, `e`) open
 // the panel with an editor through the focus signals handled here.
 import { type RefObject, useEffect, useRef, useState } from 'react'
-import { blockedByFocus, deadlineFocus, deferFocus, estimateFocus, locationFocus } from '../signals'
+import { blockedByFocus, deadlineFocus, deferFocus, dueFocus, estimateFocus, locationFocus } from '../signals'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 
 /** The properties the Add menu can offer, in its order. */
@@ -35,6 +35,9 @@ export function usePropertyEditing(taskId: string, has: Record<Optional, boolean
     if (estimateFocus.take(taskId)) { estimateFocus.set(taskId); reveal('estimate') }
     const offs = subs.map(([ch, id]) => ch.subscribe((item) => { if (item === taskId && ch.take(item)) reveal(id) }))
     offs.push(estimateFocus.subscribe((entry) => { if (entry === taskId) reveal('estimate') }))
+    // `t` on a task page: the date, a property that is always there (#4022).
+    if (dueFocus.take(taskId)) setEditingState('due')
+    offs.push(dueFocus.subscribe((entry) => { if (entry === taskId && dueFocus.take(entry)) setEditingState('due') }))
     return () => offs.forEach((off) => off())
   }, [taskId])
 

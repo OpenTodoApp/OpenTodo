@@ -119,6 +119,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | reminder | `offset_minutes` | integer −525600…525600 (minutes from the due time, or from 09:00 on the deadline for `deadline`; negative = before) or null |
 | reminder | `fire_at` | positive number (Unix ms, the resolved firing instant) or null |
 | reminder | `repeat_minutes` | integer 15…1440 or null: once `fire_at` has passed, a time reminder fires again every that many minutes while its task is open, derived on each device and on the server and never written (OpenSpec change repeating-reminders) |
+| reminder | `at_time` | `HH:MM` or null: the time of day a relative reminder was typed with in quick add; whoever changes the due writes its offset and `fire_at` again so it stays at that time (OpenSpec change reminder-keeps-time) |
 | reminder | `delivered_at`, `dismissed_at` | number or null |
 | reminder | `created_at` | number |
 | reminder | `deleted_at` | number or null |
@@ -162,7 +163,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | habit_tally | `deleted_at` | number or null |
 | project_prefs | `feed_seen_at` | number (Unix ms: the activity-feed "seen until" time; personal scope only) |
 | project_prefs | `reviewed_at` | number (Unix ms: when this user last marked the project reviewed in the weekly review's project walk) |
-| project_prefs | `group_by`, `sort_by`, `sort_dir` | string (this user's display options of the project's list: `section`, `none`, `due`, `deadline`, `priority` or `label`; an order as for views; `""` = by section, manual order) |
+| project_prefs | `group_by`, `sort_by`, `sort_dir` | string (this user's display options of the project's list: `section`, `none`, `due`, `deadline`, `priority`, `label` or `project` (with Include sub-projects); an order as for views; `""` = by section, manual order) |
 | user_prefs | `date_format` | string: `"system"`, `"day-month"`, `"month-day"` or `"iso"` (personal scope only) |
 | user_prefs | `time_format` | string: `"system"`, `"12h"` or `"24h"` |
 | user_prefs | `daily_notes`, `daily_notes_project`, `daily_notes_template` | boolean, default false; string, a project id or `""`; string, `""` (the built-in Daily), `"none"` or a note template's id (daily-notes) |
@@ -214,7 +215,7 @@ Changing a series from one occurrence on (series-split) writes, in one batch, th
 
 ### Reminders
 
-A `reminder` belongs to one task (`task_id`) and fires at `fire_at`, always a resolved instant (OpenSpec change `reminders`). An *absolute* reminder keeps the moment the user picked. A *relative* reminder also stores `offset_minutes` and its `fire_at` is the task's due time plus the offset, a date-only due counting as 09:00 in the computing device's time zone and a zoned due counting as its own instant; with no due date `fire_at` is null and it does not fire. The device that changes a task's `due` (an edit, a reschedule, a recurring series completing, skipping or detaching) writes a `fire_at` op for every live relative reminder of the task **in the same batch, with the same timestamp and device** as the `due` op, so LWW always takes the due date and the firing times from the same edit. When the firing moves it also clears `delivered_at` and `dismissed_at`. REST `PATCH /api/v1/tasks/{id}` that changes `due` does the same server-side, in the owner's last reported zone offset (the `tzOffset` field of the sync request) or UTC until one was reported; a zoned due uses its own zone.
+A `reminder` belongs to one task (`task_id`) and fires at `fire_at`, always a resolved instant (OpenSpec change `reminders`). An *absolute* reminder keeps the moment the user picked. A *relative* reminder also stores `offset_minutes` and its `fire_at` is the task's due time plus the offset, a date-only due counting as 09:00 in the computing device's time zone and a zoned due counting as its own instant; with no due date `fire_at` is null and it does not fire. The device that changes a task's `due` (an edit, a reschedule, a recurring series completing, skipping or detaching) writes a `fire_at` op for every live relative reminder of the task **in the same batch, with the same timestamp and device** as the `due` op, so LWW always takes the due date and the firing times from the same edit. When the firing moves it also clears `delivered_at` and `dismissed_at`. REST `PATCH /api/v1/tasks/{id}` that changes `due` does the same server-side, in the owner's last reported zone (the `tz` name of the sync request while it matches its `tzOffset`, otherwise that offset) or UTC until one was reported; a zoned due uses its own zone.
 
 - *Snooze* writes a new `fire_at` and clears `delivered_at` and `dismissed_at`; *dismiss* writes `dismissed_at`. Both are ordinary ops, so they queue offline and converge per field.
 - `delivered_at` is written by the server (device `server`) when it pushed the reminder. A delivery or dismissal **older than `fire_at`** belongs to an earlier firing and does not count, so a snooze or due change racing the server's delivery op still fires again.

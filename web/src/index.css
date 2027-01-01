@@ -892,12 +892,45 @@ body {
    and an overlay. Dark pairs a border with the elevation, which does not read on a
    dark canvas on its own. */
 .surface-row { @apply rounded-chip hover:bg-hover; }
-/* The quick add's line field (quick-add-field-surface): a filled input surface with a resting
-   hairline, because the dark fill alone is about 1.03:1 on the surface. The sunken and surface
-   tokens are one colour in the high-contrast presentation, so it gets a stronger border there. */
-.quick-add-surface { @apply rounded-control border border-soft bg-sunken px-3 py-1.5 focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30; }
+/* The quick add's line bar (design-system "Quick add field surface", add-row-c): the surface with
+   a clear edge and a soft lift; focused, an edge toward the accent and a faint halo. A filled
+   accent + of 20 px, like a task's circle, with 12 px to its left, above and below: the bar is 44 px. */
+.quick-add-surface {
+  border: 1px solid var(--ot-border); border-radius: var(--radius-popover); background: var(--ot-surface);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--ot-shadow-near) 70%, transparent), 0 6px 16px -10px color-mix(in oklab, var(--ot-shadow-far) 70%, transparent);
+  padding-block: 0; padding-inline: 12px 6px; column-gap: 0.5rem;
+}
+.quick-add-surface:focus-within {
+  border-color: color-mix(in oklab, var(--ot-accent) 70%, var(--ot-border));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ot-accent) 14%, transparent), 0 8px 20px -10px color-mix(in oklab, var(--ot-shadow-far) 80%, transparent);
+}
 .quick-add-surface:has(:disabled) { @apply opacity-60; }
-html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
+html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { border-color: var(--ot-border); }
+.quick-add-surface .quick-add-lead { height: 2.625rem; }
+.quick-add-surface > .quick-add-lead:first-child { margin-inline-end: -4px; }
+.quick-add-surface > .quick-add-grid { margin-top: 2px; }
+.quick-add-surface :is(.quick-add-field, .quick-add-grid > :first-child) { font-size: var(--ot-text-prose, 0.9375rem); }
+.quick-add-surface .quick-add-lead:has([data-voice-button]) { margin-inline-start: -0.5rem; } /* the microphone as close as the other icons */
+.quick-add-surface [data-kbd-hint] { display: none; }
+/* The + becomes Send while there is text: same place, same size. */
+:is([data-quick-add-plus], [data-quick-add-send]:not([hidden])) {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 999px;
+  background: var(--ot-accent); color: var(--ot-on-accent); font-size: 1rem; font-weight: 500; line-height: 1;
+}
+[data-quick-add-send] { border: 0; cursor: pointer; }
+[data-quick-add-send] svg { width: 12px; height: 12px; }
+@media (hover: hover) { [data-quick-add-send]:hover { background: var(--ot-accent-hover, var(--ot-accent)); } }
+.quick-add-lead:has([data-quick-add-send]:not([hidden])) [data-quick-add-plus] { display: none; }
+/* Tools: a set one in the accent, ⋯ too when one inside is set; the rest in a small card under ⋯. */
+[data-quick-add-tools] [data-set] { color: var(--ot-accent-text, var(--ot-accent)); }
+[data-quick-add-tools][data-more-open] [data-quick-add-more] { background: var(--ot-selected); color: var(--ot-text); }
+[data-quick-add-tools][data-more-open] .quick-add-more-card { display: flex; }
+.quick-add-more-card {
+  position: absolute; top: calc(100% + 0.5rem); inset-inline-end: 0; z-index: 30; display: none; flex-direction: column;
+  min-width: 11rem; padding: 0.25rem; background: var(--ot-pop); border: 1px solid var(--ot-border); border-radius: var(--radius-popover);
+  box-shadow: 0 12px 32px -12px var(--ot-shadow-far); animation: row-fade-in var(--duration-ui) var(--ease-calm) both;
+}
+[data-quick-add-layout="line"] :is(button, [data-chip-edit]):focus-visible { outline: 2px solid var(--ot-focus); outline-offset: 1px; }
 .surface-card { @apply rounded-card border border-default bg-surface; }
 /* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker
    option. 32 px with a mouse, 44 px on touch, inside the surface's 4 px inset. */
@@ -1102,6 +1135,59 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 .note-form .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
 .note-form .notes-editor table { font-size: 0.9375rem; line-height: 1.5rem; }
 .note-form .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
+/* One text gutter for age, title, body and decisions. The title and visible
+   body scroller extend into the gutter by the same amount as their padding;
+   focus rings surround the text without pushing it in or changing its measure. */
+[data-resurface-card] {
+  --resurface-field-inset: 0.5rem;
+  outline-offset: var(--resurface-field-inset);
+}
+[data-resurface-card] .notes-host { margin-inline: 0; }
+[data-resurface-card] .resurface-preview { white-space: pre-wrap; }
+[data-resurface-card] :is(.notes-host .notes-editor, .resurface-preview) {
+  border-width: 0;
+  padding: 0.25rem 0;
+  min-height: 2rem;
+  max-inline-size: none;
+  font-size: var(--text-prose);
+  line-height: var(--text-prose--line-height);
+  hyphens: manual;
+  font-variant-ligatures: none;
+}
+[data-resurface-card] :is(.notes-editor, .resurface-preview) > * {
+  margin-block-start: 0;
+  margin-block-end: 0.5rem;
+}
+[data-resurface-card] :is(.notes-editor, .resurface-preview) > :last-child { margin-block-end: 0; }
+[data-resurface-card] .notes-editor > :is(h1, h2, h3, h4, h5, h6) { margin-block-start: 0; }
+[data-resurface-card] .notes-editor h1 { @apply text-h2 font-semibold; }
+[data-resurface-card] .notes-editor h2 { @apply text-h3 font-semibold; letter-spacing: normal; }
+[data-resurface-card] .notes-editor :is(h3, h4, h5, h6) { @apply text-body font-semibold; letter-spacing: normal; }
+[data-resurface-card] .resurface-preview :is(h2, h3, h4) { text-wrap: balance; }
+[data-resurface-card] .resurface-preview p { text-wrap: pretty; }
+/* Source view still exposes all Markdown syntax; inline markers would change
+   the text's starting position and wrapping each time the editor gains focus. */
+[data-resurface-card] .notes-editor.ProseMirror-focused .md-marker { display: none; }
+/* Outline the visible field, not a long editor whose border scrolls out of view. */
+[data-resurface-body-scroll] {
+  margin-inline: calc(-1 * var(--resurface-field-inset));
+  padding-inline: var(--resurface-field-inset);
+  padding-block: 0.125rem;
+}
+[data-resurface-body-scroll]:has(.notes-editor:focus) {
+  @apply rounded-control bg-surface ring-2 ring-focus/30 dark:bg-raised;
+  outline: 1px solid var(--ot-border-input);
+}
+[data-resurface-card] .notes-editor:focus {
+  @apply border-transparent bg-transparent ring-0;
+}
+[data-resurface-text] { min-height: 2rem; }
+[data-resurface-title-text] { margin-inline-start: calc(-1 * var(--resurface-field-inset)); }
+[data-resurface-title-row] :is([data-resurface-open], [data-note-title-field]) {
+  padding-inline: var(--resurface-field-inset);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .notes-editor pre code { @apply bg-transparent p-0; font-size: inherit; }
 .notes-editor .tableWrapper { @apply max-w-full overflow-x-auto; }
 .notes-editor table, .md-table { @apply border-collapse text-meta; }
@@ -1110,6 +1196,11 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 .notes-editor .selectedCell { @apply bg-accent-soft; }
 .notes-editor figure.note-image { @apply my-1; }
 .notes-editor figure.note-image.ProseMirror-selectednode { @apply rounded-control ring-2 ring-focus; }
+/* A picture made smaller in a note (GitHub issue #4114): a share of the text column, never past its edges; its controls keep the column. */
+.notes-editor figure.note-image:is([data-width="small"], [data-width="medium"]) { margin-inline: 0 !important; max-width: 100%; }
+.notes-editor figure.note-image[data-width="small"] img { width: 40% !important; min-width: 8rem; }
+.notes-editor figure.note-image[data-width="medium"] img { width: 70% !important; }
+.notes-editor figure.note-image:is([data-width="small"], [data-width="medium"]) img { @apply rounded-popover!; }
 /* A recording in a note (voice-notes D3): one row, the waveform takes the room. */
 .voice-player { @apply flex min-h-11 max-w-[42rem] items-center gap-2 rounded-control bg-sunken px-1 dark:bg-raised; }
 .voice-wave { @apply flex h-8 min-w-0 max-w-64 flex-1 cursor-pointer touch-none items-center gap-0 rounded-control sm:gap-px focus-visible:outline-2 focus-visible:outline-focus; }
@@ -1834,6 +1925,39 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
   #content[data-add-room] > .page-fill { height: calc(100% + var(--add-room)); margin-bottom: calc(-1 * var(--add-room)); }
   #content[data-add-room] .add-room-end { padding-bottom: var(--add-room); }
 }
+/* Resurface inline edit: fit the queue to the shell's available content height, not
+   a fixed note height. Only the body can shrink; title, decisions and review
+   navigation keep their natural size. Short notes leave the card compact. Below
+   this height (landscape, zoom, keyboard) let the ordinary page scroll instead. */
+@media (min-height: 35rem) {
+  :is([data-review-notes], [data-resurface]) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  [data-review-notes] > :not([data-review-step]),
+  [data-review-step="notes"] > :not([data-review-step-body]),
+  [data-review-step="notes"] > [data-review-step-body] > :not([data-resurface-card]),
+  [data-resurface] > :not([data-resurface-card], [aria-hidden]) {
+    flex-shrink: 0;
+  }
+  [data-review-notes] > [data-review-step="notes"],
+  [data-review-step="notes"] > [data-review-step-body],
+  [data-resurface-card],
+  [data-resurface-content],
+  [data-resurface-form] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  [data-resurface-meta], [data-resurface-title-row] { flex-shrink: 0; }
+  [data-resurface-body-scroll] {
+    min-height: 3rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+}
 /* While the selection bar floats over the bottom (no-layout-jump), the content keeps room
    under its last row for it; adding room at the end never moves a row. The bar marks the
    root (`data-selection-docked`): a `:has()` on #content or the app frame made every change
@@ -2276,6 +2400,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A note's Formatting toggle (notes-toolbar-desktop D2): with the note, and always while pressed. */
   .notes-frame:is(:hover, :focus-within) > .notes-corner > .ui-reveal, .ui-reveal[aria-pressed="true"] { opacity: 1; }
 }
+[data-resurface-tools] .ui-reveal { opacity: 1; }
 /* The row's end over the name (sidebar-room D4): with a mouse a project row's menu, hover
    count and shared mark take no width at rest, so the name has the whole row. On hover,
    focus, an open menu and the current row they show over the end of the name, on the
@@ -2950,7 +3075,21 @@ html[dir='rtl'][data-drawer-waits] [data-sidebar] { translate: 100% !important; 
    moves as chips come and go; the suggestions fade in once, without moving. */
 .quick-add-below { display: flex; align-items: flex-start; gap: 0.5rem; }
 .quick-add-below > #quick-add-preview { flex: 1; min-width: 0; }
-[data-quick-add-row]:is(:focus-within, :has(textarea:not(:placeholder-shown))) .quick-add-below { min-height: 2.125rem; }
+/* A list's row lines up with the list (add-row-c D1, D2): the bar reaches 5 px past the list's edge so
+   the + is centred on the tasks' circles and the text starts where the titles start; one line of room
+   under it is always kept, so entering the row or typing never moves the list. */
+[data-quick-add-row] .quick-add-surface { margin-inline-start: -5px; }
+:is([data-quick-add-row], .quick-add-panel) .quick-add-below { min-height: 1.75rem; }
+[data-quick-add-row] .quick-add-below #quick-add-preview > div { margin-top: 0.25rem; padding-inline-start: 36px; }
+.quick-add-example { display: none; }
+:is([data-quick-add-row], .quick-add-panel):focus-within .quick-add-example {
+  display: block; margin-top: 0.375rem; padding-inline-start: 36px; color: var(--ot-faint); font-size: var(--text-meta, 0.8125rem); letter-spacing: 0.01em;
+}
+.quick-add-panel .quick-add-below #quick-add-preview > div, .quick-add-panel:focus-within .quick-add-example { padding-inline-start: 41px; }
+/* A new task in sight is tinted for a moment; with reduced motion the tint stays still (add-row-c D6). */
+@keyframes just-added { from { background-color: var(--ot-accent-soft); } to { background-color: transparent; } }
+[data-just-added] { background-color: var(--ot-accent-soft); }
+[data-just-added="out"] { animation: just-added var(--duration-moment) var(--ease-calm) both; }
 .bar-pills { display: flex; flex: none; gap: 0.375rem; margin-top: 0.375rem; margin-inline-start: auto; animation: row-fade-in var(--duration-ui) var(--ease-calm) both; }
 .bar-pill {
   display: inline-flex; align-items: center; gap: 0.375rem; height: 1.75rem; padding-inline: 0.5rem 0.625rem; border-radius: var(--radius-chip);
@@ -2963,3 +3102,7 @@ button.bar-pill:focus-visible { outline: 2px solid var(--ot-focus); }
 .bar-pill-key { font: 600 0.65rem/1 var(--font-mono, ui-monospace, monospace); color: var(--ot-faint); padding: 0.1875rem 0.3125rem; border-radius: 0.375rem; box-shadow: inset 0 0 0 1px var(--ot-border); }
 .bar-pill-remove { display: inline-grid; place-items: center; margin-inline-end: -0.25rem; width: 1.25rem; height: 1.25rem; border-radius: 999px; color: var(--ot-muted); }
 @media (hover: hover) { .bar-pill-remove:hover { background: var(--ot-hover); color: var(--ot-text); } }
+/* The quick add panel (add-row-c D7): q on a page without a list, near the top; the panel is the row's surface. */
+.quick-add-panel-veil { position: fixed; inset: 0; z-index: var(--z-index-overlay); background: color-mix(in oklab, var(--ot-text) 6%, transparent); animation: row-fade-in var(--duration-ui) var(--ease-calm) both; }
+.quick-add-panel { position: absolute; top: 4.5rem; inset-inline: 0; margin-inline: auto; width: min(42rem, calc(100% - 2rem)); padding: 0 0 0.25rem; border-radius: var(--radius-popover); background: var(--ot-surface); border: 1px solid var(--ot-border); box-shadow: 0 12px 32px -12px var(--ot-shadow-far); animation: dialog-enter var(--duration-ui) var(--ease-calm) both; }
+.quick-add-panel .quick-add-surface, .quick-add-panel .quick-add-surface:focus-within { background: transparent; border-color: transparent; box-shadow: none; }

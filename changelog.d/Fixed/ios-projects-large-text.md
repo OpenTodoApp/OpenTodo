@@ -1,1 +1,0 @@
-- **Projects on the iPhone keeps names whole at the largest text sizes.** A place (Notes, Calendar) takes its own line, and a project's count goes under its name, where both were cut.

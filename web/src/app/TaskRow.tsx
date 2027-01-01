@@ -57,7 +57,7 @@ import { t } from '../lib/i18n'
 import { priorityAccessibleName, priorityShort } from '../lib/priority'
 import { originOf, rowOrigin } from '../lib/taskOrigin'
 import { trackedLabel, trackedText } from '../lib/time'
-import { useTaskTracked } from '../lib/timeEntries'
+import { useTaskTracked, useTaskTrackedWithSubtasks } from '../lib/timeEntries'
 import { TrackedPair } from './TrackedPair'
 import { linkOrigin, OriginChip } from './OriginChip'
 import { DEADLINE_TONE, ladderTone } from './rowTone'
@@ -823,10 +823,23 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
+/**
+ * The row's tracked time: one shared, ticking map for every row (time-tracking D4), with
+ * the subtasks' time when they have some (#4243); stories and tests may pass the figure.
+ */
+function useRowTracked(taskId: string, given: number | undefined): { tracked: number | undefined; withSubtasks: boolean } {
+  const own = useTaskTracked(taskId)
+  const tree = useTaskTrackedWithSubtasks(taskId)
+  if (given !== undefined) return { tracked: given, withSubtasks: false }
+  return { tracked: tree ?? own, withSubtasks: tree !== undefined }
+}
+
 /** The estimate item, with the tracked time beside it once there is some (time-tracking). */
-function rowEstimate(task: Task, tracked: number | undefined): MetaValues['estimate'] {
+function rowEstimate(task: Task, tracked: number | undefined, withSubtasks = false): MetaValues['estimate'] {
+  // A parent's figure counts its subtasks' time too (#4243): the bare sum in the row's narrow column, the words in its name.
+  const label = (l: string) => (withSubtasks ? t('{tracked}, with subtasks', { tracked: l }) : l)
   return tracked !== undefined
-    ? { text: plannedMinutes(task) ? <TrackedPair tracked={tracked} estimate={plannedMinutes(task)!} /> : trackedText(tracked, null), label: trackedLabel(tracked, plannedMinutes(task) ?? null), tracked: true }
+    ? { text: plannedMinutes(task) ? <TrackedPair tracked={tracked} estimate={plannedMinutes(task)!} /> : withSubtasks ? formatMinutes(tracked) : trackedText(tracked, null), label: label(trackedLabel(tracked, plannedMinutes(task) ?? null)), tracked: true }
     : plannedMinutes(task) ? { text: formatMinutes(plannedMinutes(task)!), label: t('Estimate {minutes}', { minutes: formatMinutes(plannedMinutes(task)!) }), tracked: false } : null
 }
 
@@ -844,9 +857,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const detailed = !card && (layout ?? accountLayout) === 'detailed'
   const hides = (p: RowProperty) => hidden.includes(p)
   const deadlineDates = useDeadlineDates()
-  // One shared, ticking map for every row (time-tracking D4); stories and tests may pass the figure.
-  const trackedLive = useTaskTracked(task.id)
-  const tracked = trackedProp ?? trackedLive
+  const { tracked, withSubtasks } = useRowTracked(task.id, trackedProp)
   const dt = useDateTimeFormat()
   const due = describeDue(task.due, undefined, undefined, dt.resolved)
   // The local day of the due, for the due ladder (page-rhythm D7).
@@ -884,7 +895,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
   // Tracked time joins the estimate: one item, `35m / 1h`, the tracked figure in the danger tone once over (time-tracking).
-  const estimate = hides('estimate') ? null : rowEstimate(task, tracked)
+  const estimate = hides('estimate') ? null : rowEstimate(task, tracked, withSubtasks)
   // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).

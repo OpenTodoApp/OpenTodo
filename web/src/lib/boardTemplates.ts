@@ -49,7 +49,7 @@ export const WEEK_AHEAD: BoardTemplate = {
   id: 'week-ahead',
   title: msg('Week ahead'),
   name: msg('Week ahead'),
-  description: msg('Four views over the due date: drag a card to move its day.'),
+  description: msg('Four views over the do date: drag a card to move its day.'),
   columns: [
     { name: msg('Today'), query: 'due <= today', color: '#ef4444', on_drop: { due: 'today' } },
     { name: msg('Tomorrow'), query: 'tomorrow', color: '#f97316', on_drop: { due: 'tomorrow' } },

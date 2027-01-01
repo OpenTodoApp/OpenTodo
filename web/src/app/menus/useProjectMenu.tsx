@@ -14,6 +14,7 @@ import { useProjectPrefsRow } from '../../lib/liveData'
 import { setFavourite } from '../../lib/favourites'
 import { t } from '../../lib/i18n'
 import { canEditProject, canManageMembers } from '../../lib/sharing'
+import { useSharing } from '../../lib/sharingFeature'
 import { useMethodMode } from '../../lib/method/mode'
 import { keysOf } from '../../lib/shortcuts'
 import { openAssistantWith, useAssistantStatus } from '../../lib/assistantStatus'
@@ -58,6 +59,8 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const membership = useMembership(project.id)
   const role = membership?.role ?? 'owner'
   const editable = canEditProject(role)
+  // Whether Share is offered (sharing-switch D3); a public link or a waiting invite link is the header's to add.
+  const shares = useSharing().inProject(project.id)
   const [sharing, setSharing] = useState<false | true | 'public'>(false)
   const [dialog, setDialog] = useState<'duplicate' | 'template' | 'fields' | 'desk' | null>(null)
   const projects = useProjects()
@@ -110,5 +113,5 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   </Suspense></PanelBoundary>
   // Share project, or Members for a role that only sees them: the header's button, as a menu item (#1905).
   const shareItem: ActionItem = { kind: 'action', id: 'share', label: canManageMembers(role) ? t('Share project…') : t('Members'), icon: 'users', onSelect: () => setSharing(true) }
-  return { groups, dialogs, membership, role, editable, shareItem, share: (section?: 'public') => setSharing(section ?? true), fields: () => setDialog('fields'), activity: showActivity }
+  return { groups, dialogs, membership, role, editable, shares, shareItem, share: (section?: 'public') => setSharing(section ?? true), fields: () => setDialog('fields'), activity: showActivity }
 }

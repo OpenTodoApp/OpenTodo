@@ -1,6 +1,6 @@
 ---
 title: Your apps
-summary: Move between OpenTodo, OpenTodo Family and OpenTodo Read from the foot of the sidebar.
+summary: Move between OpenTodo, OpenTodo Family, OpenTodo Read and OpenTodo Wall from the foot of the sidebar.
 audience: user
 section: Guides
 specs: [your-apps]
@@ -11,7 +11,7 @@ order: 75
 
 <picture><source srcset="images/your-apps-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/your-apps-light.webp" alt="Settings, Your apps, with OpenTodo Family and OpenTodo Read and their addresses, and their icons at the foot of the sidebar."></picture>
 
-If you also use OpenTodo Family or OpenTodo Read, their icons are at the foot of the sidebar, above your name. Click one to open that app. On a phone they are at the foot of the menu, and in the narrow sidebar they stand above your picture. With OpenTodo alone there is nothing to see.
+If you also use OpenTodo Family, OpenTodo Read or OpenTodo Wall, their icons are at the foot of the sidebar, above your name. Click one to open that app. On a phone they are at the foot of the menu, and in the narrow sidebar they stand above your picture. With OpenTodo alone there is nothing to see.
 
 ## Add an app
 

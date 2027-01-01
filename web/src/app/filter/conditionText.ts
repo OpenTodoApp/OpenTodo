@@ -11,16 +11,16 @@ import { SECTOR_WORDS, type SectorWord } from '../../lib/sectors'
 import { sectorWordName } from '../../lib/sectorNames'
 
 export const DATE_FIELD_NAME = translatedMap({
-  due: msg('Due'), deadline: msg('Deadline'), start: msg('Start'), created: msg('Created'), completed: msg('Completed'),
+  due: msg('Do'), deadline: msg('Deadline'), start: msg('Start'), created: msg('Created'), completed: msg('Completed'),
 })
 
 /** The state keywords, in the order the editor lists them. */
 export const KEYWORD_NAME = translatedMap<Keyword>({
   // The interface says "earlier", never "overdue" (page-rhythm D8); `overdue` is only the query keyword.
-  overdue: msg('Due earlier'),
-  today: msg('Due today'),
-  tomorrow: msg('Due tomorrow'),
-  'no date': msg('No due date'),
+  overdue: msg('Do earlier'),
+  today: msg('Do today'),
+  tomorrow: msg('Do tomorrow'),
+  'no date': msg('No do date'),
   'no time': msg('No time of day'),
   'no deadline': msg('No deadline'),
   'no start': msg('No start date'),

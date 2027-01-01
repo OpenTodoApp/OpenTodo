@@ -180,7 +180,7 @@ describe('Today\'s strip', () => {
     gymTitle.focus()
     await key(gymTitle, 'F10', { shiftKey: true })
     await waitFor(() => menuItems().length > 0, 'keyboard menu')
-    expect(labels()).toEqual(['Check in', 'Log the tiny version', 'Open', 'Edit…'])
+    expect(labels()).toEqual(['Check in', 'Log the tiny version', 'Not today', 'Open', 'Edit…'])
     await close()
     expect(document.activeElement).toBe(gymTitle)
     const gymRing = card(gym)!.querySelector<HTMLElement>('[data-strip-check]')!

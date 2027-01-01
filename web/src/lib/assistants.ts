@@ -99,11 +99,13 @@ export interface McpOAuthClients {
   resource: string
 }
 
-/** The user's own switches, GET/PUT /api/v1/me/agent-access. */
+/** The user's own choices, GET/PUT /api/v1/me/agent-access. */
 export interface AgentAccess {
   allow_writes: boolean
   /** AI apps may see the people the user keeps (people D8); absent from an older server. */
   allow_people?: boolean
+  /** The user's text for every AI app that connects (mcp-custom-instructions); absent from an older server. */
+  instructions?: string
   owner_allows_writes: boolean
 }
 

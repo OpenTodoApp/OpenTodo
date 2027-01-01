@@ -1,1 +1,0 @@
-- **Cancel in the iPhone's search is easier to tap.** Its whole row height takes the tap, not only the word.

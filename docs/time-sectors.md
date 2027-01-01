@@ -11,7 +11,7 @@ order: 14
 
 <picture><source srcset="images/today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/today-light.webp" alt="The Today view with its title, the date and the list of the day's tasks."></picture>
 
-Some work belongs to a week, not a day. A due date for it is a fake date that turns red on Tuesday. A **time sector** plans the task for a period instead; only real appointments and [deadlines](deadlines-and-start-dates.md) keep a date.
+Some work belongs to a week, not a day. A do date for it is a fake date that turns red on Tuesday. A **time sector** plans the task for a period instead; only real appointments and [deadlines](deadlines-and-start-dates.md) keep a date.
 
 ## What a sector is
 

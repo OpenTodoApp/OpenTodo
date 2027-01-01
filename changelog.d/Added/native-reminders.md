@@ -1,1 +1,0 @@
-- **Reminders from the iPhone's task page.** With Native screens on, Reminder on the task page offers the usual presets (at the due time, minutes, an hour or a day before, or before the deadline) in one tap, and a checked one removes it; Custom… still opens every option. Needs the next iPhone app.

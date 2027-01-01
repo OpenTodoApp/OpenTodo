@@ -873,3 +873,47 @@ On the views of People that list people as rows, `j` or `↓` and `k` or `↑` S
 #### Scenario: Down to Bea
 - **WHEN** nobody is focused and the user presses `j` twice and then `c`
 - **THEN** the second person was in touch today
+
+### Requirement: Linking a task that exists to someone
+On a person's page, the line that adds a task to a group SHALL also offer, once two letters are typed, up to five open tasks whose title or notes hold every typed word and that are not on the page yet; choosing one SHALL link that task to the person in that group, as the task's own menu does, and create nothing. On an open task, while People is on and nobody is linked to it, **Add** SHALL offer **With**, which opens the With line's people picker.
+
+#### Scenario: Link an existing task from the person's page
+- **WHEN** the person opens Add → To do on Marco's page and types "summer" while a task "Book the summer house" is open
+- **THEN** the line offers to link it, and choosing it links the task to Marco without adding a task
+
+#### Scenario: With from Add
+- **WHEN** a task is linked to nobody and the person chooses Add → With
+- **THEN** the people picker opens, and the chosen person shows on the task's With line
+
+### Requirement: A task for a circle
+A circle's menu SHALL offer **Task for everyone…** when somebody is in it, asking for a title, a date (today at first, or none) and which of its people, all ticked at first, with the count ticked. **Add** SHALL make, as one step of Undo and offline, one Inbox task with that title and date and under it an undated subtask named after each person ticked, linked to them under **To do**. Nobody archived or who has died SHALL be listed.
+
+#### Scenario: Wishes for the new year
+- **WHEN** Friends holds Lena and Tom, and on 1 January the user chooses Task for everyone… in it, types "Happy new year", unticks Tom and adds
+- **THEN** the Inbox has "Happy new year" for 1 January with one subtask "Lena", which Lena's page lists under To do, and Tom's page nothing
+
+#### Scenario: Undo
+- **WHEN** the user then chooses Undo
+- **THEN** the task, its subtasks and their links are gone
+
+#### Scenario: Somebody archived
+- **WHEN** Ada is archived and in Friends
+- **THEN** the dialog does not list her and no subtask is made for her
+
+### Requirement: In touch after a task done with someone
+When the user completes a task linked to exactly one person who is neither archived nor dead and whose history has no day for today, and People is on, the completion's notice SHALL offer **In touch today** beside Undo. Choosing it SHALL add today to their history as one step of Undo; not choosing it SHALL write nothing.
+
+#### Scenario: Wished Lena a happy new year
+- **WHEN** the user ticks the subtask "Lena" of "Happy new year" and chooses In touch today
+- **THEN** Lena's page says the user was in touch today
+
+#### Scenario: Already in touch
+- **WHEN** the user was in touch with Lena earlier today and ticks her subtask
+- **THEN** the notice offers only Undo
+
+### Requirement: Reach the person of a task
+When an open task is with one person, its With line SHALL end in a button that calls their first phone number and one that writes to their first email address, each only when they have one.
+
+#### Scenario: Call from the subtask
+- **WHEN** Lena has a phone number and the user opens her subtask
+- **THEN** one tap on the phone button starts a call to her number

@@ -110,7 +110,7 @@ Running a public demo, or a hosted service for many customers, is a different se
 
 OpenTodo speaks plain HTTP on port 8080; the proxy terminates TLS. Two settings matter:
 
-- `OPENTODO_BASE_URL=https://todo.example.com`: `Secure` cookies, HSTS, passkeys, web push, emailed links and the origin check all depend on it.
+- `OPENTODO_BASE_URL=https://todo.example.com`: `Secure` cookies, HSTS, passkeys, web push, emailed links and the origin check all depend on it. So does the link a [device without a keyboard](../device-sign-in.md) shows: without it the link is the address the device used, which a phone may not reach.
 - `OPENTODO_TRUSTED_PROXIES`: only needed when the proxy is not on loopback or a private network, or behind Cloudflare (`cloudflare`).
 
 Live updates use a server-sent event stream (`/api/v1/sync/events`): don't buffer it, and keep idle timeouts above 25 s. Details and troubleshooting: [Behind a reverse proxy](docker.md#behind-a-reverse-proxy).
@@ -211,7 +211,7 @@ Migrations run at start, and the server copies the database in the data director
 
 | What | Where |
 | --- | --- |
-| Health | `GET /healthz` → `{"status":"ok","version":"…","app_sign_in":true}` (`app_sign_in`: the [app sign-in](../api.md#app-sign-in) is available); the image's `HEALTHCHECK` runs `/opentodo healthcheck` |
+| Health | `GET /healthz` → `{"status":"ok","version":"…","app_sign_in":true,"device_sign_in":true}` (the [app sign-in](../api.md#app-sign-in) and the [device sign-in](../api.md#device-sign-in) are available); the image's `HEALTHCHECK` runs `/opentodo healthcheck` |
 | Logs | stdout, `slog` text lines; `OPENTODO_LOG_LEVEL=debug` adds one line per API request |
 | Configuration problems | logged at start, and shown to the owner at the top of **Settings** |
 | Backups | **Settings → Server → Backups**: last run, result, next run |

@@ -22,8 +22,9 @@ import { ParseChips, type ParseChipsProps } from './ParseChips'
 import { QuickAddTint } from './QuickAddTint'
 import { composing, composingEnter } from '../lib/composeKey'
 import { t, preferredLanguages } from '../lib/i18n'
-import { chipRange, type FieldKind, fieldRows, type FieldRow, type QuickAddProject } from './quickadd/fields'
+import { chipRange, fieldOf, type FieldKind, fieldRows, type FieldRow, type QuickAddProject } from './quickadd/fields'
 import { useStartedToken } from './quickadd/startedToken'
+import { countExampleUse, LineExample } from './quickadd/exampleUses'
 import { FieldRows, QuickAddFooter } from './quickadd/FieldRows'
 import { SheetBar } from './quickadd/SheetBar'
 import { LineDatePicker, LineDatePopover, useLineDate } from './quickadd/LineDatePicker'
@@ -327,7 +328,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
     const snapshot = text === value ? parsed : parseLine(text, context(), dismissed, !!logDone).parsed
     if (!line || (snapshot && !snapshot.title && !title)) return // only attributes typed so far; wait for a title
     const description = notesField.notes?.trim()
-    const send = pasted.take() // the pasted files go with the task (quick-add-files D1)
+    const send = pasted.take(); if (layout === 'line' && chips.length) countExampleUse() // the pasted files go with the task (quick-add-files D1); a line with chips counts toward the example (add-row-c D5)
     // Clear first so the next entry can be typed while labels are being created.
     valueRef.current = ''
     setValue('')
@@ -393,7 +394,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   return (
     <form id={formId} onSubmit={submit} data-quick-add-layout={layout}>
       <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface flex-wrap gap-2'}`}>
-        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
+        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span data-quick-add-plus aria-hidden="true">+</span><button type="submit" tabIndex={-1} data-quick-add-send aria-label={t('Add task')} hidden={!value.trim()} onMouseDown={(e) => e.preventDefault()}><Icon name="arrow-up" size={14} /></button></span>}
         {/* The recognised spans tinted behind the text (moments-and-onboarding D8, QuickAddTint). The tints are the field's sizer (quick-add-notes D1): in one grid cell with the field, they wrap the same text and set the height, up to five lines. */}
         {/* In a narrow line the field keeps 8 rem and the buttons wrap below it (target size). */}
         <span className={`quick-add-grid flex-1 ${layout === 'line' ? 'min-w-32' : 'min-w-0'}`}>
@@ -478,7 +479,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
         </div>
       )}
       {layout === 'line' && /* the chips, then the suggestions at the line's end (add-row-as-before D2, D3) */ <div className="quick-add-below" data-quick-add-below><LinePreview chips={chips} misses={misses} projects={projects} labels={labels} highlight={highlight} line={lineInfo}
-        onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} emptyTitle={emptyTitle} />{!suggest.list && barPills.pills}</div>}
+        onDismiss={dismiss} onMiss={(m) => suggest.openAt(m.span.end)} emptyTitle={emptyTitle} onEdit={(c, i, el) => edit({ kind: fieldOf(c.kind), chip: c, chipIndex: i }, el)} /><LineExample empty={chips.length === 0 && misses.length === 0 && !value.trim()} />{!suggest.list && barPills.pills}</div>}
     </form>
   )
 })

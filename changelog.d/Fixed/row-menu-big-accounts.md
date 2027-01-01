@@ -1,1 +1,0 @@
-- **The right-click menu and the side panel are quick again in big accounts**: opening a task in the panel no longer reads every task to find its workspace, and a row's menu reads only its own task, so a menu that took seconds after moving through a long list opens at once (#4191).

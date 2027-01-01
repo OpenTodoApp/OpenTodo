@@ -3,7 +3,7 @@ import { db, useDatabase } from './db'
 import { createProject, createTask, resetDeviceId } from './ops'
 import { planStep, positionAtEnd, positionBetween, type Positioned } from './ordering'
 import {
-  createSection, effectiveSection, groupBySection, loadCollapsedSections, loadViewMode, saveViewMode, setSectionCollapsed,
+  createSection, effectiveSection, groupBySection, loadCollapsedSections, loadViewMode, moveSectionTo, projectSections, saveViewMode, setSectionCollapsed,
 } from './sections'
 import { storeMemberships } from './sharing'
 import { removeLocally } from './trash'
@@ -110,5 +110,24 @@ describe('local removal of sections', () => {
     await storeMemberships([])
     expect(await db.sections.get(s)).toBeUndefined()
     expect(await db.tasks.where('project_id').equals(p).count()).toBe(0)
+  })
+})
+
+// A board column dragged by its header (GitHub issue #3860).
+describe('moveSectionTo', () => {
+  it('puts a section before or after another, or first', async () => {
+    const pid = await createProject({ name: 'Board' })
+    const a = await createSection(pid, 'A')
+    const b = await createSection(pid, 'B')
+    const c = await createSection(pid, 'C')
+    const names = async () => (await projectSections(pid)).map((s) => s.name)
+    expect(await moveSectionTo(c, { before: a })).toBe(true)
+    expect(await names()).toEqual(['C', 'A', 'B'])
+    expect(await moveSectionTo(c, { after: b })).toBe(true)
+    expect(await names()).toEqual(['A', 'B', 'C'])
+    expect(await moveSectionTo(b, 'top')).toBe(true)
+    expect(await names()).toEqual(['B', 'A', 'C'])
+    // Already there: nothing to write.
+    expect(await moveSectionTo(b, 'top')).toBe(false)
   })
 })

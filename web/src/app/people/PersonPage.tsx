@@ -11,9 +11,11 @@ import { composing } from '../../lib/composeKey'
 import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
-import { safeHref } from '../../lib/markdown'
+import { wayHref } from '../../lib/wayHref'
 import { addTaskWith, archivePerson, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
-import { useMemberships } from '../../lib/localData'
+import { useMemberships, useProjects } from '../../lib/localData'
+import { useOpenTasks } from '../../lib/liveTasks'
+import { planSearchTasks } from '../calendar/planSource'
 import { timeIn } from '../../lib/peoplePlaces'
 import { detailsOf, nothingOpen, openCount, PERSON_ROLES, shortLoanTitle, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import { readable as isReadable } from '../../lib/peopleMerge'
@@ -50,25 +52,39 @@ import { beforeWords, dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL
 
 const NOTHING = nothingOpen()
 
-/** The line a task is added on: Enter adds it and keeps the line for the next one. */
-function AddLine({ label, onAdd, onClose }: { label: string; onAdd: (title: string) => void; onClose: () => void }) {
+/**
+ * The line a task is added on: Enter adds it and keeps the line for the next one. Typing
+ * also offers open tasks that match, to link one that already exists (GitHub issue #4236).
+ */
+function AddLine({ label, onAdd, onLink, skip, onClose }: { label: string; onAdd: (title: string) => void; onLink: (task: Task) => void; skip: ReadonlySet<string>; onClose: () => void }) {
   const [title, setTitle] = useState('')
   const add = () => { if (title.trim()) { onAdd(title.trim()); setTitle('') } }
+  const open = useOpenTasks()
+  const projects = useProjects()
+  const matches = useMemo(() => (title.trim().length < 2 ? [] : planSearchTasks(title, { projects, tasks: open }).filter((tk) => !skip.has(tk.id)).slice(0, 5)), [title, projects, open, skip])
   return (
-    <Input autoFocus value={title} aria-label={label} placeholder={t('Task name')} onChange={(e) => setTitle(e.target.value)} className="my-1 @3xl:mx-2 @3xl:w-[calc(100%-1rem)]" data-person-add-line
-      onBlur={() => { add(); onClose() }}
-      onKeyDown={(e) => {
-        if (composing(e)) return
-        if (e.key === 'Enter') { e.preventDefault(); add() }
-        if (e.key === 'Escape') { e.stopPropagation(); setTitle(''); onClose() }
-      }} />
+    <div className="my-1 @3xl:mx-2" onBlur={(e) => { if (e.currentTarget.contains(e.relatedTarget as Node | null)) return; add(); onClose() }}>
+      <Input autoFocus value={title} aria-label={label} placeholder={t('Task name')} onChange={(e) => setTitle(e.target.value)} className="w-full" data-person-add-line
+        onKeyDown={(e) => {
+          if (composing(e)) return
+          if (e.key === 'Enter') { e.preventDefault(); add() }
+          if (e.key === 'Escape') { e.stopPropagation(); setTitle(''); onClose() }
+        }} />
+      {matches.length > 0 && (
+        <ul className="mt-0.5 space-y-0.5" aria-label={t('Link a task that exists')} data-person-add-matches>
+          {matches.map((tk) => (
+            <li key={tk.id}>
+              <button type="button" onClick={() => { setTitle(''); onLink(tk) }} data-person-link-task={tk.id}
+                className="flex min-h-8 w-full items-center gap-1.5 rounded-control px-1 text-start text-body text-default hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-11">
+                <Icon name="link" size="xs" className="shrink-0 text-faint" />
+                <span className="min-w-0 flex-1 truncate">{t('Link “{title}”', { title: tk.title })}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
-}
-
-function wayHref(w: PersonWay): string | null {
-  if (w.kind === 'phone') return `tel:${w.value.replace(/[^\d+*#,;]/g, '')}`
-  if (w.kind === 'email') return safeHref(`mailto:${w.value}`)
-  return w.kind === 'link' ? safeHref(/^[a-z][a-z\d+.-]*:/i.test(w.value) ? w.value : `https://${w.value}`) : null
 }
 
 /** On a phone the details are cards of rows, as a task's facts are; beside the tasks they are plain. */
@@ -334,10 +350,12 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
 
   const short = useMemo(() => shortLoanTitle(person.name), [person.name])
+  // The tasks already on the page: the add line does not offer them again.
+  const linkedIds = useMemo(() => new Set(PERSON_ROLES.flatMap((role) => open[role].map((x) => x.id))), [open])
   // A group stands there while something is in it, or is being added to it (person-page D2).
   const groups = PERSON_ROLES.filter((role) => open[role].length || adding === role).map((role): TaskGroup => ({
     key: role, heading: ROLE_LABEL[role](), tasks: open[role],
-    after: adding === role && <AddLine label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onAdd={(title) => act(addTaskWith(person, role, title))} onClose={() => setAdding(null)} />,
+    after: adding === role && <AddLine label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onAdd={(title) => act(addTaskWith(person, role, title))} onLink={(task) => run(setPersonRole(task.id, person, role))} skip={linkedIds} onClose={() => setAdding(null)} />,
   }))
 
   const shared = useMemberships()

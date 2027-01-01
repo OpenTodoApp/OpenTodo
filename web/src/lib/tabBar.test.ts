@@ -26,6 +26,10 @@ describe('tabBarPlaces', () => {
     expect(tabBarPlaces({ tab_bar: 'inbox,today,people,projects' }, ctx({ people: false }))).toEqual(['inbox', 'today', 'upcoming', 'projects'])
   })
 
+  it('holds Search, which opens the search palette (#3763)', () => {
+    expect(tabBarPlaces({ tab_bar: 'inbox,today,upcoming,search' }, ctx())).toEqual(['inbox', 'today', 'upcoming', 'search'])
+  })
+
   it('fills a short stored list', () => {
     expect(tabBarPlaces({ tab_bar: 'calendar' }, ctx())).toEqual(['calendar', 'inbox', 'today', 'upcoming'])
   })

@@ -276,6 +276,7 @@
       "undated"
     ],
     "reminder": [
+      "at_time",
       "created_at",
       "deleted_at",
       "delivered_at",

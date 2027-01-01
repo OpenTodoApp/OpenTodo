@@ -37,7 +37,7 @@ A task's panel has a **Fields** group with an editor for each field. A number or
 
 ## See values on rows, cards and columns
 
-Rows and board cards show up to three values as small badges, such as **Cost 1,200** or **Paid**, and **+2** for the rest. On a wide screen a project's display button (it names the layout) offers a **Columns** switch: one column per field, read-only, with the task panel for editing. A **Total** row under Number columns sums the open tasks shown, subtasks included, and hides when empty; with two or more sections, each ends with a **Subtotal**. The choice is remembered per project on that device.
+Rows and board cards show up to three values as small badges, such as **Cost 1,200** or **Paid**, and **+2** for the rest. On a wide screen a project's display button (it names the layout) offers a **Columns** switch: one column per field, read-only. A **Total** row under Number columns sums the open tasks shown, subtasks included; with two or more sections, each ends with a **Subtotal**. The choice is remembered per project on that device. On a phone the sums are lines: **Total · Cost 1,240**.
 
 ## Fields of sub-projects
 

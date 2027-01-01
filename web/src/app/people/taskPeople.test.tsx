@@ -16,6 +16,8 @@ import { taskSheetView } from '../surfaces/taskSheetView'
 import { TaskRow } from '../TaskRow'
 import { WithLine } from '../task-detail/WithLine'
 import { ExceptThem, RowPersonsProvider } from './TaskPeople'
+import { withPick } from '../signals'
+import { createTask } from '../../lib/ops'
 
 let n = 0
 beforeEach(async () => {
@@ -58,6 +60,32 @@ describe('A task shows its people', () => {
     expect(a.textContent).toContain('Marta Ferri')
     expect(a.getAttribute('href')).toBe(`/people/${a.dataset.withPerson}`)
     await line.unmount()
+  })
+
+  it('with one person, the With line calls or writes to them in one tap (people-circle-task-extras)', async () => {
+    await setPeopleOn(true)
+    const { id } = await createPerson({ name: 'Lena', nickname: '', ways: [{ kind: 'phone', label: '', value: '+49 30 555' }, { kind: 'email', label: '', value: 'lena@example.com' }], about: '', remember: '' })
+    await addTaskWith((await db.people.get(id))!, 'about', 'Happy new year')
+    const line = await render(<WithLine task={await taskTitled('Happy new year')} />)
+    await waitFor(() => !!line.container.querySelector('[data-with-reach]'), 'call and email')
+    expect([...line.container.querySelectorAll<HTMLAnchorElement>('[data-with-reach]')].map((a) => a.getAttribute('href'))).toEqual(['tel:+4930555', 'mailto:lena@example.com'])
+    await line.unmount()
+  })
+
+  it('Add › With opens the picker on a task with nobody yet (#4236)', async () => {
+    await setPeopleOn(true)
+    const luca = await add('Luca Bianchi')
+    const id = await createTask({ title: 'Plan the trip' })
+    const task = (await db.tasks.get(id))!
+    const r = await render(<WithLine task={task} />)
+    expect(r.container.querySelector('[data-with-line]')).toBeNull()
+    withPick.request(id)
+    await waitFor(() => !!document.querySelector('[data-facet-editor]'), 'the picker')
+    const option = () => [...document.querySelectorAll<HTMLElement>('[data-facet-editor] [role="option"]')].find((o) => o.textContent?.includes('Luca Bianchi'))
+    await waitFor(() => !!option(), 'Luca in the picker')
+    await click(option()!)
+    await waitFor(async () => !!(await db.personLinks.filter((l) => l.person_id === luca.id && l.task_id === id && !l.deleted_at).first()), 'Luca linked')
+    await r.unmount()
   })
 
   it('links someone else from the With line and takes them off again', async () => {

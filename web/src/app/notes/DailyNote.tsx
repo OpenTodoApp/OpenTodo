@@ -17,7 +17,8 @@ import { act } from '../actionError'
 import { Markdown } from '../Markdown'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
-import { NoteActions, NoteForm, NoteSheetPage, typeOnOpen, useNoteEditable } from './NoteEditor'
+import { NoteActions, NoteForm, NoteSheetPage, typeOnOpen } from './NoteEditor'
+import { useNoteEditable } from './NoteTitleInput'
 
 const toList = () => navigate({ view: 'notes' })
 const goDay = (day: string) => navigate({ view: 'notes', day }, { replace: true })

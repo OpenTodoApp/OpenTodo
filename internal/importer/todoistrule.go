@@ -1,6 +1,7 @@
 package importer
 
 import (
+	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
@@ -21,6 +22,11 @@ var (
 	yearlyMonthDay = regexp.MustCompile(`^every (?:year (?:on )?)?([a-z]+)\.? (\d{1,2})(?:st|nd|rd|th)?(?:\s+at\s+.*)?$`)
 	yearlyDayMonth = regexp.MustCompile(`^every (?:year (?:on )?)?(\d{1,2})(?:st|nd|rd|th)? (?:of )?([a-z]+)\.?(?:\s+at\s+.*)?$`)
 	rruleYearly    = regexp.MustCompile(`^(?:rrule:)?freq=yearly(?:;[a-z]+=[^;]*)*$`)
+	// The rest of #3738: the time of a rule, its start, Todoist's "every!" and a monthly day with an interval.
+	ruleClock      = regexp.MustCompile(`(?:^|\s)at (\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?:\s|$)`)
+	ruleStart      = regexp.MustCompile(`^(.*?) (?:starting|starting on|from) (.+?)((?: (?:ending|until) .+)?)$`)
+	yearIn         = regexp.MustCompile(`\b\d{4}\b`)
+	everyNMonthsOn = regexp.MustCompile(`^every (?:(\d+) )?months? on the (\d{1,2})(?:st|nd|rd|th)?$`)
 )
 
 // todoistYearly reads a yearly rule on a fixed day ("every August 1", "every 2nd
@@ -102,4 +108,81 @@ func todoistEnglishRule(low string, ref time.Time) string {
 		}
 	}
 	return low
+}
+
+// todoistEnglishParts takes out of an English Todoist rule what the grammar keeps
+// elsewhere (GitHub issue #3738): its time ("at 11:30am"), its start ("starting
+// Jan 5"), "every!" (from completion) and a monthly day with an interval ("every 3
+// months on the 15th", which the grammar writes as "every 3 months" from a due date
+// on that day). It returns the rule left, the due it gives (nil, or only a date or a
+// time) and whether it counts from completion.
+func todoistEnglishParts(low string, ref time.Time) (string, *Due, bool) {
+	var due Due
+	fromDone := false
+	if rest, ok := strings.CutPrefix(low, "every! "); ok {
+		low, fromDone = "every "+rest, true
+	}
+	if m := ruleClock.FindStringSubmatchIndex(low); m != nil {
+		h, _ := strconv.Atoi(low[m[2]:m[3]])
+		mins := 0
+		if m[4] >= 0 {
+			mins, _ = strconv.Atoi(low[m[4]:m[5]])
+		}
+		if m[6] >= 0 {
+			switch ampm := low[m[6]:m[7]]; {
+			case ampm == "pm" && h < 12:
+				h += 12
+			case ampm == "am" && h == 12:
+				h = 0
+			}
+		}
+		if h < 24 && mins < 60 {
+			due.Time = fmt.Sprintf("%02d:%02d", h, mins)
+			low = strings.TrimSpace(low[:m[0]] + " " + low[m[1]:])
+		}
+	}
+	if m := ruleStart.FindStringSubmatch(low); m != nil {
+		start := m[2]
+		if d, ok := nlpVocabs["en"].date(start, ref); ok {
+			start = d.Date
+			// A start without a year is the next such day, not one already past.
+			if !yearIn.MatchString(m[2]) && start < ref.Format("2006-01-02") {
+				if t, err := time.Parse("2006-01-02", start); err == nil {
+					start = t.AddDate(1, 0, 0).Format("2006-01-02")
+				}
+			}
+		}
+		if numericISO.MatchString(start) {
+			due.Date, low = start[:10], m[1]+m[3]
+		}
+	}
+	if m := everyNMonthsOn.FindStringSubmatch(low); m != nil {
+		n := 1
+		if m[1] != "" {
+			n, _ = strconv.Atoi(m[1])
+		}
+		d, _ := strconv.Atoi(m[2])
+		if d >= 1 && d <= 31 {
+			if n == 1 {
+				low = "every " + strconv.Itoa(d) + ordinal(d)
+			} else if due.Date == "" {
+				low, due.Date = "every "+m[1]+" months", nextDayOfMonth(d, ref)
+			}
+		}
+	}
+	if due.Date == "" && due.Time == "" {
+		return low, nil, fromDone
+	}
+	return low, &due, fromDone
+}
+
+// nextDayOfMonth is the first date on or after ref that falls on day d of a month.
+func nextDayOfMonth(d int, ref time.Time) string {
+	for i := range 12 {
+		t := time.Date(ref.Year(), ref.Month()+time.Month(i), d, 0, 0, 0, 0, time.UTC)
+		if t.Day() == d && !t.Before(time.Date(ref.Year(), ref.Month(), ref.Day(), 0, 0, 0, 0, time.UTC)) {
+			return t.Format("2006-01-02")
+		}
+	}
+	return ""
 }

@@ -1,1 +1,0 @@
-- **iPhone, native screens:** Today's Done today and Late cards stack when their counts would not fit side by side (#4199); lists keep no room for a bottom tab bar when the bar stands on the side or on a tablet (#4200); the list's menu button waits for the page to be ready, as the tabs do, instead of ignoring a tap while the page reloads (#4198).

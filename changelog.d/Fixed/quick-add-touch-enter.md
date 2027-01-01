@@ -1,1 +1,0 @@
-- **On a phone, Enter in quick add always adds the task**, also when the on-screen keyboard has turned on its capital after a full stop; it used to open the notes instead (#4149).

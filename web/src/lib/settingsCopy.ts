@@ -123,6 +123,7 @@ export const SETTINGS_COPY = {
       focus: { label: msg('Focus'), description: msg('A Pomodoro, Flowtime or Countdown timer for one task at a time.') },
       tracking: { label: msg('Time tracking'), description: msg('Start and stop a timer on a task, or add past work by hand.') },
       locations: { label: msg('Locations'), description: msg('Give a task a place, and keep the places you use on a map.') },
+      sharing: { label: msg('Sharing'), description: msg('Share projects, assign tasks and publish pages.'), keywords: ['invite', 'alone', 'personal', 'solo'] },
       // desk-switch-settings: the owner switch desks.enabled, for the server owner only.
       desk: { label: msg('Desk'), description: msg('Shared projects take requests from clients through a form, without an account.'), keywords: ['desk', 'service desk', 'request form', 'requests', 'clients', 'helpdesk', 'support'] },
       formatting: { label: msg('Formatting button'), description: msg('A button beside notes and comments on a computer that shows bold, lists and links.'), keywords: ['formatting', 'toolbar', 'bold', 'italic', 'lists', 'links', 'editor'] },
@@ -561,8 +562,8 @@ export const SETTINGS_COPY = {
     description: msg('Added when a task gets a date. You can remove it from any task.'),
     learnMore: 'settings/default-reminders',
     rows: {
-      timed: { label: msg('Tasks with a time'), description: msg('Counted from the due time.') },
-      dated: { label: msg('Tasks with no time'), description: msg('Counted from 09:00 on the due date.') },
+      timed: { label: msg('Tasks with a time'), description: msg('Counted from the do time.') },
+      dated: { label: msg('Tasks with no time'), description: msg('Counted from 09:00 on the do date.') },
     },
   },
   // Reminder notifications' sound (reminder-sound D1): the synced user_prefs.reminder_sound.
@@ -980,6 +981,14 @@ export const SETTINGS_COPY = {
       oauthApps: { label: msg('OAuth apps'), description: msg('For apps like Gemini, ChatGPT or Claude that sign in with OAuth.') },
     },
     notices: { offline: msg('Offline: these settings live on the server; this is the last state fetched.') },
+  },
+  // What the person tells every AI app that connects (mcp-custom-instructions).
+  'ai-instructions': {
+    title: msg('Instructions for AI apps'),
+    icon: 'bot',
+    description: msg('Sent to every AI app and agent when it connects.'),
+    learnMore: 'settings/assistants',
+    notices: { encrypted: msg('Not end-to-end encrypted: the server stores this text as you write it.') },
   },
 
   // Settings → Data

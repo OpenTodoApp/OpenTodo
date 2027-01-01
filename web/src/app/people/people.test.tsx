@@ -7,7 +7,7 @@ import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { readString } from '../../lib/deviceStorage'
 import { db, useDatabase } from '../../lib/db'
-import { mutate, resetDeviceId } from '../../lib/ops'
+import { createTask, mutate, resetDeviceId } from '../../lib/ops'
 import { archivePerson, addTaskWith, createPerson, removeLine, tiePeople } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { waysOf } from '../../lib/persons'
@@ -136,6 +136,24 @@ describe('People', () => {
     expect(r.container.querySelector('[data-people-pinned]')).toBeNull()
     expect(readString(PEOPLE_ORDER_KEY)).toBe('quiet')
     setPeopleOrder('name')
+    await r.unmount()
+  })
+
+  it('the add line offers open tasks that match and links one (#4236)', async () => {
+    await setPeopleOn(true)
+    const marco = await add('Marco Bianchi')
+    const id = await createTask({ title: 'Book the summer house' })
+    const r = await render(<PeopleScreen id={marco.id} />)
+    const group = (key: string) => r.container.querySelector<HTMLElement>(`[data-group="${key}"]`)
+    await waitFor(() => !!r.container.querySelector('[data-person-add-menu]'), 'the page')
+    await click(r.container.querySelector('[data-person-add-menu]')!)
+    await click(document.querySelector('[data-person-add="about"]')!)
+    await waitFor(() => !!group('about')?.querySelector('[data-person-add-line]'), 'the add line')
+    await type(group('about')!.querySelector<HTMLInputElement>('[data-person-add-line]')!, 'summer')
+    await waitFor(() => !!r.container.querySelector(`[data-person-link-task="${id}"]`), 'the match')
+    await click(r.container.querySelector<HTMLElement>(`[data-person-link-task="${id}"]`)!)
+    await waitFor(async () => !!(await db.personLinks.filter((l) => l.person_id === marco.id && l.task_id === id && !l.deleted_at).first()), 'linked')
+    expect(await db.tasks.count()).toBe(1)
     await r.unmount()
   })
 
@@ -535,6 +553,54 @@ describe('In touch', () => {
     await waitFor(() => inside().length === 0, 'nobody')
     setPeopleView('all')
     await r.unmount()
+  })
+
+  it('adds one task for a circle, a subtask for each but who was unticked (people-circle-task)', async () => {
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Friends', position: 1 })
+    const [lena, tom] = [await say('Lena', { circle_ids: ['c1'] }), await say('Tom', { circle_ids: ['c1'] })]
+    await say('Ada', { circle_ids: ['c1'], archived: true })
+    setPeopleView('circles')
+    const r = await render(<><PeopleScreen /><Slot /></>)
+    await waitFor(() => !!r.container.querySelector('[data-circle="c1"]'), 'Friends')
+    await click(r.container.querySelector('[data-circle="c1"] button[aria-haspopup]')!)
+    await click(document.querySelector('[data-circle-task]')!)
+    // A drawer beside the page, not a dialog over it.
+    const form = () => document.querySelector<HTMLElement>('[data-panel-frame="circle-task-form"] [data-circle-task-form="panel"]')
+    await waitFor(() => !!form(), 'the panel')
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(form()!.querySelector('[data-circle-task-count]')!.textContent).toBe('2/2')
+    await type(form()!.querySelector<HTMLInputElement>('[data-circle-task-title]')!, 'Happy new year')
+    const boxes = [...form()!.querySelectorAll<HTMLInputElement>('[data-circle-task-people] input')]
+    await click(boxes.find((b) => b.closest('li')!.textContent === 'Tom')!)
+    expect(form()!.querySelector('[data-circle-task-count]')!.textContent).toBe('1/2')
+    form()!.closest('form')!.requestSubmit()
+    await waitFor(async () => (await db.tasks.count()) === 2, 'two tasks')
+    const tasks = await db.tasks.toArray()
+    const parent = tasks.find((x) => !x.parent_id)!
+    expect([parent.title, parent.due?.date]).toEqual(['Happy new year', today])
+    expect(tasks.filter((x) => x.parent_id === parent.id).map((x) => x.title)).toEqual(['Lena'])
+    const links = await db.personLinks.toArray()
+    expect(links.map((l) => [l.person_id, l.role])).toEqual([[lena, 'about']])
+    expect(links.some((l) => l.person_id === tom)).toBe(false)
+    await waitFor(() => !document.querySelector('[data-panel-frame]'), 'closed')
+    await r.unmount()
+    closePanel()
+  })
+
+  it('on a phone, asks in a sheet from the bottom (people-circle-task)', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }))
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Friends', position: 1 })
+    await say('Lena', { circle_ids: ['c1'] })
+    setPeopleView('circles')
+    const r = await render(<PeopleScreen />)
+    await waitFor(() => !!r.container.querySelector('[data-circle="c1"]'), 'Friends')
+    await click(r.container.querySelector('[data-circle="c1"] button[aria-haspopup]')!)
+    await click(document.querySelector('[data-circle-task]')!)
+    await waitFor(() => !!document.querySelector('[data-testid="circle-task-form"][data-placement="sheet"] [data-circle-task-form="sheet"]'), 'the sheet')
+    await r.unmount()
+    vi.unstubAllGlobals()
   })
 
   it('shows by circle, and makes one with who is in it as one step', async () => {

@@ -102,7 +102,7 @@ Write notes beside your tasks: a quick Stream of thoughts, voice notes, pages yo
 
 ## The OpenTodo ecosystem
 
-Three apps you host yourself. Family needs an OpenTodo server; Read runs on its own.
+Four apps you host yourself. Family needs an OpenTodo server; Read and Wall run on their own.
 
 <a href="https://github.com/OpenTodoApp/OpenTodoFamily"><img src="https://raw.githubusercontent.com/OpenTodoApp/OpenTodoFamily/main/brand/icon-light.svg" width="64" align="left" alt=""></a>
 
@@ -111,6 +111,8 @@ Three apps you host yourself. Family needs an OpenTodo server; Read runs on its 
 It is early work: [try the demo](https://demo-family.open-todo.app), where nothing leaves your browser, or [install it](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md).
 
 **[OpenTodo Read](https://github.com/OpenTodoApp/OpenTodoRead)** is a reader for what you follow: feeds, blogs, newsletters and podcasts, fetched by your own server and read as a list or a newspaper. Five a day can be chosen for you, by what you usually open or by an AI you bring. With OpenTodo, what you put off to read can become a task. Early work too: [try the demo](https://demo-read.open-todo.app) or [install it](https://github.com/OpenTodoApp/OpenTodoRead/blob/main/docs/install.md).
+
+**[OpenTodo Wall](https://github.com/OpenTodoApp/OpenTodoWall)** is a wall for what belongs together: pictures, notes, links, colours and drawings side by side, and walls inside walls. With OpenTodo, a task can hang on a wall and be ticked in either place; with Read, so can the articles and highlights you kept. It is the newest of the four and has no release yet: [try the demo](https://demo-wall.open-todo.app).
 
 ## Companion apps
 
@@ -194,7 +196,7 @@ PikaPods and Werkstatt share part of their revenue with OpenTodo when you host t
 
 Nothing is required. Every setting is an optional environment variable with a safe default: see the [configuration reference](docs/self-hosting/configuration.md). To add people, keep sign-up closed and send invitation links ([managing users](docs/self-hosting/docker.md#managing-users)).
 
-The [self-hosting handbook](docs/self-hosting/README.md) covers every platform, TLS, backups, upgrades and monitoring. The `ot` command-line client installs with your package manager (`brew install opentodoapp/tap/opentodo-cli`, `winget install OpenTodoApp.OpenTodoCLI`, `apt install opentodo-cli` and [more](docs/cli.md#install)); the rest is in [the CLI guide](docs/cli.md).
+The [self-hosting handbook](docs/self-hosting/README.md) covers every platform, TLS, backups, upgrades and monitoring. The `ot` command-line client installs with your package manager (`brew install opentodoapp/tap/opentodo-cli`, `scoop install opentodo-cli`, `apt install opentodo-cli` and [more](docs/cli.md#install)); the rest is in [the CLI guide](docs/cli.md).
 
 ## Privacy
 
@@ -240,6 +242,8 @@ The same file is [`docs/openapi.json`](docs/openapi.json) and an asset of every 
 More in [architecture](docs/architecture.md), [the sync protocol](docs/sync.md) and the [architecture tour](docs/contributing/architecture-tour.md), which follows one edit from the click to the other device.
 
 ## Roadmap
+
+**One release a week, every Monday**, no new official apps until at least July 2027, and polls on the big decisions: [the plan for 2027](PLAN.md).
 
 The original roadmap is complete, and 1.x only grows: nothing you rely on is removed or renamed ([stability](docs/stability.md)). What is being built now and what comes next is in [ROADMAP.md](ROADMAP.md); what shipped is in the [changelog](CHANGELOG.md).
 

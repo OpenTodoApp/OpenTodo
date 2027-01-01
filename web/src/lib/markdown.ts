@@ -49,7 +49,7 @@ export interface MarkdownOptions {
 
 const LIST = /^ {0,3}([-*+]|(\d{1,9})[.)])\s+(.*)$/
 const FENCE = /^ {0,3}(```+|~~~+)\s*([^`\s]*)/
-const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)\s*$/
+const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)(?: "(small|medium)")?\)\s*$/
 const EMBED = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(\?note=([A-Za-z0-9_-]+)\)\s*$/
 const RULE_CELL = /^:?-+:?$/
 const REF_HREF = /^\?(task|note|project|person)=([A-Za-z0-9_-]+)$/
@@ -322,6 +322,6 @@ export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}): I
 /** The attachment ids a Markdown text embeds (`![…](attachment:<id>)` lines). */
 export function embeddedIds(markdown: string): string[] {
   const out = new Set<string>()
-  for (const m of markdown.matchAll(/!\[(?:\\.|[^\]\\])*\]\(attachment:([A-Za-z0-9_-]+)\)/g)) out.add(m[1])
+  for (const m of markdown.matchAll(/!\[(?:\\.|[^\]\\])*\]\(attachment:([A-Za-z0-9_-]+)(?: "(?:small|medium)")?\)/g)) out.add(m[1])
   return [...out]
 }

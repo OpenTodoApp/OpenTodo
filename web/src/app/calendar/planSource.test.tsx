@@ -12,7 +12,7 @@ import { click, render, type, waitFor } from '../../ui/test-utils'
 import { PanelHost } from '../PanelHost'
 import { openPanel, resetPanel } from '../panel'
 import { PLAN_PANEL, PlanPanel } from './PlanPanel'
-import { planContext, planSourceGroups, planSources, planSourceTasks, resolveSource, TRAY_KEY, type PlanSource } from './planSource'
+import { planContext, planSearchTasks, planSourceGroups, planSources, planSourceTasks, resolveSource, TRAY_KEY, type PlanSource } from './planSource'
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -141,6 +141,26 @@ describe('planSourceGroups', () => {
     task({ id: 'done', title: 'Done', project_id: 'p1', section_id: 's2', position: 0, completed_at: 1 }),
     task({ id: 'shelved', title: 'Shelved', project_id: 'p1', section_id: 's3', position: 0 }),
   ]
+
+  it('finds an open task anywhere by its words, accents and case aside (#3439)', async () => {
+    const home = await createProject({ name: 'Home' })
+    await createTask({ title: 'Renew passport' })
+    await createTask({ title: 'Paint the fence', project_id: home })
+    await createTask({ title: 'Call the café', project_id: home, description: 'about the fence' })
+    const done = await createTask({ title: 'Paint the gate', project_id: home })
+    await setTaskCompleted(done, true)
+    openPanel(PLAN_PANEL, () => <PlanPanel />)
+    const r = await render(<PanelHost />)
+    const frame = () => document.querySelector('[data-panel-frame="calendar-plan"]')!
+    const titles = () => [...frame().querySelectorAll('[data-tray-task]')].map((b) => b.firstElementChild?.firstElementChild?.textContent)
+    await waitFor(() => titles().join() === 'Renew passport')
+    await type(frame().querySelector<HTMLInputElement>('[data-plan-search]')!, 'FENCE')
+    await waitFor(() => titles().length === 2, 'two found')
+    expect(titles().sort()).toEqual(['Call the café', 'Paint the fence'])
+    expect(planSearchTasks('cafe', { projects: [], tasks: [task({ id: 'a', title: 'Call the Café' })] }).map((x) => x.id)).toEqual(['a'])
+    expect(planSearchTasks('  ', { projects: [], tasks: [task({ id: 'a', title: 'x' })] })).toEqual([])
+    await r.unmount()
+  })
 
   it('lists the loose tasks first, then each live section in order, subtasks under their parent; an archived section stays out', () => {
     const groups = planSourceGroups({ key: 'project:p1', kind: 'project', label: 'Home' }, { projects, labels: [], views: [], tasks, today: '2026-10-14', sections })!

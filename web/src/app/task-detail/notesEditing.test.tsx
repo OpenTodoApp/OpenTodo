@@ -244,7 +244,7 @@ describe('images', () => {
     const { container, unmount } = await open(id)
     const v = await editorOf(container)
     const shot = new File([new Uint8Array([137, 80, 78, 71])], 'image.png', { type: 'image/png' })
-    const handled = v.someProp('handlePaste', (f) => f(v, { clipboardData: { files: [shot] } } as unknown as ClipboardEvent, Slice.empty))
+    const handled = v.someProp('handlePaste', (f) => f(v, { clipboardData: { files: [shot] } } as unknown as ClipboardEvent, Slice.empty, false))
     expect(handled).toBe(true)
     await waitFor(() => !!v.state.doc.firstChild && v.state.doc.textContent === '' && /attachment:/.test(md(v)), 'the image node', 5000)
     const att = (await db.attachments.where('task_id').equals(id).first())!
