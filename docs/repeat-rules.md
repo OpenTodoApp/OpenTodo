@@ -28,6 +28,7 @@ A repeat rule is chosen under **Repeat** → **Custom…**, by tapping the words
 | `every first weekday`, `every last weekday` | the first or last Monday to Friday of each month |
 | `every 6 months on the last weekday`, `every 6 months on the last day` | the same, every few months |
 | `every year` | once a year on the same date |
+| `every year on the first thursday in january`, `every 3 months on the first sunday` | the same weekday once a year (January when no month is named) or every few months |
 
 Two extras work with any of these:
 

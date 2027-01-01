@@ -1,0 +1,1 @@
+- Import reads Loop Habit Tracker's CSV export (ZIP) as habits, with their done, skipped and amount days and notes (#4051).

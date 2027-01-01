@@ -9006,5 +9006,15 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Kodla oturum açmış bir cihaz diğer uygulamaların, cihazların veya belirteçlerin oturumunu kapatamaz.",
+  "Not today": "Bugün değil",
+  "Not today: back tomorrow": "Bugün değil: yarın geri gelir",
+  "Not today: back {date}": "Bugün değil: {date} geri gelir",
+  "Entries": "Kayıtlar",
+  "Top-level tasks": "Ana görevler",
+  "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# kayıt} other {# kayıt}}",
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# kayıt, alt görevlerle} other {# kayıt, alt görevlerle}}",
+  "{tracked} with subtasks": "alt görevlerle {tracked}",
+  "{tracked}, with subtasks": "{tracked}, alt görevlerle",
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (CSV dışa aktarma ZIP'i)"
 }

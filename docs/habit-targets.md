@@ -19,7 +19,7 @@ Some habits don't fit fixed days or a single tick. In the habit form, **How ofte
 
 - **The row** reads "2 of 3 this week". On the week board its days show the check-ins, the other days resting; on a narrow screen and a phone its week is one bar in three parts, after the earlier weeks as filled (met) or empty (not met).
 - **The numbers** count weeks: a week is met with three check-ins, the streak counts met weeks in a row, and strength adds each week's share of the target. A week you were [away](away.md) for and did not meet is left out: it doesn't break the streak or count toward it.
-- **At risk** means the days left in the week are fewer than the check-ins still needed, or the last two weeks were not met. Skipping isn't offered.
+- **At risk** means the days left in the week are fewer than the check-ins still needed, or the last two weeks were not met. Skipping isn't offered; **Not today** in the habit's menu moves it to tomorrow without a check-in.
 
 ## Amounts
 

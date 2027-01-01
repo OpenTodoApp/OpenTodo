@@ -2449,7 +2449,7 @@ export interface AuditSettings {
 
 export type ImportFormat =
   | 'opentodo' | 'things-db' | 'json-items' | 'json-lists' | 'json-generic'
-  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
+  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'loop-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
   | 'omnifocus-csv' | 'omnifocus-backup'
@@ -2459,7 +2459,7 @@ export type ImportFormat =
   | 'ics'
   | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
-  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'linear-csv',
+  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'loop-habits', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
   'vikunja-export',
   'tududi-db',

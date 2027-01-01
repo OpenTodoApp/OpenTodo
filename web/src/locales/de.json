@@ -9006,5 +9006,15 @@
   "Unnamed device": "Gerät ohne Namen",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "Das Gerät ließ sich nicht ablehnen. Genehmigt ist nichts, und sein Code gilt höchstens noch zehn Minuten.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "Das Gerät ist vielleicht schon angemeldet. Wenn du das nicht willst, melde es in den Sicherheitseinstellungen deines Kontos ab.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Ein mit einem Code angemeldetes Gerät kann keine anderen Apps, Geräte oder Tokens abmelden."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Ein mit einem Code angemeldetes Gerät kann keine anderen Apps, Geräte oder Tokens abmelden.",
+  "Not today": "Heute nicht",
+  "Not today: back tomorrow": "Heute nicht: morgen wieder da",
+  "Not today: back {date}": "Heute nicht: wieder da am {date}",
+  "Entries": "Einträge",
+  "Top-level tasks": "Oberste Aufgaben",
+  "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# Eintrag} other {# Einträge}}",
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# Eintrag, mit Unteraufgaben} other {# Einträge, mit Unteraufgaben}}",
+  "{tracked} with subtasks": "{tracked} mit Unteraufgaben",
+  "{tracked}, with subtasks": "{tracked}, mit Unteraufgaben",
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP des CSV-Exports)"
 }

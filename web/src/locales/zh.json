@@ -9006,5 +9006,15 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "通过代码登录的设备无法退出其他应用、设备或令牌。"
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "通过代码登录的设备无法退出其他应用、设备或令牌。",
+  "Not today": "今天不做",
+  "Not today: back tomorrow": "今天不做：明天再出现",
+  "Not today: back {date}": "今天不做：{date} 再出现",
+  "Entries": "记录",
+  "Top-level tasks": "顶层任务",
+  "{n, plural, one {# entry} other {# entries}}": "{n, plural, other {# 条记录}}",
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, other {# 条记录，含子任务}}",
+  "{tracked} with subtasks": "{tracked}（含子任务）",
+  "{tracked}, with subtasks": "{tracked}，含子任务",
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV 导出的 ZIP）"
 }

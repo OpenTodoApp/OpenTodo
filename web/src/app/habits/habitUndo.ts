@@ -49,6 +49,13 @@ export async function uncheckWithUndo(seriesId: string): Promise<void> {
   if (notes.pendingFor(seriesId)) notes.closeNote()
 }
 
+/** Not today for a habit with a target (#3816), with the Undo toast. */
+export async function notTodayWithUndo(seriesId: string): Promise<void> {
+  const { notToday } = await import('../../lib/habitActions')
+  const r = await notToday(seriesId)
+  if (r?.entry) showUndoToast(r.label, r.entry.id)
+}
+
 /** Skip today (habits-complete D5) with the Undo toast. */
 export async function skipWithUndo(seriesId: string): Promise<void> {
   const { skipToday } = await import('../../lib/habitActions')

@@ -9006,5 +9006,15 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Een apparaat dat met een code is aangemeld, kan geen andere apps, apparaten of tokens afmelden.",
+  "Not today": "Niet vandaag",
+  "Not today: back tomorrow": "Niet vandaag: morgen terug",
+  "Not today: back {date}": "Niet vandaag: terug op {date}",
+  "Entries": "Registraties",
+  "Top-level tasks": "Hoofdtaken",
+  "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# registratie} other {# registraties}}",
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# registratie, met subtaken} other {# registraties, met subtaken}}",
+  "{tracked} with subtasks": "{tracked} met subtaken",
+  "{tracked}, with subtasks": "{tracked}, met subtaken",
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP van de CSV-export)"
 }

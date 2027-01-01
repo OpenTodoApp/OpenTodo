@@ -49,7 +49,8 @@ import { assigneeWithUndo, sectionMoveWithUndo } from '../undoable'
 import { EnergyChoice } from './EnergyChoice'
 import { RequestStatusChoice } from '../desk/RequestStatusChoice'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
-import { useTaskTracked } from '../../lib/timeEntries'
+import { useTaskTracked, useTaskTrackedWithSubtasks } from '../../lib/timeEntries'
+import { formatMinutes } from '../../lib/duration'
 import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
 import { CustomiseFieldsItem } from './CustomiseFields'
@@ -111,7 +112,10 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
   const request = m.project?.desk ? requestStatusOf(task) : null
   // Tracked time joins How while Time tracking is on and the task has time or a running entry (task-panel-timeline D5).
   const tracking = useFeature('time-tracking')
-  const tracked = useTaskTracked(task.id)
+  // With its subtasks' time when they have some (#4243), as the row shows it.
+  const own = useTaskTracked(task.id)
+  const tree = useTaskTrackedWithSubtasks(task.id)
+  const tracked = tree ?? own
   const facets = facetsOf(task, {
     local: m.local,
     zoneCity: isZoned(task.due) ? zoneCity(task.due.tz) : null,
@@ -130,7 +134,7 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
     assigneeName: taskPeople(task).length || waitingOn(task) ? m.assigneeName : null,
-    trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
+    trackedText: tracking && tracked !== undefined ? (tree !== undefined ? t('{tracked} with subtasks', { tracked: formatMinutes(tracked) }) : trackedText(tracked, null)) : null,
     trackedOver: tracking && trackedOver(tracked, task.estimate_minutes),
     requestStatus: request ? requestStatusName(request) : null,
     requesterName: request ? requesterOf(task)?.name ?? null : null,

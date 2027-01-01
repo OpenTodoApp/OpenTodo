@@ -9006,5 +9006,15 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositivo que inició sesión con un código no puede cerrar la sesión de otras apps, dispositivos o tokens."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Un dispositivo que inició sesión con un código no puede cerrar la sesión de otras apps, dispositivos o tokens.",
+  "Not today": "Hoy no",
+  "Not today: back tomorrow": "Hoy no: vuelve mañana",
+  "Not today: back {date}": "Hoy no: vuelve el {date}",
+  "Entries": "Entradas",
+  "Top-level tasks": "Tareas principales",
+  "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {# entrada} other {# entradas}}",
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {# entrada, con subtareas} other {# entradas, con subtareas}}",
+  "{tracked} with subtasks": "{tracked} con subtareas",
+  "{tracked}, with subtasks": "{tracked}, con subtareas",
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ZIP de la exportación CSV)"
 }

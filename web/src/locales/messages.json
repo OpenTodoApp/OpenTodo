@@ -7313,6 +7313,9 @@
   "Enter your encryption passphrase to restore the key record.": [
     "web/src/lib/e2ee.ts"
   ],
+  "Entries": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "Errands and shopping": [
     "web/src/lib/review.ts"
   ],
@@ -11630,6 +11633,9 @@
   "Looks good": [
     "web/src/app/review/ProjectWalk.tsx"
   ],
+  "Loop Habit Tracker (CSV export ZIP)": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Lost both keys": [
     "web/src/app/EncryptionPanel.tsx"
   ],
@@ -14040,6 +14046,15 @@
   ],
   "Not this evening": [
     "web/src/lib/assistant.ts"
+  ],
+  "Not today": [
+    "web/src/app/habits/HabitRow.tsx"
+  ],
+  "Not today: back tomorrow": [
+    "web/src/lib/habitActions.ts"
+  ],
+  "Not today: back {date}": [
+    "web/src/lib/habitActions.ts"
   ],
   "Not turned on yet": [
     "web/src/app/routines/SharedRoutine.tsx"
@@ -24113,6 +24128,9 @@
   "Top picture": [
     "web/src/app/people/PersonForm.tsx"
   ],
+  "Top-level tasks": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "Topic": [
     "web/src/app/NotificationChannelEditor.tsx"
   ],
@@ -29770,6 +29788,12 @@
   "{n, plural, one {# empty section} other {# empty sections}}": [
     "web/src/lib/listGroups.ts"
   ],
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": [
+    "web/src/app/review/StatsView.tsx"
+  ],
+  "{n, plural, one {# entry} other {# entries}}": [
+    "web/src/app/review/StatsView.tsx"
+  ],
   "{n, plural, one {# event} other {# events}}": [
     "web/src/app/auditFormat.ts",
     "web/src/app/calendar/MonthDensityCells.tsx",
@@ -31193,6 +31217,13 @@
   ],
   "{tracked} tracked of {estimate} estimated": [
     "web/src/lib/time.ts"
+  ],
+  "{tracked} with subtasks": [
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/task-detail/Facets.tsx"
+  ],
+  "{tracked}, with subtasks": [
+    "web/src/app/TaskRow.tsx"
   ],
   "{turns, plural, one {This month: {tokens, number} tokens in # answer} other {This month: {tokens, number} tokens in # answers}}": [
     "web/src/app/assistant/AssistantSettings.tsx"

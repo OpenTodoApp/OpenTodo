@@ -9006,5 +9006,15 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "コードでサインインしたデバイスは、ほかのアプリ、デバイス、トークンをサインアウトできません。"
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "コードでサインインしたデバイスは、ほかのアプリ、デバイス、トークンをサインアウトできません。",
+  "Not today": "今日はしない",
+  "Not today: back tomorrow": "今日はしない: 明日また表示",
+  "Not today: back {date}": "今日はしない: {date} にまた表示",
+  "Entries": "記録",
+  "Top-level tasks": "最上位のタスク",
+  "{n, plural, one {# entry} other {# entries}}": "{n, plural, other {#件の記録}}",
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, other {#件の記録（サブタスクを含む）}}",
+  "{tracked} with subtasks": "{tracked}（サブタスク含む）",
+  "{tracked}, with subtasks": "{tracked}、サブタスクを含む",
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker（CSV エクスポートの ZIP）"
 }

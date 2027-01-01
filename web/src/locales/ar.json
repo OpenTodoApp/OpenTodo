@@ -9006,5 +9006,15 @@
   "Unnamed device": "Unnamed device",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.",
   "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.",
-  "A device signed in with a code can't sign out other apps, devices or tokens.": "لا يمكن لجهاز سُجّل دخوله برمز أن يسجّل خروج تطبيقات أو أجهزة أو رموز أخرى."
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "لا يمكن لجهاز سُجّل دخوله برمز أن يسجّل خروج تطبيقات أو أجهزة أو رموز أخرى.",
+  "Not today": "ليس اليوم",
+  "Not today: back tomorrow": "ليس اليوم: تعود غدًا",
+  "Not today: back {date}": "ليس اليوم: تعود {date}",
+  "Entries": "الإدخالات",
+  "Top-level tasks": "المهام الرئيسية",
+  "{n, plural, one {# entry} other {# entries}}": "{n, plural, one {إدخال واحد} two {إدخالان} few {# إدخالات} other {# إدخال}}",
+  "{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}": "{n, plural, one {إدخال واحد، مع المهام الفرعية} two {إدخالان، مع المهام الفرعية} few {# إدخالات، مع المهام الفرعية} other {# إدخال، مع المهام الفرعية}}",
+  "{tracked} with subtasks": "{tracked} مع المهام الفرعية",
+  "{tracked}, with subtasks": "{tracked}، مع المهام الفرعية",
+  "Loop Habit Tracker (CSV export ZIP)": "Loop Habit Tracker (ملف ZIP لتصدير CSV)"
 }
