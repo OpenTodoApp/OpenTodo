@@ -194,7 +194,7 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
       overdue,
     }
   })
-  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on', 'tomorrow'] }
+  return { updatedAt: now, locked, count: list.length, overdue: rows.filter((r) => r.overdue).length, tasks: locked ? [] : rows, actions: ['complete', 'complete-on', 'tomorrow'], snoozeUntil: true }
 }
 
 /** A project as the widgets' rows name it: its name and, when the widget can draw it, its colour (iphone-widgets-glance D1). */

@@ -622,6 +622,8 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
     public var actions: [ShellWidgetAction]?
     /// The logical today, `YYYY-MM-DD`.
     public var today: String?
+    /// The background engine accepts an absolute reminder snooze instant.
+    public var snoozeUntil: Bool?
     /// The minutes after midnight the day starts.
     public var dayStart: Int?
     public var completed: ShellWidgetCompleted?
@@ -642,7 +644,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
     /// Today's habits for the Habits widget (iphone-habits-widget D1); absent with Habits off or from an older web app.
     public var habits: ShellWidgetHabits?
 
-    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, views: [ShellWidgetProject]? = nil, workspaceLists: [ShellWorkspaceLists]? = nil, workspaces: [ShellWidgetWorkspace]? = nil, labels: [ShellWidgetLabel]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil, events: [ShellWidgetEvent]? = nil, habits: ShellWidgetHabits? = nil) {
+    public init(updatedAt: Int, locked: Bool, count: Int, overdue: Int, tasks: [ShellWidgetTodayRow], actions: [ShellWidgetAction]? = nil, today: String? = nil, snoozeUntil: Bool? = nil, dayStart: Int? = nil, completed: ShellWidgetCompleted? = nil, upcoming: ShellWidgetUpcoming? = nil, calendar: ShellWidgetCalendar? = nil, inbox: ShellWidgetInbox? = nil, projects: [ShellWidgetProject]? = nil, views: [ShellWidgetProject]? = nil, workspaceLists: [ShellWorkspaceLists]? = nil, workspaces: [ShellWidgetWorkspace]? = nil, labels: [ShellWidgetLabel]? = nil, deadlineDates: Bool? = nil, badge: ShellWidgetBadge? = nil, events: [ShellWidgetEvent]? = nil, habits: ShellWidgetHabits? = nil) {
         self.updatedAt = updatedAt
         self.locked = locked
         self.count = count
@@ -650,6 +652,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         self.tasks = tasks
         self.actions = actions
         self.today = today
+        self.snoozeUntil = snoozeUntil
         self.dayStart = dayStart
         self.completed = completed
         self.upcoming = upcoming
@@ -674,6 +677,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         case tasks
         case actions
         case today
+        case snoozeUntil
         case dayStart
         case completed
         case upcoming
@@ -699,6 +703,7 @@ public struct ShellWidgetData: Codable, Equatable, Sendable, ContractValidating 
         tasks = try values.decode([ShellWidgetTodayRow].self, forKey: .tasks)
         actions = try values.decodeIfPresent([String].self, forKey: .actions)?.compactMap(ShellWidgetAction.init(rawValue:))
         today = try values.decodeIfPresent(String.self, forKey: .today)
+        snoozeUntil = try values.decodeIfPresent(Bool.self, forKey: .snoozeUntil)
         dayStart = try values.decodeIfPresent(Int.self, forKey: .dayStart)
         completed = try values.decodeIfPresent(ShellWidgetCompleted.self, forKey: .completed)
         upcoming = try values.decodeIfPresent(ShellWidgetUpcoming.self, forKey: .upcoming)
