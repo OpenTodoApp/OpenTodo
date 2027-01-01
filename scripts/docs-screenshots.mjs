@@ -38,7 +38,16 @@ let timeBlocksFixture = null
 let locationReminderFixture = null
 let nearbyFixture = false
 const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
-const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null
+// Every shot: in PARTS processes side by side, each with servers of its own. One after the other
+// they take half an hour, and write more than a demo sandbox takes in an hour (demo_limit).
+const PARTS = 4
+if (!process.argv[2] && !process.env.PART) {
+  const codes = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise((done) => {
+    spawn(process.execPath, [process.argv[1]], { env: { ...process.env, PART: String(i) }, stdio: 'inherit' }).on('exit', (code) => done(code ?? 1))
+  })))
+  process.exit(codes.some(Boolean) ? 1 : 0)
+}
+let only = process.argv[2] ? new Set(process.argv[2].split(',')) : null
 const want = (name) => !only || only.has(name)
 const DESKTOP = { width: 1200, height: 760 }
 const PHONE = { width: 390, height: 780 }
@@ -1476,7 +1485,9 @@ const shots = [
   { name: 'activity', server: D, card: true, async run(p) { await go(p, demoBase, '/activity', () => p.getByRole('heading', { level: 1, name: 'Updates' }).waitFor()) } },
   { name: 'workspace-activity', server: D, async run(p) {
     // Opened from the workspace menu (workspace-activity D1).
-    await go(p, demoBase, '/inbox'); await p.locator('[data-workspace-trigger]').click(); await p.locator('[data-workspace-activity]').click()
+    await go(p, demoBase, '/inbox'); await p.locator('[data-workspace-trigger]').click()
+    // Once the workspaces are read: before that, Activity has none to open.
+    await p.locator('[data-workspace-item]').first().waitFor(); await p.locator('[data-workspace-activity]').click()
     await p.getByRole('heading', { level: 1, name: /activity$/ }).waitFor(); await p.mouse.move(900, 400); await settle(p, 800)
   } },
   { name: 'history', server: D, async run(p) {
@@ -1889,6 +1900,10 @@ const shots = [
 ]
 
 // ------------------------------------------------------------------ run
+if (!only) {
+  const size = Math.ceil(shots.length / PARTS)
+  only = new Set(shots.slice(size * Number(process.env.PART), size * (Number(process.env.PART) + 1)).map((s) => s.name))
+}
 const demo = shots.some((s) => s.server === D && want(s.name)) ? await demoState() : null
 const plain = shots.some((s) => s.server === P && want(s.name)) || want('signin') ? await plainSetup() : null
 const assistant = shots.some((s) => s.server === 'assistant' && want(s.name)) ? await assistantSetup() : null
