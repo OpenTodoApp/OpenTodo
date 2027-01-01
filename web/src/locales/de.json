@@ -8999,11 +8999,12 @@
   "Only see everything in these workspaces": "Alles in diesen Arbeitsbereichen nur sehen",
   "Only see everything in your account": "Alles in deinem Konto nur sehen",
   "See and change everything in these workspaces": "Alles in diesen Arbeitsbereichen sehen und ändern",
-  "See and change everything in your account and sign out your other apps, devices and API tokens, but not your password or passkeys": "Alles in deinem Konto sehen und ändern und deine anderen Apps, Geräte und API-Tokens abmelden, aber nicht dein Passwort oder deine Passkeys",
+  "See and change everything in your account, except your sign-in settings": "Alles in deinem Konto sehen und ändern, außer deinen Anmeldeeinstellungen",
   "Sign in a device": "Gerät anmelden",
   "The device can’t read the content: your account is end-to-end encrypted.": "Das Gerät kann den Inhalt nicht lesen: Dein Konto ist Ende-zu-Ende-verschlüsselt.",
   "This device asks for a workspace you are not in, so you can’t approve it.": "Dieses Gerät fragt nach einem Arbeitsbereich, in dem du nicht bist. Du kannst es deshalb nicht genehmigen.",
   "Unnamed device": "Gerät ohne Namen",
   "The device could not be refused. Nothing is approved, and its code stops working within ten minutes.": "Das Gerät ließ sich nicht ablehnen. Genehmigt ist nichts, und sein Code gilt höchstens noch zehn Minuten.",
-  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "Das Gerät ist vielleicht schon angemeldet. Wenn du das nicht willst, melde es in den Sicherheitseinstellungen deines Kontos ab."
+  "The device may be signed in already. If you don’t want that, sign it out in your account’s security settings.": "Das Gerät ist vielleicht schon angemeldet. Wenn du das nicht willst, melde es in den Sicherheitseinstellungen deines Kontos ab.",
+  "A device signed in with a code can't sign out other apps, devices or tokens.": "Ein mit einem Code angemeldetes Gerät kann keine anderen Apps, Geräte oder Tokens abmelden."
 }
