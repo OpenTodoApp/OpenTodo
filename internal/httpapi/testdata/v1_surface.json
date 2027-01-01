@@ -2382,6 +2382,10 @@
       "502",
       "listed"
     ],
+    "device_refused": [
+      "403",
+      "listed"
+    ],
     "email_disabled": [
       "409",
       "listed"

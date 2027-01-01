@@ -325,6 +325,9 @@ func (s *Server) handleListAppSessions(w http.ResponseWriter, r *http.Request) {
 // handleRevokeAppSession signs one of the person's apps or devices out: its
 // next request is refused.
 func (s *Server) handleRevokeAppSession(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	u := userFrom(r.Context())
 	g, err := s.mcpOAuth.AppGrantByID(r.Context(), r.PathValue("id"))
 	if errors.Is(err, mcpoauth.ErrNotFound) {

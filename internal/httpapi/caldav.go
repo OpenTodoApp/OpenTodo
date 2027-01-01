@@ -157,6 +157,9 @@ func (s *Server) handlePatchAppPassword(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *Server) handleRevokeAppPassword(w http.ResponseWriter, r *http.Request) {
+	if s.deviceRefused(w, r) {
+		return
+	}
 	err := s.auth.RevokeAppPassword(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
 	if errors.Is(err, auth.ErrNotFound) {
 		writeError(w, http.StatusNotFound, "not_found", "app password not found")

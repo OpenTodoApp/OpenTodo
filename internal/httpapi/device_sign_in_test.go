@@ -492,6 +492,32 @@ func TestDeviceScopeIsAnOrdinaryTokenScope(t *testing.T) {
 	}
 }
 
+// A signed-in device, even with full access, never signs out the person's
+// other apps, devices, API tokens, app passwords or trusted devices; an
+// ordinary full token still can (device-no-revoke).
+func TestDeviceCannotSignOutOthers(t *testing.T) {
+	e := ownerEnv(t)
+	full, _ := e.deviceSignIn("Kitchen", "full")
+	fullToken := e.token("full")
+	for _, path := range []string{
+		"/api/v1/tokens/nope",
+		appSessionsPath + "/nope",
+		connectedAppsPath + "/nope",
+		"/api/v1/app-passwords/nope",
+		"/api/v1/mfa/trusted-devices/nope",
+		"/api/v1/mfa/trusted-devices",
+		"/api/v1/agents/nope/tokens/nope",
+		"/api/v1/agents/nope",
+	} {
+		if s, out := e.asDevice(full, "DELETE", path, nil); s != 403 || errCode(out) != "device_refused" {
+			t.Errorf("device DELETE %s: %d %v", path, s, out)
+		}
+		if s, out := e.asDevice(fullToken, "DELETE", path, nil); s == 403 {
+			t.Errorf("full token DELETE %s: %d %v", path, s, out)
+		}
+	}
+}
+
 // The refresh token rotates; one presented again revokes the grant, so every
 // token of it stops working, and the event is audited.
 func TestDeviceRefreshRotationAndReuse(t *testing.T) {
