@@ -373,8 +373,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   let date: { value: string; span: Span; bare?: true } | null = null
   let time: { value: string; date?: string; minutes?: number; span: Span } | null = null
   let dateEnd = -1 // the token after the date phrase: a dotted time there needs no "at" word (#3870)
-  let project: { id: string; span: Span } | null = null
-  let sectionId: string | null = null
+  let project: { id: string; span: Span; sectionId?: string } | null = null
   let priority: { value: Priority; span: Span } | null = null
   let estimate: { value: number; span: Span } | null = null
   let spent: number | null = null
@@ -417,16 +416,9 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     // Attribute tokens are single tokens and language independent.
     if (free) {
       if (!project && tok.text.startsWith('#')) {
-        const p = matchProject(tok.text, ctx.projects)
+        const p: (ProjectRef & { sectionId?: string }) | null = matchProject(tok.text, ctx.projects) ?? matchSection(tok.text, ctx.projects, ctx.sections ?? []) // else `#Project/Section` (#3784)
         if (p) {
-          project = { id: p.id, span: one }
-          i++
-          continue
-        }
-        const inSection = matchSection(tok.text, ctx.projects, ctx.sections ?? [])
-        if (inSection) {
-          project = { id: inSection.project.id, span: one }
-          sectionId = inSection.section.id
+          project = { id: p.id, span: one, sectionId: p.sectionId }
           i++
           continue
         }
@@ -597,8 +589,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     sector: sectored && sector ? sector.value : null,
     evening: !!evening,
     dayPart: dayPart?.value ?? null,
-    projectId: project?.id ?? null,
-    sectionId,
+    projectId: project?.id ?? null, ...(project?.sectionId ? { sectionId: project.sectionId } : {}),
     labels: labels.map((l) => l.value),
     priority: priority?.value ?? null,
     energy: energies.length ? energies[energies.length - 1].value : null,

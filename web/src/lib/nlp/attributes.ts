@@ -102,14 +102,14 @@ export interface SectionRef {
  * `#Project/Section` when no project is named so: the path before the last "/" names a
  * project and the last part one of its sections, exactly (folded); null otherwise.
  */
-export function matchSection(token: string, projects: readonly ProjectRef[], sections: readonly SectionRef[]): { project: ProjectRef; section: SectionRef } | null {
+export function matchSection(token: string, projects: readonly ProjectRef[], sections: readonly SectionRef[]): (ProjectRef & { sectionId: string }) | null {
   const i = token.lastIndexOf('/')
   if (!sections.length || i < 2 || i === token.length - 1) return null
   const project = matchProject(token.slice(0, i), projects)
   const want = foldName(token.slice(i + 1))
   if (!project || !want) return null
   const found = sections.filter((x) => x.project_id === project.id && !x.deleted_at && !x.archived && foldName(x.name) === want)
-  return found.length === 1 ? { project, section: found[0] } : null
+  return found.length === 1 ? { ...project, sectionId: found[0].id } : null
 }
 
 /** Why a `#token` names no project: none starts with it, or several do (smart-title-tokens D4). */
