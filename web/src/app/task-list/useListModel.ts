@@ -157,6 +157,8 @@ function useProjectLayout(projectId: string | null, sectionHome: string | null) 
   return {
     sections, liveSections, viewMode, collapsedSections, projectFieldDefs, columnsPref, offerColumns, sectionMap,
     fieldColumns: offerColumns && columnsPref,
+    // A phone, where Columns can't show: the sums as a line (#3791).
+    fieldTotals: !!projectId && viewMode === 'list' && !wideScreen && projectFieldDefs.some((d) => d.type === 'number'),
     board: !!projectId && viewMode === 'board',
     timeline: !!projectId && viewMode === 'timeline',
   }

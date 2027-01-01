@@ -25,6 +25,7 @@
 - [x] 6.2 The list's keys on a task page. Verify: `npx vitest run src/app/taskPage.test.tsx src/lib/shortcuts`.
 - [x] 6.3 Link an existing task from a person's page, With in a task's Add. Verify: `npx vitest run src/app/people/people.test.tsx src/app/people/taskPeople.test.tsx`.
 - [x] 6.4 Turn a task with subtasks into a project. Verify: `npx vitest run src/lib/undoActions.test.ts`.
+- [x] 6.5 Number totals on a phone. Verify: `npx vitest run src/app/fieldsList.test.tsx`.
 
 ## 7. Import
 

@@ -216,6 +216,25 @@ describe('columns layout', () => {
     await r.unmount()
   })
 
+  it('On a phone (#3791): the total and each section subtotal as a line, names and sums', async () => {
+    width = 390
+    const pid = await createProject({ name: 'Expenses' })
+    const amount = await createField(pid, { name: 'Amount', type: 'number' })
+    await createField(pid, { name: 'Notes', type: 'text' })
+    const a = await createSection(pid, 'Client A')
+    const b = await createSection(pid, 'Client B')
+    for (const [title, section, v] of [['Hotel', a, 120], ['Taxi', a, 30], ['Lunch', b, 25]] as const) {
+      const id = await createTask({ title, project_id: pid, section_id: section })
+      await setFieldValue(id, amount, v)
+    }
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await waitFor(() => r.container.querySelectorAll('[data-field-totals="section"]').length === 2, 'two subtotals')
+    expect([...r.container.querySelectorAll('[data-field-totals="section"]')].map((e) => e.querySelector(`[data-total="${amount}"]`)?.textContent)).toEqual(['· Amount 150', '· Amount 25'])
+    expect(r.container.querySelector('[data-field-totals="list"]')?.textContent).toBe('Total· Amount 175')
+    expect(r.container.querySelector('[role="table"]')).toBeNull()
+    await r.unmount()
+  })
+
   it('Total row: counts open subtasks as shown and leaves completed tasks and their group out', async () => {
     const pid = await createProject({ name: 'Cards' })
     const minimum = await createField(pid, { name: 'Minimum payment', type: 'number' })
