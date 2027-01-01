@@ -119,8 +119,8 @@ func todoistEnglishRule(low string, ref time.Time) string {
 func todoistEnglishParts(low string, ref time.Time) (string, *Due, bool) {
 	var due Due
 	fromDone := false
-	if strings.HasPrefix(low, "every! ") {
-		low, fromDone = "every "+strings.TrimPrefix(low, "every! "), true
+	if rest, ok := strings.CutPrefix(low, "every! "); ok {
+		low, fromDone = "every "+rest, true
 	}
 	if m := ruleClock.FindStringSubmatchIndex(low); m != nil {
 		h, _ := strconv.Atoi(low[m[2]:m[3]])
@@ -178,7 +178,7 @@ func todoistEnglishParts(low string, ref time.Time) (string, *Due, bool) {
 
 // nextDayOfMonth is the first date on or after ref that falls on day d of a month.
 func nextDayOfMonth(d int, ref time.Time) string {
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		t := time.Date(ref.Year(), ref.Month()+time.Month(i), d, 0, 0, 0, 0, time.UTC)
 		if t.Day() == d && !t.Before(time.Date(ref.Year(), ref.Month(), ref.Day(), 0, 0, 0, 0, time.UTC)) {
 			return t.Format("2006-01-02")
