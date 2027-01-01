@@ -457,7 +457,7 @@ func (s *Store) RotateRefresh(ctx context.Context, grantID, plain string) (strin
 type grantTables struct {
 	grant, used, revoked string
 	// successor keeps, with a used refresh token, the hash of the one given
-	// for it (device-lost-answer D2).
+	// for it (device-lost-answer D2). Only the devices' table has the column.
 	successor bool
 }
 
@@ -504,7 +504,7 @@ func (s *Store) rotate(ctx context.Context, t grantTables, grantID, plain string
 		return "", err
 	}
 	if t.successor {
-		if _, err := tx.ExecContext(ctx, `UPDATE `+t.used+` SET successor = ? WHERE refresh_hash = ?`, refreshHash(next), refreshHash(plain)); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE device_sign_in_refresh_used SET successor = ? WHERE refresh_hash = ?`, refreshHash(next), refreshHash(plain)); err != nil {
 			return "", err
 		}
 	}
