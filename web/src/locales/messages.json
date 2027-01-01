@@ -11226,7 +11226,8 @@
     "web/src/ui/AccentPicker.tsx"
   ],
   "Link a task that exists": [
-    "web/src/app/calendar/EventTasks.tsx"
+    "web/src/app/calendar/EventTasks.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Link address": [
     "web/src/app/LinkDialog.tsx",
@@ -11266,7 +11267,8 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "Link “{title}”": [
-    "web/src/app/calendar/EventTasks.tsx"
+    "web/src/app/calendar/EventTasks.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Linked accounts": [
     "web/src/lib/settingsCopy.ts"
@@ -25910,7 +25912,9 @@
   ],
   "With": [
     "web/src/app/surfaces/taskSheetView.ts",
-    "web/src/app/task-detail/WithLine.tsx"
+    "web/src/app/task-detail/Facets.tsx",
+    "web/src/app/task-detail/WithLine.tsx",
+    "web/src/app/task-detail/useTaskFacts.tsx"
   ],
   "With encryption, events are titled “Encrypted item”; calendar renames are not applied.": [
     "web/src/lib/settingsCopy.ts"

@@ -23,3 +23,4 @@
 
 - [x] 6.1 Search as a place of the tab bar. Verify: `npx vitest run src/lib/tabBar.test.ts src/app/TabBar.test.tsx`.
 - [x] 6.2 The list's keys on a task page. Verify: `npx vitest run src/app/taskPage.test.tsx src/lib/shortcuts`.
+- [x] 6.3 Link an existing task from a person's page, With in a task's Add. Verify: `npx vitest run src/app/people/people.test.tsx src/app/people/taskPeople.test.tsx`.

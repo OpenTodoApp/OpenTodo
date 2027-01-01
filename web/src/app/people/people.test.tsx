@@ -7,7 +7,7 @@ import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { readString } from '../../lib/deviceStorage'
 import { db, useDatabase } from '../../lib/db'
-import { mutate, resetDeviceId } from '../../lib/ops'
+import { createTask, mutate, resetDeviceId } from '../../lib/ops'
 import { archivePerson, addTaskWith, createPerson, removeLine, tiePeople } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { waysOf } from '../../lib/persons'
@@ -136,6 +136,24 @@ describe('People', () => {
     expect(r.container.querySelector('[data-people-pinned]')).toBeNull()
     expect(readString(PEOPLE_ORDER_KEY)).toBe('quiet')
     setPeopleOrder('name')
+    await r.unmount()
+  })
+
+  it('the add line offers open tasks that match and links one (#4236)', async () => {
+    await setPeopleOn(true)
+    const marco = await add('Marco Bianchi')
+    const id = await createTask({ title: 'Book the summer house' })
+    const r = await render(<PeopleScreen id={marco.id} />)
+    const group = (key: string) => r.container.querySelector<HTMLElement>(`[data-group="${key}"]`)
+    await waitFor(() => !!r.container.querySelector('[data-person-add-menu]'), 'the page')
+    await click(r.container.querySelector('[data-person-add-menu]')!)
+    await click(document.querySelector('[data-person-add="about"]')!)
+    await waitFor(() => !!group('about')?.querySelector('[data-person-add-line]'), 'the add line')
+    await type(group('about')!.querySelector<HTMLInputElement>('[data-person-add-line]')!, 'summer')
+    await waitFor(() => !!r.container.querySelector(`[data-person-link-task="${id}"]`), 'the match')
+    await click(r.container.querySelector<HTMLElement>(`[data-person-link-task="${id}"]`)!)
+    await waitFor(async () => !!(await db.personLinks.filter((l) => l.person_id === marco.id && l.task_id === id && !l.deleted_at).first()), 'linked')
+    expect(await db.tasks.count()).toBe(1)
     await r.unmount()
   })
 
