@@ -447,15 +447,15 @@ jobs:
             echo "::warning::Home Assistant add-on skipped: PACKAGES_APP_ID or PACKAGES_APP_KEY is not set, or the App is not installed on OpenTodoApp/opentodo-homeassistant-addons. Its hourly check publishes it; Run workflow on $FOLLOW does it now."
           fi
 
-
   # One line per channel in the run's job list, so a channel without its secrets reads as
   # skipped instead of hiding in a green publish job (winget and Chocolatey, 1.24.0 to 1.35.0).
   outcome:
-    name: "${{ matrix.channel }}: ${{ needs[matrix.job].result != 'success' && 'not published' || needs[matrix.job].outputs.configured == 'true' && 'published' || 'skipped, not set up' }}"
+    name: "${{ matrix.channel }}: ${{ needs[matrix.job].result != 'success' && 'not published' || needs[matrix.job].outputs.configured != 'true' && 'skipped, not set up' || matrix.job == 'server-repo' && needs.release.outputs.server != 'true' && 'skipped, no server packages' || 'published' }}"
     needs: [release, homebrew, scoop, linux-repo, server-repo, aur, winget, chocolatey]
     if: ${{ !cancelled() && needs.release.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions: {}
     strategy:
       matrix:
         include:
@@ -472,12 +472,15 @@ jobs:
           CHANNEL: ${{ matrix.channel }}
           RESULT: ${{ needs[matrix.job].result }}
           CONFIGURED: ${{ needs[matrix.job].outputs.configured }}
+          NO_SERVER: ${{ matrix.job == 'server-repo' && needs.release.outputs.server != 'true' }}
         run: |
           if [ "$RESULT" != success ]; then line="not published ($RESULT)"
-          elif [ "$CONFIGURED" = true ]; then line="published"
-          else line="skipped: its secrets are not set in the release environment"; fi
+          elif [ "$CONFIGURED" != true ]; then line="skipped: not set up (its job says why)"
+          elif [ "$NO_SERVER" = true ]; then line="skipped: this release has no server packages"
+          else line="published"; fi
           echo "$CHANNEL: $line"
           echo "- **$CHANNEL**: $line" >> "$GITHUB_STEP_SUMMARY"
+
   check:
     name: Check (${{ matrix.channel }})
     needs: [release, homebrew, scoop, linux-repo, server-repo, aur, winget, chocolatey]
