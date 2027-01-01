@@ -8,7 +8,7 @@
 // src/lib/shellBridge.fixture.test.ts` rewrites them.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { shellGeofences } from './geofences'
 import { ackCaptures, addToPhone, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic, type ShellPlace } from './shell'
 import { fileChunks } from './saveFile'
@@ -1170,6 +1170,10 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
+    // A date drops its year only within the current year, and the quick-add chip names tomorrow only on the day
+    // before: the clock stays on one day of the fixtures' year that is not NOW's, whatever today is.
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 15, 12, 0) })
+    try {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'apple-push-bridge.json': text(applePushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...taskPageFixtures(), ...projectsFixtures(), ...sidebarFixtures(), ...findFixtures(), ...searchFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
@@ -1179,6 +1183,9 @@ describe('Android bridge fixtures', () => {
     for (const [name, body] of Object.entries(want)) {
       const file = path.join(dir, name)
       expect(existsSync(file) ? readFileSync(file, 'utf8') : '(missing)', `${name} is out of date: UPDATE_BRIDGE_FIXTURES=1 npx vitest run src/lib/shellBridge.fixture.test.ts`).toBe(body)
+    }
+    } finally {
+      vi.useRealTimers()
     }
   })
 
