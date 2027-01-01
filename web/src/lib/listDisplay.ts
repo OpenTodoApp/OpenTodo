@@ -63,8 +63,14 @@ export type DisplayScope = { kind: 'project' | 'label'; id: string } | { kind: B
 export const LIST_SORT_OPTIONS: readonly SortBy[] = ['position', 'priority', 'due', 'created', 'deadline', 'title', 'urgency']
 /** The date views' common orders; Today and Upcoming add their shared day order (listSortOptions). */
 export const DAY_SORT_OPTIONS: readonly SortBy[] = ['due', 'priority', 'created', 'deadline', 'title']
-/** A project groups by its sections by default; projects make no sense inside one project. */
-export const PROJECT_GROUP_OPTIONS: readonly ListGroupBy[] = ['section', 'none', 'due', 'deadline', 'priority', 'label']
+/** A project groups by its sections by default; Project only while it includes its sub-projects (GitHub issue #4064, offeredGroups). */
+export const PROJECT_GROUP_OPTIONS: readonly ListGroupBy[] = ['section', 'none', 'due', 'deadline', 'priority', 'label', 'project']
+
+/** The Group by choices a page's panel shows: a project's Project only while it includes its sub-projects, or while chosen. */
+export function offeredGroups(kind: DisplayScope['kind'], display: Pick<ListDisplay, 'groupBy' | 'subProjects'>): readonly ListGroupBy[] {
+  const groups = DISPLAY_KINDS[kind].groups
+  return kind === 'project' && !display.subProjects && display.groupBy !== 'project' ? groups.filter((g) => g !== 'project') : groups
+}
 /** A label page groups by project by default; its own label would be the only group. */
 export const LABEL_GROUP_OPTIONS: readonly ListGroupBy[] = ['project', 'none', 'due', 'deadline', 'priority']
 

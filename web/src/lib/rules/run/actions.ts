@@ -153,10 +153,15 @@ export function planActions(a: Actions, task: Row, ctx: PlanContext): Planned {
   if (a.deadline) set('deadline', a.deadline.word === 'clear' ? null : dateOf(a.deadline, ctx))
   if (a.assignee !== undefined) set('assignee_id', a.assignee === 'me' ? ctx.userId : null)
   if (a.state !== undefined) {
-    if (a.state === 'complete' && isNull(cur.completed_at)) {
+    if ((a.state === 'complete' || a.state === 'wont-do') && isNull(cur.completed_at)) {
       set('completed_at', ctx.nowMs)
+      // Won't do (GitHub issue #4202): completed and skipped; a recurring task skips its occurrence on the server.
+      if (a.state === 'wont-do') set('skipped', true)
       out.completing = true
-    } else if (a.state === 'reopen' && !isNull(cur.completed_at)) set('completed_at', null)
+    } else if (a.state === 'reopen' && !isNull(cur.completed_at)) {
+      set('completed_at', null)
+      if (cur.skipped === true) set('skipped', false)
+    }
   }
   if (a.section) out.skipped.push(...planSection(a.section, cur, ctx, set))
   for (const [f, v] of Object.entries(patch)) if (!sameJSON(v, task[f])) out.patch[f] = v

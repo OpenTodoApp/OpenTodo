@@ -96,9 +96,9 @@ interface SampleValues { today: string; compact: string; full: string; due: stri
  */
 function SampleBox({ preview, today }: { preview: SampleValues; today: string }) {
   const rows: [string, string, string][] = [
-    [t('Due date'), preview.compact, 'preview-compact'],
+    [t('Do date'), preview.compact, 'preview-compact'],
     [t('Full date'), preview.full, 'preview-full'],
-    [t('Due time'), preview.due, 'preview-time'],
+    [t('Do time'), preview.due, 'preview-time'],
     [t('Comment time'), preview.stamp, 'preview-stamp'],
   ]
   return (

@@ -79,7 +79,7 @@ export function NotePageScreen({ secret, fragment }: { secret: string; fragment:
   if (state.kind === 'locked') return <Shell><Ended title={t('This page cannot be opened without the full link')} body={t('Part of the link is missing or changed. Open the complete link you were sent, including everything after the # sign.')} /></Shell>
 
   const { content, encrypted, serverTime } = state
-  const embedded = new Set([...content.text.matchAll(/\]\(attachment:([A-Za-z0-9_-]+)\)/g)].map((m) => m[1]))
+  const embedded = new Set([...content.text.matchAll(/\]\(attachment:([A-Za-z0-9_-]+)(?: "(?:small|medium)")?\)/g)].map((m) => m[1]))
   const files = content.files.filter((f) => !((f.image || f.audio) && embedded.has(f.id)))
   return (
     <Shell>

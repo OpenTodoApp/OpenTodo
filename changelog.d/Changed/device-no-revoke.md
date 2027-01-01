@@ -1,1 +1,0 @@
-- **A signed-in device can no longer sign out your other access.** Even with full access, a TV or terminal signed in with a code can't revoke your API tokens, app passwords or agents, sign out or disconnect your other apps and devices, or forget trusted devices.

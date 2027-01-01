@@ -1243,3 +1243,28 @@ describe('hideEmptySections (hide-empty-sections)', () => {
     expect(out.at(-1)).toMatchObject({ key: 'empty-sections', folded: false })
   })
 })
+
+// A project with its sub-projects, grouped by project (GitHub issue #4064).
+describe('grouped by project with sub-projects', () => {
+  const projects = [project('home', 1), project('garden', 2, { parent_id: 'home' }), project('beds', 1, { parent_id: 'garden' }), project('kitchen', 1, { parent_id: 'home' })]
+  const mow = task({ title: 'Mow', project_id: 'garden', position: 1 })
+  const edge = task({ title: 'Edge', project_id: 'garden', parent_id: mow.id })
+  const mulch = task({ title: 'Mulch', project_id: 'beds' })
+  const tile = task({ title: 'Tile', project_id: 'kitchen' })
+  const paint = task({ title: 'Paint', project_id: 'home' })
+  const all = [mulch, tile, edge, mow, paint]
+  const groups = (subProjects: boolean) => listGroups(input({
+    view: 'project', projectId: 'home', tasks: all, tree: buildTaskTree(all), projects,
+    display: { ...defaultListDisplay('project'), groupBy: 'project', subProjects },
+  }))
+
+  it("lists the project's own tasks first, then each sub-project in sidebar order, named below the project", () => {
+    const gs = groups(true)
+    expect(gs.map((g) => [g.heading, titles(g).join(',')])).toEqual([['HOME', 'Paint'], ['KITCHEN', 'Tile'], ['GARDEN', 'Mow,Edge'], ['GARDEN › BEDS', 'Mulch']])
+    expect(gs[1]).toMatchObject({ key: 'project:kitchen', project: 'kitchen', count: 1 })
+  })
+
+  it('reads as the sections while sub-projects are not included', () => {
+    expect(groups(false).some((g) => g.key.startsWith('project:'))).toBe(false)
+  })
+})

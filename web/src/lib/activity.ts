@@ -539,7 +539,7 @@ export function describeEvent(ev: ActivityEvent, name: (id: string) => string, p
     case 'reopened': return t('reopened')
     case 'deleted': return isProject ? t('deleted the project') : merged?.(ev.entityId) ? t('merged a duplicate') : t('deleted the task')
     case 'restored': return isProject ? t('restored the project') : t('restored the task')
-    case 'rescheduled': return to('due') ? t('moved the due date to {date}', { date: dueText(to('due')) }) : t('removed the due date')
+    case 'rescheduled': return to('due') ? t('moved the do date to {date}', { date: dueText(to('due')) }) : t('removed the do date')
     case 'assigned': {
       const id = String(to('assignee_id'))
       return t('{whom, select, self {assigned to {name}} other {assigned to {name}}}', { whom: isMe?.(id) ? 'self' : 'other', name: name(id) })

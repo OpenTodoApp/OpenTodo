@@ -553,6 +553,13 @@ func Canonicalize(input string) (string, error) {
 // AfterCompletion reports whether the rule is completion-relative.
 func (r Rule) AfterCompletion() bool { return r.afterCompletion }
 
+// Calendar is the rule counted on the calendar instead of from completion: a
+// completion-relative habit's frequency (habit-gap D2) is that of its interval.
+func (r Rule) Calendar() Rule {
+	r.afterCompletion = false
+	return r
+}
+
 // Until returns the end date ("" when none).
 // Read by internal/sync.
 func (r Rule) Until() string { return r.until }

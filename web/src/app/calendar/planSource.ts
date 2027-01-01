@@ -88,6 +88,26 @@ export function planSourceTasks(source: PlanSource, d: PlanSourceData & { tasks:
   return out.sort(compareDueThenPriority).slice(0, PLAN_LIST_LIMIT)
 }
 
+/**
+ * Open tasks anywhere whose title or description holds every typed word, case and
+ * accents aside (#3439): a task whose place the person does not remember. Sorted like a
+ * list, at most `PLAN_LIST_LIMIT`.
+ */
+export function planSearchTasks(query: string, d: { projects: readonly Project[]; tasks: readonly Task[] }): Task[] {
+  const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  const archived = archivedIds(d.projects)
+  return d.tasks
+    .filter((task) => !task.completed_at && !task.deleted_at && listed(task, archived))
+    .filter((task) => {
+      const text = fold(`${task.title} ${task.description ?? ''}`)
+      return words.every((w) => text.includes(w))
+    })
+    .sort(compareDueThenPriority)
+    .slice(0, PLAN_LIST_LIMIT)
+}
+
 /** One group of a project's or a saved view's planning list (plan-list-sections D1): its heading and its rows. */
 export interface PlanGroup {
   key: string

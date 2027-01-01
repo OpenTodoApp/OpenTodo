@@ -13,6 +13,7 @@ import { navigate } from '../router'
 import { SampleNotice } from '../SampleNotice'
 import { isSample } from '../../lib/sampleTasks'
 import { useShortcutScope } from '../shortcuts'
+import { blockedByFocus, deadlineFocus, dueFocus, estimateFocus } from '../signals'
 import { ProjectMark } from '../ProjectMark'
 import { keysOf } from '../../lib/shortcuts'
 import { AttachmentsRow } from './AttachmentsRow'
@@ -72,6 +73,18 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
       if (!m.parent || m.parent.deleted_at) return false
       onOpen(m.parent.id)
     },
+    // The list's keys for the open task (GitHub issue #4022).
+    'task.rename': () => {
+      const el = m.titleField.current
+      if (!el || locked) return false
+      el.focus()
+      el.select()
+    },
+    'task.complete': () => { if (!m.task || readOnly) return false; m.toggle(m.task) },
+    'task.date': () => { if (!m.task || locked) return false; dueFocus.request(m.task.id) },
+    'task.deadline': () => { if (!m.task || locked) return false; deadlineFocus.request(m.task.id) },
+    'task.estimate': () => { if (!m.task || locked) return false; estimateFocus.request(m.task.id) },
+    'task.blocked-by': () => { if (!m.task || readOnly) return false; blockedByFocus.request(m.task.id) },
   }, { view: 'task' })
 
   const { task } = m

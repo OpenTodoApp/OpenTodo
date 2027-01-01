@@ -22,7 +22,7 @@ export type ConditionKind = 'label' | 'project' | 'section' | 'priority' | DateF
 
 const KIND_NAME = translatedMap<ConditionKind>({
   label: msg('Label'), project: msg('Project'), section: msg('Section'), priority: msg('Priority'),
-  due: msg('Due date'), deadline: msg('Deadline'), start: msg('Start date'), created: msg('Created'), completed: msg('Completed date'),
+  due: msg('Do date'), deadline: msg('Deadline'), start: msg('Start date'), created: msg('Created'), completed: msg('Completed date'),
   state: msg('State'), assignee: msg('Assignee'), search: msg('Title or notes'), notes: msg('Note'), origin: msg('Origin'), workspace: msg('Workspace'), tracked: msg('Tracked time'),
   field: msg('Custom field'), nofield: msg('Custom field is empty'), energy: msg('Energy'), sector: msg('Time sector'), request: msg('Request status'),
 })

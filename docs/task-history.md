@@ -33,4 +33,4 @@ Right after you act, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> to undo a
 
 ## Activity on a task
 
-A task's **Activity**, under its details, shows who created it, completed it, moved it or changed the date, oldest first, among its comments. Quick changes by one person within ten minutes are grouped into one line, such as "You changed the due date and priority"; select it to see each change. Each comment appears once, as its thread. Activity works offline; your changes that are not synced yet are marked pending. In shared projects this includes everyone's changes. See [Sharing and comments](sharing.md#see-what-others-changed).
+A task's **Activity**, under its details, shows who created it, completed it, moved it or changed the date, oldest first, among its comments. Quick changes by one person within ten minutes are grouped into one line, such as "You changed the do date and priority"; select it to see each change. Each comment appears once, as its thread. Activity works offline; your changes that are not synced yet are marked pending. In shared projects this includes everyone's changes. See [Sharing and comments](sharing.md#see-what-others-changed).

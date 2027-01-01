@@ -46,6 +46,7 @@ const FORMAT_LABELS = translatedMap<ImportFormat>({
   'things-db': msg('Things 3 database'),
   'ticktick-csv': msg('TickTick backup (CSV)'),
   'ticktick-habits': msg('TickTick habits (.xlsx)'),
+  'loop-habits': msg('Loop Habit Tracker (CSV export ZIP)'),
   'linear-csv': msg('Linear export (CSV)'),
   'google-tasks-json': msg('Google Tasks (Takeout JSON)'),
   'trello-json': msg('Trello board (JSON)'),
@@ -71,7 +72,7 @@ const FORMAT_LABELS = translatedMap<ImportFormat>({
 /** The role names of a Notion database's columns (migration-everywhere D3). */
 const ROLE_LABELS = translatedMap<NotionRole>({
   status: msg('Done or status'),
-  due: msg('Due date'),
+  due: msg('Do date'),
   labels: msg('Labels'),
   priority: msg('Priority'),
   project: msg('Project'),

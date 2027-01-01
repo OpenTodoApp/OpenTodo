@@ -24,7 +24,8 @@ import { ComboboxPanel, ErrorText, Icon, type IconName, Menu, MenuGroup, MenuIte
 import { AssigneeEditor } from './AssigneeEditor'
 import { RotationLine } from './RotationLine'
 import { EventLine } from './EventLine'
-import { WithLine } from './WithLine'
+import { useWithOffered, WithLine } from './WithLine'
+import { withPick } from '../signals'
 import { addNextBlock, TimeBlocksLine } from './TimeBlocksLine'
 import { hasTimeBlocks } from '../../lib/timeBlocks'
 import { canAddBlock } from '../../lib/timeBlockEdits'
@@ -49,7 +50,8 @@ import { assigneeWithUndo, sectionMoveWithUndo } from '../undoable'
 import { EnergyChoice } from './EnergyChoice'
 import { RequestStatusChoice } from '../desk/RequestStatusChoice'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
-import { useTaskTracked } from '../../lib/timeEntries'
+import { useTaskTracked, useTaskTrackedWithSubtasks } from '../../lib/timeEntries'
+import { formatMinutes } from '../../lib/duration'
 import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
 import { CustomiseFieldsItem } from './CustomiseFields'
@@ -111,7 +113,10 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
   const request = m.project?.desk ? requestStatusOf(task) : null
   // Tracked time joins How while Time tracking is on and the task has time or a running entry (task-panel-timeline D5).
   const tracking = useFeature('time-tracking')
-  const tracked = useTaskTracked(task.id)
+  // With its subtasks' time when they have some (#4243), as the row shows it.
+  const own = useTaskTracked(task.id)
+  const tree = useTaskTrackedWithSubtasks(task.id)
+  const tracked = tree ?? own
   const facets = facetsOf(task, {
     local: m.local,
     zoneCity: isZoned(task.due) ? zoneCity(task.due.tz) : null,
@@ -130,7 +135,7 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
     assigneeName: taskPeople(task).length || waitingOn(task) ? m.assigneeName : null,
-    trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
+    trackedText: tracking && tracked !== undefined ? (tree !== undefined ? t('{tracked} with subtasks', { tracked: formatMinutes(tracked) }) : trackedText(tracked, null)) : null,
     trackedOver: tracking && trackedOver(tracked, task.estimate_minutes),
     requestStatus: request ? requestStatusName(request) : null,
     requesterName: request ? requesterOf(task)?.name ?? null : null,
@@ -353,7 +358,8 @@ function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: 
   const energyOn = energyLevelsOn(useUserPrefsRow())
   // A location is offered only while the current workspace has Locations on (workspace-feature-switches D4).
   const locationsOn = useFeature('locations')
-  type Offer = { id: Optional | 'time-block'; label: string; icon: IconName; shortcut?: string; when?: boolean; run?: () => void }
+  const withOffered = useWithOffered(task)
+  type Offer = { id: Optional | 'time-block' | 'with'; label: string; icon: IconName; shortcut?: string; when?: boolean; run?: () => void }
   const groups: { title: string; offers: Offer[] }[] = [
     { title: t('Where'), offers: [
       { id: 'section', label: t('Section'), icon: 'kanban', when: offerSection },
@@ -379,9 +385,11 @@ function AddMenu({ task, userId, m, layout }: { task: Task; userId?: string; m: 
       // A personal task's other person: someone outside the app it waits on (people-outside-the-app D2).
       { id: 'assignee', label: t('Waiting on someone'), icon: 'user-round', when: !!userId && solo },
       { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', shortcut: keysOf('list.blocked-by') },
+      // People linked to the task (#4236): the With line's picker, while People is on and nobody is linked yet.
+      { id: 'with', label: t('With'), icon: 'user-round', when: withOffered, run: () => withPick.request(task.id) },
     ] },
   ]
-  const shown = groups.map((g) => ({ ...g, offers: g.offers.filter((o) => (o.when ?? true) && (o.id === 'time-block' || (!ed.visible(o.id) && !(revealedByLayout(layout, o.id)) && offeredPart(layout, o.id)))) })).filter((g) => g.offers.length > 0)
+  const shown = groups.map((g) => ({ ...g, offers: g.offers.filter((o) => (o.when ?? true) && (o.id === 'time-block' || o.id === 'with' || (!ed.visible(o.id) && !(revealedByLayout(layout, o.id)) && offeredPart(layout, o.id)))) })).filter((g) => g.offers.length > 0)
   return (
     <div className="ps-7" data-add-property>
       <Menu kind="menu" label={t('Add a property')} title={t('Add')} width="sm:w-64" align="start"

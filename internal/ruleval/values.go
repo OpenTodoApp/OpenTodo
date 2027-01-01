@@ -737,7 +737,7 @@ func (a *Actions) parseAction(k string, v json.RawMessage) error {
 	case "start":
 		return oneWord(v, "actions.start", &a.Start, "someday", "clear")
 	case "state":
-		return oneWord(v, "actions.state", &a.State, "complete", "reopen")
+		return oneWord(v, "actions.state", &a.State, "complete", "reopen", "wont-do")
 	case "assignee":
 		return oneWord(v, "actions.assignee", &a.Assignee, "me", "clear")
 	case "section":

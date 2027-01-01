@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
@@ -146,8 +147,15 @@ func todoistDate(text, lang string, ref time.Time) (*Due, string, error) {
 	for _, code := range order {
 		v := nlpVocabs[code]
 		if code == "en" {
-			if rule, ok := v.recurring(code, todoistEnglishRule(low, ref)); ok {
-				return nil, rule, nil
+			rest, due, fromDone := todoistEnglishParts(low, ref)
+			if rule, ok := v.recurring(code, todoistEnglishRule(rest, ref)); ok {
+				// "every!" counts from completion where the grammar allows it (day, week, month and year intervals).
+				if fromDone {
+					if r, err := recurrence.Canonicalize(rule + " after completion"); err == nil {
+						rule = r
+					}
+				}
+				return firstDue(due, rule, ref), rule, nil
 			}
 		}
 		if rule, ok := v.recurring(code, s); ok {
@@ -396,4 +404,22 @@ func unitWord(unit string, before []string) string {
 func isNumber(s string) bool {
 	_, err := strconv.Atoi(s)
 	return err == nil
+}
+
+// firstDue gives a rule's time its first date from ref, as the import gives a rule
+// without a due date (plan_foreign.go taskDue), so "every friday at 9am" starts on
+// the next Friday at 9:00 (#3738). A due with a date, or none, is returned as it is.
+func firstDue(due *Due, rule string, ref time.Time) *Due {
+	if due == nil || due.Date != "" {
+		return due
+	}
+	r, err := recurrence.Parse(rule)
+	if err != nil {
+		return nil
+	}
+	first, err := r.First(ref.Format("2006-01-02"))
+	if err != nil {
+		return nil
+	}
+	return &Due{Date: first, Time: due.Time}
 }

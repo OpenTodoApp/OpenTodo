@@ -90,7 +90,7 @@ export const GROUPS = Object.keys(GROUP_NAME) as StepKind['group'][]
 /** The input labels a word button names ("Project: Errands, change"). */
 const INPUT_LABEL: Record<string, string> = {
   query: msg('Filter'), view: msg('View'), condition: msg('Condition'), limit: msg('At most'), text: msg('Text'), title: msg('Title'), project: msg('Project'),
-  section: msg('Section'), due: msg('Due date'), priority: msg('Priority'), labels: msg('Labels'), energy: msg('Energy'), tasks: msg('Tasks'), set: msg('Changes'),
+  section: msg('Section'), due: msg('Do date'), priority: msg('Priority'), labels: msg('Labels'), energy: msg('Energy'), tasks: msg('Tasks'), set: msg('Changes'),
   task: msg('Task'), name: msg('Name'), parent: msg('Parent project'), color: msg('Colour'), icon: msg('Icon'), archived: msg('Archived'), names: msg('Names'),
   on: msg('Favourite'), template: msg('Template'), start: msg('Start'), of: msg('Of'), lines: msg('Lines'), separator: msg('Separator'), find: msg('Find'),
   with: msg('Replace with'), case: msg('Match case'), list: msg('List'), where: msg('Test'), by: msg('Order'), direction: msg('Direction'), n: msg('How many'),

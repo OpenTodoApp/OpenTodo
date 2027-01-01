@@ -41,7 +41,7 @@ describe('activity runs', () => {
     const runs = v.container.querySelectorAll('[data-run]')
     expect(runs).toHaveLength(1)
     const toggle = runs[0].querySelector('button[aria-expanded]')!
-    expect(toggle.textContent).toBe('You renamed the task and changed the due date and priority')
+    expect(toggle.textContent).toBe('You renamed the task and changed the do date and priority')
     expect(v.container.querySelectorAll('[data-event]')).toHaveLength(0)
     await click(toggle)
     expect(toggle.getAttribute('aria-expanded')).toBe('true')

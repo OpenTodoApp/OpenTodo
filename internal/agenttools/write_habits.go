@@ -156,8 +156,17 @@ func habitPatch(p string, it args, c Caller, patch map[string]json.RawMessage, c
 		_ = json.Unmarshal(r, &rule)
 	}
 	parsed, err := recurrence.Parse(rule)
-	if rule == "" || err != nil || parsed.AfterCompletion() {
-		return argErr(p + "habit: needs a calendar recurrence such as \"every day\" or \"every mon, wed, fri\" (not after completion)")
+	// A build habit may count from its last check-in ("every 2 days after completion",
+	// habit-gap D1); an avoidance habit's clean days follow the calendar.
+	mode := ""
+	if current != nil {
+		mode = current.String("habit_mode")
+	}
+	if m, planned := patch["habit_mode"]; planned {
+		_ = json.Unmarshal(m, &mode)
+	}
+	if rule == "" || err != nil || (parsed.AfterCompletion() && mode == "avoid") {
+		return argErr(p + "habit: needs a recurrence such as \"every day\", \"every mon, wed, fri\" or \"every 2 days after completion\" (an avoidance habit: not after completion)")
 	}
 	if taskDue(current) == nil && opsync.IsNull(patch["due"]) {
 		first, err := parsed.First(today)

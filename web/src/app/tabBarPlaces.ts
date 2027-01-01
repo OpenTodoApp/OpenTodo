@@ -34,6 +34,8 @@ const BUILTIN: Record<string, { label: () => string; icon: IconName }> = {
   habits: { label: () => t('Habits'), icon: 'leaf' },
   people: { label: () => t('People'), icon: 'users' },
   nearby: { label: () => t('Nearby', { context: 'tasks' }), icon: 'locate-fixed' },
+  // Search (GitHub issue #3763): not a screen, the tap opens the search palette.
+  search: { label: () => t('Search'), icon: 'search' },
 }
 
 /** What the places can be now: features, saved views and the projects the sidebar shows. */

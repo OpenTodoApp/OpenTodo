@@ -12,7 +12,7 @@ import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seri
 import { lineageRows } from './lineageRows'
 import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, planParentsCompleted, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
-import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
+import { assignableIn, currentUserId, memberName, membershipMap, scopeOf } from './sharing'
 import type { FilterContext } from './filter'
 import { planRule, ruleParts, type RuleNames } from './rules'
 import type { Due, Membership, Project, Task, View } from './types'
@@ -628,6 +628,11 @@ export async function sectionToTaskUndoable(id: string): Promise<UndoableResult 
   if (!section || !section.name.trim() || changes.length !== 1) return { entry: null, label: '' }
   const task = await planTask({ title: section.name, project_id: section.project_id || null })
   return { ...(await apply([...changes, task.change], t('Turned into a task'))), taskId: task.id }
+}
+
+/** Whether a task can become a project (GitHub issue #1499): it has subtasks, and it is the person's own, outside a shared project. */
+export function canTurnIntoProject(task: Task, children: readonly Task[], memberships: Map<string, Membership>): boolean {
+  return !task.deleted_at && !task.series_id && !task.habit && children.some((c) => !c.deleted_at) && scopeOf(task.project_id, memberships) === 'personal'
 }
 
 /** Delete a label and take it off every task, as one step with Undo (undo-coverage). */

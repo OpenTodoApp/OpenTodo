@@ -13,6 +13,7 @@ import type { EditorView, NodeView } from 'prosemirror-view'
 import { t } from '../lib/i18n'
 import { EmbeddedImage } from './Markdown'
 import { composing } from '../lib/composeKey'
+import { SegmentedControl } from '../ui'
 
 // Writing down a recording (voice-notes-transcribe D4): its sheet is a chunk of its own.
 const TranscribeDialog = lazy(() => import('./notes/TranscribeDialog'))
@@ -29,14 +30,26 @@ class ImageView implements NodeView {
     this.dom.className = 'note-image'
     this.dom.contentEditable = 'false'
     this.dom.dataset.attachment = node.attrs.id as string
+    this.setWidthMark(node)
     this.root = createRoot(this.dom)
     this.render()
   }
 
+  /** The figure's width for the note's styles (GitHub issue #4114): small, medium or none (full). */
+  private setWidthMark(node: PMNode) {
+    const width = node.attrs.width as string
+    if (width) this.dom.dataset.width = width
+    else delete this.dom.dataset.width
+  }
+
   private setAlt(alt: string) {
+    this.setAttrs({ alt })
+  }
+
+  private setAttrs(attrs: Record<string, unknown>) {
     const pos = this.getPos()
     if (pos === undefined) return
-    const tr = this.view.state.tr.setNodeMarkup(pos, undefined, { ...this.node.attrs, alt })
+    const tr = this.view.state.tr.setNodeMarkup(pos, undefined, { ...this.node.attrs, ...attrs })
     tr.setSelection(NodeSelection.create(tr.doc, pos))
     this.view.dispatch(tr)
   }
@@ -56,7 +69,7 @@ class ImageView implements NodeView {
   }
 
   private render() {
-    const { id, alt } = this.node.attrs as { id: string; alt: string }
+    const { id, alt, width } = this.node.attrs as { id: string; alt: string; width: string }
     const editable = this.view.editable
     const noteId = this.taskId ? parentNote(this.taskId) : null
     this.root.render(
@@ -67,6 +80,10 @@ class ImageView implements NodeView {
           </Suspense>
         )}
         <EmbeddedImage id={id} alt={alt} taskId={this.taskId} onTranscribe={editable ? (src) => this.setTranscribing(src) : undefined} onTidy={editable && noteId ? () => tidyVoiceNote(noteId) : undefined} altEditor={this.selected && editable && (
+          <>
+          <SegmentedControl<string> className="mt-1" label={t('Image size')} value={width || 'full'} data-image-width=""
+            options={[{ id: 'small', label: t('Small') }, { id: 'medium', label: t('Medium') }, { id: 'full', label: t('Full width') }]}
+            onChange={(w) => this.setAttrs({ width: w === 'full' ? '' : w })} />
           <input className="ui-input mt-1 text-meta" aria-label={t('Alternative text')} placeholder={t('Describe the image')} defaultValue={alt}
             onKeyDown={(e) => {
               if (composing(e)) return
@@ -76,6 +93,7 @@ class ImageView implements NodeView {
               }
             }}
             onBlur={(e) => { if (e.target.value !== alt) this.setAlt(e.target.value) }} />
+          </>
         )} />
       </>,
     )
@@ -85,6 +103,7 @@ class ImageView implements NodeView {
     if (node.type !== this.node.type) return false
     this.node = node
     this.dom.dataset.attachment = node.attrs.id as string
+    this.setWidthMark(node)
     this.render()
     return true
   }
@@ -103,7 +122,7 @@ class ImageView implements NodeView {
 
   /** Typing in the alternative text field, and a recording's player (voice-notes D3), are theirs, not the editor's. */
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement | null)?.closest?.('input, [data-voice-player]')
+    return !!(e.target as HTMLElement | null)?.closest?.('input, [data-voice-player], [data-image-width]')
   }
 
   ignoreMutation(): boolean {

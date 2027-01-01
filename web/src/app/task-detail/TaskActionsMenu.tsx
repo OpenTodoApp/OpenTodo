@@ -6,7 +6,8 @@ import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
 import { openHelp } from '../../lib/helpRequest'
-import { originRemovedUndoable } from '../../lib/undoActions'
+import { canTurnIntoProject, originRemovedUndoable } from '../../lib/undoActions'
+import { taskToProjectWithUndo } from '../undoable'
 import { t } from '../../lib/i18n'
 import { Icon, Menu, MenuGroup, MenuItem, MenuSeparator } from '../../ui'
 import { act } from '../actionError'
@@ -78,6 +79,9 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
           <MenuItem label={t('Break this down')} icon="list" onSelect={m.breakDown} />
         </MenuGroup>
       )}
+      {/* A task with subtasks as a project of its own (#1499): they become its tasks, the task goes to the Trash; Undo puts it back. */}
+      {!readOnly && !!m.memberships && canTurnIntoProject(task, m.children, m.memberships) && <MenuItem label={t('Turn into a project')} icon="folder" description={t('Its subtasks become the project’s tasks')}
+        onSelect={() => void taskToProjectWithUndo(task.id)} data-task-to-project />}
       {/* The task's note as a standalone note (notes-overview D6); its batch and Undo load on first use. */}
       {!readOnly && !task.deleted_at && !!task.description?.trim() && <MenuItem label={t('Move note to a new note')} icon="notebook-pen"
         description={t('The note leaves the task; Undo puts it back')} onSelect={() => void import('../notes/noteActions').then((a) => a.moveNoteOut(task.id))} data-move-note-out />}
