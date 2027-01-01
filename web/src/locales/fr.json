@@ -9020,5 +9020,6 @@
   "Find a task": "Trouver une tâche",
   "Tasks found": "Tâches trouvées",
   "Link a task that exists": "Lier une tâche existante",
-  "Link “{title}”": "Lier « {title} »"
+  "Link “{title}”": "Lier « {title} »",
+  "closes as Won't do": "la ferme comme « Ne pas faire »"
 }

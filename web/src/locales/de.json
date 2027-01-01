@@ -9020,5 +9020,6 @@
   "Find a task": "Aufgabe finden",
   "Tasks found": "Gefundene Aufgaben",
   "Link a task that exists": "Vorhandene Aufgabe verknüpfen",
-  "Link “{title}”": "„{title}“ verknüpfen"
+  "Link “{title}”": "„{title}“ verknüpfen",
+  "closes as Won't do": "schließt als „Wird nicht erledigt“"
 }

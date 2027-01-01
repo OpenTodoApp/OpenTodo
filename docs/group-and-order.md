@@ -20,13 +20,13 @@ Project lists and label pages have **Display options**, the button at the right 
 
 Due date groups read *Earlier*, *Today*, *Tomorrow*, later dates and *No date*; [deadline](deadlines-and-start-dates.md#deadlines) groups end with *No deadline*. A task with several labels appears under the first in your label order. Section groups keep their headings, folding and **+** buttons.
 
-**Include sub-projects** adds every sub-project's open tasks, each naming its project. With it on, **Group by** also offers **Project**: the project's own tasks first, then each sub-project in the sidebar's order.
+**Include sub-projects** adds every sub-project's open tasks; **Group by → Project** then sorts them by sub-project, in sidebar order.
 
 ## Order by
 
 **Manual order** (the default, the order you drag), **Priority**, **Due date**, **Created**, **Deadline**, **Title** or **[Urgency](urgency-order.md)**. **More options** holds the direction; **Priority** starts *descending*, priority 1 first. Undated tasks come last, unless **More options → No date** puts them, and their group, at the top.
 
-Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. When types differ, numbers precede dates and text in either direction; direction reverses values within each type and missing values stay last. Other projects' text fields count too.
+Number and Date fields also appear in **Order by**; same-named fields match across a label's projects, ignoring case. Numbers precede dates and text; missing values stay last.
 
 Subtasks stay under their parent, also in **Later**, where deferred and parked tasks go: by section, a folded line at the end of each section; otherwise one group at the end, before **Completed**.
 

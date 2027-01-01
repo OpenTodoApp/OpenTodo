@@ -316,6 +316,29 @@ func TestCompletingARecurringTaskAndSubtasks(t *testing.T) {
 	}
 }
 
+// A rule closes tasks as Won't do (GitHub issue #4202): a plain task and its open
+// subtasks are completed and skipped; a recurring task skips its occurrence and stays open.
+func TestWontDoRule(t *testing.T) {
+	h := newHarness(t)
+	h.rule("alice", "r1", "Won't fix", `{"kind":"label.added","label_id":"wontfix"}`, "", `{"state":"wont-do"}`)
+	h.write("alice", "laptop", "label", "wontfix", map[string]any{"name": "wontfix", "created_at": 1, "deleted_at": nil})
+	h.task("alice", "series", map[string]any{"due": map[string]string{"date": "2026-10-19"}, "recurrence": "every monday"})
+	h.task("alice", "parent", nil)
+	h.task("alice", "child", map[string]any{"parent_id": "parent"})
+	h.write("alice", "phone", "task", "series", map[string]any{"labels": []string{"wontfix"}})
+	h.write("alice", "phone", "task", "parent", map[string]any{"labels": []string{"wontfix"}})
+	h.e.Drain(h.ctx)
+	for _, id := range []string{"parent", "child"} {
+		if x := h.get("alice", id); opsync.IsNull(x["completed_at"]) || string(x["skipped"]) != "true" {
+			t.Fatalf("%s %s %s", id, x["completed_at"], x["skipped"])
+		}
+	}
+	s := h.get("alice", "series")
+	if !opsync.IsNull(s["completed_at"]) || string(s["skipped"]) == "true" || !strings.Contains(string(s["due"]), "2026-10-26") {
+		t.Fatalf("series %s %s %s", s["completed_at"], s["skipped"], s["due"])
+	}
+}
+
 // A completing rule leaves the open subtasks open while the user keeps them
 // (keep-open-subtasks D4).
 func TestCompletingKeepsOpenSubtasks(t *testing.T) {

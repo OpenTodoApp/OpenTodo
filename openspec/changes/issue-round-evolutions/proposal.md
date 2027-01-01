@@ -1,14 +1,16 @@
 ## Why
 
-Small evolutions from the issue round of 1 January 2027: a project that includes its sub-projects lists all their tasks in one run, with no way to see which sub-project each belongs to at a glance (#4064); and a board's columns move only from the section menu or the keyboard, not by dragging them like the cards (#3860); and an installed app keeps a light theme's accent as its title bar, which clashes with the theme's page (#3996).
+Small evolutions from the issue round of 1 January 2027: a project that includes its sub-projects lists all their tasks in one run, with no way to see which sub-project each belongs to at a glance (#4064); and a board's columns move only from the section menu or the keyboard, not by dragging them like the cards (#3860); and an installed app keeps a light theme's accent as its title bar, which clashes with the theme's page (#3996); a routine can complete or reopen a task but not close it as Won't do, so a tracker's "won't fix" can't be mirrored (#4202).
 
 ## What Changes
 
 - With **Include sub-projects** on, a project's **Group by** also offers **Project**: the project's own tasks first, then each sub-project in the sidebar's order, headed by its path below the project. Turning sub-projects off reads as the sections again.
 - On a board, a section column can be dragged by its heading with a mouse or pen to a new place; a line shows where it lands. Touch keeps the menu's Move left and Move right.
 - A theme without its own bar colour gives the browser and phone bars its canvas, light or dark (derivation version 2, so devices re-derive cached themes). OpenTodo's own look keeps its accent bar.
+- A rule's, a routine's and a column's Status offers **Won't do** (`"wont-do"`): closed as Won't do as in the app, a repeating task skipping its occurrence; Reopen clears it. Server and device planners share the plan fixture.
 
 ## Impact
 
 - Web: `lib/listDisplay.ts` (`offeredGroups`), `lib/listGroups.ts`, `app/task-list/useListDisplay.tsx`, `lib/sections.ts` (`moveSectionTo`), `app/boardColumnDrag.ts`, `app/BoardView.tsx`, `lib/theme/derive.ts` and its vectors, three guides, `docs/sync.md`.
+- Server: `internal/ruleval`, `internal/rules` (plan, subtasks), `internal/sync/rule.go` (the on-drop rule's allowed states), the routine-draft prompt. `docs/api.md`, `docs/routines.md`.
 - No op field, route or setting is added: `project_prefs.group_by` already carries a string.

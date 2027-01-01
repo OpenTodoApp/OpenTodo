@@ -9020,5 +9020,6 @@
   "Find a task": "Find en opgave",
   "Tasks found": "Fundne opgaver",
   "Link a task that exists": "Knyt en eksisterende opgave",
-  "Link “{title}”": "Knyt “{title}”"
+  "Link “{title}”": "Knyt “{title}”",
+  "closes as Won't do": "lukker som «Gøres ikke»"
 }

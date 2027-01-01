@@ -9020,5 +9020,6 @@
   "Find a task": "Najít úkol",
   "Tasks found": "Nalezené úkoly",
   "Link a task that exists": "Propojit existující úkol",
-  "Link “{title}”": "Propojit „{title}“"
+  "Link “{title}”": "Propojit „{title}“",
+  "closes as Won't do": "uzavře jako „Neudělám“"
 }

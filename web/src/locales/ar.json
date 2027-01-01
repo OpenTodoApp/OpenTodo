@@ -9020,5 +9020,6 @@
   "Find a task": "ابحث عن مهمة",
   "Tasks found": "المهام التي وُجدت",
   "Link a task that exists": "اربط مهمة موجودة",
-  "Link “{title}”": "اربط \"{title}\""
+  "Link “{title}”": "اربط \"{title}\"",
+  "closes as Won't do": "يغلقها كـ«لن أفعلها»"
 }

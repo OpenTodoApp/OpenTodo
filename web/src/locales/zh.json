@@ -9020,5 +9020,6 @@
   "Find a task": "查找任务",
   "Tasks found": "找到的任务",
   "Link a task that exists": "关联已有任务",
-  "Link “{title}”": "关联“{title}”"
+  "Link “{title}”": "关联“{title}”",
+  "closes as Won't do": "以“不做了”关闭"
 }

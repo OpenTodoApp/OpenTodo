@@ -9020,5 +9020,6 @@
   "Find a task": "Taak zoeken",
   "Tasks found": "Gevonden taken",
   "Link a task that exists": "Bestaande taak koppelen",
-  "Link “{title}”": "„{title}” koppelen"
+  "Link “{title}”": "„{title}” koppelen",
+  "closes as Won't do": "sluit als ‘Niet doen’"
 }

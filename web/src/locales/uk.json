@@ -9020,5 +9020,6 @@
   "Find a task": "Знайти завдання",
   "Tasks found": "Знайдені завдання",
   "Link a task that exists": "Прив’язати наявне завдання",
-  "Link “{title}”": "Прив’язати «{title}»"
+  "Link “{title}”": "Прив’язати «{title}»",
+  "closes as Won't do": "закриває як «Не робитиму»"
 }

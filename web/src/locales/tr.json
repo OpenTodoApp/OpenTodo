@@ -9020,5 +9020,6 @@
   "Find a task": "Görev bul",
   "Tasks found": "Bulunan görevler",
   "Link a task that exists": "Var olan bir görevi bağla",
-  "Link “{title}”": "“{title}” görevini bağla"
+  "Link “{title}”": "“{title}” görevini bağla",
+  "closes as Won't do": "\"Yapılmayacak\" olarak kapatır"
 }

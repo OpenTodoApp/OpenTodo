@@ -767,7 +767,8 @@ export interface View extends ViewFields {
 
 export const RULE_DUE = ['today', 'tomorrow', 'next-week', 'clear'] as const
 export const RULE_START = ['someday', 'clear'] as const
-export const RULE_STATE = ['complete', 'reopen'] as const
+/** A rule's Status: Won't do closes the task without it being done (GitHub issue #4202). */
+export const RULE_STATE = ['complete', 'reopen', 'wont-do'] as const
 
 /**
  * A saved list view's on-drop rule (rule-boards D2): at most one choice per kind.

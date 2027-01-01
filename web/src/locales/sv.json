@@ -9020,5 +9020,6 @@
   "Find a task": "Hitta en uppgift",
   "Tasks found": "Hittade uppgifter",
   "Link a task that exists": "Länka en befintlig uppgift",
-  "Link “{title}”": "Länka ”{title}”"
+  "Link “{title}”": "Länka ”{title}”",
+  "closes as Won't do": "stänger som ”Görs inte”"
 }

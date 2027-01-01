@@ -37,7 +37,7 @@ type RuleSection struct {
 var (
 	ruleDue   = []string{"today", "tomorrow", "next-week", "clear"}
 	ruleStart = []string{"someday", "clear"}
-	ruleState = []string{"complete", "reopen"}
+	ruleState = []string{"complete", "reopen", "wont-do"}
 )
 
 // ParseRule decodes and checks a non-null on_drop value.

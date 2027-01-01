@@ -9020,5 +9020,6 @@
   "Find a task": "Trova un'attività",
   "Tasks found": "Attività trovate",
   "Link a task that exists": "Collega un'attività esistente",
-  "Link “{title}”": "Collega “{title}”"
+  "Link “{title}”": "Collega “{title}”",
+  "closes as Won't do": "la chiude come «Non lo faccio»"
 }

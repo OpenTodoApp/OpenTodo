@@ -25,7 +25,7 @@ type DueKey = string
 const dueKey = (due: OnDropRule['due']): DueKey | undefined => due === undefined ? undefined : typeof due === 'object' ? `in:${due.in_days}` : due
 const dueOf = (key: DueKey | undefined): OnDropRule['due'] => key === undefined ? undefined : key.startsWith('in:') ? { in_days: Number(key.slice(3)) } : key as (typeof RULE_DUE)[number]
 const START_LABEL = translatedMap({ someday: msg('Someday'), clear: msg('Clear the start') })
-const STATE_LABEL = translatedMap({ complete: msg('Complete'), reopen: msg('Reopen') })
+const STATE_LABEL = translatedMap({ complete: msg('Complete'), reopen: msg('Reopen'), 'wont-do': msg("Won't do") })
 
 export interface RuleEditorProps {
   view: View

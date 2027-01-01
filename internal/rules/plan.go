@@ -150,11 +150,22 @@ func Plan(a ruleval.Actions, task map[string]json.RawMessage, ctx PlanContext) P
 		}
 	}
 	if a.State != nil {
-		if *a.State == "complete" && opsync.IsNull(cur["completed_at"]) {
+		switch open := opsync.IsNull(cur["completed_at"]); {
+		case *a.State == "complete" && open:
 			set("completed_at", raw(ctx.NowMs))
 			out.Completing = true
-		} else if *a.State == "reopen" && !opsync.IsNull(cur["completed_at"]) {
+		case *a.State == "wont-do" && open:
+			// Closed as Won't do (OpenSpec change wont-do, D1; GitHub issue #4202): completed and
+			// skipped; a recurring task skips its occurrence instead (sync.RecurringCompletion).
+			set("completed_at", raw(ctx.NowMs))
+			set("skipped", raw(true))
+			out.Completing = true
+		case *a.State == "reopen" && !open:
 			set("completed_at", nullJSON)
+			// A task closed as Won't do comes back open, as the app's Reopen does.
+			if string(cur["skipped"]) == "true" {
+				set("skipped", raw(false))
+			}
 		}
 	}
 	if a.Section != nil {
@@ -280,4 +291,14 @@ func withoutNoops(patch, task map[string]json.RawMessage) map[string]json.RawMes
 		}
 	}
 	return out
+}
+
+// closedLike is what an open subtask takes when a rule closes its parent: the same
+// completion time, and Won't do too when the parent closes as Won't do (GitHub issue #4202).
+func closedLike(patch map[string]json.RawMessage) map[string]json.RawMessage {
+	done := map[string]json.RawMessage{"completed_at": patch["completed_at"]}
+	if string(patch["skipped"]) == "true" {
+		done["skipped"] = patch["skipped"]
+	}
+	return done
 }

@@ -9020,5 +9020,6 @@
   "Find a task": "Troba una tasca",
   "Tasks found": "Tasques trobades",
   "Link a task that exists": "Enllaça una tasca existent",
-  "Link “{title}”": "Enllaça «{title}»"
+  "Link “{title}”": "Enllaça «{title}»",
+  "closes as Won't do": "la tanca com a «No es farà»"
 }

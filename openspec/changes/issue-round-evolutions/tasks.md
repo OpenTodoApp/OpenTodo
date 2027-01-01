@@ -6,3 +6,7 @@
 ## 2. Themes
 
 - [x] 2.1 A theme's default bar is its canvas. Verify: `npx vitest run src/lib/theme`.
+
+## 3. Rules and routines
+
+- [x] 3.1 Status Won't do in rules, routines and on-drop rules, server and device. Verify: `go test ./internal/rules -run 'WontDo|PlanFixture'` and `npx vitest run src/lib/rules`.

@@ -9020,5 +9020,6 @@
   "Find a task": "タスクを探す",
   "Tasks found": "見つかったタスク",
   "Link a task that exists": "既存のタスクをリンク",
-  "Link “{title}”": "「{title}」をリンク"
+  "Link “{title}”": "「{title}」をリンク",
+  "closes as Won't do": "「やらない」で閉じる"
 }
