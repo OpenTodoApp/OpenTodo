@@ -716,7 +716,9 @@ secret, and it is shown only to a signed-in member. It touches no synced data, s
 ### Requirement: Device sign-in
 The server SHALL let a device without a browser or a keyboard be signed in by a person on another device. `POST /api/v1/device/sign-in` SHALL accept the device's name, a scope, `read` or `full` (`read` when none is given), and optionally the workspaces it asks for, 1 to 50 workspace ids (every workspace of the person when none are given), and SHALL answer with a secret device code, a user code of 8 letters, the address of the sign-in page with and without the user code, a lifetime of 10 minutes and a polling interval of 5 seconds. The address SHALL use the configured base URL, and the address the device called when none is configured. A new sign-in SHALL never remove a pending one.
 
-`POST /api/v1/device/token` SHALL answer the device's polls. Once a person has approved, it SHALL return, once, an access token of the approved scope that is valid for one hour, and a refresh token, together with the `scope` and the `workspaces` that were granted (`null` for every workspace), so a narrowed approval is visible to the device. Exactly one poll SHALL collect an approval: when several arrive at the same time, one SHALL be answered with the tokens and every other with 400 `invalid_grant` and no token. The same route SHALL exchange a refresh token for a new pair, rotating the refresh token on every use and revoking the grant when a used one is presented again. A refresh token SHALL stop working 180 days after its last use, so a device that keeps refreshing stays signed in until it is signed out. A device's access token SHALL be accepted and refused exactly like an API token of its scope and workspaces, and SHALL NOT appear among the API tokens of `GET /api/v1/tokens`. An entry the device adds to the person's list of apps (`your-apps`) SHALL belong to the device, not to the access token it was added with: every later access token of the device SHALL change and remove that entry, and ending the device SHALL drop it, as revoking a token does. Where another requirement speaks of signed-in apps, a signed-in device is one; where one says that API tokens are kept, a device's access tokens are not meant.
+`POST /api/v1/device/token` SHALL answer the device's polls. Once a person has approved, it SHALL return an access token of the approved scope that is valid for one hour, and a refresh token, together with the `scope` and the `workspaces` that were granted (`null` for every workspace), so a narrowed approval is visible to the device. Exactly one poll SHALL collect an approval: when several arrive at the same time, one SHALL be answered with the tokens and every other with 400 `slow_down` and no token. The same route SHALL exchange a refresh token for a new pair, rotating the refresh token on every use and revoking the grant when a used one is presented again, except after a lost answer. A refresh token SHALL stop working 180 days after its last use, so a device that keeps refreshing stays signed in until it is signed out. A device's access token SHALL be accepted and refused exactly like an API token of its scope and workspaces, and SHALL NOT appear among the API tokens of `GET /api/v1/tokens`. An entry the device adds to the person's list of apps (`your-apps`) SHALL belong to the device, not to the access token it was added with: every later access token of the device SHALL change and remove that entry, and ending the device SHALL drop it, as revoking a token does. Where another requirement speaks of signed-in apps, a signed-in device is one; where one says that API tokens are kept, a device's access tokens are not meant.
+
+An answer with tokens SHALL count as received when its access token is first used, when its refresh token is exchanged, or one hour after the refresh token or the device code was first answered, whichever comes first. Until then, the same refresh token, or the same device code while the server holds it, SHALL get a new pair of the same grant; the pair it got before SHALL stop working, and that pair's refresh token SHALL count as used. Once the answer counts as received, the refresh token SHALL revoke the grant, and the device code SHALL get 400 `invalid_grant` and leave the grant as it is. A used refresh token other than the last one the device exchanged SHALL always revoke the grant. A grant that was ended SHALL NOT come back through the device code. A request whose device hung up SHALL either be finished or change nothing.
 
 The three routes a device calls (`sign-in`, `token` and `sign-out`) SHALL need no session and no API token: what the device holds, its device code or its refresh token, is the credential. They SHALL send no CORS headers.
 
@@ -745,7 +747,7 @@ Errors of `POST /api/v1/device/token`:
 | Error | When |
 |---|---|
 | 400 `authorization_pending` | nobody has answered yet |
-| 400 `slow_down` | the device polled before its interval was over; the interval grows by 5 seconds, up to 60 |
+| 400 `slow_down` | the device polled before its interval was over, and the interval grows by 5 seconds, up to 60; or another poll with the same device code is still being answered |
 | 400 `access_denied` | the person cancelled, or ended their sessions before the device collected |
 | 400 `expired_token` | the sign-in was not approved in time |
 | 400 `invalid_grant` | the device code is unknown, used or forgotten (two minutes after its lifetime, once its refusal was answered, or after a restart), or the refresh token is unknown, expired, revoked or reused |
@@ -795,17 +797,40 @@ Errors of `POST /api/v1/device/sign-out`:
 - **THEN** the response is 400 `invalid_grant`
 
 #### Scenario: Tokens are handed out once
-- **WHEN** the device code is presented again after the tokens were returned
-- **THEN** the response is 400 `invalid_grant` and no further token is issued
+- **WHEN** the device code is presented again after the device used its access token
+- **THEN** the response is 400 `invalid_grant`, no further token is issued and the device stays signed in
 
 #### Scenario: Two polls at the same time
 - **WHEN** Ari has approved a device and, once its interval is over, two polls with its device code arrive at the same time
-- **THEN** exactly one is answered with an access token and a refresh token, and the other with 400 `invalid_grant` and no token
+- **THEN** exactly one is answered with an access token and a refresh token, and the other with 400 `slow_down` and no token
 - **AND** there is one grant, and the device is listed once
 
 #### Scenario: Reused refresh token
-- **WHEN** a refresh token that was already exchanged is presented again
+- **WHEN** a refresh token that was already exchanged is presented again after the device used the new access token
 - **THEN** the response is 400 `invalid_grant` and every token of that grant stops working
+
+#### Scenario: A lost answer to a refresh
+- **WHEN** the answer to a refresh never reaches the device, and the device sends the same refresh token again
+- **THEN** it gets a new access token and a new refresh token and stays signed in
+- **AND** the tokens of the lost answer stop working
+
+#### Scenario: A lost answer to the first poll
+- **WHEN** the answer with the first tokens never reaches the device, and the device polls again with the same device code
+- **THEN** it gets a new access token and a new refresh token
+- **AND** the person's list shows the device once
+
+#### Scenario: A lost answer after an hour
+- **WHEN** a device sends a refresh token again more than an hour after it was exchanged
+- **THEN** the response is 400 `invalid_grant` and every token of that grant stops working
+
+#### Scenario: A copied refresh token before the answer is received
+- **WHEN** someone sends a copy of the refresh token after the device exchanged it and before the device used its new access token
+- **THEN** the copy gets a pair and the device's own pair stops working
+- **AND** every token of the grant stops working as soon as the device sends its refresh token
+
+#### Scenario: The device was signed out after a lost answer
+- **WHEN** the answer with the first tokens never reaches the device, the person ends the device in Settings, and the device polls again
+- **THEN** the response is 400 `invalid_grant` and the device is not back in the list
 
 #### Scenario: A scope that is not offered
 - **WHEN** a device starts a sign-in with the scope `admin`
