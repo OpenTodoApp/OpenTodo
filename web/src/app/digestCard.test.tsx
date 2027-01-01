@@ -60,7 +60,8 @@ describe('DigestCard', () => {
     await act(async () => buttonNamed(r.container, 'Save').click())
     await waitFor(() => summary(r.container).includes('On, Fridays at 07:00 (Europe/Zurich)'))
     expect(puts).toEqual([{ enabled: true, weekday: 5, hour: 7, timeZone: 'Europe/Zurich', language: 'en' }])
-    expect(summary(r.container)).toContain('Next: Fri 23 Oct, 07:00')
+    // The mock's send is in 2026: from another year the date also names its year.
+    expect(summary(r.container)).toMatch(/Next: Fri 23 Oct( 2026)?, 07:00/)
     await r.unmount()
   })
 
