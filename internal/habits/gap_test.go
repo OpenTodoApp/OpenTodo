@@ -2,6 +2,7 @@ package habits
 
 import (
 	"encoding/json"
+	"maps"
 	"testing"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -74,10 +75,7 @@ func TestGapActOn(t *testing.T) {
 	}
 	// A task that is not a habit keeps completing its current occurrence.
 	all := rows("every 2 days after completion", "2026-10-10", nil, nil)
-	plain := opsync.Entity{}
-	for k, v := range all[0] {
-		plain[k] = v
-	}
+	plain := maps.Clone(all[0])
 	plain["habit"] = json.RawMessage("false")
 	plan, err := opsync.PlanActOn(series, plain, "", opsync.OccurrenceAction{Kind: "complete"}, []opsync.Entity{plain}, 500, "2026-10-14")
 	if err != nil || plan.RecordID != opsync.OccurrenceID(series, "2026-10-10") {
