@@ -101,6 +101,16 @@ class Prefs(context: Context) {
         get() = p.getString("widget", null)
         set(v) = p.edit().putString("widget", v).apply()
 
+    /** A picker left open must lose its list names as soon as the publication locks or clears. */
+    fun observeWidget(onChange: (String?) -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "widget" || key == null) onChange(widget)
+        }
+        p.registerOnSharedPreferenceChangeListener(listener)
+        onChange(widget)
+        return { p.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     /** Completions ticked on the Today widget and not yet confirmed by a publication (WidgetPending): `{taskId: ms}`. */
     var widgetPending: String?
         get() = p.getString("widgetPending", null)
@@ -248,6 +258,11 @@ class Prefs(context: Context) {
         set(v) {
             p.edit().apply { if (v == null) { remove("keyIv"); remove("keyCt") } else { putString("keyIv", v.first); putString("keyCt", v.second) } }.apply()
         }
+
+    /** One device-local selection and its generation. No list names or task content. */
+    var pinnedList: String?
+        get() = p.getString("pinnedList", null)
+        set(value) = p.edit().putString("pinnedList", value).apply()
 
     private companion object { val LOCK = Any() }
 

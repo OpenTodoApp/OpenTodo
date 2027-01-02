@@ -50,6 +50,7 @@ enum class ShellCapability(val wire: String) {
     SEARCH("search"),
     BOARD_NATIVE("board-native"),
     FRAME_DRAWER("frame-drawer"),
+    PINNED_LIST("pinned-list"),
     ;
 
     companion object {
@@ -113,6 +114,24 @@ data class ShellSystemBars(
         )
 
         fun parse(json: String): ShellSystemBars = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSystemBars"))
+    }
+}
+
+/** Open the Android list chooser. A list menu suggests its published key for confirmation. No list opens all choices. */
+data class ShellPinnedList(
+    val list: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        list?.let { put("list", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellPinnedList = ShellPinnedList(
+            list = o.opt("list")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellPinnedList.list", 1, 210) },
+        )
+
+        fun parse(json: String): ShellPinnedList = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellPinnedList"))
     }
 }
 

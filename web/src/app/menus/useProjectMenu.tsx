@@ -22,6 +22,7 @@ import type { Project } from '../../lib/types'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
 import { closePanel, openPanel, usePanelOccupantKey } from '../panel'
 import { PanelFrame } from '../PanelFrame'
+import { pinnedListItems } from './pinnedListItem'
 import { moveTargets, projectMenuGroups } from './projectMenu'
 import { navigate, useRoute } from '../router'
 import { openConnections, useConnected } from '../signals'
@@ -98,6 +99,7 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
       onSelect: () => openAssistantWith({ skill: 'project-next', text: t.plain('What’s next in “{name}”?', { name: project.name }), send: true }) }] : []),
     // Display mode (display-mode D6): the project in large type, without the shell.
     { kind: 'action', id: 'display', label: t('Show on a display'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target: { kind: 'project', id: project.id }, options: { ...DEFAULT_DISPLAY_OPTIONS } }) },
+    ...(project.archived ? [] : pinnedListItems(`project:${project.id}`)),
     ...(o.page?.after ?? []),
   ] }
   // Every role gets the copies (project-templates D6); editing items follow the role inside projectMenuGroups.

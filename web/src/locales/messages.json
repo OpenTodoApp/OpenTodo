@@ -3975,6 +3975,7 @@
     "web/src/lib/assistantBlocks.ts"
   ],
   "Choose": [
+    "web/src/app/ShellNotifications.tsx",
     "web/src/app/palette/BarParts.tsx"
   ],
   "Choose a JPEG, PNG or WebP picture under 15 MB.": [
@@ -16219,6 +16220,9 @@
     "web/src/app/people/PersonPage.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
+  "Pin as notification…": [
+    "web/src/app/menus/pinnedListItem.tsx"
+  ],
   "Pin note": [
     "web/src/app/palette/registry.ts"
   ],
@@ -16251,6 +16255,9 @@
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PeopleSidebar.tsx"
+  ],
+  "Pinned list": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Placement mode for the selected task: arrows move the ghost, Enter places it, Esc cancels": [
     "web/src/lib/shortcuts.ts"

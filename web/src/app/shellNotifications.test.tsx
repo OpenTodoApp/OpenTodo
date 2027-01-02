@@ -281,3 +281,23 @@ describe('kinds of notice on an iPhone', () => {
     expect(text({ offered: false, enabled: true, notify: KINDS })).not.toContain('Assigned to me')
   })
 })
+
+describe('pinned list notification', () => {
+  const view = <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} />
+
+  it('only offers the chooser on an Android shell with the method, capability and schema', async () => {
+    const pinList = vi.fn()
+    const shell: OpenTodoShell = { bridge: 1, platform: 'android', schema: 6, app: '1.34.0', capabilities: ['pinned-list'], pinList }
+    for (const patch of [{ schema: 5 }, { capabilities: [] }, { pinList: undefined }, { platform: 'ios' as const }]) {
+      window.opentodoShell = { ...shell, ...patch }
+      expect(renderToStaticMarkup(view)).not.toContain('Pinned list')
+    }
+    window.opentodoShell = shell
+    const { container, unmount } = await render(view)
+    expect(container.textContent).toContain('Pinned list')
+    expect(pinList).not.toHaveBeenCalled()
+    await click([...container.querySelectorAll('button')].find((b) => b.textContent === 'Choose')!)
+    expect(pinList).toHaveBeenCalledExactlyOnceWith('{}')
+    await unmount()
+  })
+})

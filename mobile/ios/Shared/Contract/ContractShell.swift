@@ -48,6 +48,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case search
     case boardNative = "board-native"
     case frameDrawer = "frame-drawer"
+    case pinnedList = "pinned-list"
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.
@@ -81,6 +82,23 @@ public struct ShellSystemBars: Codable, Equatable, Sendable, ContractValidating 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard color.range(of: "^#[0-9a-f]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellSystemBars.color") }
+    }
+}
+
+/// Open the Android list chooser. A list menu suggests its published key for confirmation. No list opens all choices.
+public struct ShellPinnedList: Codable, Equatable, Sendable, ContractValidating {
+    public var list: String?
+
+    public init(list: String? = nil) {
+        self.list = list
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        if let v = list {
+            guard v.utf16.count >= 1 else { throw ContractError.invalid("ShellPinnedList.list") }
+            guard v.utf16.count <= 210 else { throw ContractError.invalid("ShellPinnedList.list") }
+        }
     }
 }
 

@@ -66,12 +66,14 @@ object WidgetStore {
         prefs.widget = null
         prefs.widgetPending = null
         prefs.habitPending = null
+        prefs.takeWidgetQueue()
         prefs.clearCalendarOffsets()
         prefs.clearWidgetProjects()
         prefs.clearWidgetThemes()
         prefs.clearWidgetQuickAdds()
         prefs.clearWidgetHabits()
         HiddenRun.clearHabits(context)
+        PinnedNotification.clear(context)
         redraw(context)
     }
 
@@ -88,6 +90,7 @@ object WidgetStore {
     const val SHEET_REDRAW_MS = 400L
 
     fun redraw(context: Context) {
+        PinnedNotification.restore(context)
         val m = AppWidgetManager.getInstance(context)
         val ids = m.getAppWidgetIds(ComponentName(context, TodayWidget::class.java))
         if (ids.isNotEmpty()) TodayWidget.draw(context, m, ids)

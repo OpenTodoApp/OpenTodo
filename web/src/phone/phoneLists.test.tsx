@@ -435,3 +435,27 @@ describe('a project the person can only read', () => {
     await r.unmount()
   })
 })
+
+describe('pinning a task list on Android', () => {
+  for (const view of ['today', 'upcoming', 'inbox', 'project'] as const) {
+    it(`offers the visible ${view} list in its phone menu`, async () => {
+      const pinList = vi.fn()
+      const s = await seed()
+      window.opentodoShell = { bridge: 1, schema: 6, platform: 'android', app: '1.34.0', capabilities: ['pinned-list'], pinList }
+      navigate(view === 'project' ? { view, id: s.work } : { view })
+      const r = await render(<Shell user={user} onLogout={() => {}} />)
+      try {
+        const menu = () => [...document.querySelectorAll<HTMLElement>('[data-phone-header] button')].at(-1)
+        await waitFor(() => !!menu(), 'list menu')
+        await click(menu()!)
+        const item = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Pin as notification'))
+        await waitFor(() => !!item(), 'pin as notification')
+        await click(item()!)
+        expect(pinList).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ list: view === 'project' ? `project:${s.work}` : view }))
+      } finally {
+        delete window.opentodoShell
+        await r.unmount()
+      }
+    })
+  }
+})

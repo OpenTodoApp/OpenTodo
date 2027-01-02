@@ -16,6 +16,7 @@ import { openRoutineDraft } from './routines/routineNav'
 import { useLabels, useProjects } from '../lib/localData'
 import { ruleDraftFromView } from './rules/convertDraft'
 import { pinItem } from './menus/pinItem'
+import { pinnedListItems } from './menus/pinnedListItem'
 import { printItems } from './menus/printItem'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
@@ -72,6 +73,7 @@ export function viewMenuGroups(view: View, peers: View[], isStart: boolean, a: V
       ...(a.display && list ? [{ kind: 'action' as const, id: 'display', label: t('Show on a display'), icon: 'monitor' as const, onSelect: a.display }] : []),
       // The view's conditions as a new routine (automation-rules), named as on the Routines page.
       ...(a.rule && list ? [{ kind: 'action' as const, id: 'rule', label: t('Make a routine'), icon: 'zap' as const, onSelect: a.rule }] : []),
+      ...(list ? pinnedListItems(`view:${view.id}`) : []),
       ...(a.more ?? []),
     ] }],
     end: [{ kind: 'confirm', id: 'delete', label: t('Delete view'), icon: 'trash-2', tone: 'danger', confirm: {

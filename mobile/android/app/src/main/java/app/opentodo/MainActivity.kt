@@ -357,6 +357,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         askWhoHolds { ok -> unlocking = false; if (ok) unlock() }
     }
 
+    override fun choosePinnedList(list: String?) {
+        if (hasWindowFocus() && lockView.visibility != View.VISIBLE && siteBar.visibility != View.VISIBLE) {
+            startActivity(PinnedNotificationActivity.intent(this, list))
+        }
+    }
+
     override fun confirmAppLock(done: (Boolean) -> Unit) {
         if (!AppLock.secure(this)) return done(false)
         askWhoHolds(done)
@@ -605,6 +611,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             bridge?.let { b -> frame?.attach(b, server) { web } }
             HiddenRun.schedulePeriodic(this)
             QuickAddNotification.restore(this)
+            PinnedNotification.restore(this)
         }
         if (!replay) return
         val share = pendingShare

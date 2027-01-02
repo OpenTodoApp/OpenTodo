@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Parmak izi veya yüz ile kilidi aç</string>
     <string name="biometric_unlock_title">OpenTodo kilidini aç</string>
     <string name="biometric_use_passphrase">Parola ifadesini kullan</string>
+    <string name="pinned_list">Sabitlenen liste</string>
+    <string name="pinned_pin">Bildirim olarak sabitle</string>
+    <string name="pinned_unpin">Bildirimi kaldır</string>
+    <string name="pinned_allow">Bildirimlere izin ver</string>
+    <string name="pinned_empty">Açık görev yok</string>
     <string name="widget_today">Bugün</string>
     <string name="widget_today_description">Bugünkü görevleriniz</string>
     <string name="widget_quick_add">Hızlı ekle</string>

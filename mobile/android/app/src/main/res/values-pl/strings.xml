@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Odblokuj odciskiem palca albo twarzą</string>
     <string name="biometric_unlock_title">Odblokuj OpenTodo</string>
     <string name="biometric_use_passphrase">Użyj hasła szyfrującego</string>
+    <string name="pinned_list">Przypięta lista</string>
+    <string name="pinned_pin">Przypnij jako powiadomienie</string>
+    <string name="pinned_unpin">Odepnij powiadomienie</string>
+    <string name="pinned_allow">Zezwól na powiadomienia</string>
+    <string name="pinned_empty">Brak otwartych zadań</string>
     <string name="widget_today">Dziś</string>
     <string name="widget_today_description">Twoje zadania na dziś</string>
     <string name="widget_quick_add">Szybkie dodawanie</string>

@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Ontgrendelen met vingerafdruk of gezicht</string>
     <string name="biometric_unlock_title">OpenTodo ontgrendelen</string>
     <string name="biometric_use_passphrase">Wachtwoordzin gebruiken</string>
+    <string name="pinned_list">Vastgezette lijst</string>
+    <string name="pinned_pin">Vastzetten als melding</string>
+    <string name="pinned_unpin">Melding losmaken</string>
+    <string name="pinned_allow">Meldingen toestaan</string>
+    <string name="pinned_empty">Geen openstaande taken</string>
     <string name="widget_today">Vandaag</string>
     <string name="widget_today_description">Je taken voor vandaag</string>
     <string name="widget_quick_add">Snel toevoegen</string>

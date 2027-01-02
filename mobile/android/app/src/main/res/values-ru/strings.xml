@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Открывать по отпечатку или лицу</string>
     <string name="biometric_unlock_title">Разблокировать OpenTodo</string>
     <string name="biometric_use_passphrase">Ввести парольную фразу</string>
+    <string name="pinned_list">Закреплённый список</string>
+    <string name="pinned_pin">Закрепить как уведомление</string>
+    <string name="pinned_unpin">Открепить уведомление</string>
+    <string name="pinned_allow">Разрешить уведомления</string>
+    <string name="pinned_empty">Нет открытых задач</string>
     <string name="widget_today">Сегодня</string>
     <string name="widget_today_description">Ваши задачи на сегодня</string>
     <string name="widget_quick_add">Быстрое добавление</string>

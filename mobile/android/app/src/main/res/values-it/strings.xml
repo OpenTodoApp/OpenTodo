@@ -51,6 +51,11 @@
     <string name="biometric_enable_title">Sblocca con impronta o volto</string>
     <string name="biometric_unlock_title">Sblocca OpenTodo</string>
     <string name="biometric_use_passphrase">Usa la passphrase</string>
+    <string name="pinned_list">Elenco fissato</string>
+    <string name="pinned_pin">Fissa come notifica</string>
+    <string name="pinned_unpin">Rimuovi notifica fissata</string>
+    <string name="pinned_allow">Consenti notifiche</string>
+    <string name="pinned_empty">Nessuna attività aperta</string>
     <string name="widget_today">Oggi</string>
     <string name="widget_today_description">Le tue attività di oggi</string>
     <string name="widget_quick_add">Aggiunta rapida</string>

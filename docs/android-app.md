@@ -263,6 +263,14 @@ The widgets list the tasks the app's own lists show: open subtasks you [kept](ke
 
 The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today, Upcoming, Inbox and Project widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
 
+## Pin a list to notifications
+
+In the menu of **Today**, **Upcoming**, **Inbox**, a project or a saved list view, choose **Pin as notification…** and confirm. Or choose **Settings → Notifications → Push notifications → Pinned list**. Android may ask to allow notifications. You can also add the **Pinned list** tile to Android’s Quick Settings.
+
+Expand the silent notification to see up to five tasks in widget order. Tap a circle to complete a task, a title to open it, **+** to add a task or the header to open the full list. Checks work offline, just as on the widget. Future projections of a repeating task only open it.
+
+Tap the sliders in the notification. A check mark shows the pinned list. Tap another list to switch, or **Unpin notification** to remove it. The choice stays on this phone through restarts and updates. A locked publication hides the list. Signing out or changing server removes the pin.
+
 ## Quick add in the notifications
 
 To add tasks from any app, turn on **Settings → Capture → Fastest on this device → Quick add notification**. It is off until you turn it on, and it is set per phone. On Android 13 and later, the app asks to send notifications the first time; if you refuse, the switch stays off until you allow notifications for OpenTodo in Android's settings. If you turn off the **Quick add** channel there, the switch reads off too.

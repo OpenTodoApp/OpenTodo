@@ -89,6 +89,8 @@ class Bridge(
         fun confirmAppLock(done: (Boolean) -> Unit) = done(false)
         /** android-notification-actions: opens the native reminder notification actions sheet from Settings. */
         fun openNotificationActions() {}
+        /** Only a visible app may bring up the phone's confirmation. */
+        fun choosePinnedList(list: String?) {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -205,6 +207,11 @@ class Bridge(
             "pushSubscribe" -> args.optString(0).let { vapid -> main.post { Push.subscribe(context, host, vapid) { answer(it) } } }
             "pushState" -> answer(Push.stateJson(context))
             "pushUnsubscribe" -> main.post { Push.forget(context) }
+            "pinList" -> if (host != null) {
+                val request = try { app.opentodo.contract.ShellPinnedList.parse(args.optString(0)) }
+                    catch (_: app.opentodo.contract.ContractException) { return }
+                main.post { host.choosePinnedList(request.list) }
+            }
             // android-quick-add-notification D2: only the visible app turns it on or asks for the permission.
             "quickAddNotification" -> if (host == null) answer("off") else main.post {
                 QuickAddNotification.handle(context, QuickAddNotification.parse(args.optString(0, "{}")), { done -> host.requestNotificationPermission(done) }) { answer(it) }
@@ -271,7 +278,7 @@ class Bridge(
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
-            if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "root-back")
+            if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "pinned-list", "root-back")
             // bridge-contract D4: the version 2 channel, with `schema` in the page script.
             if (surfaces && !background) caps += "surfaces"
             // native-chrome-android: the native frame, over the same channel.
@@ -400,6 +407,7 @@ class Bridge(
                 pushSubscribe: function (key) { return call('pushSubscribe', [String(key)]) },
                 pushState: function () { return call('pushState', []) },
                 pushUnsubscribe: function () { send('pushUnsubscribe', []) },
+                pinList: function (json) { send('pinList', [String(json)]) },
                 quickAddNotification: function (json) { return call('quickAddNotification', [String(json)]) },
                 addToPhone: function (place) { return call('addToPhone', [String(place)]) }
               });
