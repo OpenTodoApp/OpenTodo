@@ -3,6 +3,7 @@
 // first line that opens, not on first load (web/bundle-budget.json).
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import type { QuickAddInput } from '../../lib/nlp'
+import { Icon } from '../../ui'
 import { act } from '../actionError'
 import { LineField } from '../LineField'
 import { useLineTokens } from '../quickadd/lineTokens'
@@ -47,7 +48,7 @@ export function AddLine({ depth, timeColumn = false, placeholder, label, project
     // (30 px; 44 px on a touch screen, where a field is at least 44 px tall and its padding
     // keeps one line in the middle, as the one-line input had it). The chips go under the field.
     <form data-add-line onSubmit={(e) => act(submit(e))} className="row-pad flex items-start gap-2 pe-2" style={{ paddingInlineStart: `calc(${rowIndent(depth)} + var(--row-lead))` }}>
-      <span aria-hidden className="flex h-7.5 w-5 shrink-0 items-center justify-center text-accent pointer-coarse:h-11">+</span>
+      <span aria-hidden className="flex h-7.5 w-5 shrink-0 items-center justify-center text-accent pointer-coarse:h-11"><Icon name="plus" /></span>
       {timeColumn && <span aria-hidden data-row-time="" className="w-(--row-time-w) shrink-0" />}
       <span className="relative min-w-0 flex-1">
         <LineField
