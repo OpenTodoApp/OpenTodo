@@ -499,7 +499,7 @@ web-lint:
 ## A community language (more-languages D4) fails below 90 %; a maintained one is
 ## also complete in the Android shell's strings and mail.Languages.
 i18n-check:
-	node --test scripts/i18n/extract.test.mjs scripts/i18n/untranslated.test.mjs scripts/i18n-check.test.mjs scripts/i18n/shell.test.mjs scripts/i18n/obsidian.test.mjs scripts/i18n/status.test.mjs scripts/i18n/new-language.test.mjs
+	node --test scripts/i18n/catalogs.test.mjs scripts/i18n/extract.test.mjs scripts/i18n/untranslated.test.mjs scripts/i18n-check.test.mjs scripts/i18n/shell.test.mjs scripts/i18n/obsidian.test.mjs scripts/i18n/status.test.mjs scripts/i18n/new-language.test.mjs
 	node scripts/i18n-check.mjs
 
 ## How far every language is on every surface (more-languages D5): translated / total

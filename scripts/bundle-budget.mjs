@@ -8,8 +8,8 @@
 //   node scripts/bundle-budget.mjs           check (CI: scripts/ci-web-build.sh, after `npm run build`)
 //   node scripts/bundle-budget.mjs --json    print the sizes as JSON
 //
-// To raise a budget on purpose, run it, set the new numbers in web/bundle-budget.json with a
-// few KB of headroom, and say why in the pull request (AGENTS.md: report bundle size impact).
+// To raise a budget on purpose, run it, add 10 KB to the number in web/bundle-budget.json, and
+// say why in the pull request (AGENTS.md: report bundle size impact).
 
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
