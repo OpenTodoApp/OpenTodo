@@ -153,9 +153,13 @@ async function openProject(p, name) {
   const link = sidebar(p).getByRole('button', { name: new RegExp('^' + esc(name) + '\\b') }).first()
   // The projects arrive with the first sync: wait for the tree before looking for a folded parent.
   await sidebar(p).getByRole('button', { name: /^(Expand|Collapse) / }).first().waitFor({ timeout: 15000 }).catch(() => {})
-  if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click()
+  // Again until it is pressed: on a slow machine the tree shows open at first and folds under the click.
+  for (let i = 0; ; i++) {
+    if (!(await link.isVisible())) for (const b of await sidebar(p).getByRole('button', { name: /^Expand / }).all()) await b.click({ timeout: 2000 }).catch(() => {})
+    try { await link.click({ timeout: 3000 }); break } catch (err) { if (i === 9) throw err }
+  }
   // A sub-project's heading is named "Project path" (project-ancestors-path), so match its text.
-  await link.click(); await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
+  await p.locator('h1').filter({ hasText: name }).waitFor(); await settle(p)
 }
 /** One subscribed calendar's events for today (UTC, the contexts' zone), as the events route answers. */
 function agendaDay() {
