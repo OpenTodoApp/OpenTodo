@@ -4,7 +4,8 @@ name: iOS TestFlight
 # the GitHub release of every final tag (v1.2.0, never v1.2.0-rc.1); Actions → iOS TestFlight →
 # Run workflow uploads a release tag by hand. The app is only ever built from a tag; the release
 # scripts also run from this workflow's own commit (see "Release scripts of this workflow's commit").
-# The job holds the App Store Connect key, so the `release` environment's approval is the gate.
+# The job holds the App Store Connect key: after a release tag the tag is the owner's yes, and a
+# run by hand waits for the owner's approval in `release-approval` (OpenSpec change one-tap-release).
 #
 # A final tag's build then goes to App Store review (D10): once Apple has processed it,
 # scripts/release/appstore.mjs submit makes the App Store version, sets What's New from
@@ -148,11 +149,23 @@ jobs:
           retention-days: 30  # an approval can wait that long
           if-no-files-found: error
 
+  # A run by hand holds the `release` secrets, and `release` no longer asks (OpenSpec change
+  # one-tap-release: the tag is the owner's yes): it waits for the owner here instead.
+  approve:
+    name: Owner's approval
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-approval
+    steps:
+      - run: echo "Approved by the owner"
+
   ios-testflight:
     name: iOS (TestFlight upload)
-    needs: ios-build
-    # submit-only uploads nothing, so it needs no archive: ios-build is skipped then.
-    if: ${{ !cancelled() && (needs.ios-build.result == 'success' || (needs.ios-build.result == 'skipped' && inputs.app_store == 'submit-only')) }}
+    needs: [ios-build, approve]
+    # submit-only uploads nothing, so it needs no archive: ios-build is skipped then. A run by hand
+    # goes on only with the owner's approval; after a release tag `approve` is skipped.
+    if: ${{ !cancelled() && (needs.ios-build.result == 'success' || (needs.ios-build.result == 'skipped' && inputs.app_store == 'submit-only')) && (github.event_name != 'workflow_dispatch' || needs.approve.result == 'success') }}
     runs-on: ${{ vars.IOS_SIGNING_RUNNER || 'macos-26' }}
     timeout-minutes: 90
     environment: release
