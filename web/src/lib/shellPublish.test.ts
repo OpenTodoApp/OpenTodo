@@ -28,31 +28,35 @@ describe('reminders handed to the shell', () => {
       reminder('done', 'b', NOW + HOUR),
       reminder('gone', 'a', NOW + HOUR, { deleted_at: NOW }),
       reminder('dismissed', 'a', NOW + 2 * HOUR, { dismissed_at: NOW + 2 * HOUR }),
-    ], tasks, NOW, { titles: true, encrypted: false })
+    ], tasks, NOW, { titles: true })
     expect(list).toEqual([
       { id: 'r1', taskId: 'a', fireAt: NOW + HOUR, title: 'Task a' },
       { id: 'r3', taskId: 'c', fireAt: NOW + 3 * HOUR, title: 'Task c' },
     ])
   })
 
-  it('an encrypted account hands over no titles, and the titles option off neither', () => {
-    const rs = [reminder('r1', 'a', NOW + HOUR)]
-    expect(shellReminders(rs, tasks, NOW, { titles: true, encrypted: true })[0].title).toBeUndefined()
-    expect(shellReminders(rs, tasks, NOW, { titles: false, encrypted: false })[0].title).toBeUndefined()
+  it('no titles while they may not be handed over', () => {
+    expect(shellReminders([reminder('r1', 'a', NOW + HOUR)], tasks, NOW, { titles: false })[0].title).toBeUndefined()
   })
 
   it('hands over the due as of the firing day with the title, never without it (push-due-date D4)', () => {
     const dated = [task('t', { due: { date: '2026-10-23', time: '09:30' } }), task('d', { due: { date: '2026-10-23' } })]
     const rs = [reminder('today', 't', NOW + 23 * HOUR), reminder('eve', 't', NOW + 2 * HOUR), reminder('none', 'a', NOW + HOUR), reminder('day', 'd', NOW + HOUR)]
-    const list = shellReminders(rs, [...tasks, ...dated], NOW, { titles: true, encrypted: false })
+    const list = shellReminders(rs, [...tasks, ...dated], NOW, { titles: true })
     expect(Object.fromEntries(list.map((r) => [r.id, r.due]))).toEqual({ none: undefined, eve: 'Tomorrow 09:30', day: 'Tomorrow', today: 'Today 09:30' })
-    expect(shellReminders(rs, [...tasks, ...dated], NOW, { titles: true, encrypted: true }).some((r) => r.due)).toBe(false)
-    expect(shellReminders(rs, [...tasks, ...dated], NOW, { titles: false, encrypted: false }).some((r) => r.due)).toBe(false)
+    expect(shellReminders(rs, [...tasks, ...dated], NOW, { titles: false }).some((r) => r.due)).toBe(false)
+  })
+
+  it('hands over no text this device has not decrypted yet (encrypted-reminder-titles D6)', () => {
+    const locked = task('l', { title: 'enc:v1:c2VjcmV0', habit: true, habit_tiny: 'enc:v1:dGlueQ', due: { date: '2026-10-22', time: '21:00' } })
+    const [r] = shellReminders([reminder('r', 'l', NOW + HOUR)], [locked], NOW, { titles: true })
+    expect(r.title).toBeUndefined()
+    expect(JSON.stringify(r)).not.toContain('enc:')
   })
 
   it('a habit’s tiny version is the body before its due (habits "Reminder text")', () => {
     const habit = task('h', { habit: true, habit_tiny: 'one page', due: { date: '2026-10-22', time: '21:00' } })
-    const [r] = shellReminders([reminder('r', 'h', NOW + HOUR)], [habit], NOW, { titles: true, encrypted: false })
+    const [r] = shellReminders([reminder('r', 'h', NOW + HOUR)], [habit], NOW, { titles: true })
     expect(r.due).toBe('One page is enough')
   })
 
@@ -61,7 +65,7 @@ describe('reminders handed to the shell', () => {
       reminder('loud', 'a', NOW + HOUR, { urgent: true }),
       reminder('quiet', 'a', NOW + 2 * HOUR, { urgent: false }),
       reminder('old', 'c', NOW + 3 * HOUR),
-    ], tasks, NOW, { titles: false, encrypted: false })
+    ], tasks, NOW, { titles: false })
     expect(list).toEqual([
       { id: 'loud', taskId: 'a', fireAt: NOW + HOUR, urgent: true },
       { id: 'quiet', taskId: 'a', fireAt: NOW + 2 * HOUR },
@@ -78,12 +82,12 @@ describe('reminders handed to the shell', () => {
     ]
     const ts = [task('a', { project_id: 'archived' }), task('b', { project_id: 'child' }), task('c', { project_id: 'trashed' }), task('d', { project_id: 'live' })]
     const rs = ['a', 'b', 'c', 'd'].map((id) => reminder(`r-${id}`, id, NOW + HOUR))
-    expect(shellReminders(rs, ts, NOW, { titles: false, encrypted: false }, projects).map((r) => r.id)).toEqual(['r-d'])
+    expect(shellReminders(rs, ts, NOW, { titles: false }, projects).map((r) => r.id)).toEqual(['r-d'])
   })
 
   it('a snoozed reminder that was dismissed before is scheduled again', () => {
     const r = reminder('r1', 'a', NOW + 10 * 60 * 1000, { dismissed_at: NOW - HOUR })
-    expect(shellReminders([r], tasks, NOW, { titles: false, encrypted: false })).toHaveLength(1)
+    expect(shellReminders([r], tasks, NOW, { titles: false })).toHaveLength(1)
   })
 })
 

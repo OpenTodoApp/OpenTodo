@@ -10236,7 +10236,6 @@
   "Include task titles": [
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/NotificationsSettings.tsx",
-    "web/src/app/ShellNotifications.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Include tasks without a time": [
@@ -14662,7 +14661,7 @@
   "Off: nothing is sent.": [
     "web/src/app/NotificationChannels.tsx"
   ],
-  "Off: reminders read \"Reminder\" until you open the app. Never with encryption.": [
+  "Off: reminders read \"Reminder\" until you open the app.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Off: the assistant is not available to encrypted accounts.": [
@@ -19640,6 +19639,9 @@
   ],
   "Show deadlines as dates": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Show decrypted task titles": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Show details": [
@@ -25873,6 +25875,9 @@
     "web/src/app/review/StatsView.tsx"
   ],
   "When off, nobody can add files or links; existing ones stay and can still be opened.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "When on, reminders name the task. The lock screen can show it.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Where": [

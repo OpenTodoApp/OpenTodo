@@ -2,13 +2,16 @@
 // Settings → Notifications in the Android app (OpenSpec change native-shells, reminders
 // "Notification settings": "Enable in the Android app", "Android permission refused").
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta } from '../lib/db'
+import { loadEncryptionState, publishEncryption } from '../lib/e2ee'
 import { completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { addReminder, setReminderUrgent } from '../lib/reminders'
 import type { OpenTodoShell } from '../lib/shell'
-import { EXACT_ALARMS_EVENT, META_EXACT_NOTICED, META_SHELL_NOTIFICATIONS, publishReminders, setShellNotifications, setShellOnTime, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
+import { EXACT_ALARMS_EVENT, META_EXACT_NOTICED, META_SHELL_NOTIFICATIONS, publishReminders, setShellNotifications, setShellOnTime, shellNotificationsEnabled, startShellPublishers } from '../lib/shellPublish'
+import { setShellTitles, shellTitlesEnabled } from '../lib/shellTitles'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import { noticeExactAlarms } from './shellExactNotice'
 import { ShellNotifications, ShellNotificationsView } from './ShellNotifications'
@@ -48,7 +51,7 @@ describe('notifications through the Android app', () => {
     expect(await setShellNotifications(true)).toBe('denied')
     expect(await getMeta(META_SHELL_NOTIFICATIONS, false)).toBe(false)
     const html = renderToStaticMarkup(
-      <ShellNotificationsView state={{ enabled: false, includeContent: false, permission: 'denied' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} />,
+      <ShellNotificationsView state={{ enabled: false, includeContent: false, encrypted: false, permission: 'denied' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} />,
     )
     expect(html).toContain('Android refused notifications for OpenTodo')
     expect(html).toContain('reminders still appear inside the app')
@@ -66,7 +69,7 @@ describe('notifications through the Android app', () => {
     expect(last().map((r) => [!!r.urgent, !!r.onTime])).toEqual([[false, true], [true, false]])
     // On the iPhone the row is not offered.
     const html = (onOnTime?: () => void) => renderToStaticMarkup(
-      <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onOnTime={onOnTime} onTest={() => {}} />)
+      <ShellNotificationsView state={{ enabled: true, includeContent: true, encrypted: false, permission: 'granted' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onOnTime={onOnTime} onTest={() => {}} />)
     expect(html(() => {})).toContain('Ring on time')
     expect(html()).not.toContain('Ring on time')
   })
@@ -196,7 +199,7 @@ describe('reminders through the apps are on by default', () => {
   it('Settings explains battery optimisation only while Android restricts the app and UnifiedPush is off', async () => {
     const late = 'reminders set on other devices can arrive late'
     const view = (extra: Partial<Parameters<typeof ShellNotificationsView>[0]>, enabled = true) => renderToStaticMarkup(
-      <ShellNotificationsView state={{ enabled, includeContent: true, permission: 'granted' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
+      <ShellNotificationsView state={{ enabled, includeContent: true, encrypted: false, permission: 'granted' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
     )
     expect(view({ batteryRestricted: true, onAllowBattery: () => {} })).toContain(late)
     expect(view({ batteryRestricted: true, onAllowBattery: () => {} })).toContain('>Allow<')
@@ -219,7 +222,7 @@ describe('reminders through the apps are on by default', () => {
 
   it('Settings offers Allow for exact alarms only in a shell that can open the page, and names the iPhone on iOS', () => {
     const view = (extra: Partial<Parameters<typeof ShellNotificationsView>[0]>, permission: 'denied' | 'exact-denied') => renderToStaticMarkup(
-      <ShellNotificationsView state={{ enabled: permission !== 'denied', includeContent: true, permission }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
+      <ShellNotificationsView state={{ enabled: permission !== 'denied', includeContent: true, encrypted: false, permission }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
     )
     expect(view({ onAllowAlarms: () => {} }, 'exact-denied')).toMatch(/Alarms &amp; reminders[\s\S]*>Allow</)
     expect(view({}, 'exact-denied')).not.toContain('>Allow<')
@@ -227,6 +230,111 @@ describe('reminders through the apps are on by default', () => {
     expect(ios).toContain('iPhone')
     expect(ios).not.toContain('Android')
     expect(view({}, 'denied')).toContain('Android refused notifications')
+  })
+})
+
+// encrypted-reminder-titles: an encrypted account has a titles switch of its own, off until turned on.
+describe('task titles on an encrypted account', () => {
+  const OWN = 'Show decrypted task titles'
+  const PLAIN = 'Include task titles'
+  /** The account's stored state, loaded as at a start; only whether there is a key matters here. */
+  const encryption = async (enabled: boolean, unlocked = enabled) => {
+    await setMeta('e2ee.enabled', enabled)
+    await setMeta('e2ee.key', unlocked ? {} : null)
+    await act(async () => { await loadEncryptionState() })
+  }
+  afterEach(() => encryption(false))
+
+  const reminderInAnHour = async () => {
+    const id = await createTask({ title: 'Call the plumber', due: { date: '2026-12-24', time: '14:00' } })
+    await addReminder(id, { kind: 'absolute', fire_at: Date.now() + 60 * 60 * 1000 })
+  }
+  const last = (fn: ReturnType<typeof vi.fn>) => JSON.parse((fn.mock.calls.at(-1) as unknown as [string])[0]) as { title?: string; due?: string }[]
+
+  it('the hand-over names the task only while the switch is on, then exactly as without encryption', async () => {
+    const { scheduleReminders } = install('granted')
+    await reminderInAnHour()
+    await publishReminders()
+    const plain = last(scheduleReminders)
+    expect(plain).toEqual([expect.objectContaining({ title: 'Call the plumber', due: expect.stringContaining('14:00') })])
+    // "Include task titles" is on, and says nothing about an encrypted account.
+    await encryption(true)
+    await publishReminders()
+    const [bare] = last(scheduleReminders)
+    expect(bare).not.toHaveProperty('title')
+    expect(bare).not.toHaveProperty('due')
+    await setShellTitles({ encrypted: true, on: true })
+    await publishReminders()
+    expect(last(scheduleReminders)).toEqual(plain)
+    // Locked: nothing, whatever the switch says; unlocked again with the titles.
+    await encryption(true, false)
+    await publishReminders()
+    expect(scheduleReminders).toHaveBeenLastCalledWith('[]')
+    await encryption(true)
+    await publishReminders()
+    expect(last(scheduleReminders)).toEqual(plain)
+  })
+
+  it('a start while locked hands over nothing, before the encryption state is loaded', async () => {
+    const { scheduleReminders } = install('granted')
+    await reminderInAnHour()
+    await setShellTitles({ encrypted: true, on: true })
+    await encryption(true, false)
+    publishEncryption({ enabled: false, unlocked: false }) // what the snapshot reads until then
+    await publishReminders()
+    expect(scheduleReminders.mock.calls).toEqual([['[]']])
+  })
+
+  it('Settings has the switch only there, off; turning it on hands over the titles and it reads On after a reload', async () => {
+    const { scheduleReminders } = install('granted')
+    await reminderInAnHour()
+    const stop = startShellPublishers()
+    let card = await render(<ShellNotifications />)
+    /** The switches about titles, by their label, with their state. */
+    const titles = () => Object.fromEntries([...card.container.querySelectorAll('label')]
+      .filter((l) => [OWN, PLAIN].includes(l.textContent ?? ''))
+      .map((l) => [l.textContent, l.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'true']))
+    const toggle = () => [...card.container.querySelectorAll('label')].find((l) => l.textContent === OWN)!.querySelector<HTMLButtonElement>('[role="switch"]')!
+    await waitFor(() => Object.keys(titles()).length > 0, 'the card')
+    expect(titles()).toEqual({ [PLAIN]: true })
+    expect(card.container.textContent).not.toContain('encryption')
+
+    // Encryption turned on elsewhere while the card is open.
+    await encryption(true)
+    await waitFor(() => OWN in titles(), 'the account\'s own switch')
+    expect(titles()).toEqual({ [OWN]: false })
+    expect(card.container.textContent).toContain('When on, reminders name the task. The lock screen can show it.')
+    await waitFor(() => last(scheduleReminders)[0]?.title === undefined, 'the schedule without titles')
+
+    await click(toggle())
+    await waitFor(() => titles()[OWN], 'the switch on')
+    await waitFor(() => last(scheduleReminders)[0]?.title === 'Call the plumber', 'the schedule with titles')
+    await card.unmount()
+    card = await render(<ShellNotifications />)
+    await waitFor(() => titles()[OWN], 'still on after a reload')
+
+    await click(toggle())
+    await waitFor(() => last(scheduleReminders)[0]?.title === undefined, 'the schedule without titles again')
+    // Without encryption the other switch is back, as it was.
+    await encryption(false)
+    await waitFor(() => PLAIN in titles(), '"Include task titles"')
+    expect(titles()).toEqual({ [PLAIN]: true })
+    await card.unmount()
+    stop()
+  })
+
+  it('a read from before encryption was turned on does not bring the other switch back', async () => {
+    const { scheduleReminders } = install('granted')
+    let answer = (_: 'granted') => {}
+    scheduleReminders.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+    const card = await render(<ShellNotifications />)
+    await waitFor(() => scheduleReminders.mock.calls.length === 1, 'the first read, waiting for the phone')
+    await encryption(true)
+    await waitFor(() => !!card.container.textContent?.includes(OWN), 'the account\'s own switch')
+    await act(async () => answer('granted'))
+    expect(card.container.textContent).toContain(OWN)
+    expect(card.container.textContent).not.toContain(PLAIN)
+    await card.unmount()
   })
 })
 
@@ -269,7 +377,7 @@ describe('kinds of notice on an iPhone', () => {
   const text = (apple: Parameters<typeof ShellNotificationsView>[0]['apple']) => {
     const el = document.createElement('div')
     el.innerHTML = renderToStaticMarkup(
-      <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} ios apple={apple} onApple={() => {}}
+      <ShellNotificationsView state={{ enabled: true, includeContent: true, encrypted: false, permission: 'granted' }} busy={false} message={null} ios apple={apple} onApple={() => {}}
         onAppleNotify={() => {}} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} />)
     return el.textContent ?? ''
   }

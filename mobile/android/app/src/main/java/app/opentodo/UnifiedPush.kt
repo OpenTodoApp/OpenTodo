@@ -244,4 +244,15 @@ object UnifiedPush {
             else -> null
         }
     }
+
+    /**
+     * A pushed reminder as it is shown. A push has no due text, and no title on an encrypted
+     * account: both come from the same reminder in the phone's schedule, which has them only
+     * while titles are on (push-due-date D4, encrypted-reminder-titles D4). A push that names
+     * another task than the schedule takes nothing from it.
+     */
+    fun shown(pushed: ShellReminder, scheduled: ShellReminder?): ShellReminder {
+        val own = scheduled?.takeIf { it.taskId == pushed.taskId }
+        return pushed.copy(title = pushed.title ?: own?.title, due = own?.due)
+    }
 }

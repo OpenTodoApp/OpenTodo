@@ -207,7 +207,7 @@ A row is deleted with its session and on a revoked device. There are at most 10 
 - **Alert push (`due`) and the notification extension.** On a `due`, the extension:
   1. reads the server origin from the App Group and `dueToken` from the shared Keychain;
   2. calls `GET /api/v1/push/apple/due` with an 8-second timeout;
-  3. for the first due reminder, sets the title (plain text, as the server sent it) or the generic text, the category with Done, Snooze 10 min and Dismiss, and `userInfo {reminderId, taskId}`, so a tap and the actions work as for a local notification;
+  3. for the first due reminder, sets the title (plain text, as the server sent it; without one, the title of the phone's own notification for it, `encrypted-reminder-titles` D7) or the generic text, the category with Done, Snooze 10 min and Dismiss, and `userInfo {reminderId, taskId}`, so a tap and the actions work as for a local notification;
   4. removes a pending or delivered local notification `opentodo.reminder.<id>` so the reminder shows once;
   5. if more than one reminder is due, sets the body to the count and opens Today on tap;
   6. on any failure keeps the generic text. That includes an unreachable server, a token that is gone, and a login wall in front of the server (Authelia, Cloudflare Access, basic auth) that does not let `/api/v1/push/apple/due` through. The extension writes nothing else and logs nothing about the content.

@@ -8,8 +8,9 @@ import { api, ApiError } from './api'
 import { db, getMeta, setMeta } from './db'
 import { getDeviceId } from './ops'
 import { has, shell, type ShellPushError, type ShellPushState, type ShellPushSubscription } from './shell'
-import { shellNotificationsEnabled, shellTitlesEnabled } from './shellPublish'
+import { shellNotificationsEnabled } from './shellPublish'
 import { NOTIFY_DEFAULT } from './push'
+import { includeTitles } from './shellTitles'
 import type { PushNotify } from './types'
 
 /** The device's "Deliver instantly through UnifiedPush" switch. */
@@ -126,7 +127,7 @@ const serverReason = (err: unknown): ShellPushReason => (err instanceof ApiError
 
 /** Subscribes the device on the server, remembers the row, and removes the row it replaces. */
 async function register(sub: ShellPushSubscription, old: Remembered | null): Promise<void> {
-  const [includeContent, notify] = await Promise.all([shellTitlesEnabled(), shellPushNotify()])
+  const [includeContent, notify] = await Promise.all([includeTitles(), shellPushNotify()])
   const res = await api.pushSubscribe({ deviceId: await getDeviceId(), endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, includeContent, notify })
   const subscriptionId = res.subscription.id
   await setMeta(META_SHELL_PUSH, { subscriptionId, endpoint: sub.endpoint, includeContent } satisfies Remembered)
@@ -178,7 +179,7 @@ export async function syncShellPush(): Promise<void> {
   const state = await pushState()
   if (!state) return
   if (!state.registered || !state.endpoint || !state.p256dh || !state.auth) return forget()
-  const [old, titles] = await Promise.all([getMeta<Remembered | null>(META_SHELL_PUSH, null), shellTitlesEnabled()])
+  const [old, titles] = await Promise.all([getMeta<Remembered | null>(META_SHELL_PUSH, null), includeTitles()])
   if (old && old.endpoint === state.endpoint && old.includeContent === titles) return
   // Offline: the next run tries again; the phone's own schedule covers the time between.
   await register({ endpoint: state.endpoint, p256dh: state.p256dh, auth: state.auth }, old).catch(() => undefined)

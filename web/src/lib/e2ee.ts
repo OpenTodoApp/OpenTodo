@@ -192,6 +192,14 @@ export async function isEnabled(): Promise<boolean> {
   return getMeta<boolean>(K_ENABLED, false)
 }
 
+/**
+ * Encrypted, and no key on this device. Only by what is stored: a live query follows it, and it is
+ * right at a start, when the snapshot still reads "not encrypted".
+ */
+export async function isLocked(): Promise<boolean> {
+  return (await isEnabled()) && !(await getMeta<CryptoKey | null>(K_KEY, null))
+}
+
 /** The cached key record (lets a device unlock offline once it has seen it). */
 export async function cachedRecord(): Promise<KeyRecord | null> {
   return getMeta<KeyRecord | null>(K_RECORD, null)

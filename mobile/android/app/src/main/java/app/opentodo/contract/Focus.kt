@@ -68,7 +68,7 @@ enum class ShellFocusBreak(val wire: String) {
     }
 }
 
-/** The Focus session handed to a shell with `focus`: the whole state on every change. `elapsedMs` is the time before the current stretch, `runningSince` is set only while it runs, and `plannedEndAt` only for a running timed phase. The title only under the include-titles rule, never when encrypted. */
+/** The Focus session handed to a shell with `focus`: the whole state on every change. `elapsedMs` is the time before the current stretch, `runningSince` is set only while it runs, and `plannedEndAt` only for a running timed phase. The title only while the account's titles switch is on (encrypted-reminder-titles). */
 data class ShellFocus(
     val v: Long = 1L,
     val state: ShellFocusState,

@@ -12,7 +12,8 @@ import { NOTIFY_DEFAULT, unsubscribeOnSignOut } from '../lib/push'
 import type { OpenTodoShell } from '../lib/shell'
 import { BACKGROUND_PUSH_MS, startBackgroundRun } from '../lib/shellBackground'
 import { META_SHELL_PUSH, META_SHELL_PUSH_ON, disableShellPush, enableShellPush, setShellPushNotify, shellPushNotify, shellPushState, syncShellPush } from '../lib/shellPush'
-import { setShellNotifications, setShellTitles } from '../lib/shellPublish'
+import { setShellNotifications } from '../lib/shellPublish'
+import { setShellTitles } from '../lib/shellTitles'
 import { click, render, waitFor } from '../ui/test-utils'
 import { ShellNotifications, ShellNotificationsView, shellPushErrorText } from './ShellNotifications'
 
@@ -100,7 +101,7 @@ describe('push delivery through the Android app', () => {
     await setMeta('push:includeContent', false)
     await enableShellPush()
     expect(s.posted[0]).toMatchObject({ includeContent: false })
-    await setShellTitles(true)
+    await setShellTitles({ encrypted: false, on: true })
     await waitFor(() => s.posted.length === 2, 'the subscription follows the titles option')
     expect(s.posted[1]).toMatchObject({ endpoint: SUB.endpoint, includeContent: true })
     await waitFor(async () => (await remembered())?.includeContent === true, 'the option is remembered')
@@ -120,6 +121,19 @@ describe('push delivery through the Android app', () => {
     await expect(setShellPushNotify({ ...kinds, status: true })).rejects.toThrow()
     expect(await shellPushNotify()).toEqual(kinds)
     expect(s.posted).toHaveLength(2)
+  })
+
+  it('an encrypted account\'s own titles switch is never told to the server (encrypted-reminder-titles)', async () => {
+    phone()
+    const s = server()
+    await enableShellPush()
+    await setMeta('e2ee.enabled', true)
+    for (const on of [true, false]) {
+      await setShellTitles({ encrypted: true, on })
+      await syncShellPush()
+    }
+    expect(s.posted).toHaveLength(1)
+    expect(s.deleted).toEqual([])
   })
 
   it('a rotated endpoint replaces the row: the new one is posted and the old one deleted', async () => {
@@ -267,7 +281,7 @@ describe('push delivery through the Android app', () => {
 
 describe('the push row in Settings → Notifications', () => {
   const view = (push: Parameters<typeof ShellNotificationsView>[0]['push'], extra: Partial<Parameters<typeof ShellNotificationsView>[0]> = {}) => renderToStaticMarkup(
-    <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} push={push} onPush={() => {}} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
+    <ShellNotificationsView state={{ enabled: true, includeContent: true, encrypted: false, permission: 'granted' }} busy={false} message={null} push={push} onPush={() => {}} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
   )
   const LABEL = 'Deliver instantly through UnifiedPush'
   /** The row's switch: the one its (visually hidden) label names. */
@@ -286,7 +300,7 @@ describe('the push row in Settings → Notifications', () => {
     expect(none.textContent).toContain('Needs a UnifiedPush app such as ntfy')
     expect(pushSwitch(none)).toBeNull()
     // With the device's notifications off, push delivery cannot be turned on.
-    const quiet = dom(view({ offered: true, available: true, enabled: false }, { state: { enabled: false, includeContent: true, permission: null } }))
+    const quiet = dom(view({ offered: true, available: true, enabled: false }, { state: { enabled: false, includeContent: true, encrypted: false, permission: null } }))
     expect(pushSwitch(quiet)?.hasAttribute('disabled')).toBe(true)
   })
 

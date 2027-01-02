@@ -809,7 +809,7 @@ export type ShellFocusPhase = "work" | "break"
 /** The length of a break. */
 export type ShellFocusBreak = "short" | "long"
 
-/** The Focus session handed to a shell with `focus`: the whole state on every change. `elapsedMs` is the time before the current stretch, `runningSince` is set only while it runs, and `plannedEndAt` only for a running timed phase. The title only under the include-titles rule, never when encrypted. */
+/** The Focus session handed to a shell with `focus`: the whole state on every change. `elapsedMs` is the time before the current stretch, `runningSince` is set only while it runs, and `plannedEndAt` only for a running timed phase. The title only while the account's titles switch is on (encrypted-reminder-titles). */
 export interface ShellFocus {
   v: 1
   state: ShellFocusState
@@ -832,7 +832,7 @@ export interface ShellFocus {
 /** When a location reminder fires: on entering the circle or on leaving it. */
 export type ShellGeofenceTrigger = "arrive" | "leave"
 
-/** One location reminder handed to the shell: the circle to watch and the direction. The title only under the include-titles rule and never for an encrypted account. */
+/** One location reminder handed to the shell: the circle to watch and the direction. The title only while the account's titles switch is on (encrypted-reminder-titles). */
 export interface ShellGeofence {
   id: string
   taskId: string

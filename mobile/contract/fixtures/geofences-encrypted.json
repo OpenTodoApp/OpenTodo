@@ -1,5 +1,5 @@
 {
-  "description": "An end-to-end encrypted account (unlocked): coordinates but no titles reach the shell.",
+  "description": "An end-to-end encrypted account (unlocked) with its titles switch off, the default (encrypted-reminder-titles): coordinates but no titles reach the shell.",
   "method": "scheduleGeofences",
   "payload": "{\"version\":1,\"regions\":[{\"id\":\"g-arrive\",\"taskId\":\"stamps\",\"lat\":45.4642,\"lon\":9.19,\"radius\":150,\"on\":\"arrive\"},{\"id\":\"g-leave\",\"taskId\":\"parcel\",\"lat\":45.4781,\"lon\":9.2272,\"radius\":300,\"on\":\"leave\"}]}",
   "now": 1792670400000,

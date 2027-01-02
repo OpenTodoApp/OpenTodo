@@ -6,14 +6,16 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applePushView, disableApplePush, enableApplePush, META_APPLE_PUSH, META_APPLE_PUSH_ON, REPORT_AGAIN_MS, RETRY_MS, setApplePushNotify, syncApplePush } from './applePush'
 import { db, getMeta, setMeta } from './db'
-import { publishEncryption } from './e2ee'
 import { resetModuleState } from './moduleState'
 import { unsubscribeOnSignOut } from './push'
 import { forgetShellData, type OpenTodoShell } from './shell'
 import { publishReminders, scheduledUntil, setShellNotifications } from './shellPublish'
+import { setShellTitles } from './shellTitles'
 
 const KINDS = { reminder: true, assigned: false, mentioned: false, unblocked: false, status: false, page: false, routine: false }
 const TOKEN = 'ab'.repeat(32), NEXT = 'cd'.repeat(32), DUE = 'A'.repeat(43)
+/** Any stored key: the account is unlocked. */
+const KEY = 'held'
 
 function phone(over: { background?: boolean } = {}) {
   const p = { token: TOKEN, state: { available: true, authorized: true, registered: false, tokenChanged: false }, error: '', registers: 0, renews: 0, forgets: 0 }
@@ -211,14 +213,44 @@ describe('delivery on time through the relay', () => {
   it('gives a locked account no registration, and one again when it is unlocked', async () => {
     const p = phone(), s = server()
     await enableApplePush()
-    publishEncryption({ enabled: true, unlocked: false })
+    // By what is stored: a phone that starts locked registers nothing before the state is loaded.
+    await setMeta('e2ee.enabled', true)
     await syncApplePush()
     expect(s.deleted).toEqual(['r1'])
     expect(await on()).toBe(true)
-    publishEncryption({ enabled: true, unlocked: true })
+    await syncApplePush()
+    expect(p.registers).toBe(1)
+    await setMeta('e2ee.key', KEY)
     await syncApplePush({ cursor: 1, until: 100 })
     expect(p.registers).toBe(2)
-    publishEncryption({ enabled: false, unlocked: false })
+  })
+
+  it('follows "Include task titles"', async () => {
+    const p = phone(), s = server()
+    await enableApplePush()
+    expect(s.posted[0]).toMatchObject({ includeContent: true })
+    await setShellTitles({ encrypted: false, on: false })
+    await vi.waitFor(() => expect(s.posted).toHaveLength(2))
+    expect(s.posted[1]).toMatchObject({ includeContent: false })
+    expect(p.renews).toBe(1)
+  })
+
+  it('never tells the server an encrypted account\'s own titles switch (encrypted-reminder-titles)', async () => {
+    const p = phone(), s = server()
+    await setMeta('e2ee.enabled', true)
+    await setMeta('e2ee.key', KEY)
+    // Off here and on there: what is posted is "Include task titles", whatever the other one says.
+    await setMeta('push:includeContent', false)
+    await setShellTitles({ encrypted: true, on: true })
+    await enableApplePush()
+    expect(s.posted).toHaveLength(1)
+    expect(s.posted[0]).toMatchObject({ includeContent: false })
+    for (const on of [false, true]) {
+      await setShellTitles({ encrypted: true, on })
+      await syncApplePush({ cursor: 1, until: 100 })
+    }
+    expect(s.posted).toHaveLength(1)
+    expect(p.renews).toBe(0)
   })
 
   it('reports with every hand-over of the schedule', async () => {

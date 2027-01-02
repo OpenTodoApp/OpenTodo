@@ -1,5 +1,8 @@
+// @vitest-environment happy-dom
 // Generated settings index & ranking tests (OpenSpec change settings-rethink).
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { publishEncryption } from '../lib/e2ee'
+import type { OpenTodoShell } from '../lib/shell'
 import { SETTINGS_COPY, SETTINGS_SEARCH_SUGGESTIONS, type CardCopyEntry, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
 import { setFrameState } from './nativeFrame'
@@ -27,6 +30,16 @@ export function indexProblems(entries = visibleEntries(owner)): string[] {
 // Every device's ways at once: which of them a device has is fastestCapture.test.tsx's.
 vi.mock('../lib/captureWays', async (load) => { const m = await load<typeof import('../lib/captureWays')>(); return { ...m, captureWays: () => m.CAPTURE_WAYS } })
 
+/** The apps on an encrypted account, the one place with "Show decrypted task titles" (encrypted-reminder-titles). */
+function inApp(encrypted: boolean) {
+  window.opentodoShell = { bridge: 1, platform: 'android', app: '1.24.0', capabilities: ['reminders'] } as OpenTodoShell
+  publishEncryption({ enabled: encrypted, unlocked: encrypted })
+}
+afterEach(() => {
+  delete window.opentodoShell
+  publishEncryption({ enabled: false, unlocked: false })
+})
+
 // An app that offers the native frame, so its device rows are in the index (each test starts with module state reset).
 beforeEach(() => setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }))
 
@@ -46,6 +59,7 @@ describe('generated settings index', () => {
   })
 
   it('finds every settings copy row by its label', () => {
+    inApp(true)
     for (const [id, raw] of Object.entries(SETTINGS_COPY)) {
       const loc = CARD_LOCATIONS[id as SettingsCopyId]
       if (!loc || loc.hosted === 'only') continue
@@ -58,6 +72,17 @@ describe('generated settings index', () => {
         ).toBe(true)
       }
     }
+  })
+
+  it('lists the titles switch of an encrypted account only there, and only in the apps', () => {
+    const found = () => searchSettingsRanked('decrypted task titles', member).map((h) => `${h.path} › ${h.entry.label}`)
+    expect(found()).toEqual([])
+    publishEncryption({ enabled: true, unlocked: true })
+    expect(found(), 'a browser names the task anyway').toEqual([])
+    inApp(false)
+    expect(found()).toEqual([])
+    inApp(true)
+    expect(found()).toEqual(['Notifications › Push notifications › Show decrypted task titles'])
   })
 
   it('leaves out Native screens where the page has no switch for it', () => {

@@ -344,6 +344,48 @@ final class NotifyTests: XCTestCase {
         XCTAssertEqual(DueReminders.reminders(of: UNNotificationRequest(identifier: "other", content: UNNotificationContent(), trigger: nil)), [])
     }
 
+    /// encrypted-reminder-titles D7: the server sends an encrypted account's reminder without a
+    /// title, and the phone's own notification, which the pushed one replaces, has it.
+    func testAPushedReminderKeepsThePhonesOwnTitle() {
+        func own(_ title: String?, due: String = "Today 14:00", task: String = "t1", at: Int64 = 1_000_000) -> UNNotificationRequest {
+            let content = UNMutableNotificationContent()
+            content.title = title ?? "OpenTodo reminder"
+            content.body = title == nil ? "" : due
+            content.userInfo = ["reminder": "r1", "task": task, "at": at]
+            if title != nil { content.userInfo[DueReminders.titledKey] = true }
+            return UNNotificationRequest(identifier: "opentodo.reminder.r1", content: content, trigger: nil)
+        }
+        let pushed = DueReminders.Reminder(id: "r1", taskId: "t1", fireAt: 1_000_000)
+        func text(pending: [UNNotificationRequest] = [], shown: [UNNotificationRequest] = [], _ due: DueReminders.Reminder? = nil) -> [String] {
+            let content = DueReminders.content(DueReminders.named([due ?? pushed], pending: pending, shown: shown))
+            return [content.title, content.body]
+        }
+        let generic = [DueReminders.generic().title, DueReminders.generic().body]
+
+        XCTAssertEqual(text(pending: [own("Call the plumber")]), ["Call the plumber", "Today 14:00"], "still waiting on the phone")
+        XCTAssertEqual(text(shown: [own("Call the plumber")]), ["Call the plumber", "Today 14:00"], "already shown, and shown again")
+        XCTAssertEqual(text(), generic, "the phone does not know it yet")
+        XCTAssertEqual(text(pending: [own(nil)]), generic, "titles are off on the phone")
+        XCTAssertEqual(text(pending: [own("Call the plumber", task: "t2")]), generic, "another task's")
+        // The one waiting says what holds now: titles were turned off after the first was shown.
+        XCTAssertEqual(text(pending: [own(nil)], shown: [own("Call the plumber")]), generic)
+        // Another firing: its due text is of another time, and one shown then says nothing of now.
+        XCTAssertEqual(text(pending: [own("Call the plumber", at: 9_000_000)]), ["Call the plumber", ""])
+        XCTAssertEqual(text(shown: [own("Call the plumber", at: 1)]), generic)
+        // The server's own title wins.
+        XCTAssertEqual(text(pending: [own("Old name")], .init(id: "r1", taskId: "t1", fireAt: 1_000_000, title: "New name")), ["New name", ""])
+        // What was pushed with the title keeps it when iOS has to show it once more.
+        let first = DueReminders.content(DueReminders.named([pushed], pending: [own("Call the plumber")], shown: []))
+        let again = UNNotificationRequest(identifier: "D1B5-apple", content: first, trigger: nil)
+        XCTAssertEqual(text(shown: [again]), ["Call the plumber", "Today 14:00"])
+    }
+
+    /// The answer is read as before: `due` is the phone's own, never the server's.
+    func testTheServersAnswerCarriesNoDueText() {
+        let answer = DueReminders.parse(Data("{\"reminders\":[{\"id\":\"r1\",\"taskId\":\"t1\",\"fireAt\":1000,\"due\":7}]}".utf8))
+        XCTAssertEqual(answer, [.init(id: "r1", taskId: "t1", fireAt: 1000)])
+    }
+
     /// The extension is in the app, with its server access and no data collection.
     func testTheExtensionShips() throws {
         let appex = try XCTUnwrap(Bundle.main.builtInPlugInsURL).appendingPathComponent("OpenTodoNotify.appex")

@@ -5,11 +5,12 @@
 // The shell draws its Live Activity or ongoing notification from it. Nothing here
 // writes an op or reaches the server; outside a shell with `focus` nothing runs.
 import { liveQuery, type Subscription } from 'dexie'
+import { decryptedText } from '../crypto'
 import { db } from '../db'
 import { hlcOffset } from '../hlc'
-import { encryptionSnapshot, onEncryptionChange } from '../e2ee'
+import { isLocked } from '../e2ee'
 import { has, NO_FOCUS, publishFocus, type ShellFocus } from '../shell'
-import { shellTitlesEnabled } from '../shellPublish'
+import { shellTitlesEnabled } from '../shellTitles'
 import { focusPrefs, type FocusPrefs } from './prefs'
 import { readFocus } from './state'
 import { inRun, plannedEnd, type FocusState } from './timer'
@@ -45,25 +46,23 @@ export function focusPayload(s: FocusState | null, prefs: Pick<FocusPrefs, 'long
 
 /** Reads the stored session and what may be shown of it: none while an encrypted account is locked. */
 async function current(): Promise<ShellFocus> {
-  const enc = encryptionSnapshot()
-  if (enc.enabled && !enc.unlocked) return NO_FOCUS
+  if (await isLocked()) return NO_FOCUS
   const [s, row, titles] = await Promise.all([readFocus(), db.userPrefs.get('me'), shellTitlesEnabled()])
   const taskId = s ? (s.phase === 'done' ? (s.ended?.taskId ?? s.taskId) : s.taskId) : null
-  const task = taskId && titles && !enc.enabled ? await db.tasks.get(taskId) : undefined
-  return focusPayload(s, focusPrefs(row), task?.title || undefined)
+  const task = taskId && titles ? await db.tasks.get(taskId) : undefined
+  return focusPayload(s, focusPrefs(row), decryptedText(task?.title))
 }
 
 /**
  * Starts publishing in a shell that lists `focus`. The live query re-reads exactly
- * what `current` reads (the row, the preferences, the titles option, the task), so
- * an unrelated write publishes nothing; the first publication is always handed
- * over, so a shell that outlived the page reconciles (D7).
+ * what `current` reads (the lock, the row, the preferences, the titles option, the
+ * task), so an unrelated write publishes nothing; the first publication is always
+ * handed over, so a shell that outlived the page reconciles (D7).
  */
 export function startFocusPublisher(): () => void {
   if (!has('focus')) return () => {}
   let fresh = true
   const send = (p: ShellFocus) => { publishFocus(p, fresh); fresh = false }
   const sub: Subscription = liveQuery(current).subscribe({ next: send, error: () => undefined })
-  const offEnc = onEncryptionChange(() => void current().then(send).catch(() => undefined))
-  return () => { sub.unsubscribe(); offEnc() }
+  return () => sub.unsubscribe()
 }

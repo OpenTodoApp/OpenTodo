@@ -24,8 +24,12 @@ final class NotificationService: UNNotificationServiceExtension {
         work = Task {
             guard let delivery = DueDelivery.load() else { return finish(DueReminders.generic()) }
             let due = await DueReminders.fetch(delivery)
-            let shown = await UNUserNotificationCenter.current().deliveredNotifications().map(DueReminders.shown)
-            let fresh = DueReminders.fresh(due, shown: shown)
+            let center = UNUserNotificationCenter.current()
+            let delivered = await center.deliveredNotifications()
+            let shown = delivered.map(DueReminders.shown)
+            let pending = await center.pendingNotificationRequests()
+            // Before the phone's own notifications go: on an encrypted account only they know the title.
+            let fresh = DueReminders.named(DueReminders.fresh(due, shown: shown), pending: pending, shown: delivered.map(\.request))
             await DueReminders.withdrawLocal(fresh, shown: shown)
             finish(DueReminders.content(fresh, silent: delivery.silent))
         }

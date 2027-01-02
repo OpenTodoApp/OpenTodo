@@ -9,7 +9,7 @@ import type { ShellPushView } from '../lib/shellPush'
 import { UnlockView } from './UnlockScreen'
 
 const noop = () => {}
-const on: ShellNotificationsState = { enabled: true, includeContent: false, permission: 'granted' }
+const on: ShellNotificationsState = { enabled: true, includeContent: false, encrypted: false, permission: 'granted' }
 const notifications = (state: ShellNotificationsState, message: { kind: 'error' | 'info'; text: string } | null = null, push: ShellPushView | null = null) => (
   <ShellNotificationsView state={state} busy={false} message={message} push={push} onPush={noop} onEnable={noop} onIncludeContent={noop} onTest={noop} />
 )
@@ -21,8 +21,11 @@ const unlock = (biometric: { available: boolean; enabled: boolean }) => (
 const meta: Meta = { title: 'Screens/Native shell' }
 export default meta
 export const NotificationsOn: StoryObj = { render: () => notifications(on, { kind: 'info', text: 'The app showed a test notification on this device.' }) }
-export const NotificationsRefused: StoryObj = { render: () => notifications({ enabled: false, includeContent: false, permission: 'denied' }) }
+export const NotificationsRefused: StoryObj = { render: () => notifications({ ...on, enabled: false, permission: 'denied' }) }
 export const NotificationsLateAlarms: StoryObj = { render: () => notifications({ ...on, permission: 'exact-denied' }) }
+// encrypted-reminder-titles: an encrypted account's own titles switch, in the place of "Include task titles".
+export const NotificationsEncrypted: StoryObj = { render: () => notifications({ ...on, encrypted: true }) }
+export const NotificationsEncryptedTitles: StoryObj = { render: () => notifications({ ...on, encrypted: true, includeContent: true }) }
 // shell-push: delivery through the user's UnifiedPush app, in the Android app only.
 // android-reminders-on-time: Android holds the app back in the background.
 export const NotificationsBatteryRestricted: StoryObj = { render: () => <ShellNotificationsView state={on} busy={false} message={null} push={{ offered: true, available: true, enabled: false }} onPush={noop} batteryRestricted onAllowBattery={noop} onEnable={noop} onIncludeContent={noop} onTest={noop} /> }

@@ -4,11 +4,13 @@
 // transition, and none at sign-out before the local data goes.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { clearLocalData, setMeta, useDatabase } from '../db'
+import { clearLocalData, db, setMeta, useDatabase } from '../db'
+import { loadEncryptionState, publishEncryption } from '../e2ee'
 import { createTask, resetDeviceId } from '../ops'
 import { resetModuleState } from '../moduleState'
 import { setCurrentUserId } from '../sharing'
 import type { ShellFocus } from '../shell'
+import { setShellTitles } from '../shellTitles'
 import { flush, waitFor } from '../../ui/test-utils'
 import { FOCUS_DEFAULTS, type FocusPrefs } from './prefs'
 import { breakSession, pauseSession, resumeSession, startSession } from './session'
@@ -20,6 +22,13 @@ const MIN = 60_000
 let n = 0
 let task = ''
 let sent: ShellFocus[] = []
+
+/** The account's stored state, loaded as at a start; only whether there is a key matters here. */
+const encryption = async (enabled: boolean, unlocked = enabled) => {
+  await setMeta('e2ee.enabled', enabled)
+  await setMeta('e2ee.key', unlocked ? {} : null)
+  await loadEncryptionState()
+}
 
 /** Waits for the `count`th publication; a later exact check of the list catches extra ones. */
 const settle = (count: number) => waitFor(() => sent.length >= count, `publication ${count}`)
@@ -111,6 +120,38 @@ describe('startFocusPublisher', () => {
     await startSession(task, pomodoro, Date.now())
     await waitFor(() => sent.at(-1)?.state === 'running', 'the running session')
     expect(sent.at(-1)?.title).toBeUndefined()
+    stop()
+  })
+
+  it('an encrypted account: the title only with its own switch on, and nothing while locked (encrypted-reminder-titles)', async () => {
+    await encryption(true)
+    const stop = startFocusPublisher()
+    await startSession(task, pomodoro, Date.now())
+    await waitFor(() => sent.at(-1)?.state === 'running', 'the running session')
+    expect(sent.some((p) => p.title)).toBe(false)
+    await setShellTitles({ encrypted: true, on: true })
+    await waitFor(() => sent.at(-1)?.title === 'Write the report', 'the title')
+    await setShellTitles({ encrypted: true, on: false })
+    await waitFor(() => sent.at(-1)?.title === undefined, 'no title')
+    await setShellTitles({ encrypted: true, on: true })
+    await waitFor(() => sent.at(-1)?.title === 'Write the report', 'the title again')
+    // A title this device has not decrypted yet is none (D6).
+    await db.tasks.update(task, { title: 'enc:v1:c2VjcmV0' })
+    await waitFor(() => sent.at(-1)?.title === undefined, 'no ciphertext')
+    expect(sent.some((p) => p.title?.startsWith('enc:'))).toBe(false)
+    await encryption(true, false)
+    await waitFor(() => sent.at(-1)?.state === 'none', 'nothing while locked')
+    stop()
+  })
+
+  it('a start while locked hands over none, before the encryption state is loaded', async () => {
+    await startSession(task, pomodoro, Date.now())
+    await setShellTitles({ encrypted: true, on: true })
+    await encryption(true, false)
+    publishEncryption({ enabled: false, unlocked: false }) // what the snapshot reads until then
+    const stop = startFocusPublisher()
+    await settle(1)
+    expect(sent.map((p) => p.state)).toEqual(['none'])
     stop()
   })
 

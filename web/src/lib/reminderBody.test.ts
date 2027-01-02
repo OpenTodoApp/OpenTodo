@@ -12,6 +12,11 @@ describe('reminder notification body (arabic-rtl D5)', () => {
     expect(reminderBody(task, 0)).toBe('One page يكفي')
   })
 
+  it('a tiny version still encrypted gives way to the due', () => {
+    const task = { habit: true, habit_tiny: 'enc:v1:dGlueQ', due: { date: '2026-11-03', time: '14:00' } }
+    expect(reminderBody(task, new Date(2026, 10, 3, 14, 0).getTime())).toBe('Today 14:00')
+  })
+
   // #3002: one due time (14:00), reminders at 14:00, 17:00 and 21:00.
   it('a habit names each reminder\'s own time; a task names its due', () => {
     const at = (h: number) => new Date(2026, 10, 3, h, 0).getTime()

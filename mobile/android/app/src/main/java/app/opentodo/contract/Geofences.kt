@@ -20,7 +20,7 @@ enum class ShellGeofenceTrigger(val wire: String) {
     }
 }
 
-/** One location reminder handed to the shell: the circle to watch and the direction. The title only under the include-titles rule and never for an encrypted account. */
+/** One location reminder handed to the shell: the circle to watch and the direction. The title only while the account's titles switch is on (encrypted-reminder-titles). */
 data class ShellGeofence(
     val id: String,
     val taskId: String,

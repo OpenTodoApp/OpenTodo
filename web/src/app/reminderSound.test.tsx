@@ -56,9 +56,9 @@ describe('Reminder sound', () => {
     const now = 1_800_000_000_000
     const task = { id: 't', title: 'Call', project_id: null } as unknown as Task
     const rem = (id: string, urgent = false) => ({ id, task_id: 't', fire_at: now + 60_000, urgent }) as unknown as Reminder
-    const list = shellReminders([rem('a'), rem('b', true)], [task], now, { titles: true, encrypted: false, silent: true })
+    const list = shellReminders([rem('a'), rem('b', true)], [task], now, { titles: true, silent: true })
     expect(list.map((r) => [r.id, r.silent ?? false, r.urgent ?? false])).toEqual([['a', true, false], ['b', false, true]])
-    const loud = shellReminders([rem('a')], [task], now, { titles: true, encrypted: false })
+    const loud = shellReminders([rem('a')], [task], now, { titles: true })
     expect(loud[0].silent).toBeUndefined()
   })
 })

@@ -218,7 +218,7 @@ describe('While away: local notifications', () => {
     expect(dueReminders([reminder(at('2026-11-26'))], tasks, at('2026-11-26') + 1000, {}, new Map(), quiet)).toEqual([])
     expect(dueReminders([reminder(at('2026-11-26'))], tasks, at('2026-12-02'), {}, new Map(), quiet)).toEqual([])
     expect(dueReminders([reminder(at('2026-12-01'))], tasks, at('2026-12-01') + 1000, {}, new Map(), quiet)).toHaveLength(1)
-    expect(shellReminders([reminder(at('2026-11-26'))], [task], at('2026-11-25'), { titles: true, encrypted: false, away: quiet })).toEqual([])
+    expect(shellReminders([reminder(at('2026-11-26'))], [task], at('2026-11-25'), { titles: true, away: quiet })).toEqual([])
   })
 
   it('a period that keeps reminders shows them', () => {

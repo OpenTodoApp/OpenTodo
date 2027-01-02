@@ -4,11 +4,13 @@
 // shows a notification through the shell and reports what the shell answered.
 import { useEffect, useState } from 'react'
 import { Badge, Button, Notice, SettingRow, SettingsSection, Switch } from '../ui'
+import { useEncryption } from '../lib/e2ee'
 import { t } from '../lib/i18n'
 import { batteryRestricted, has, openAlarmSettings, openBatterySettings, shell, testNotification, type ShellPermission } from '../lib/shell'
-import { publishReminders, setShellNotifications, setShellOnTime, setShellTitles, shellNotificationsEnabled, shellOnTimeEnabled, shellTitlesEnabled } from '../lib/shellPublish'
+import { publishReminders, setShellNotifications, setShellOnTime, shellNotificationsEnabled, shellOnTimeEnabled } from '../lib/shellPublish'
 import { applePushView, disableApplePush, enableApplePush, setApplePushNotify, type ApplePushReason, type ApplePushView } from '../lib/applePush'
 import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
+import { setShellTitles, shellTitles } from '../lib/shellTitles'
 import { CHANNEL_EVENTS } from '../lib/notificationChannels'
 import type { PushNotify } from '../lib/types'
 import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
@@ -18,6 +20,8 @@ import { useAction } from '../lib/useAction'
 export interface ShellNotificationsState {
   enabled: boolean
   includeContent: boolean
+  /** The account is end-to-end encrypted: `includeContent` is its own switch (encrypted-reminder-titles). */
+  encrypted: boolean
   permission: ShellPermission | null
   /** android-reminders-alarm-clock: every reminder armed as an alarm clock (Android only). */
   onTime?: boolean
@@ -63,19 +67,23 @@ export function ShellNotifications() {
   const [battery, setBattery] = useState(false)
   const readBattery = () => void batteryRestricted().then(setBattery)
 
+  // Encryption turned on or off while the card is open changes which titles switch the account has.
+  const { enabled: encrypted } = useEncryption()
+
   useEffect(() => {
+    let live = true
     // What the phone allows now (shell-reminders-on D3): the notice shows while exact alarms are refused,
     // and goes once the user allowed them and came back.
-    const read = () => void Promise.all([publishReminders().catch(() => null), shellNotificationsEnabled(), shellTitlesEnabled(), shellOnTimeEnabled()])
-      .then(([permission, enabled, includeContent, onTime]) => setState({ enabled, includeContent, permission: enabled ? permission : null, onTime }))
+    const read = () => void Promise.all([publishReminders().catch(() => null), shellNotificationsEnabled(), shellTitles(), shellOnTimeEnabled()])
+      .then(([permission, enabled, titles, onTime]) => { if (live) setState({ enabled, includeContent: titles.on, encrypted: titles.encrypted, permission: enabled ? permission : null, onTime }) })
     read()
     void readPush()
     void readApple()
     readBattery()
     const onVisible = () => { if (document.visibilityState === 'visible') { read(); void readPush(); void readApple(); readBattery() } }
     document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [])
+    return () => { live = false; document.removeEventListener('visibilitychange', onVisible) }
+  }, [encrypted])
   const ios = shell()?.platform === 'ios'
 
   const enable = (on: boolean) => state && run(async () => {
@@ -122,7 +130,7 @@ export function ShellNotifications() {
     }
   })
   const includeContent = (on: boolean) => state && run(async () => {
-    await setShellTitles(on)
+    await setShellTitles({ encrypted: state.encrypted, on })
     setState({ ...state, includeContent: on })
   })
   const onTime = (on: boolean) => state && run(async () => {
@@ -172,6 +180,8 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
   onOnTime?: (on: boolean) => void
   onTest: () => void
 }) {
+  // An account has one titles switch, an encrypted one its own (encrypted-reminder-titles D2).
+  const titles = rowCopy('notifications', s?.encrypted ? 'shellEncryptedTitles' : 'shellTitles')
   return (
     <SettingsSection {...cardCopy('notifications')}>
       {!s ? (
@@ -200,8 +210,8 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
           )}
           {shell()?.openNotificationActions && <SettingRow label={t('Actions')}
             control={<Button size="sm" onClick={() => shell()?.openNotificationActions?.()}>{t('Edit')}</Button>} />}
-          <SettingRow {...rowCopy('notifications', 'shellTitles')}
-            control={<Switch checked={s.includeContent} disabled={busy} onChange={onIncludeContent} label={t('Include task titles')} hideLabel />} />
+          <SettingRow {...titles}
+            control={<Switch checked={s.includeContent} disabled={busy} onChange={onIncludeContent} label={titles.label} hideLabel />} />
           {onOnTime && (
             <SettingRow {...rowCopy('notifications', 'shellOnTime')}
               control={<Switch checked={!!s.onTime} disabled={busy || !s.enabled} onChange={onOnTime} label={rowCopy('notifications', 'shellOnTime').label} hideLabel />} />

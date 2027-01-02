@@ -6,12 +6,13 @@
 // synced. Loaded only in a shell that lists `apple-push`.
 import { api, ApiError } from './api'
 import { db, getMeta, setMeta } from './db'
-import { encryptionSnapshot } from './e2ee'
+import { isLocked } from './e2ee'
 import { resettable } from './moduleState'
 import { getDeviceId } from './ops'
 import type { PushNotify } from './types'
 import { has, shell, shellVisible, type ShellApplePushError, type ShellApplePushRegistration, type ShellApplePushState, type ShellApplePushToken } from './shell'
-import { shellNotificationsEnabled, shellTitlesEnabled } from './shellPublish'
+import { shellNotificationsEnabled } from './shellPublish'
+import { includeTitles } from './shellTitles'
 
 /** The device's "Deliver on time through the relay" switch. */
 export const META_APPLE_PUSH_ON = 'shell:applePushOn'
@@ -88,7 +89,6 @@ function forgetToken(): void {
   if (has('apple-push')) shell()?.applePushForget?.()
 }
 
-const locked = () => { const e = encryptionSnapshot(); return e.enabled && !e.unlocked }
 const isOn = () => getMeta<boolean>(META_APPLE_PUSH_ON, false)
 const remembered = () => getMeta<Remembered | null>(META_APPLE_PUSH, null)
 const status = (err: unknown) => (err instanceof ApiError ? err.status : 0)
@@ -105,7 +105,8 @@ function reasonOf(err: unknown): ApplePushReason {
 
 /** Posts the registration and remembers its row. Without a due token it renews the row the server has. */
 async function post(token: ShellApplePushToken & { dueToken?: string }): Promise<void> {
-  const includeContent = await shellTitlesEnabled()
+  // "Include task titles" alone: an encrypted account's own switch stays on the phone (encrypted-reminder-titles D3).
+  const includeContent = await includeTitles()
   const { registration } = await api.applePushRegister({ deviceId: await getDeviceId(), ...token, includeContent })
   await setMeta(META_APPLE_PUSH, { id: registration.id, includeContent, ...(registration.notify ? { notify: registration.notify } : {}) } satisfies Remembered)
 }
@@ -227,13 +228,13 @@ export function syncApplePush(schedule?: HandedSchedule, now = Date.now()): Prom
   return queued(async () => {
     if (!(await isOn())) return sweep()
     if (!(await shellNotificationsEnabled())) return off()
-    if (locked()) return (await remembered()) ? remove() : sweep()
+    if (await isLocked()) return (await remembered()) ? remove() : sweep()
     const phone = parseAppleState(await ask('applePushState'))
     if (!phone?.available || !phone.authorized) return
     const row = await remembered()
     if (!row || !phone.registered) {
       if (!(await anew(now))) return
-    } else if (row.stale || phone.tokenChanged || row.includeContent !== await shellTitlesEnabled()) {
+    } else if (row.stale || phone.tokenChanged || row.includeContent !== await includeTitles()) {
       await attempt(now, () => renew(row))
     }
     await report(now)

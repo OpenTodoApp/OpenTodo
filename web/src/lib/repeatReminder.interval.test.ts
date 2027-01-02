@@ -47,7 +47,7 @@ describe('repeating reminders on devices', () => {
     expect(dueReminders([reminder()], new Map([['t1', task({ completed_at: 1 })]]), at('11:30'))).toEqual([])
   })
   it('the shell schedule hands over the next interval', () => {
-    expect(shellReminders([reminder()], [task()], at('10:05'), { titles: false, encrypted: false })).toEqual([{ id: 'r1', taskId: 't1', fireAt: at('11:00') }])
-    expect(shellReminders([reminder()], [task({ completed_at: 1 })], at('10:05'), { titles: false, encrypted: false })).toEqual([])
+    expect(shellReminders([reminder()], [task()], at('10:05'), { titles: false })).toEqual([{ id: 'r1', taskId: 't1', fireAt: at('11:00') }])
+    expect(shellReminders([reminder()], [task({ completed_at: 1 })], at('10:05'), { titles: false })).toEqual([])
   })
 })

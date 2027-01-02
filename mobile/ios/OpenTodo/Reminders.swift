@@ -169,6 +169,7 @@ final class Reminders {
             content.categoryIdentifier = Self.categoryIdentifier
             // `at`: the firing shown, so a Done answers that occurrence only (#2183).
             content.userInfo = ["reminder": reminder.id, "task": reminder.taskId, "at": Int64(reminder.fireAt)]
+            if reminder.title != nil { content.userInfo[DueReminders.titledKey] = true }
             let identifier = Self.identifierPrefix + reminder.id
             let fireDate = Date(timeIntervalSince1970: reminder.fireAt / 1000)
             let trigger: UNNotificationTrigger
@@ -256,7 +257,14 @@ final class Reminders {
     /// Serial, so the counts are set in the order they were published.
     nonisolated static let badgeQueue = DispatchQueue(label: "app.open-todo.badge", qos: .utility)
 
-    /// Deletes the schedule: sign-out, a locked encrypted account, a changed server.
+    /// Whether a publication locks an account that was readable in the one before
+    /// (encrypted-reminder-titles D6): shown reminders name their task, so they go. Only the
+    /// change counts: a locked account's later publications remove nothing.
+    nonisolated static func justLocked(from before: WidgetPublication.Publication?, to after: WidgetPublication.Publication?) -> Bool {
+        before?.locked == false && after?.locked == true
+    }
+
+    /// Deletes the schedule and what was shown: sign-out, a changed server.
     func clear() async {
         await removeScheduled()
         _ = await AlarmScheduler.replace([], interactive: false, force: true)

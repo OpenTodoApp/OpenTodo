@@ -1,14 +1,20 @@
 // @vitest-environment happy-dom
 // Location reminders on this device (OpenSpec change location-reminders, D2–D4):
 // which reminders are armed, what reaches the shell, and the per-device switch.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db, setMeta } from './db'
+import { loadEncryptionState, publishEncryption } from './e2ee'
 import { isArmed, MAX_GEOFENCES, publishGeofences, radiusOf, reminderPoint, setShellGeofences, shellGeofences, META_SHELL_GEOFENCES } from './geofences'
 import { forgetShellData, type OpenTodoShell, type ShellLocationPermission } from './shell'
+import { setShellTitles } from './shellTitles'
 import type { Place, Reminder, Task } from './types'
 
-const enc = vi.hoisted(() => ({ state: { enabled: false, unlocked: false } }))
-vi.mock('./e2ee', async (orig) => ({ ...(await orig<typeof import('./e2ee')>()), encryptionSnapshot: () => enc.state }))
+/** The account's stored state, loaded as at a start; only whether there is a key matters here. */
+const encryption = async (enabled: boolean, unlocked = enabled) => {
+  await setMeta('e2ee.enabled', enabled)
+  await setMeta('e2ee.key', unlocked ? {} : null)
+  await loadEncryptionState()
+}
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
 const task = (id: string, extra: Partial<Task> = {}): Task =>
@@ -52,15 +58,17 @@ describe('armed location reminders', () => {
   it('reach the shell sorted by id, at most 100, with titles only when allowed', () => {
     const tasks = [task('a', { location: office }), task('b', { location: office })]
     const rs = [loc('z', 'leave', 'b', { radius_m: 300 }), loc('m', 'arrive', 'a')]
-    const p = shellGeofences(rs, tasks, [], { titles: true, encrypted: false })
+    const p = shellGeofences(rs, tasks, [], { titles: true })
     expect(p).toEqual({ version: 1, regions: [
       { id: 'm', taskId: 'a', lat: office.lat, lon: office.lon, radius: 150, on: 'arrive', title: 'Task a' },
       { id: 'z', taskId: 'b', lat: office.lat, lon: office.lon, radius: 300, on: 'leave', title: 'Task b' },
     ] })
-    expect(shellGeofences(rs, tasks, [], { titles: true, encrypted: true }).regions.every((r) => r.title === undefined)).toBe(true)
-    expect(shellGeofences(rs, tasks, [], { titles: false, encrypted: false }).regions.every((r) => r.title === undefined)).toBe(true)
+    expect(shellGeofences(rs, tasks, [], { titles: false }).regions.every((r) => r.title === undefined)).toBe(true)
+    // Not decrypted yet: no title (encrypted-reminder-titles D6).
+    const locked = [task('a', { location: office, title: 'enc:v1:c2VjcmV0' }), tasks[1]]
+    expect(shellGeofences(rs, locked, [], { titles: true }).regions.map((r) => r.title)).toEqual([undefined, 'Task b'])
     const many = Array.from({ length: 130 }, (_, i) => loc(`r${String(i).padStart(3, '0')}`, 'arrive', 'a'))
-    const big = shellGeofences(many, tasks, [], { titles: false, encrypted: false })
+    const big = shellGeofences(many, tasks, [], { titles: false })
     expect(big.regions).toHaveLength(MAX_GEOFENCES)
     expect(big.regions[0].id).toBe('r000')
   })
@@ -79,14 +87,15 @@ describe('the shell hand-over', () => {
   beforeEach(async () => {
     calls = []
     answer = 'granted'
-    enc.state = { enabled: false, unlocked: false }
-    forgetShellData() // also resets the last hand-over
-    calls = []
     await Promise.all([db.tasks.clear(), db.reminders.clear(), db.places.clear(), db.meta.clear()])
+    await encryption(false)
     await db.tasks.put(task('t', { location: office }))
     await db.reminders.put(loc('r', 'arrive', 't'))
   })
-  afterEach(() => { delete window.opentodoShell })
+  afterEach(() => {
+    forgetShellData() // while the shell is there: also resets the last hand-over
+    delete window.opentodoShell
+  })
 
   it('an older shell without geofences is never called', async () => {
     window.opentodoShell = { bridge: 1, platform: 'android', app: '0.20.0', capabilities: ['reminders'], scheduleGeofences: () => { calls.push('x'); return 'granted' } } as OpenTodoShell
@@ -123,16 +132,39 @@ describe('the shell hand-over', () => {
   it('a locked encrypted account clears every region; unlocking arms them again', async () => {
     install(['geofences'])
     await setMeta(META_SHELL_GEOFENCES, true)
-    enc.state = { enabled: true, unlocked: true }
+    await encryption(true)
     await publishGeofences()
     expect(JSON.parse(calls[0]).regions).toHaveLength(1)
-    expect(JSON.parse(calls[0]).regions[0].title).toBeUndefined()
-    enc.state = { enabled: true, unlocked: false }
+    await encryption(true, false)
     await publishGeofences()
     expect(JSON.parse(calls[1]).regions).toEqual([])
-    enc.state = { enabled: true, unlocked: true }
+    await encryption(true)
     await publishGeofences()
     expect(JSON.parse(calls[2]).regions).toHaveLength(1)
+  })
+
+  it('a start while locked arms none, before the encryption state is loaded', async () => {
+    install(['geofences'])
+    await setMeta(META_SHELL_GEOFENCES, true)
+    await encryption(true, false)
+    publishEncryption({ enabled: false, unlocked: false }) // what the snapshot reads until then
+    await publishGeofences()
+    expect(calls.map((c) => JSON.parse(c).regions)).toEqual([[]])
+  })
+
+  it('an encrypted account hands over a title only with its own switch on (encrypted-reminder-titles)', async () => {
+    install(['geofences'])
+    await setMeta(META_SHELL_GEOFENCES, true)
+    await encryption(true)
+    const titles = async () => {
+      await publishGeofences()
+      return JSON.parse(calls[calls.length - 1]).regions.map((r: { title?: string }) => r.title ?? null)
+    }
+    expect(await titles()).toEqual([null])
+    await setShellTitles({ encrypted: true, on: true })
+    expect(await titles()).toEqual(['Task t'])
+    await encryption(true, false)
+    expect(await titles()).toEqual([])
   })
 
   it('sign-out clears the regions', async () => {

@@ -4,8 +4,10 @@
 // hand-kept list. The settings search field and the command palette read the
 // same index.
 import { CAPTURE_WAYS, captureWays } from '../lib/captureWays'
+import { encryptionSnapshot } from '../lib/e2ee'
 import { getHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
+import { has } from '../lib/shell'
 import { SETTINGS_COPY, type CardCopyEntry, type CopyText, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
 import { prepare, prepareQuery } from '../ui'
@@ -164,7 +166,11 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'default-reminders': { section: 'notifications', page: 'reminders', keywords: 'reminder default automatic alarm due time all-day before' },
   'reminder-sound': { section: 'notifications', page: 'reminders', keywords: 'sound silent quiet mute vibrate notification' },
   'reminder-cards': { section: 'notifications', page: 'reminders', keywords: 'in-app popup card toast corner snooze dismiss notification device' },
-  notifications: { section: 'notifications', page: 'push', keywords: 'reminders push' },
+  notifications: {
+    section: 'notifications', page: 'push', keywords: 'reminders push',
+    // Only the apps have the row, and only on an encrypted account (encrypted-reminder-titles D2).
+    rowVisible: { shellEncryptedTitles: () => has('reminders') && encryptionSnapshot().enabled },
+  },
   'location-reminders': { section: 'notifications', page: 'push', keywords: 'location place geofence arrive leave gps background phone android iphone' },
   'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },
   'routine-runs': { section: 'notifications', page: 'push', keywords: 'routine notification' },

@@ -99,6 +99,18 @@ class PushTest {
         assertNull(reminderShown())
     }
 
+    @Test fun aPushWithoutATitleShowsTheSchedulesOwn() {
+        // An encrypted account's push never names the task; the phone's schedule does while titles are on (encrypted-reminder-titles D4).
+        val scheduled = JSONObject().put("id", REMINDER_ID).put("taskId", "task-1").put("fireAt", System.currentTimeMillis() + 60 * 60_000)
+            .put("title", "Call the plumber").put("due", "Today 14:00")
+        Scheduler.replace(context, JSONArray().put(scheduled).toString())
+        receive(message("token-1", WebPush.decode(UNTITLED)!!))
+        waitUntil("the pushed reminder's notification") { reminderShown() != null }
+        val extras = reminderShown()!!.notification.extras
+        assertEquals("Call the plumber", extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertEquals("Today 14:00", extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+    }
+
     @Test fun aMessageWithAForeignTokenShowsNothing() {
         for (token in listOf(null, "", "token-2")) receive(message(token))
         assertTrue(shown().isEmpty())
@@ -185,5 +197,7 @@ class PushTest {
         const val AUTH = "fHEktviKrgip5lbeq5W5Pg"
         /** `{"type":"reminder","reminderId":"rem-1","taskId":"task-1","fireAt":1800000000000,"title":"Water the plants — ☂"}` */
         const val BODY = "FMkvbllWt1QpdeU1E6dhjQAAEABBBJ-gONrjr-3YAYSK5OJeL1wLSJxEhKDY1GddV8MMffvaswc1PnVqO32ecvsD32we2u-LId3bMS3yCCsDMQK2DZCY4rVwdu2y8FzrfHfns6qs2I496s0c7B6ttWJ_fnucu8pupRrLwxk2zoiKerM7xZcZ_Es1A8CJYMo9igE1J_tSs_g8n6FlTgI0w3CvRe9jFfEDSYNukq7v61pYiQl5KZYuFYpak6ojC0CX8eD0EHkjFvgOx9TEq4eyTEn_gyPnzUTBM010"
+        /** The same reminder as the server writes it for an encrypted account: without the title. */
+        const val UNTITLED = "hPhrCQwCK2qBGxVnc4L8NgAAEABBBL-RR5dT4af_uQobEBMbIg2WEgYu7VVsgbr4pZhYjOKmpK6N5IwAE7DfEuyEHWKso5ZVHHV8m4RzqvFJ_9qGKv9igrxeQdJORpZj2DHdX6uSgrO89MWImpzUdsbm7Z6VPSBxbT4Fn14yOVzOYKMz9E6Rh5ABAhdIRW5o9YeXuQzgrbl4aWrDLwsbixdcPmJ0ivb-XU5z4x4GJ7zSPQVwb235lA"
     }
 }

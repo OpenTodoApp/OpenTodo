@@ -1,5 +1,5 @@
 {
-  "description": "An end-to-end encrypted account: no titles and no due texts reach the shell.",
+  "description": "An end-to-end encrypted account with its titles switch off, the default (encrypted-reminder-titles): no titles and no due texts reach the shell.",
   "method": "scheduleReminders",
   "payload": "[{\"id\":\"r-soon\",\"taskId\":\"call\",\"fireAt\":1792674000000},{\"id\":\"r-late\",\"taskId\":\"plain\",\"fireAt\":1792681200000}]",
   "now": 1792670400000,

@@ -177,7 +177,7 @@ Snoozing a reminder SHALL set a new firing time (10 minutes, 1 hour, tomorrow at
 - **THEN** nothing is written and the fields say "Pick a time after now."
 
 ### Requirement: Notification settings
-Settings SHALL offer, per device, enabling and disabling push notifications, the "include task titles" option, and a test notification. Enabling SHALL request the browser permission and register the subscription; disabling SHALL remove the subscription on the server. Signing out SHALL remove the device's subscription. On a device running in a native shell with the `reminders` capability (OpenSpec `native-shells`), the same switch SHALL enable and disable the shell's device-scheduled reminders instead of a push subscription, the test action SHALL show a notification through the shell and report that outcome, and "include task titles" SHALL govern the titles handed to the shell; no push subscription SHALL be created on such a device. In such a shell both settings SHALL be on until the user turns them off: a device where the switch was never touched is handed the coming reminders, with their titles unless the account is end-to-end encrypted, and a device where the user turned either off SHALL stay off across updates. The settings are per device, stored on the device, and never synced. The words Settings uses for the phone's own settings SHALL name the platform the app runs on.
+Settings SHALL offer, per device, enabling and disabling push notifications, the "include task titles" option, and a test notification. Enabling SHALL request the browser permission and register the subscription; disabling SHALL remove the subscription on the server. Signing out SHALL remove the device's subscription. On a device running in a native shell with the `reminders` capability (OpenSpec `native-shells`), the same switch SHALL enable and disable the shell's device-scheduled reminders instead of a push subscription, the test action SHALL show a notification through the shell and report that outcome, and "include task titles" SHALL govern the titles handed to the shell; no push subscription SHALL be created on such a device. In such a shell both settings SHALL be on until the user turns them off: a device where the switch was never touched is handed the coming reminders with their titles, and a device where the user turned either off SHALL stay off across updates. On an account with end-to-end encryption such a shell's settings SHALL offer a switch of its own, "Show decrypted task titles", in the place of "include task titles", off until the user turns it on there (OpenSpec `native-shells` "Task titles in notifications on an encrypted account"). It SHALL say that reminders then name the task and that the lock screen can show it, and neither setting SHALL change the other. An account without encryption, and a browser, SHALL NOT have the switch, on the page or in the settings search. The settings are per device, stored on the device, and never synced. The words Settings uses for the phone's own settings SHALL name the platform the app runs on.
 
 #### Scenario: Enable on this device
 - **WHEN** the user enables notifications and grants the browser permission
@@ -214,6 +214,18 @@ Settings SHALL offer, per device, enabling and disabling push notifications, the
 #### Scenario: Wording on iPhone
 - **WHEN** iOS refuses notifications for the app
 - **THEN** the explanation names the iPhone's Settings, not Android's
+
+#### Scenario: Encrypted account
+- **WHEN** the user of an end-to-end encrypted account opens Settings → Notifications in the Android or iOS app and never chose about task titles there
+- **THEN** notifications through the app reads On, "Show decrypted task titles" is there and reads Off, and "include task titles" is not there, also when that was on before the account was encrypted
+
+#### Scenario: Titles turned on for an encrypted account
+- **WHEN** that user turns "Show decrypted task titles" on, with or without a connection
+- **THEN** the setting reads On after a reload, the coming reminders are handed to the phone again with their titles, nothing is sent to the server, and the user's other devices are unchanged
+
+#### Scenario: Only where it applies
+- **WHEN** the account is not encrypted, or the user opens Settings in a browser
+- **THEN** "Show decrypted task titles" is neither on the page nor found by the settings search
 
 ### Requirement: Reminders in the Trash and archived projects
 A reminder SHALL not be delivered, in the app, by push, through a notification channel or by a native shell's device-scheduled notifications, while its task, or a task above it, is deleted or while the task's project or any ancestor project is deleted or archived. Suppression SHALL not record delivery or dismissal, so after a restore or unarchiving a reminder fires at its time, and one whose time passed meanwhile is delivered once on the next check. Devices SHALL apply the rule from local data offline; it converges because it derives from synced deletion times and archived flags. The web app and the server SHALL apply the same rule, pinned by shared vectors.

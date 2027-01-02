@@ -34,7 +34,7 @@ Apple wakes an app only for the holder of the app's key. Your server cannot have
 | The relay | your server's IP address, Apple's address of the iPhone when it registers, and for each wake a sealed code, the time, and whether to refresh, to show a reminder or another notice | tasks, titles, names, email addresses, accounts, which notice it is |
 | Apple | the iPhone's address, and that OpenTodo woke it, with one fixed text | tasks, titles, your server's address |
 
-- The iPhone never contacts the relay. It asks **your own server** what happened, and shows the title only if **Include task titles** is on and [end-to-end encryption](e2ee.md) is off.
+- The iPhone never contacts the relay. It asks **your own server** what happened, and shows the title only if **Include task titles** is on. With [end-to-end encryption](e2ee.md) it shows none, unless **Show decrypted task titles** is on and the iPhone already has the reminder.
 - The relay has no database and writes no address or code to its logs. It logs totals once a day. The counts that limit abuse live in memory and reset when it restarts.
 - It runs on a server rented from Hetzner, which carries its traffic. Whoever runs the relay could, together with Apple, link a server's address to the iPhones it wakes.
 

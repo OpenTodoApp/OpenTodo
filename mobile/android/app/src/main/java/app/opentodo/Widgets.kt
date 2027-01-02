@@ -37,6 +37,11 @@ object WidgetStore {
             if (model.updatedAt < last && last <= now) return
         }
         prefs.widget = json
+        // encrypted-reminder-titles D6: the account was just locked, so what is already shown with a title goes too.
+        if (model.locked && before?.let(WidgetModel::parse)?.locked == false) {
+            Notifier.withdraw(context, null)
+            Focus.withdrawEnd(context)
+        }
         // android-widget-list D2: a completion the publication confirms (the row is gone) is done.
         val pending = WidgetPending.parse(prefs.widgetPending)
         val pruned = WidgetPending.prune(pending, model, now)
@@ -50,6 +55,9 @@ object WidgetStore {
         if (pruned == pending && habitPruned == habitPending && sameWithinAMinute(before, json)) return
         redraw(context)
     }
+
+    /** Whether the account is locked, by the last publication. */
+    fun locked(context: Context): Boolean = Prefs(context).widget?.let(WidgetModel::parse)?.locked == true
 
     /** Whether two publications differ only in an `updatedAt` less than a minute apart (android-upcoming-calendar-widgets). */
     fun sameWithinAMinute(before: String?, after: String): Boolean {

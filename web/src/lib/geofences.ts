@@ -6,16 +6,16 @@
 // and keeps the per-device switch "Location reminders on this phone". Outside a
 // shell with the `geofences` capability nothing here calls the shell.
 import { useLiveQuery } from 'dexie-react-hooks'
+import { decryptedText } from './crypto'
 import { db, getMeta, setMeta } from './db'
-import { encryptionSnapshot } from './e2ee'
+import { isLocked } from './e2ee'
 import { has, NO_GEOFENCES, scheduleGeofences, type ShellGeofence, type ShellGeofencePayload, type ShellLocationPermission } from './shell'
+import { shellTitlesEnabled } from './shellTitles'
 import type { Place, Reminder, Task } from './types'
 import { withoutKept } from './subtasks'
 
 /** The per-device switch, off by default (D4). */
 export const META_SHELL_GEOFENCES = 'shell:geofences'
-/** Shared with web push and the time reminders: whether notifications carry task titles. */
-const META_INCLUDE = 'push:includeContent'
 
 /** At most this many regions reach the shell; it registers the nearest 19 of them (D3). */
 export const MAX_GEOFENCES = 100
@@ -69,12 +69,12 @@ export function isArmed(r: Reminder, task: Task | undefined, places: ReadonlyMap
 
 /**
  * What `scheduleGeofences` hands the shell: every armed location reminder, at most
- * 100, sorted by reminder id for a stable payload. Titles only when the device's
- * include-titles option is on and the account is not encrypted.
+ * 100, sorted by reminder id for a stable payload. `titles`: whether a title may be
+ * handed over (lib/shellTitles.ts).
  */
 export function shellGeofences(
   reminders: readonly Reminder[], tasks: readonly Task[], places: readonly Place[],
-  opts: { titles: boolean; encrypted: boolean },
+  opts: { titles: boolean },
 ): ShellGeofencePayload {
   const byTask = new Map(tasks.map((task) => [task.id, task]))
   const byPlace = new Map(places.map((p) => [p.id, p]))
@@ -85,7 +85,8 @@ export function shellGeofences(
     const p = reminderPoint(task, byPlace)
     if (!p) continue
     const region: ShellGeofence = { id: r.id, taskId: r.task_id, lat: p.lat, lon: p.lon, radius: radiusOf(r), on: r.kind as LocationKind }
-    if (opts.titles && !opts.encrypted && task.title) region.title = task.title
+    const title = opts.titles ? decryptedText(task.title) : undefined
+    if (title) region.title = title
     regions.push(region)
     if (regions.length === MAX_GEOFENCES) break
   }
@@ -113,12 +114,11 @@ export async function geofencesEnabled(): Promise<boolean> {
  */
 export async function publishGeofences(mode: 'change' | 'ask' | 'check' = 'change'): Promise<ShellLocationPermission | null> {
   if (!has('geofences')) return null
-  const enc = encryptionSnapshot()
-  if (!(await geofencesEnabled()) || (enc.enabled && !enc.unlocked)) return scheduleGeofences(NO_GEOFENCES, mode === 'check')
+  if (!(await geofencesEnabled()) || (await isLocked())) return scheduleGeofences(NO_GEOFENCES, mode === 'check')
   const [reminders, tasks, places, titles] = await Promise.all([
-    db.reminders.toArray(), db.tasks.toArray(), db.places.toArray(), getMeta<boolean>(META_INCLUDE, true),
+    db.reminders.toArray(), db.tasks.toArray(), db.places.toArray(), shellTitlesEnabled(),
   ])
-  const payload = shellGeofences(reminders, withoutKept(tasks), places, { titles, encrypted: enc.enabled })
+  const payload = shellGeofences(reminders, withoutKept(tasks), places, { titles })
   return scheduleGeofences(mode === 'ask' ? { ...payload, ask: true } : payload, mode === 'check')
 }
 

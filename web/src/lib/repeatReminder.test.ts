@@ -66,8 +66,8 @@ describe('nextRepeatFireAt', () => {
     expect(nextRepeatFireAt(reminder({ fire_at: at('2026-12-02', '09:00') }), task(), at('2026-12-02', '08:00'))).toBeNull()
   })
   it('the shell schedule hands over the next repeat of a task left open', () => {
-    const list = shellReminders([reminder()], [task()], at('2026-12-02', '08:00'), { titles: false, encrypted: false })
+    const list = shellReminders([reminder()], [task()], at('2026-12-02', '08:00'), { titles: false })
     expect(list).toEqual([{ id: 'r1', taskId: 't1', fireAt: at('2026-12-02', '09:00') }])
-    expect(shellReminders([reminder()], [task({ completed_at: 1 })], at('2026-12-02', '08:00'), { titles: false, encrypted: false })).toEqual([])
+    expect(shellReminders([reminder()], [task({ completed_at: 1 })], at('2026-12-02', '08:00'), { titles: false })).toEqual([])
   })
 })

@@ -57,6 +57,8 @@ struct DueDelivery: Codable, Equatable {
 enum DueReminders {
     static let identifierPrefix = "opentodo.reminder."
     static let categoryIdentifier = "opentodo.reminder"
+    /// In `userInfo` of a notification that names its task: its title is not the generic text.
+    static let titledKey = "titled"
     static let timeout: TimeInterval = 8
     static let maxAnswer = 64 * 1024
     /// The last time a date can hold in the web app (ms); anything later is no reminder.
@@ -70,6 +72,10 @@ enum DueReminders {
         /// Unix milliseconds.
         let fireAt: Double
         var title: String?
+        /// The due as text, from the phone's own notification (`named`); the server sends none.
+        var due: String? = nil
+
+        private enum CodingKeys: String, CodingKey { case id, taskId, fireAt, title }
     }
 
     /// A notification already on the phone, by the reminder it shows.
@@ -140,6 +146,29 @@ enum DueReminders {
         return left.isEmpty ? due : left
     }
 
+    /// The server sends no title for an encrypted account, or with task titles off. The phone's own
+    /// notification of the same reminder has one only while the person allows it there
+    /// (encrypted-reminder-titles D7), and the pushed one takes its place, so it takes its words
+    /// too. One still waiting says what holds now; one already shown speaks for its own firing only.
+    static func named(_ due: [Reminder], pending: [UNNotificationRequest], shown: [UNNotificationRequest]) -> [Reminder] {
+        due.map { reminder in
+            guard reminder.title?.isEmpty != false else { return reminder }
+            func own(_ request: UNNotificationRequest) -> Bool {
+                reminders(of: request) == [identifierPrefix + reminder.id] && request.content.userInfo["task"] as? String == reminder.taskId
+            }
+            func thisFiring(_ request: UNNotificationRequest) -> Bool {
+                (request.content.userInfo["at"] as? NSNumber)?.int64Value == Int64(reminder.fireAt)
+            }
+            guard let request = pending.first(where: own) ?? shown.first(where: { own($0) && thisFiring($0) }),
+                  request.content.userInfo[titledKey] as? Bool == true else { return reminder }
+            var named = reminder
+            named.title = request.content.title
+            // The due text was written for one firing ("Today 14:00").
+            if thisFiring(request) { named.due = request.content.body }
+            return named
+        }
+    }
+
     /// The generic text: what shows when nothing is known, on a phone that cannot reach the server.
     static func generic(silent: Bool = false) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
@@ -159,12 +188,13 @@ enum DueReminders {
             content.userInfo = ["due": due.map(\.id), "times": due.map { Int64($0.fireAt) }]
             return content
         }
-        if let title = first.title, !title.isEmpty {
-            content.title = String(title.prefix(200))
-            content.body = ""
-        }
         content.categoryIdentifier = categoryIdentifier
         content.userInfo = ["reminder": first.id, "task": first.taskId, "at": Int64(first.fireAt)]
+        if let title = first.title, !title.isEmpty {
+            content.title = String(title.prefix(200))
+            content.body = first.due ?? ""
+            content.userInfo[titledKey] = true
+        }
         return content
     }
 

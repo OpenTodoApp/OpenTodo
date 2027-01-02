@@ -269,6 +269,8 @@ object Notifier {
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(taskId), notificationId(reminderId)))
+            // On a lock screen that hides private content it reads "Reminder" (encrypted-reminder-titles D6).
+            .setPublicVersion(Focus.publicVersion(context, if (silent) QUIET_CHANNEL else CHANNEL, context.getString(R.string.reminder_generic)))
             .actions(context, reminderId, NotificationActions.configured(context).map { it.wire }, fireAt)
             .addExtras(names(reminderId, taskId))
             .build()
@@ -319,6 +321,7 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(r.taskId), notificationId(r.id)))
+            .setPublicVersion(Focus.publicVersion(context, CHANNEL, context.getString(R.string.reminder_generic)))
             .actions(context, r.id, ReminderSchedule.LOCATION_ACTIONS, crossed)
             .addExtras(names(r.id, r.taskId).apply { putBoolean(EXTRA_LOCATION, true) })
             .build()
@@ -349,10 +352,11 @@ object Notifier {
      * withdraw-reminder-pushes: the reminder notifications shown for one of [taskIds] (the
      * completed task, and the series of a completed occurrence) close, the alarm of an urgent
      * one goes with it, and an alarm screen showing one closes. Other notifications stay.
-     * True when one was showing.
+     * True when one was showing. Null is every task: the account was locked, and a shown
+     * reminder names its task (encrypted-reminder-titles D6).
      */
-    fun withdraw(context: Context, taskIds: Set<String>): Boolean = close(context) { shown ->
-        shown.filter { it.taskId in taskIds }
+    fun withdraw(context: Context, taskIds: Set<String>?): Boolean = close(context) { shown ->
+        shown.filter { taskIds == null || it.taskId in taskIds }
     }
 
     /**

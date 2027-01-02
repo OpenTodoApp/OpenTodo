@@ -11,7 +11,7 @@
       "x-since": 0
     },
     "ShellGeofence": {
-      "description": "One location reminder handed to the shell: the circle to watch and the direction. The title only under the include-titles rule and never for an encrypted account.",
+      "description": "One location reminder handed to the shell: the circle to watch and the direction. The title only while the account's titles switch is on (encrypted-reminder-titles).",
       "type": "object",
       "properties": {
         "id": {

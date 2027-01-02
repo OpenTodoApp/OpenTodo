@@ -125,7 +125,7 @@ function twoCities() {
       rs.push(reminder(`r-${id}`, id, 0, { kind: i % 2 ? 'leave' : 'arrive', fire_at: null, radius_m: 150 }))
     }
   }
-  const payload = shellGeofences(rs, ts, [], { titles: false, encrypted: false })
+  const payload = shellGeofences(rs, ts, [], { titles: false })
   return {
     description: 'Ranking (location-reminders D3): 40 armed regions in two cities. A shell registers the 19 nearest to its position; from either city that is the 19 of that city nearest to it, and it re-ranks after leaving the 1 km region around the position it ranked from.',
     method: 'scheduleGeofences' as const, payload: JSON.stringify(payload), now: NOW,
@@ -204,7 +204,7 @@ function focusFixtures(): Record<string, Fixture> {
   const f = (description: string, p: typeof running): Fixture => ({ description, method: 'publishFocus', payload: JSON.stringify(p), now: NOW, expect: show(p) })
   return {
     'focus-running.json': f('A Pomodoro work session, second of four, started ten minutes ago, titles allowed: "Call the plumber ☎", "Work · 2 of 4", a clock counting down to end; stale and the "Session done" notification at notifyAt.', running),
-    'focus-paused.json': f('The same session paused now (no title: the titles option is off or the account is encrypted, so the shell reads "Focus session"): "Paused", the time left frozen, no notification.', paused),
+    'focus-paused.json': f('The same session paused now (no title: the titles switch is off, so the shell reads "Focus session"): "Paused", the time left frozen, no notification.', paused),
     'focus-flowtime.json': f('Flowtime, paused once for five minutes and running again: a clock counting up from countUpFrom (the time worked before the stretch is included), no planned end, no notification.', flowtime),
     'focus-break.json': f('A short break started on its own after a work session: "Short break", counting down; the "Break over" notification at notifyAt.', breakState),
     'focus-none.json': f('Nothing runs (sign-out, lock of an encrypted account, nothing stored, or the session left): the shell ends the activity or the notification, cancels the alarm and forgets the stored state.', focusPayload(null, pomodoro)),
@@ -212,10 +212,10 @@ function focusFixtures(): Record<string, Fixture> {
 }
 
 function fixtures(): Record<string, Fixture> {
-  const titled = shellReminders(reminders, tasks, NOW, { titles: true, encrypted: false })
-  const untitled = shellReminders(reminders, tasks, NOW, { titles: true, encrypted: true })
+  const titled = shellReminders(reminders, tasks, NOW, { titles: true })
+  const untitled = shellReminders(reminders, tasks, NOW, { titles: false })
   // ios-urgent-alarms D3: the soon reminder urgent, the later one not.
-  const urgent = shellReminders(reminders.map((r) => (r.id === 'r-soon' ? { ...r, urgent: true } : r)), tasks, NOW, { titles: true, encrypted: false })
+  const urgent = shellReminders(reminders.map((r) => (r.id === 'r-soon' ? { ...r, urgent: true } : r)), tasks, NOW, { titles: true })
   const projects = [{ id: 'home', name: 'Zuhause' }]
   // The Project widget (android-project-widget D1): the sidebar's projects as the store holds them.
   const projectRows = [{ id: 'home', name: 'Zuhause', parent_id: null, position: 1, archived: false, deleted_at: null }, { id: 'empty', name: 'Garten «neu»', parent_id: null, position: 2, archived: false, deleted_at: null }]
@@ -275,16 +275,16 @@ function fixtures(): Record<string, Fixture> {
   const shown = (id: string, at: number, removed: boolean) => ({ identifier: `opentodo.reminder.${id}`, at, removed })
   const signOut = captureSignOut()
   const signedOutWidget = { ...JSON.parse(signOut.widget), updatedAt: NOW }
-  const geo = shellGeofences(locationReminders, placeTasks, places, { titles: true, encrypted: false })
-  const geoEncrypted = shellGeofences(locationReminders, placeTasks, places, { titles: true, encrypted: true })
-  const geoAsk = { ...shellGeofences([], placeTasks, places, { titles: false, encrypted: false }), ask: true as const }
+  const geo = shellGeofences(locationReminders, placeTasks, places, { titles: true })
+  const geoEncrypted = shellGeofences(locationReminders, placeTasks, places, { titles: false })
+  const geoAsk = { ...shellGeofences([], placeTasks, places, { titles: false }), ask: true as const }
   return {
     'geofences.json': {
       description: 'Location reminders (location-reminders D3): every armed one, sorted by id, titles on and the account readable. A linked place uses its current pin; dismissed ones, ones on completed tasks and ones without coordinates are left out. The shell registers at most 19 by distance and answers granted, foreground-only, denied or unavailable.',
       method: 'scheduleGeofences', payload: JSON.stringify(geo), now: NOW, expect: { ask: false, regions: regionExpect(geo) },
     },
     'geofences-encrypted.json': {
-      description: 'An end-to-end encrypted account (unlocked): coordinates but no titles reach the shell.',
+      description: 'An end-to-end encrypted account (unlocked) with its titles switch off, the default (encrypted-reminder-titles): coordinates but no titles reach the shell.',
       method: 'scheduleGeofences', payload: JSON.stringify(geoEncrypted), now: NOW, expect: { ask: false, regions: regionExpect(geoEncrypted) },
     },
     'geofences-ask.json': {
@@ -312,7 +312,7 @@ function fixtures(): Record<string, Fixture> {
       expect: titled.map((r) => ({ id: r.id, taskId: r.taskId, fireAt: r.fireAt, title: r.title ?? null, due: r.due ?? null })),
     },
     'reminders-encrypted.json': {
-      description: 'An end-to-end encrypted account: no titles and no due texts reach the shell.',
+      description: 'An end-to-end encrypted account with its titles switch off, the default (encrypted-reminder-titles): no titles and no due texts reach the shell.',
       method: 'scheduleReminders', payload: JSON.stringify(untitled), now: NOW,
       expect: untitled.map((r) => ({ id: r.id, taskId: r.taskId, fireAt: r.fireAt, title: null, due: null })),
     },

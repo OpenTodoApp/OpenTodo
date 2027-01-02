@@ -36,7 +36,7 @@ import { LIST_READY } from '../lib/perfMarks'
 import { useProjects, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { has, shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
-import { shellTitlesEnabled } from '../lib/shellPublish'
+import { includeTitles } from '../lib/shellTitles'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
 import { readPriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { TEXT_SCALE, useTextSize } from '../lib/textSize'
@@ -66,7 +66,7 @@ export function useShellCounts(): ShellCounts | null {
   const [titles, setTitles] = useState(false)
   useEffect(() => {
     let on = true
-    void shellTitlesEnabled().then((v) => { if (on) setTitles(v) })
+    void includeTitles().then((v) => { if (on) setTitles(v) })
     return () => { on = false }
   }, [])
   const [minute, setMinute] = useState(() => Date.now())

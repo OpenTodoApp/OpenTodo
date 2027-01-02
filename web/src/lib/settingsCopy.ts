@@ -441,7 +441,9 @@ export const SETTINGS_COPY = {
       routine: { label: msg('Routine notices') },
       // A native shell's rows (native-shells): no push service, the app schedules reminders.
       shell: { label: msg('Notifications through the app'), description: msg('Reminders are scheduled on this phone and shown without a push service.') },
-      shellTitles: { label: msg('Include task titles'), description: msg('Off: reminders read "Reminder" until you open the app. Never with encryption.') },
+      shellTitles: { label: msg('Include task titles'), description: msg('Off: reminders read "Reminder" until you open the app.') },
+      // encrypted-reminder-titles: an encrypted account's own switch, in the place of shellTitles.
+      shellEncryptedTitles: { label: msg('Show decrypted task titles'), description: msg('When on, reminders name the task. The lock screen can show it.'), keywords: ['encryption', 'encrypted'] },
       // android-reminders-alarm-clock (#3661): every reminder armed as an alarm clock, for phones that hold reminders back.
       shellOnTime: { label: msg('Ring on time'), description: msg('For phones that hold reminders back. Android lists them as alarms.') },
       // shell-push: the Android app as a push subscriber through the user's UnifiedPush app.
@@ -1265,6 +1267,8 @@ export const SHOWN_LINES: ReadonlySet<string> = new Set([
   'iphone-push', 'iphone-push.relay',
   // Who wakes the iPhone and what they see (ios-push-relay, OT-1594).
   'notifications.applePush',
+  // encrypted-reminder-titles: turning it on shows names an encrypted account keeps hidden.
+  'notifications.shellEncryptedTitles',
   // A rule the label cannot carry.
   'date-time.dayStart', 'branding.name', 'branding.logo',
   // How to use it: the syntax, the drag, the shortcut.
