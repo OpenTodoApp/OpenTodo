@@ -16,6 +16,8 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -23,6 +25,10 @@ import androidx.core.content.ContextCompat
 
 /** Arms one alarm per handed-over reminder (exact when allowed, inexact otherwise). */
 object Scheduler {
+    /** AlarmManager's minimum: an alarm set less than this ahead goes off this long from now instead. */
+    private const val ALARM_MIN_MS = 5_000L
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+
     private fun alarmIntent(context: Context, id: String): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).setData(Uri.parse("opentodo-reminder:" + Uri.encode(id)))
         return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -107,7 +113,9 @@ object Scheduler {
     /**
      * [exact] is the permission's state; the instrumented tests pass false to take the inexact
      * fallback. An urgent reminder is an alarm clock when exact (android-urgent-alarms D3): on
-     * time in Doze and shown as the phone's next alarm, whose tap opens the task.
+     * time in Doze and shown as the phone's next alarm, whose tap opens the task. In its last
+     * seconds the alarm would come late, when the next hand-over may no longer list the reminder
+     * (android-reminder-last-seconds D1): the app rings it itself, the alarm if the app is gone by then.
      */
     internal fun arm(context: Context, list: List<ShellReminder>, exact: Boolean = canExact(context)) {
         val am = context.getSystemService(AlarmManager::class.java)
@@ -118,7 +126,17 @@ object Scheduler {
                 am.setAlarmClock(AlarmManager.AlarmClockInfo(r.fireAt, show), pi)
             } else if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, r.fireAt, pi)
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, r.fireAt, pi)
+            val wait = r.fireAt - System.currentTimeMillis()
+            if (wait < ALARM_MIN_MS) main.postDelayed({ ringNow(context.applicationContext, r.id, r.fireAt) }, maxOf(0, wait))
         }
+    }
+
+    /** Rings a reminder in place of its alarm, unless it left the schedule, moved or rang already. */
+    private fun ringNow(context: Context, id: String, fireAt: Long) {
+        val r = find(context, id)?.takeIf { it.fireAt == fireAt } ?: return
+        if (ReminderSchedule.wasShown(Prefs(context).remindersShown, id, fireAt)) return
+        context.getSystemService(AlarmManager::class.java).cancel(alarmIntent(context, id))
+        AlarmReceiver.ring(context, r)
     }
 
     /** One reminder leaves the schedule and its alarm goes (shell-push D4: a push showed it). */
@@ -417,12 +435,16 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         val id = intent.data?.schemeSpecificPart ?: return
-        val r = Scheduler.find(context, id) ?: return
-        if (Notifier.reminder(context, r)) Scheduler.checkShown(context, r.fireAt)
-        HiddenRun.enqueueRefresh(context)
+        ring(context, Scheduler.find(context, id) ?: return)
     }
 
     companion object {
+        /** A reminder's time has come: its notification, then the refresh. */
+        fun ring(context: Context, r: ShellReminder) {
+            if (Notifier.reminder(context, r)) Scheduler.checkShown(context, r.fireAt)
+            HiddenRun.enqueueRefresh(context)
+        }
+
         /** The check's address; a reminder's is `opentodo-reminder:<id>`, so the two never meet. */
         const val CHECK = "opentodo-check:next"
         const val CHECK_SHOWN = "opentodo-check:shown"

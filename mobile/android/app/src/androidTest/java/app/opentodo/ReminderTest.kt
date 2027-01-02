@@ -97,6 +97,35 @@ class ReminderTest {
         assertEquals(listOf(context.getString(R.string.action_done), context.getString(R.string.action_snooze), context.getString(R.string.action_dismiss)), actions)
     }
 
+    /**
+     * android-reminder-last-seconds: Android puts an alarm set this close to its time off by five
+     * seconds, and by then the next hand-over no longer lists the reminder, which has passed.
+     */
+    @Test fun aReminderHandedOverInItsLastSecondsRingsOnTime() {
+        val list = schedule("r13", 2_000)
+        Scheduler.replace(context, list)
+        Scheduler.replace(context, list)
+        Thread.sleep(2_500)
+        Scheduler.replace(context, "[]")
+        val n = waitForNotification("r13", 3_000)
+        // Once: neither the same list again nor an alarm left behind brings it back.
+        context.getSystemService(NotificationManager::class.java).cancel(n.id)
+        Scheduler.replace(context, list)
+        Thread.sleep(6_000)
+        assertEquals(null, shown("r13"))
+    }
+
+    /** android-reminder-last-seconds: completed or moved in its last seconds, it does not ring. */
+    @Test fun aReminderTakenAwayInItsLastSecondsStaysSilent() {
+        Scheduler.replace(context, schedule("r14", 1_500))
+        Scheduler.replace(context, "[]")
+        Scheduler.replace(context, schedule("r15", 1_500))
+        Scheduler.replace(context, schedule("r15", 60 * 60_000))
+        Thread.sleep(6_000)
+        assertEquals(null, shown("r14"))
+        assertEquals(null, shown("r15"))
+    }
+
     @Test fun withoutExactAlarmsTheInexactFallbackIsArmed() {
         // Android may hold an inexact alarm back by minutes, so this checks it is armed, not that it fired.
         val before = armedAlarms()
