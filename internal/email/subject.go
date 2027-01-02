@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/OpenTodoApp/opentodo/internal/quickadd"
 	"github.com/OpenTodoApp/opentodo/internal/quickadd/account"
@@ -18,10 +19,12 @@ type subjectField struct {
 // writtenSubject is the subject of a message the user wrote to their address:
 // one with no reply or forward marker (OpenSpec change capture-everywhere, D6).
 // A forwarded or replied subject describes someone else's mail, so its words
-// are never read as dates; it returns "" for those.
+// are never read as dates; it returns "" for those, and for one longer than a
+// title: nobody writes such a line, and reading it takes time that grows with its
+// square.
 func writtenSubject(subject string) string {
 	s := strings.TrimSpace(subject)
-	if s == "" || StripSubjectPrefixes(s) != s {
+	if s == "" || utf8.RuneCountInString(s) > MaxTitleRunes || StripSubjectPrefixes(s) != s {
 		return ""
 	}
 	return s
