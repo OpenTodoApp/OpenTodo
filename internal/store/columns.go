@@ -168,6 +168,10 @@ var lateColumns = []column{
 	// What the user tells every AI app that connects (mcp-custom-instructions
 	// D2), as written: the server sends it, so it is never encrypted.
 	{table: "user_agent_access", name: "instructions", def: "TEXT NOT NULL DEFAULT ''"},
+	// The hash of the refresh token a device was given for a used one
+	// (device-lost-answer D2). Empty, as on rows from before, is one that is
+	// never answered again.
+	{table: "device_sign_in_refresh_used", name: "successor", def: "TEXT NOT NULL DEFAULT ''"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

@@ -71,6 +71,8 @@ const (
 	devicePhasePending devicePhase = iota
 	devicePhaseApproved
 	devicePhaseDenied
+	// devicePhaseBusy is an approval whose tokens are being made.
+	devicePhaseBusy
 )
 
 // pendingDevice is one waiting sign-in.
@@ -95,6 +97,11 @@ type pendingDevice struct {
 	// workspaces the device is limited to, nil for every one.
 	granted    string
 	workspaces []string
+	// grantID and answer are the grant the device collected and the answer that
+	// carried its tokens, which the next poll replaces while the answer does
+	// not count as received (device-lost-answer D1).
+	grantID string
+	answer  mcpoauth.DeviceAnswer
 }
 
 // devicePending is the set of waiting sign-ins, bounded as a whole and per
@@ -104,6 +111,9 @@ type devicePending struct {
 	byHash map[string]*pendingDevice
 	byCode map[string]*pendingDevice
 	perKey map[string]int
+	// collected holds the sign-ins whose device has its tokens, in case the
+	// answer got lost. Nobody waits for them, so the bounds leave them out.
+	collected map[string]*pendingDevice
 }
 
 // normalizeUserCode is a typed user code as stored: upper case, without
@@ -156,6 +166,7 @@ func (p *devicePending) start(now time.Time, address, hash, device, scope string
 	defer p.mu.Unlock()
 	if p.byHash == nil {
 		p.byHash, p.byCode, p.perKey = map[string]*pendingDevice{}, map[string]*pendingDevice{}, map[string]int{}
+		p.collected = map[string]*pendingDevice{}
 	}
 	p.sweep(now)
 	switch {
@@ -184,15 +195,21 @@ func (p *devicePending) start(now time.Time, address, hash, device, scope string
 
 // sweep removes what expired more than deviceKeepExpired ago (p.mu held).
 func (p *devicePending) sweep(now time.Time) {
-	for _, d := range p.byHash {
-		if now.After(d.expires.Add(deviceKeepExpired)) {
-			p.remove(d)
+	for _, held := range []map[string]*pendingDevice{p.byHash, p.collected} {
+		for _, d := range held {
+			if now.After(d.expires.Add(deviceKeepExpired)) {
+				p.remove(d)
+			}
 		}
 	}
 }
 
-// remove forgets d (p.mu held).
+// remove forgets d, waiting or collected (p.mu held).
 func (p *devicePending) remove(d *pendingDevice) {
+	delete(p.collected, d.hash)
+	if p.byHash[d.hash] != d {
+		return
+	}
 	delete(p.byHash, d.hash)
 	delete(p.byCode, d.userCode)
 	if p.perKey[d.address]--; p.perKey[d.address] <= 0 {
@@ -262,15 +279,50 @@ const (
 	pollApproved
 )
 
-// poll answers a device's poll of its device code. Approved and denied
-// requests are handed out once and removed, so under concurrent polls exactly
-// one caller collects the tokens. A poll sooner than the interval answers
+// held is the request of a device code, waiting or collected (p.mu held).
+func (p *devicePending) held(hash string) *pendingDevice {
+	if d := p.byHash[hash]; d != nil {
+		return d
+	}
+	return p.collected[hash]
+}
+
+// settle puts an approval back after its tokens were made, or could not be, so
+// a later poll asks for them again when the answer got lost. A request that
+// made a grant leaves the bounds: nobody waits for it.
+func (p *devicePending) settle(d pendingDevice) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	held := p.held(d.hash)
+	if held == nil {
+		return
+	}
+	held.phase, held.grantID, held.answer = devicePhaseApproved, d.grantID, d.answer
+	if held.grantID != "" {
+		p.remove(held)
+		p.collected[held.hash] = held
+	}
+}
+
+// forget drops a request that gives no more tokens.
+func (p *devicePending) forget(hash string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if d := p.held(hash); d != nil {
+		p.remove(d)
+	}
+}
+
+// poll answers a device's poll of its device code. A denied request is handed
+// out once and removed. An approved one is busy until settle or forget, so
+// under concurrent polls exactly one caller makes the tokens, and a poll that
+// finds it busy answers pollSlowDown. A poll sooner than the interval answers
 // pollSlowDown and lengthens the interval; the returned wait is the interval
 // the device must now keep.
 func (p *devicePending) poll(now time.Time, hash string) (pollResult, pendingDevice, time.Duration) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	d := p.byHash[hash]
+	d := p.held(hash)
 	if d == nil {
 		return pollUnknown, pendingDevice{}, 0
 	}
@@ -291,8 +343,10 @@ func (p *devicePending) poll(now time.Time, hash string) (pollResult, pendingDev
 	d.lastPoll = now
 	switch d.phase {
 	case devicePhaseApproved:
-		p.remove(d)
+		d.phase = devicePhaseBusy
 		return pollApproved, *d, d.interval
+	case devicePhaseBusy:
+		return pollSlowDown, pendingDevice{}, d.interval
 	case devicePhaseDenied:
 		p.remove(d)
 		return pollDenied, pendingDevice{}, d.interval

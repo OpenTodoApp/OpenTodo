@@ -261,6 +261,11 @@ func TestDeviceTokenErrors(t *testing.T) {
 	if status, out = e.devicePoll(deviceCode); status != 200 {
 		t.Fatalf("collect: %d %v", status, out)
 	}
+	// The answer counts as received once the device uses its access token; a
+	// poll before that is answered again (device-lost-answer).
+	if s, _ := e.asDevice(out["access_token"].(string), "GET", "/api/v1/me", nil); s != 200 {
+		t.Fatalf("the device's first request: %d", s)
+	}
 	status, out = e.devicePoll(deviceCode)
 	e.deviceExpect("collected twice", status, out, 400, "invalid_grant")
 	if out["access_token"] != nil || e.count(`SELECT COUNT(*) FROM device_sign_in_grant`) != 1 {
@@ -721,6 +726,11 @@ func TestDeviceAuditEvents(t *testing.T) {
 	status, tokens = e.deviceRefresh(first)
 	if status != 200 {
 		t.Fatalf("refresh: %d %v", status, tokens)
+	}
+	// The exchange counts as received once its access token is used; only an
+	// old token presented after that is a reuse (device-lost-answer).
+	if s, _ := e.asDevice(tokens["access_token"].(string), "GET", "/api/v1/me", nil); s != 200 {
+		t.Fatalf("the device's first request: %d", s)
 	}
 	if status, _ := e.deviceRefresh(first); status != 400 {
 		t.Fatalf("reuse: %d", status)

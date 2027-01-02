@@ -1,0 +1,1 @@
+- **A signed-in device survives a lost answer.** When the connection breaks before a smart display or a script receives its new tokens, it can ask again for five minutes and stays signed in, instead of showing a new code for you to approve. For client authors: [Device sign-in](docs/api.md#device-sign-in) ([#4254](https://github.com/OpenTodoApp/OpenTodo/issues/4254)).

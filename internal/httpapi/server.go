@@ -104,6 +104,10 @@ type Server struct {
 	deviceStartLimiter, devicePollLimiter  *rateLimiter
 	deviceSignOutLimiter                   *rateLimiter
 	deviceWrongAccount, deviceWrongAddress *rateLimiter
+	// deviceRefreshing lets one device refresh run at a time, so a request the
+	// device left cannot finish after the one it sent instead
+	// (device-lost-answer D2).
+	deviceRefreshing sync.Mutex
 	// accountLimiter counts failed passwords, second-factor codes and
 	// re-authentications per account (accountFailures in 15 minutes), on top of
 	// the per-address limits.
