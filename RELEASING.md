@@ -57,11 +57,11 @@ Then write a line under the candidate's heading saying what to test, commit as `
 
 ## 2. Tag the release
 
-Tag the merge commit on `main` with an annotated tag:
+Tag the release's commit with an annotated tag: the last commit of its pull request when that was merged with a merge commit, otherwise the commit on `main`. When the pull request is merged, the **Tag reminder** workflow writes these commands on it with the right commit and mentions the maintainer, so the GitHub app on the phone says that the release waits:
 
 ```bash
-git checkout main && git pull
-git tag -a v0.15.0 -m "OpenTodo 0.15.0"
+git fetch origin main
+git tag -a v0.15.0 -m "OpenTodo 0.15.0" <commit>
 git push origin v0.15.0
 ```
 
