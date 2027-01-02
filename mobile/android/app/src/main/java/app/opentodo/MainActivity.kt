@@ -311,6 +311,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         lockView.visibility = View.VISIBLE
         lockView.bringToFront()
         lockBack.isEnabled = true
+        frame?.appLocked(true)
         coveredForAccessibility(true)
     }
 
@@ -318,6 +319,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         lockView.visibility = View.GONE
         lockBack.isEnabled = false
         coveredForAccessibility(false)
+        frame?.appLocked(false)
     }
 
     /** Screen readers skip what the cover hides. */
@@ -835,6 +837,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             // A new document has a new channel port: what the shell sends waits for it to speak.
             details?.reset()
             bridge?.channel?.disconnect()
+            frame?.pageStarted()
             mainFrameFailed = false
             errorView.visibility = View.GONE
             if (url == null) return
@@ -1320,6 +1323,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** text-size D3: the page scales its root by the system font scale, so the web view must not enlarge text again. */
     override fun textScaleApplied() {
         web.settings.textZoom = Bridge.TextZoom.of(applied = true, system = systemTextZoom)
+    }
+
+    override fun openNotificationActions() {
+        startActivity(Intent(this, NotificationActionsActivity::class.java))
     }
 
     /** One link screen at a time; a device where nothing answers the link has no distributor to ask. */

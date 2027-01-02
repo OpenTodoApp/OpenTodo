@@ -767,7 +767,8 @@ export interface View extends ViewFields {
 
 export const RULE_DUE = ['today', 'tomorrow', 'next-week', 'clear'] as const
 export const RULE_START = ['someday', 'clear'] as const
-export const RULE_STATE = ['complete', 'reopen'] as const
+/** A rule's Status: Won't do closes the task without it being done (GitHub issue #4202). */
+export const RULE_STATE = ['complete', 'reopen', 'wont-do'] as const
 
 /**
  * A saved list view's on-drop rule (rule-boards D2): at most one choice per kind.
@@ -2449,7 +2450,7 @@ export interface AuditSettings {
 
 export type ImportFormat =
   | 'opentodo' | 'things-db' | 'json-items' | 'json-lists' | 'json-generic'
-  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
+  | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'loop-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
   | 'omnifocus-csv' | 'omnifocus-backup'
@@ -2459,7 +2460,7 @@ export type ImportFormat =
   | 'ics'
   | 'markdown-notes' | 'enex'
 export const IMPORT_FORMATS: readonly ImportFormat[] = [
-  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'linear-csv',
+  'opentodo', 'todoist-backup', 'todoist-csv', 'things-db', 'ticktick-csv', 'ticktick-habits', 'loop-habits', 'linear-csv',
   'google-tasks-json', 'trello-json', 'asana-csv', 'microsoft-todo-json', 'apple-reminders-json', 'anydo-json',
   'vikunja-export',
   'tududi-db',

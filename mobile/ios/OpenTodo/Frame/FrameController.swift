@@ -120,6 +120,8 @@ final class FrameHostView: UIView {
     /// The room the tablet's rail keeps over a web page drawn under it, edge to edge as the list
     /// (left and right; the `frame` event tells the page, which lays out beside it).
     private(set) var pageInsets = UIEdgeInsets.zero
+    /// Where the page and its pictures are drawn: the window less a side bar's strip or a rail (#4197).
+    private(set) var pageFrame = CGRect.zero
 
     /// The tests' stand-in for the system's edge (no simulator below iOS 27.1 names one).
     var edgeOverride: FrameSystemEdge?
@@ -176,6 +178,7 @@ final class FrameHostView: UIView {
             v.bounds = CGRect(origin: .zero, size: r.size)
             v.center = CGPoint(x: r.midX, y: r.midY)
         }
+        pageFrame = pageRect
         for v in [under, page, over] {
             place(v, pageRect)
             v.layer.cornerRadius = panel ? CGFloat(Tokens.Radius.surface) : 0
@@ -274,6 +277,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     static let revealWait: TimeInterval = 0.4
     /// How long Back's cover waits for the web app's `navigated`.
     static let coverWait: TimeInterval = 0.6
+    /// How long the screen below, as its picture, waits after a swipe for its page to be drawn (#4197);
+    /// the tests lengthen it.
+    static var backWait: TimeInterval = 1.5
     /// The cold start's picture goes after this, whatever the page says.
     static let coldMax: TimeInterval = 6
     /// How long the frame waits for the web view to have drawn.
@@ -361,6 +367,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var chromeDue = false
     /// The last tap on the bar while there was no page to take it, for the page's chrome.
     private var waitingTap: (name: String, args: ContractRaw?, at: CFTimeInterval)?
+    /// The tap a page without its chrome turned down, sent again once (#4198).
+    private var retried: CFTimeInterval?
     private var lastCapture: CFTimeInterval = 0
     private var animator: UIViewPropertyAnimator?
     /// A push waiting for its page to be drawn.
@@ -370,6 +378,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// A Back in progress (the edge swipe): the page is hidden under its picture.
     private(set) var dragging = false
     private var edgeBack = false
+    /// A swipe went back: the page below shows as its picture until the web app has drawn it (#4197).
+    private(set) var backing = false
+    private var backPainted = false
+    private var backDue: Task<Void, Never>?
+    /// The native list went under its picture for a swipe; it shows again when the swipe ends (#4197).
+    private var listHeld = false
+    /// When a place of the bar was last pressed (not held): its screen starts the history over (#4197).
+    private var barPressedAt: CFTimeInterval?
+    /// The size of the pictures' frame: they are taken at it, and dropped when it changes (#4197).
+    private var pictureSize = CGSize.zero
     private var observers: [NSObjectProtocol] = []
 
     /// The frame draws the chrome now.
@@ -378,6 +396,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var coldShowing: Bool { coldShown }
     /// The screens the frame holds, top last (for the tests).
     var screens: Int { stack.count }
+    /// Keeps `picture` as the top screen's, as a capture would (for the tests).
+    func keepPicture(_ picture: UIImage) { stack.keep(picture) }
     /// The native Today is on screen.
     var listShown: Bool { !(view.list?.isHidden ?? true) }
     /// The native list on screen, by its route ("today" for Today), if any (for the tests).
@@ -695,6 +715,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let edges = EdgeInsets(top: 0, leading: insets.left, bottom: insets.bottom, trailing: insets.right)
         if layer.insets != edges { layer.insets = edges }
         syncListBottom()
+        // Pictures taken at another size would be stretched onto this one (a fold, a turn, a bar moved
+        // to the side): they go, and what was moving ends in place (#4197).
+        if view.pageFrame.size != pictureSize {
+            pictureSize = view.pageFrame.size
+            if dragging || backing || animator != nil || revealDue != nil || coverDue != nil { settle() }
+            stack.forgetPictures()
+        }
         // The bar or the rail turned (duo-side-bar): lay out again once SwiftUI has drawn it so.
         if ui.side != view.side {
             ui.side = view.side
@@ -1012,7 +1039,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         if waiting {
             listWaitDue = later(ListSurface.wait) { [weak self] in self?.showToday() }
         }
-        view.list?.isHidden = !shown
+        // While a swipe moves its picture, the live list stays hidden (#4197).
+        view.list?.isHidden = !shown || listHeld
         // Beside a pane task's sheet or dialog the list stays in view, under the panel's scrim for a
         // tap (which closes the pane), and VoiceOver leaves it out until the sheet closes (#3881).
         let pageOverList = drawerOverList && shown
@@ -1046,12 +1074,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // types there even though the tap was on the rail, not in the page (#3623).
         if t == .search && tablet { webView.becomeFirstResponder() }
         guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil, text: text)) else { return }
+        barPressedAt = hold || t == .search ? nil : CACurrentMediaTime()
         intent("tab", args: args)
     }
 
     /// A tap on a place that is not a built-in tab (tab-bar-places D6): the web app opens it (`item`).
     func item(_ id: String) {
         guard let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
+        barPressedAt = CACurrentMediaTime()
         intent("item", args: args)
     }
 
@@ -1077,13 +1107,28 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             return
         }
         waitingTap = nil
-        channel.intent(name, args: args) { _ in }
+        sendTap(name, args: args, at: CACurrentMediaTime())
+    }
+
+    /// Sends a tap of the bar. A page that answers it had no chrome to take it (it was mounting its
+    /// shell) gets it again with its chrome, once, unless a later tap waits by then (#4198).
+    private func sendTap(_ name: String, args: ContractRaw?, at: CFTimeInterval) {
+        channel.intent(name, args: args) { [weak self] answer in
+            guard let self, case .failed(.notFound, _) = answer, self.waitingTap == nil, self.retried != at else { return }
+            self.retried = at
+            self.waitingTap = (name, args, at)
+            // The chrome came before the answer: the tap goes now.
+            if !self.chromeDue && self.channel.connected { self.sendWaitingTap() }
+        }
     }
 
     private func sendWaitingTap() {
         guard let tap = waitingTap else { return }
         waitingTap = nil
-        if CACurrentMediaTime() - tap.at < Self.tapWait { channel.intent(tap.name, args: tap.args) { _ in } }
+        guard CACurrentMediaTime() - tap.at < Self.tapWait else { return }
+        // A press of the bar that waited for the page counts from when it reaches it.
+        if barPressedAt != nil { barPressedAt = CACurrentMediaTime() }
+        sendTap(tap.name, args: tap.args, at: tap.at)
     }
 
     // MARK: - Moving between screens
@@ -1092,6 +1137,12 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let leaving = stack.top?.picture
         let depth = n.depth ?? 0
         let move = stack.navigated(n.route, depth: depth, step: n.step)
+        // A place chosen in the bar starts Back over from it: at its root the edge opens the menu (#4197).
+        if NavStack<UIImage>.startsOver(pressedAt: barPressedAt, now: CACurrentMediaTime(), step: n.step, depth: depth,
+                                        barPlace: n.barItem != nil || FrameUi.tabOf(n.route) != nil) {
+            stack.startOver()
+        }
+        barPressedAt = nil
         // The launch opened another screen than the one pictured: the next launch will not show it.
         if let coldRoute, depth == 0, n.route != coldRoute { cold.forget() }
         // The page is on another screen than the launch's picture: the picture would show the wrong one.
@@ -1110,13 +1161,20 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             afterWebDraw { [weak self] in
                 guard let self else { return }
                 if self.loaded { self.endColdStart() } else { self.coldPainted = self.coldShown }
+                // The page a swipe went back to is drawn: its picture goes.
+                if self.backing {
+                    self.backPainted = true
+                    if self.backDue != nil { self.settle() }
+                    return self.captureSoon()
+                }
                 // What the page looks like now, for the screen above it to slide over later.
                 if !self.reveal(then: { [weak self] in self?.captureSoon() }) { self.captureSoon() }
             }
             return
         }
-        // A tablet moves its panes in place, without the phone's slides (D1).
-        if !hosted || tablet || dragging || reduceMotion() {
+        // A tablet moves its panes in place, without the phone's slides (D1). A swipe's Back was
+        // its own move: the page does not slide off a second time (#4197).
+        if !hosted || tablet || dragging || backing || reduceMotion() {
             if coverDue != nil { settle() }
             return
         }
@@ -1188,7 +1246,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        // Not while a Back is on its way: one swipe sends one `back` (#4197).
         hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown && !taskPage.shown && !search.shown
+            && !backing && coverDue == nil
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {
@@ -1237,6 +1297,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         view.under.alpha = 1 - Self.dim
         view.under.isHidden = false
         webView.isHidden = true
+        // A native list is the screen that leaves: only its picture moves, over the screen below (#4197).
+        if let list = view.list, !list.isHidden {
+            listHeld = true
+            list.isHidden = true
+        }
     }
 
     /// How far the Back gesture went, 0 to 1.
@@ -1266,12 +1331,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             goBack()
             return
         }
+        backing = true
+        backPainted = false
         animate(Tokens.Duration.ui, from: view.over.transform.tx / width, to: 1, step: { [weak self] in self?.backProgress($0) }) { [weak self] in
             guard let self else { return }
             self.dragging = false
-            // The page below shows as its picture until the web app reports it drawn.
-            self.revealDue = self.later(Self.revealWait) { [weak self] in self?.settle() }
             self.view.over.isHidden = true
+            // The page below shows as its picture until the web app reports it drawn, or for `backWait`
+            // if it never does (a leave guard kept the page): then the page shows as it is.
+            if self.backPainted { return self.settle() }
+            self.backDue = self.later(Self.backWait) { [weak self] in self?.settle() }
         }
         goBack()
     }
@@ -1298,7 +1367,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A picture of the page as soon as nothing moves on it.
     private func captureSoon(tries: Int = 10) {
-        if animator != nil || revealDue != nil || dragging {
+        if animator != nil || revealDue != nil || dragging || backing {
             if tries > 0 {
                 _ = later(Self.captureRetry) { [weak self] in self?.captureSoon(tries: tries - 1) }
             }
@@ -1310,7 +1379,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// Keeps a picture of the page as it is now (D2), at half the screen's scale, for the screens
     /// that slide over it; at most every 300 ms unless `force`.
     private func capture(force: Bool) {
-        guard hosted, !dragging, animator == nil, revealDue == nil, !coldShown else { return }
+        guard hosted, !dragging, !backing, animator == nil, revealDue == nil, !coldShown else { return }
         let now = CACurrentMediaTime()
         if !force && now - lastCapture < Self.captureEvery { return }
         lastCapture = now
@@ -1319,7 +1388,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         if let list = view.list, !list.isHidden {
             let format = UIGraphicsImageRendererFormat()
             format.scale = max(list.window?.screen.scale ?? 2, 1) / 2
-            let image = UIGraphicsImageRenderer(bounds: list.bounds, format: format).image { _ in
+            // Only the part where the pictures are drawn, so no picture is squeezed into it (#4197).
+            let rect = list.bounds.intersection(view.pageFrame)
+            guard !rect.isEmpty else { return }
+            let image = UIGraphicsImageRenderer(bounds: rect, format: format).image { _ in
                 _ = list.drawHierarchy(in: list.bounds, afterScreenUpdates: false)
             }
             stack.keep(image)
@@ -1352,6 +1424,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         revealDue = nil
         coverDue?.cancel()
         coverDue = nil
+        // However the move ended (an animation stopped, a new page), no flag stays set (#4197).
+        backDue?.cancel()
+        backDue = nil
+        backing = false
+        backPainted = false
+        dragging = false
+        edgeBack = false
         webView.transform = .identity
         webView.isHidden = false
         for layer in [view.under, view.over] {
@@ -1360,6 +1439,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             layer.alpha = 1
             layer.isHidden = true
             layer.image = nil
+        }
+        if listHeld {
+            listHeld = false
+            showToday()
         }
     }
 
@@ -1383,7 +1466,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         a.startAnimation()
     }
 
-    private var width: CGFloat { max(view.bounds.width, 1) }
+    /// The width of what moves: the page's frame, which a side bar's strip makes narrower than the window (#4197).
+    private var width: CGFloat { max(view.pageFrame.width > 0 ? view.pageFrame.width : view.bounds.width, 1) }
 
     /// Runs `block` on the main actor after `seconds`, unless the task is cancelled first.
     @discardableResult

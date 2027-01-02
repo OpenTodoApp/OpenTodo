@@ -280,6 +280,10 @@ var demoRules = []demoRule{
 	{"The OpenTodo app", false, prefix("/api/v1/app")},
 	{"The OpenTodo app", false, exact("/api/v1/me/app-sign-in")},
 	{"The OpenTodo app", true, prefix("/api/v1/me/apps")},
+	// Device sign-in hands out credentials (device-sign-in): every method.
+	{"Device sign-in", false, exact("/device")},
+	{"Device sign-in", false, prefix("/api/v1/device")},
+	{"Device sign-in", false, prefix("/api/v1/me/device-sign-in")},
 	// OAuth clients and grants for the MCP endpoint (mcp-oauth): every method,
 	// because a sandbox must not hand out credentials. Discovery stays readable.
 	{"AI assistants (MCP)", false, prefix("/oauth")},

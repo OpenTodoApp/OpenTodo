@@ -14,7 +14,7 @@ import { dayTouchId, historyOf, lineChanges, MAX_WHAT, meetingTouchId, noLineCha
 import { detailsOf, loanTitle, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
 import { tieKind } from './ties'
-import { datesOf, readDay, readDied } from './touch'
+import { datesOf, isAway, readDay, readDied } from './touch'
 import type { CalendarEvent, Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
 import { formatDate, logicalToday } from './dates'
@@ -168,6 +168,20 @@ export async function heardFrom(person: Person, on = logicalToday()): Promise<Un
   return apply(lineChanges(person, rows, { id: dayTouchId(person.id, on), on, how: '', what: '' }), heardLabel([person]))
 }
 
+/**
+ * The one person a task just done was with, when the user was not yet in touch with them today:
+ * the completion offers to say so (people-circle-task-extras D1). Never written by itself.
+ */
+export async function personToHearFrom(taskId: string, today = logicalToday()): Promise<Person | null> {
+  const links = (await db.personLinks.where('task_id').equals(taskId).toArray()).filter((l) => !l.deleted_at)
+  const ids = [...new Set(links.map((l) => l.person_id))]
+  const [only] = ids
+  if (ids.length !== 1 || !only) return null
+  const person = await db.people.get(only)
+  if (!person || person.deleted_at || isAway(person)) return null
+  return historyOf(person, await touchesOf(person)).some((l) => l.on === today) ? null : person
+}
+
 /** Saves a day in touch: the line it was, or without one a new line. */
 export async function saveLine(person: Person, was: Line | null, line: Omit<Line, 'id' | 'bare'>): Promise<UndoableResult> {
   const changes = lineChanges(person, await touchesOf(person), { id: was?.id ?? uuid(), ...cleanLine(line) })
@@ -238,6 +252,20 @@ export async function addTaskWith(person: Person, role: PersonRole, title: strin
   const { ids, changes } = await planNewTasks([{ title }])
   if (role === 'waiting') Object.assign(changes[0].patch, { waiting_on: heldName(person), waiting_since: logicalToday() })
   return apply([...changes, linkChange(person.id, ids[0], role, heldName(person))], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
+}
+
+/**
+ * One task for several people at once (people-circle-task D1): the task in the Inbox with the
+ * day chosen, and under it an undated subtask for each of them (they follow it), named after them
+ * and linked under To do, in their order. One step of Undo. Nobody archived or who has died gets one.
+ */
+export async function addTaskForPeople(people: readonly Person[], title: string, due: string | null): Promise<UndoableResult> {
+  const them = people.filter((p) => !isAway(p))
+  const parent = await planNewTasks([{ title, due: due ? { date: due } : null }])
+  const parentId = parent.ids[0]
+  const subs = await planNewTasks(them.map((p) => ({ title: p.name, parent_id: parentId })))
+  const links = them.map((p, i) => linkChange(p.id, subs.ids[i], 'about'))
+  return apply([...parent.changes, ...subs.changes, ...links], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 + them.length }))
 }
 
 /** Something lent to them or borrowed from them, as a task that says so wherever it shows: done once it is back (people-loans D1). */

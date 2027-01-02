@@ -47,7 +47,7 @@ is stored as `every 2nd tuesday`.
 | last day | `every last day` | The last day of each month. |
 | ordinal weekday of the month | `every first weekday`, `every 2nd weekday`, `every last weekday` | 1st/first to 4th/fourth or last Monday–Friday of each month. |
 | ordinal weekday | `every 2nd tuesday`, `every first monday`, `every last friday` | 1st/first to 4th/fourth or last of that weekday in each month. |
-| N months on an ordinal weekday or the last day | `every 6 months on the last weekday`, `every 3 months on the 2nd tuesday`, `every 6 months on the last day` | That day in every Nth month, counted from the month of the current due date (see below). "the" is optional; `every month on the last weekday` is stored as `every last weekday`, `every month on the last day` as `every last day`. A 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
+| N months on an ordinal weekday or the last day | `every 6 months on the last weekday`, `every 3 months on the 2nd tuesday`, `every 6 months on the last day` | That day in every Nth month, counted from the month of the current do date (see below). "the" is optional; `every month on the last weekday` is stored as `every last weekday`, `every month on the last day` as `every last day`. A 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
 | ordinal weekday of a month | `every last sunday of march`, `every 4th thursday of november`, `every 2nd monday in oct` | That weekday once a year, in that month ("of" or "in", full month names or three letters). Stored as `every last sunday of march`; a 1.0 device cannot read it ([older devices](#rules-older-devices-read)). |
 
 `every 2nd` is the 2nd day of each month; `every 2nd tuesday` is the second Tuesday;
@@ -59,7 +59,7 @@ March 2026, which starts on a Sunday, `every first weekday` is Monday 2 March an
 ### Completion-relative rules
 
 Add `after completion` to a day, week, month or year interval to count from the
-day the task is actually completed instead of from its due date:
+day the task is actually completed instead of from its do date:
 `every 3 days after completion`, `every week after completion`. Calendar patterns
 (weekdays, days of month, ordinals) cannot be completion-relative.
 
@@ -75,20 +75,20 @@ Only one end condition per rule.
 
 All dates are floating calendar dates (`YYYY-MM-DD`), like `due` itself; the
 computation never converts through a time zone, so daylight saving changes have
-no effect. The due time, if any, is kept.
+no effect. The do time, if any, is kept.
 
 A [deadline](tasks-and-projects.md#deadlines) on the series moves by the same
-number of days as the due date: `every monday` due 12 October with the deadline
+number of days as the do date: `every monday` due 12 October with the deadline
 14 October is next due 19 October with the deadline 21 October, also when an
 overdue series catches up. Skipping and "this occurrence only" move it the same
 way. The completed occurrence and a detached copy keep the deadline they had.
 A [start date](tasks-and-projects.md#when-a-task-starts) moves the same way, so
 a task deferred until two days before it is due is deferred again before the
 next occurrence. **This Evening** stays on the series. Parking a repeating task
-in Someday clears its due date and so ends the repetition.
+in Someday clears its do date and so ends the repetition.
 
 - **Calendar rules**: the next occurrence is the first matching date strictly
-  after the current due date. If that date is already in the past (the task was
+  after the current do date. If that date is already in the past (the task was
   overdue), it is instead the first matching date after today: overdue tasks catch
   up rather than piling up, and no missed occurrences are generated. Interval rules
   keep their rhythm while catching up (`every 3 days` due on the 1st, completed on
@@ -96,31 +96,31 @@ in Someday clears its due date and so ends the repetition.
 - **Completion-relative rules**: the next occurrence is counted from the local
   date of completion. `every 3 days after completion` due Monday and completed on
   Wednesday is next due Saturday; completed on the Sunday before, it is next due
-  Wednesday. Completing it again on the same day gives the same due date each
+  Wednesday. Completing it again on the same day gives the same do date each
   time: the date counted from the completion day stands even when an earlier
   completion that day already wrote a record for it.
 - **Month ends**: `every month` due 31 January moves to 28 (or 29) February. The
   rule has no memory of the original day, so the following month is the 28th too;
   use `every 31st` or `every last day` to stay at the end of the month.
 - **Every N weeks on weekdays**: the weeks run Monday to Sunday, and the rule
-  repeats in every Nth week counted from the week of the current due date. The
-  next occurrence is the first of its weekdays after the due date in such a week,
-  also when catching up. A due date on another weekday is an occurrence of its
+  repeats in every Nth week counted from the week of the current do date. The
+  next occurrence is the first of its weekdays after the do date in such a week,
+  also when catching up. A do date on another weekday is an occurrence of its
   own and the next ones follow the rule: `every 2 weeks on saturday` due
   Wednesday 4 November 2026 is next due Saturday 7 November, then 21 November.
   Due Sunday 8 November, it is next due 21 November, since that Sunday ends the
   week of 7 November. Completed late on Sunday 6 December after being due
   7 November, it moves to 19 December, keeping the rhythm. These are the dates of
-  the iCalendar rule `FREQ=WEEKLY;INTERVAL=2;BYDAY=SA` starting on the due date,
+  the iCalendar rule `FREQ=WEEKLY;INTERVAL=2;BYDAY=SA` starting on the do date,
   which is how [CalDAV](caldav.md) serves it. Your week-start setting does not
   change them.
 - **Every N months on an ordinal weekday**: the rule repeats in every Nth month
-  counted from the month of the current due date, also when catching up.
+  counted from the month of the current do date, also when catching up.
   `every 6 months on the last weekday` due 31 December 2026 is next due
   30 June 2027, then 31 December 2027. Due 13 December 2026, it is next due
   31 December 2026. These are the dates of `FREQ=MONTHLY;INTERVAL=6;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1`
-  starting on the due date, which is how [CalDAV](caldav.md) serves it.
-- A rule set on a task without a due date gives it one: the first matching date
+  starting on the do date, which is how [CalDAV](caldav.md) serves it.
+- A rule set on a task without a do date gives it one: the first matching date
   from today on (for `every 2 weeks on saturday`, the next Saturday, which then
   sets the rhythm).
 
@@ -130,8 +130,8 @@ OpenTodo 1.0 does not know week intervals on weekdays. So whatever writes a
 rule (quick add, the Repeat field, the API, an assistant, CalDAV, an import or
 the vault) stores the form 1.0 reads when one gives the same dates: on a task
 due on Saturday, `every 2 weeks on saturday` is stored as `every 2 weeks`, which
-the due date keeps on Saturdays. On a task due on another day, with several
-weekdays, or without a due date, the rule keeps its weekdays, the only way to
+the do date keeps on Saturdays. On a task due on another day, with several
+weekdays, or without a do date, the rule keeps its weekdays, the only way to
 say it. A 1.0 device shows such a rule as text, and completing the task
 there ends the series ([stability](stability.md#what-may-change-within-1x)):
 update your devices. The same goes for several days of the month
@@ -158,7 +158,7 @@ update your devices. The same goes for several days of the month
   current occurrence's record, open and without a rule, and moves the series to its
   next occurrence. Edit or move the record freely: it stays the occurrence of that
   date.
-- Every other edit (title, notes, project, priority, labels, due time, rule)
+- Every other edit (title, notes, project, priority, labels, do time, rule)
   applies to the series, because the series is the task. A change of the title,
   priority, labels, section, estimate, time and zone, assignee or location also
   goes to every open occurrence record that still holds the series' previous value,
@@ -267,7 +267,7 @@ when you turn on the same item in its menu (off by default, so a daily task does
 fill it). They are faint, with a dashed edge and the repeat icon, and each day's
 planned total counts their estimates ("45m repeating").
 
-They are computed on each device from the rule, the due date and the series' records,
+They are computed on each device from the rule, the do date and the series' records,
 with one calculation shared by every view and the server (`web/src/lib/occurrences.ts`,
 its Go port on the server, pinned by `web/src/lib/occurrences.vectors.json`), so every
 device draws the same ones, offline too. They are never written: no operation, no row,
@@ -407,11 +407,11 @@ occurrence through its own id (`PATCH /api/v1/tasks/{record id}`).
 
 The rule is stored in `task.recurrence` and occurrence records point back with
 `task.series_id`, with `task.occurrence_date` naming the date they stand for (see
-[sync.md](sync.md)); a record written before that field stands for its due date. An occurrence record's id is derived
+[sync.md](sync.md)); a record written before that field stands for its do date. An occurrence record's id is derived
 from the series id and the occurrence date (SHA-256, formatted as a UUID), and
-the next due date is a pure function of the rule and dates every device shares.
+the next do date is a pure function of the rule and dates every device shares.
 Two devices that complete the same occurrence offline therefore write the same
-record and the same next due date, and end with one Completed entry once they
+record and the same next do date, and end with one Completed entry once they
 sync. A `for N times` count is the number of done and open occurrence records, so
 it converges without a counter; skipped records are left out of the count on every
 device and on the server. The shared fixture `web/src/lib/series.fixture.json` pins
@@ -443,16 +443,19 @@ recovered by reopening it on an updated device.
 
 ## Habits
 
-A recurring task with a calendar rule (any rule except `after completion`) can be
-tracked as a habit: turn on **Track as a habit** under the repeat rule in the
-detail panel. The task stays an ordinary recurring task; the flag is the boolean
+A recurring task can be tracked as a habit: turn on **Track as a habit** under
+the repeat rule in the detail panel. The task stays an ordinary recurring task; the flag is the boolean
 `habit` field, synced like any other. Its streaks and month history are computed
 on each device from the series and its occurrence records
 (`web/src/lib/habits.ts`, pinned by `web/src/lib/habits.vectors.json`); nothing
 about them is stored and the server computes nothing, so two devices with the same
-rows show the same numbers, offline too. A task whose rule is removed or made
-completion-relative keeps the flag but shows no habit statistics until it has a
-calendar rule again. A target habit ("3 times a week") keeps the rule `every day`
+rows show the same numbers, offline too. A task whose rule is removed keeps the
+flag but shows no habit statistics until it has a rule again. A habit with an
+`after completion` rule (`every 3 days after completion`, **Every few days** in the
+habit form) counts from the day it was last kept: any day can be checked in, the
+check-in is for the day it is made, and the next one is that many days later; the
+days in between rest, and only a day it was due and not kept reads as missed. An
+avoidance habit needs a calendar rule. A target habit ("3 times a week") keeps the rule `every day`
 and is measured over weeks or months instead of scheduled days, and an amount
 habit's days add up the devices' tallies ([Targets and amounts](habit-targets.md)).
 
@@ -472,7 +475,7 @@ The rules:
   its date until it is done or skipped, and missed once the series is past it. A day
   done or skipped ahead of time shows in the grid at once and joins the streak once
   the series reaches it.
-- The **current occurrence** (the task's due date) is **pending**: it never breaks
+- The **current occurrence** (the task's do date) is **pending**: it never breaks
   the streak, whatever today is. Once the day has passed the streak chip says it
   is at risk.
 - The **streak** counts done days walking back from the scheduled day before the
@@ -510,7 +513,7 @@ missed; done and skipped days stay.
 With a [day start](dates-and-times.md#when-a-day-ends) after midnight, "today"
 for a habit is the day you are living in. A habit due on the 14th and done at
 01:30 on the 15th with a day start of 04:00 records the 14th, its usual record
-(the record's day is always the occurrence's due date), counts in the streak,
+(the record's day is always the occurrence's do date), counts in the streak,
 and the 15th is pending and not at risk until 04:00 on the 16th.
 
 The month grid marks each day as done (check mark), the tiny version (half

@@ -101,13 +101,10 @@ const preview: Preview = {
   // The viewport is Storybook's: the toolbar's viewport menu lists these two, and the visual
   // gate selects them by key (`viewport:phone`, `viewport:desktop` in the story URL).
   initialGlobals: { theme: 'light', viewport: { value: 'desktop', isRotated: false }, locale: 'en' },
-  // Every story page gets a props table (addon-docs); the sections are listed first, in this order.
+  // Every story page gets a props table (addon-docs).
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
-    options: {
-      storySort: { order: ['Introduction', 'Guide', ['Design system', 'Interface guide', 'Patterns', 'Pattern examples', 'Decisions', 'Proposing a design'], 'Proposals', 'Foundations', 'UI', 'Screens', 'Settings', 'Phone'] },
-    },
     viewport: {
       options: {
         phone: { name: 'Phone 375', styles: { width: '375px', height: '800px' }, type: 'mobile' },

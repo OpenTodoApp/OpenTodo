@@ -23,6 +23,8 @@ import { OPTIONAL, type PropertiesProps, useFacetParts, usePartEditor } from './
 import type { FactOffer } from './AddFactMenu'
 import type { Optional } from './usePropertyEditing'
 import { usePropertiesModel } from './usePropertiesModel'
+import { useWithOffered } from './WithLine'
+import { withPick } from '../signals'
 import { dayPartOf, dayPartWord } from '../../lib/dayParts'
 import { energyLevelsOn } from '../../lib/energy'
 import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/requests'
@@ -122,6 +124,7 @@ export function useTaskFacts(props: PropertiesProps) {
   // The person's layout (task-fields D4): with one stored, its Always fields are rows
   // on every task they may change, its Hidden ones are not offered, and the order is theirs.
   const layout = useTaskFields()
+  const withOffered = useWithOffered(task)
   const pinned = layout.chosen ? alwaysParts(layout) : new Set<string>()
   /** A row: a fact with a value, one whose editor is open (from Add or a list key), or an Always one that applies. */
   const shows = (f: Fact) => f.value !== null || (!readOnly && (pe.open === f.id || (OPTIONAL.has(f.id) && ed.revealed(f.id as Optional)) || (pinned.has(f.id) && !f.onlySet)))
@@ -130,7 +133,9 @@ export function useTaskFacts(props: PropertiesProps) {
   const offers = [
     // A second block of the same work (task-time-blocks D6); with several, the facts list them.
     { title: t('Schedule'), offers: [...offer(schedule), ...(!readOnly && canAddBlock(task) && !hasTimeBlocks(task) ? [{ id: 'time-block', label: t('Time block'), icon: 'calendar-clock' as const }] : [])] },
-    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown || !offeredPart(layout, 'labels') ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }])] },
+    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown || !offeredPart(layout, 'labels') ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }]),
+      // People linked to the task (#4236): the With line's picker, while nobody is linked yet.
+      ...(readOnly || !withOffered ? [] : [{ id: 'with', label: t('With'), icon: 'user-round' as const }])] },
     { title: t('Project'), offers: offer(where) },
   ]
   /** With a stored layout, the shown facts in the person's order, Labels in its place (`null` without one). */
@@ -138,7 +143,7 @@ export function useTaskFacts(props: PropertiesProps) {
     ? sortParts(layout, [...schedule, ...details, ...(labelsShown ? ['labels' as const] : []), ...where].filter((f) => f === 'labels' || shows(f)), (f) => (f === 'labels' ? f : f.id))
     : null
   /** Add › a fact: its row appears with its editor open; an optional one leaves again if closed empty. */
-  const add = (id: string) => (id === 'time-block' ? addNextBlock(task) : OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
+  const add = (id: string) => (id === 'with' ? withPick.request(task.id) : id === 'time-block' ? addNextBlock(task) : OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
   // When an editor closes without a value its row goes; if focus went with it (a fact
   // that is not optional, such as Do or Priority, has no reveal to settle it), it goes back to Add.
   const last = useRef(pe.open)

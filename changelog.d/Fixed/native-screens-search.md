@@ -1,0 +1,1 @@
+- **Settings search finds Native screens only where you can change it.** In a browser, or in an app without native screens, searching for it no longer opens Appearance with no switch there.

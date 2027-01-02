@@ -99,6 +99,7 @@ describe('Markdown subset (design D1): parse then render is byte-identical', () 
     ['code with a fence inside', '````\n```\n````'],
     ['pipe tables', '| Item | Cost |\n| :--- | ---: |\n| Paint | 40 |\n| a \\| b | `x\\|y` |'],
     ['attachment images', '![The \\[wall\\]](attachment:att-1)'],
+    ['a smaller image (#4114)', '![wall](attachment:att-1 "small")\n\n![door](attachment:att-2 "medium")'],
     ['mentions', 'Ask @Bob and @ana.r, not @nobody'],
     ['raw HTML and footnotes', '<details>open</details> and a note[^1]\n\n[^1]: the footnote'],
     ['headings above level 6', '####### seven'],
@@ -169,5 +170,16 @@ describe('inserting an image in a table', () => {
     const next = state.apply(insertBlocks(state, [schema.nodes.image.create({ id: 'att-1', alt: 'x' })]))
     expect(pmToModel(next.doc).map((n) => n.type)).toEqual(['table', 'image'])
     expect(renderMarkdown(pmToModel(next.doc))).toBe('| A | B |\n| --- | --- |\n| 1 | 2 |\n\n![x](attachment:att-1)')
+  })
+})
+
+// An image's width (GitHub issue #4114) survives the editor and the shared document; full width writes nothing.
+describe('image width', () => {
+  it('keeps small and medium through the editor and drops anything else', async () => {
+    const { imageAttrs } = await import('./richtext')
+    expect(imageAttrs({ id: 'a', alt: '', width: 'small' })).toEqual({ id: 'a', alt: '', width: 'small' })
+    expect(imageAttrs({ id: 'a', alt: '', width: 'huge' })).toEqual({ id: 'a', alt: '' })
+    const doc = modelToPm(parseMarkdown('![wall](attachment:att-1 "medium")', { mention }))
+    expect(renderMarkdown(pmToModel(doc))).toBe('![wall](attachment:att-1 "medium")')
   })
 })

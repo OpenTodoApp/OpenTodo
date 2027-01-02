@@ -108,7 +108,7 @@ export function chipText(chip: Chip, projects: readonly ProjectRef[], labels: re
   }
 }
 
-const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Due'), deadline: msg('Deadline'), start: msg('Start'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link'), assignee: msg('Assignee'), person: msg('Person') })
+const KIND_NAME = translatedMap<Chip['kind']>({ due: msg('Do'), deadline: msg('Deadline'), start: msg('Start'), someday: msg('Someday'), sector: msg('Time sector'), evening: msg('Evening'), daypart: msg('Part of the day'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'), spent: msg('Time spent'), recurrence: msg('Repeats'), reminder: msg('Reminder'), energy: msg('Energy'), link: msg('Link'), assignee: msg('Assignee'), person: msg('Person') })
 
 
 /** Why a token stays in the title; it never names anyone (quick-add-assignee D4). */
@@ -156,7 +156,7 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
             {c.kind === 'evening' && <Icon name="moon" size="xs" />}
             {(c.kind === 'assignee' || c.kind === 'person') && <Icon name="user-round" size="xs" />}
             {onEdit
-              ? <button type="button" data-chip-edit className="rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-focus" onMouseDown={(e) => e.preventDefault()} onClick={(e) => onEdit(c, i, e.currentTarget)}>
+              ? <button type="button" data-chip-edit className="-my-1 inline-flex h-6 min-w-6 items-center justify-center rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-focus" onMouseDown={(e) => e.preventDefault()} onClick={(e) => onEdit(c, i, e.currentTarget)}>
                   {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
                 </button>
               : c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}

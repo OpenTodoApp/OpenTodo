@@ -1,1 +1,0 @@
-- **Try something new with large text.** The feature cards on the Settings home wrap to fewer columns when the text is large, so their names and lines are no longer cut or broken one word per line.

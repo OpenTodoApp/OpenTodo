@@ -79,7 +79,7 @@ describe('the New view page', () => {
     await waitFor(() => !!document.querySelector('[data-display-panel] select[aria-label="Order by"]'), 'the panel')
     const options = [...document.querySelectorAll('[data-display-panel] select[aria-label="Order by"] option')].map((o) => o.textContent)
     expect(options).not.toContain('Manual order')
-    expect(options).toContain('Due date')
+    expect(options).toContain('Do date')
     await r.unmount()
   })
 })

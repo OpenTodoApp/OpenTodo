@@ -5,7 +5,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getMeta, setMeta } from './db'
 import { mutate, mutateMany, type Change } from './ops'
-import { compareByPosition, planStep, positionAtEnd } from './ordering'
+import { compareByPosition, planMove, planStep, positionAtEnd, type Placement } from './ordering'
 import { membershipMap, scopeOf } from './sharing'
 import type { Section, Task } from './types'
 import { t } from './i18n'
@@ -68,6 +68,16 @@ export async function reorderSection(id: string, delta: -1 | 1 | 'top' | 'bottom
   if (!s || s.deleted_at) return false
   const plan = planStep(await projectSections(s.project_id), id, delta)
   if (!plan) return false
+  await mutateMany(plan.map((c) => ({ entity: 'section' as const, entityId: c.id, patch: { position: c.position } })))
+  return true
+}
+
+/** Move a section before or after another of its project (a board column dragged by its header, GitHub issue #3860). Returns false when it cannot move. */
+export async function moveSectionTo(id: string, placement: Placement): Promise<boolean> {
+  const s = await db.sections.get(id)
+  if (!s || s.deleted_at) return false
+  const plan = planMove(await projectSections(s.project_id), id, placement)
+  if (!plan?.length) return false
   await mutateMany(plan.map((c) => ({ entity: 'section' as const, entityId: c.id, patch: { position: c.position } })))
   return true
 }

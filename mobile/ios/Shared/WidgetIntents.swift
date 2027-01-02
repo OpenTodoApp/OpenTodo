@@ -31,3 +31,73 @@ struct CompleteTaskIntent: LiveActivityIntent {
         return .result()
     }
 }
+
+/// The Next task widget's Tomorrow (iphone-widgets-glance D3): hides the row and queues the move
+/// for the web app beside the ticks, which moves the task as the app's own Tomorrow does; the
+/// same Live Activity intent path as the circle, so it runs at once when iOS starts the app.
+@available(iOS 17.0, *)
+struct TomorrowTaskIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Move task to tomorrow"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Task")
+    var taskID: String
+
+    init() {}
+
+    init(taskID: String) {
+        self.taskID = taskID
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        // The ticks' run takes the whole queue, Tomorrow included.
+        if WidgetPublication.tomorrow(taskID: taskID) { await CompleteTaskIntent.apply() }
+        return .result()
+    }
+}
+
+/// The switch at the top of the Today list widget (iphone-widgets-glance D2): Today or Upcoming,
+/// kept in the App Group, drawn without opening the app.
+@available(iOS 17.0, *)
+struct ShowTodayListIntent: AppIntent {
+    static let title: LocalizedStringResource = "Show list"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Upcoming")
+    var upcoming: Bool
+
+    init() {}
+
+    init(upcoming: Bool) {
+        self.upcoming = upcoming
+    }
+
+    func perform() async throws -> some IntentResult {
+        WidgetPublication.setTodayListShowsUpcoming(upcoming)
+        return .result()
+    }
+}
+
+/// A tap on a ring of the Habits widget (iphone-habits-widget D2): marks the habit tapped and queues
+/// its check-in beside the ticks, on the same Live Activity intent path, so it is recorded at once.
+@available(iOS 17.0, *)
+struct LogHabitIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Check in a habit"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Habit")
+    var habitID: String
+
+    init() {}
+
+    init(habitID: String) {
+        self.habitID = habitID
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if WidgetPublication.logHabit(id: habitID) { await CompleteTaskIntent.apply() }
+        return .result()
+    }
+}

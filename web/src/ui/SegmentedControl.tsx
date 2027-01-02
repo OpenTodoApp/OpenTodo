@@ -6,8 +6,9 @@
 // the room evenly and cut the longer label even with room to spare); they truncate
 // only when the row itself has no more room. With `labels="selected"` (habits-space D1)
 // every option has an icon: the unselected ones are 44 px wide (an easier target, #3834), named in their tooltip,
-// the selected one takes the rest of the row with its icon and name, or only its icon
-// when the name would be cut (five spaces in a narrow sidebar, space-switch-keys D2).
+// the selected one takes the rest of the row with its icon and name. When the name would be cut (five
+// spaces in a narrow sidebar, space-switch-keys D2) every option is an icon of the same width, so
+// nothing moves on a change (#4238). The widths never animate: only the fill does.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { selectionHaptic, useTouchPress } from './touchPress'
 import { inlineKey } from '../lib/direction'
@@ -34,6 +35,8 @@ export interface SegmentedControlProps<T extends string> {
   options: readonly SegmentOption<T>[]
   value: T
   onChange: (id: T) => void
+  /** A click on the option already chosen (the sidebar's two spaces flip with it, #4087). */
+  onReselect?: (id: T) => void
   /** Accessible name of the group. */
   label: string
   disabled?: boolean
@@ -54,7 +57,7 @@ export interface SegmentedControlProps<T extends string> {
   [hook: `data-${string}`]: string | boolean | undefined
 }
 
-export function SegmentedControl<T extends string>({ options, value, onChange, label, disabled = false, wrap = false, fill = false, labels = 'all', className = '', ...hooks }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ options, value, onChange, onReselect, label, disabled = false, wrap = false, fill = false, labels = 'all', className = '', ...hooks }: SegmentedControlProps<T>) {
   const press = useTouchPress()
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   const fits = useSelectedLabelFits(labels === 'selected', value)
@@ -79,10 +82,11 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
           return (
             <Tooltip key={o.id} label={o.label} shortcut={o.shortcut}>
               <button ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.label} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
-                data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
+                data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) { onReselect?.(o.id); return } if (touch) selectionHaptic(); onChange(o.id) }}
                 className={`touch-target relative flex min-h-6 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
-                  transition-[flex-grow,background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
-                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'min-w-11 shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
+                  transition-[background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
+                  ${!fits.shown ? 'min-w-0 flex-1 basis-0 px-0' : on ? 'min-w-0 grow px-2.5' : 'min-w-11 shrink-0 grow-0 px-0'}
+                  ${on ? 'bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'text-muted pointer-fine:hover:text-default'}`}>
                 {o.icon && <Icon name={o.icon} />}
                 {on && fits.shown && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
                 {o.hint && <Kbd k={o.hint} only hint className="pointer-events-none absolute -bottom-2 end-0 px-1! py-0! leading-3.5" data-segment-hint />}
@@ -101,7 +105,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
         const on = o.id === value
         return (
           <button key={o.id} ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.name} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
-            data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
+            data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) { onReselect?.(o.id); return } if (touch) selectionHaptic(); onChange(o.id) }}
             className={`touch-target min-h-6 min-w-0 ${wrap ? 'whitespace-normal leading-tight text-balance' : 'truncate'} rounded-chip ${fill ? 'px-2' : 'px-2.5'} py-0.5 text-meta font-medium outline-none transition duration-(--duration-ui)
               focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
               ${on ? 'bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'text-muted pointer-fine:hover:text-default'}`}>
@@ -116,6 +120,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
 
 /** Room for the selected option's name: the row's width less the other options, its icon and padding. */
 const SELECTED_CHROME = 16 + 6 + 20
+/** An unselected option's width while the selected one shows its name (`min-w-11`). */
+const OTHER_WIDTH = 44
 
 /**
  * Whether the selected option's name fits beside its icon without being cut
@@ -134,8 +140,8 @@ function useSelectedLabelFits(active: boolean, value: string) {
       const style = getComputedStyle(row)
       const inner = row.clientWidth - parseFloat(style.paddingLeft || '0') - parseFloat(style.paddingRight || '0')
       if (!name || !inner) { setShown(true); return }
-      let others = 0
-      for (const b of row.querySelectorAll<HTMLElement>('[role="radio"][aria-checked="false"]')) others += b.offsetWidth
+      // The others at their own width (44 px), not as drawn: without a name every option is as wide as the rest.
+      const others = row.querySelectorAll('[role="radio"][aria-checked="false"]').length * OTHER_WIDTH
       setShown(inner - others >= name + SELECTED_CHROME)
     }
     check()

@@ -43,9 +43,10 @@ describe('listDisplayOf', () => {
     expect(listDisplayOf('label', { group_by: '', sort_by: 'colour', sort_dir: 'up' }, 'detailed')).toEqual({ groupBy: 'project', sortBy: 'position', sortDir: 'asc', rowLayout: 'detailed', showCompleted: true, hidden: [], undatedFirst: false })
     // The page's own layout wins over the account's.
     expect(listDisplayOf('label', { row_layout: 'line' }, 'detailed').rowLayout).toBe('line')
-    // A label page has no sections and no grouping by label; a project none by project.
+    // A label page has no sections and no grouping by label; a project groups by project with its sub-projects (#4064).
     expect(listDisplayOf('label', { group_by: 'section' }).groupBy).toBe('project')
-    expect(listDisplayOf('project', { group_by: 'project' }).groupBy).toBe('section')
+    expect(listDisplayOf('project', { group_by: 'project' }).groupBy).toBe('project')
+    expect(listDisplayOf('project', { group_by: 'day' }).groupBy).toBe('section')
     expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', showCompleted: true, completedInPlace: false, hidden: [], subProjects: false, undatedFirst: false, hideEmptySections: false })
     expect(listDisplayOf('project', { sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
     expect(listDisplayOf('project', { sort_by: 'field:' }).sortBy).toBe('position')
@@ -464,5 +465,16 @@ describe('Empty sections (hide-empty-sections)', () => {
     for (const v of ['', 'shown', 'later', 3, null]) expect(listDisplayOf('project', { empty_sections: v }).hideEmptySections).toBe(false)
     expect('hideEmptySections' in listDisplayOf('label', { empty_sections: 'hidden' })).toBe(false)
     expect('hideEmptySections' in listDisplayOf('inbox', { empty_sections: 'hidden' })).toBe(false)
+  })
+})
+
+// Group by Project on a project's List only while it includes its sub-projects, or while chosen (GitHub issue #4064).
+describe('offeredGroups', () => {
+  it('offers Project on a project page only with sub-projects included or while chosen', async () => {
+    const { offeredGroups } = await import('./listDisplay')
+    expect(offeredGroups('project', { groupBy: 'section', subProjects: false })).not.toContain('project')
+    expect(offeredGroups('project', { groupBy: 'section', subProjects: true })).toContain('project')
+    expect(offeredGroups('project', { groupBy: 'project', subProjects: false })).toContain('project')
+    expect(offeredGroups('label', { groupBy: 'project' })).toContain('project')
   })
 })

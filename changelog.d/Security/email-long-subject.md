@@ -1,0 +1,1 @@
+- **An email with a very long subject no longer keeps the server busy.** With email to task on, a subject of a megabyte full of quotes could hold it for hours; one longer than 500 characters is now kept as the title, and no dates are read in it. Since 1.36.0.

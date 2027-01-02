@@ -134,3 +134,40 @@ func TestTodoistYearlyOnAFixedDay(t *testing.T) {
 		t.Errorf("token import weekdays: %q %v", r, err)
 	}
 }
+
+// The rest of #3738: a rule keeps its time and starts on its first date, "starting"
+// gives the start, "every!" counts from completion, and "every 3 months on the 15th"
+// becomes every 3 months from the next 15th.
+func TestTodoistRuleTimeStartAndCompletion(t *testing.T) {
+	ref := time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC) // a Thursday
+	for _, c := range []struct{ in, rule, date, clock string }{
+		{"every day at 11:00 am ending Dec 29 2027", "every day until 2027-12-29", "2026-12-31", "11:00"},
+		{"Every 2 Fridays at 11:30am", "every 2 weeks on friday", "2027-01-01", "11:30"},
+		{"every monday at 9pm", "every monday", "2027-01-04", "21:00"},
+		{"every weekday at 12am", "every weekday", "2026-12-31", "00:00"},
+		{"every 2 weeks starting Jan 5", "every 2 weeks", "2027-01-05", ""},
+		{"every! 3 days", "every 3 days after completion", "", ""},
+		{"every 3 months on the 15th", "every 3 months", "2027-01-15", ""},
+		{"every month on the 2nd", "every 2nd", "", ""},
+		{"every 4 weeks", "every 4 weeks", "", ""},
+	} {
+		due, rule, err := todoistDate(c.in, "en", ref)
+		date, clock := "", ""
+		if due != nil {
+			date, clock = due.Date, due.Time
+		}
+		if err != nil || rule != c.rule || date != c.date || clock != c.clock {
+			t.Errorf("%q: rule %q due %q %q err %v; want %q %q %q", c.in, rule, date, clock, err, c.rule, c.date, c.clock)
+		}
+	}
+	// The token import has the due date: only the rule's words count.
+	for in, want := range map[string]string{"every 3 months on the 15th": "every 3 months", "every day at 11:30 starting Jan 5": "every day", "every! 2 weeks at 9am": "every 2 weeks after completion"} {
+		if r, err := parseRecurrence(in, "2027-01-15"); err != nil || r != want {
+			t.Errorf("token import %q: %q %v", in, r, err)
+		}
+	}
+	// "every!" where the grammar has no completion form keeps the rule as it is.
+	if _, rule, _ := todoistDate("every! monday", "en", ref); rule != "every monday" {
+		t.Errorf("every! monday: %q", rule)
+	}
+}

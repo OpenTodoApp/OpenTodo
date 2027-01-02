@@ -34,7 +34,7 @@ Select a task and press a key: <kbd>c</kbd> completes it, <kbd>1</kbd> to <kbd>4
 
 ### Dates and times
 
-A due date is a calendar day; a time is the clock time where you are. Type them in words like `tomorrow` or `3pm`, pick them from a calendar, or fix a time to a time zone. See [Dates and times](dates-and-times.md).
+A do date is a calendar day; a time is the clock time where you are. Type them in words like `tomorrow` or `3pm`, pick them from a calendar, or fix a time to a time zone. See [Dates and times](dates-and-times.md).
 
 ### Deadlines
 

@@ -326,7 +326,8 @@
             "recurrence": null,
             "series_id": "t5",
             "skipped": false,
-            "title": "Water plants"
+            "title": "Water plants",
+            "workspace_id": null
           }
         },
         {

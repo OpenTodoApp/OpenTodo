@@ -10,7 +10,7 @@ const TODAY = '2026-10-09'
 const ctx = (over: Partial<ParseContext> = {}): ParseContext => ({ today: TODAY, now: '10:00', languages: ['zh-CN'], projects: [{ id: 'p-shop', name: '购物' }], dayParts: true, ...over })
 const read = (line: string, over: Partial<ParseContext> = {}) => {
   const r = parse(line, ctx(over))
-  return { title: r.title, due: r.due, recurrence: r.recurrence, deadline: r.deadline, start: r.start, evening: r.evening, dayPart: r.dayPart, priority: r.priority, projectId: r.projectId }
+  return { title: r.title, due: r.due, recurrence: r.recurrence, deadline: r.deadline, start: r.start, evening: r.evening, dayPart: r.dayPart, priority: r.priority, projectId: r.projectId, reminders: r.reminders }
 }
 
 // Module state is reset before each test; the import itself stays cached.
@@ -73,6 +73,35 @@ describe('Chinese quick add', () => {
     expect(read('有空的时候学吉他')).toMatchObject({ title: '学吉他', start: 'someday' })
     expect(read('买牛奶 明天 p1 #购物')).toMatchObject({ title: '买牛奶', priority: 1, projectId: 'p-shop', due: { date: '2026-10-10' } })
     expect(read('买牛奶p1')).toMatchObject({ title: '买牛奶', priority: 1 })
+  })
+
+  it('reads reminders', () => {
+    expect(read('明天下午3点开会提前1小时提醒')).toMatchObject({ title: '开会', due: { date: '2026-10-10', time: '15:00' }, reminders: [{ kind: 'offset', minutes: -60 }] })
+    expect(read('开会提前一小时提醒我')).toMatchObject({ title: '开会', reminders: [{ kind: 'offset', minutes: -60 }] })
+    expect(read('交报告1天前提醒')).toMatchObject({ title: '交报告', reminders: [{ kind: 'offset', minutes: -1440 }] })
+    expect(read('吃药提前15分钟提醒')).toMatchObject({ title: '吃药', reminders: [{ kind: 'offset', minutes: -15 }] })
+    expect(read('吃药提前半小时提醒')).toMatchObject({ title: '吃药', reminders: [{ kind: 'offset', minutes: -30 }] })
+    expect(read('明天9点开会准时提醒')).toMatchObject({ title: '开会', reminders: [{ kind: 'offset', minutes: 0 }] })
+    expect(read('买牛奶明天9点提醒我')).toMatchObject({ title: '买牛奶', reminders: [{ kind: 'moment', date: '2026-10-10', time: '09:00' }] })
+    expect(read('买牛奶提醒我明天9点')).toMatchObject({ title: '买牛奶', reminders: [{ kind: 'moment', date: '2026-10-10', time: '09:00' }] })
+    expect(read('买牛奶中午1点提醒我')).toMatchObject({ title: '买牛奶', reminders: [{ kind: 'moment', time: '13:00' }] })
+    expect(read('买牛奶早晨6点提醒我')).toMatchObject({ title: '买牛奶', reminders: [{ kind: 'moment', time: '06:00' }] })
+    expect(read('买牛奶凌晨1点提醒我')).toMatchObject({ title: '买牛奶', reminders: [{ kind: 'moment', time: '01:00' }] })
+    expect(read('买牛奶傍晚6点提醒我')).toMatchObject({ title: '买牛奶', reminders: [{ kind: 'moment', time: '18:00' }] })
+    expect(read('开会提前一刻钟提醒')).toMatchObject({ title: '开会', reminders: [{ kind: 'offset', minutes: -15 }] })
+    expect(read('开会提前三十分钟提醒')).toMatchObject({ title: '开会', reminders: [{ kind: 'offset', minutes: -30 }] })
+    expect(read('开会到点提醒')).toMatchObject({ title: '开会', reminders: [{ kind: 'offset', minutes: 0 }] })
+    // Midnight is never noon; noon stays noon.
+    expect(read('买牛奶晚上12点提醒我')).toMatchObject({ title: '买牛奶', reminders: [{ kind: 'moment', time: '00:00' }] })
+    expect(read('晚上12点睡觉')).toMatchObject({ title: '睡觉', due: { date: '2026-10-10', time: '00:00' } })
+    expect(read('凌晨12点睡觉')).toMatchObject({ title: '睡觉', due: { date: '2026-10-10', time: '00:00' } })
+    expect(read('中午12点吃饭')).toMatchObject({ title: '吃饭', due: { date: TODAY, time: '12:00' } })
+    // A reminder word inside an ordinary title eats nothing: the date and time are the due.
+    expect(read('提醒自己带伞明天下午3点')).toMatchObject({ title: '提醒自己带伞', due: { date: '2026-10-10', time: '15:00' }, reminders: [] })
+    expect(read('提醒我带伞明天下午3点')).toMatchObject({ title: '提醒我带伞', due: { date: '2026-10-10', time: '15:00' }, reminders: [] })
+    // No due yet: an offset stays relative (it fires once a due is set), a moment stands alone.
+    expect(read('开会提前1小时提醒')).toMatchObject({ title: '开会', due: null, reminders: [{ kind: 'offset', minutes: -60 }] })
+    expect(read('买牛奶9点提醒我')).toMatchObject({ title: '买牛奶', due: null, reminders: [{ kind: 'moment', date: null, time: '09:00' }] })
   })
 
   it('leaves ordinary words alone', () => {

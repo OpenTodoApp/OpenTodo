@@ -1,5 +1,5 @@
-// Resurface's decisions (OpenSpec change notes-resurface, D3): Keep, Make task and
-// Shelve, each one batch with one Undo that also puts the note back in today's queue.
+// Resurface's decisions (OpenSpec change notes-resurface, D3): Keep, Make task,
+// Shelve and Delete, each one batch with one Undo that also puts the note back in today's queue.
 import { db } from './db'
 import { logicalToday } from './dates'
 import { t } from './i18n'
@@ -9,7 +9,7 @@ import { keptRow, rowChange } from './resurface'
 import { applyBatch } from './undo'
 import type { ProposedChange } from './assistantTypes'
 
-export type ResurfaceDecision = 'keep' | 'task' | 'shelve'
+export type ResurfaceDecision = 'keep' | 'task' | 'shelve' | 'delete'
 
 /** The result: the Undo notice's words and its entry. */
 export interface Decided { label: string; undoId: string | null }
@@ -19,7 +19,14 @@ export async function decide(noteId: string, decision: ResurfaceDecision, today 
   const row = await db.resurface.get(noteId)
   const changes: ProposedChange[] = []
   let label: string
-  if (decision === 'shelve') {
+  if (decision === 'delete') {
+    // One step beyond Shelve (#4167): to the Trash, restorable there and with Undo.
+    const note = await db.notes.get(noteId)
+    if (!note || note.deleted_at) throw new Error(t('This note no longer exists.'))
+    changes.push({ entity: 'note', entityId: noteId, patch: { deleted_at: Date.now() }, base: { deleted_at: null } })
+    changes.push(rowChange(noteId, row, { seen_day: today }))
+    label = t('Moved to Trash')
+  } else if (decision === 'shelve') {
     const note = await db.notes.get(noteId)
     if (!note || note.deleted_at) throw new Error(t('This note no longer exists.'))
     changes.push({ entity: 'note', entityId: noteId, patch: { shelved_at: Date.now() }, base: { shelved_at: note.shelved_at ?? null } })

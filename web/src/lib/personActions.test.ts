@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { createTask, moveTaskAcrossScopes, resetDeviceId, updateTask } from './ops'
-import { addTaskWith, cleanWays, createPerson, deletePerson, setPersonRole, updatePerson, waitOnNewPerson } from './personActions'
+import { addTaskForPeople, addTaskWith, heardFrom, personToHearFrom, cleanWays, createPerson, deletePerson, setPersonRole, updatePerson, waitOnNewPerson } from './personActions'
 import { Persons } from './persons'
 import { setCurrentUserId } from './sharing'
 import type { Person } from './types'
@@ -110,6 +110,40 @@ describe('a task and a person', () => {
     expect((await open(marco))?.waiting[0]).toMatchObject({ waiting_on: 'Marco', project_id: null })
     await undoBatch(r.entry!.id)
     expect(await groups(marco)).toEqual([0, 1, 0])
+  })
+})
+
+describe('a task for several people', () => {
+  it('adds one dated task with an undated subtask linked to each, never to who is away, in one Undo', async () => {
+    const [marco, lena, tom] = [await add('Marco'), await add('Lena'), await add('Tom')]
+    await db.people.update(tom.id, { archived: true })
+    const r = await addTaskForPeople([marco, lena, (await db.people.get(tom.id))!], 'Happy new year', '2027-01-01')
+    const tasks = await db.tasks.toArray()
+    const parent = tasks.find((x) => !x.parent_id)!
+    expect([parent.title, parent.due?.date, parent.project_id]).toEqual(['Happy new year', '2027-01-01', null])
+    const subs = tasks.filter((x) => x.parent_id === parent.id).sort((a, b) => a.position - b.position)
+    expect(subs.map((x) => [x.title, x.due])).toEqual([['Marco', null], ['Lena', null]])
+    expect(await groups(marco)).toEqual([0, 0, 1])
+    expect((await open(lena))?.about[0].id).toBe(subs[1].id)
+    expect(await groups((await db.people.get(tom.id))!)).toEqual([0, 0, 0])
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.toArray()).filter((x) => !x.deleted_at)).toEqual([])
+    expect(await groups(marco)).toEqual([0, 0, 0])
+  })
+})
+
+describe('a task done with someone', () => {
+  it('offers to say the user was in touch with its one person, until they were today', async () => {
+    const [marco, lena] = [await add('Marco'), await add('Lena')]
+    await addTaskWith(marco, 'about', 'Happy new year')
+    const one = (await db.tasks.toArray())[0].id
+    expect((await personToHearFrom(one))?.id).toBe(marco.id)
+    await heardFrom(marco)
+    expect(await personToHearFrom(one)).toBeNull()
+    const both = await createTask({ title: 'Dinner' })
+    await setPersonRole(both, lena, 'about')
+    await setPersonRole(both, (await db.people.get(marco.id))!, 'talk')
+    expect(await personToHearFrom(both)).toBeNull()
   })
 })
 

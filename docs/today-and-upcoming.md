@@ -17,9 +17,9 @@ Today (<kbd>g</kbd> <kbd>t</kbd>) and Upcoming (<kbd>g</kbd> <kbd>u</kbd>) are t
 
 Today sits under its [briefing](briefing.md). A task you add here with [quick add](quick-add.md) is due today. Tasks planned for an earlier day sit in **Earlier** at the top. **Move all to today** and **Reschedule…** in its header move the whole group at once, with Undo. Below are today's tasks, sorted by time; a timed task shows only its time.
 
-A task whose [deadline](tasks-and-projects.md#deadlines) is today shows up in Today even without a due date or when planned for later; past its deadline and not planned for today, it sits under **Earlier**.
+A task whose [deadline](tasks-and-projects.md#deadlines) is today shows up in Today even without a do date or when planned for later; past its deadline and not planned for today, it sits under **Earlier**.
 
-A task whose start date has come shows up in Today too, with a **Started** chip, and stays until you complete it, give it a date or defer it again. Deferred and parked tasks stay out of Today, unless their due date or deadline has come: a hard date always wins. **This Evening** tasks get their own group below the day's tasks; [day parts](day-parts.md) add Morning and Afternoon.
+A task whose start date has come shows up in Today too, with a **Started** chip, and stays until you complete it, give it a date or defer it again. Deferred and parked tasks stay out of Today, unless their do date or deadline has come: a hard date always wins. **This Evening** tasks get their own group below the day's tasks; [day parts](day-parts.md) add Morning and Afternoon.
 
 Tasks [waiting for another task](tasks-and-projects.md#wait-for-another-task) gather in a **Blocked** group at the end; select the heading to open it. They move up once the task they wait for is done.
 
@@ -37,7 +37,7 @@ A task you add here with [quick add](quick-add.md) is due tomorrow unless you ty
 
 <picture><source srcset="images/upcoming-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/upcoming-light.webp" alt="The Upcoming view with tasks grouped under Tomorrow and the following weekdays."></picture>
 
-A task with only a deadline is listed under its deadline day, after that day's tasks; one with both dates under its due date, with the deadline countdown on its row. Deferred tasks are listed under their due date, or without a project and due date, under their start day; parked ones are left out.
+A task with only a deadline is listed under its deadline day, after that day's tasks; one with both dates under its do date, with the deadline countdown on its row. Deferred tasks are listed under their do date, or without a project and do date, under their start day; parked ones are left out.
 
 Drag a task under another day to move it there; its time stays. On a touch screen, hold it first.
 
@@ -47,7 +47,7 @@ One list for both: [Start with Today](upcoming-with-today.md).
 
 ## Where planned tasks go
 
-The Inbox holds tasks with no project and no plan. A due date, a start date or Someday takes a task out; clear it and the task comes back. Subtasks leave with their parent. A deadline alone doesn't. Planned tasks without a project are in Today or Upcoming, and Filter with `no project` lists them all.
+The Inbox holds tasks with no project and no plan. A do date, a start date or Someday takes a task out; clear it and the task comes back. Subtasks leave with their parent. A deadline alone doesn't. Planned tasks without a project are in Today or Upcoming, and Filter with `no project` lists them all.
 
 Date a task while the Inbox is open and its row stays, dimmed, until you leave, to give it a project. It no longer counts as one to sort; the toast says where it went, with **Open** and **Undo**.
 

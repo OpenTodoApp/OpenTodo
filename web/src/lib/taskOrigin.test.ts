@@ -33,7 +33,7 @@ describe('web mail origins (shared label vectors with internal/origin)', () => {
 
 // GitHub issue 945: an import's id is the importer's duplicate-detection key, never a label.
 describe('imported origins read as their app', () => {
-  const providers = ['todoist', 'things', 'ticktick', 'google-tasks', 'trello', 'asana', 'microsoft-todo', 'apple-reminders', 'anydo', 'omnifocus', 'vikunja', 'notion', 'super-productivity', 'tududi']
+  const providers = ['todoist', 'things', 'ticktick', 'loop', 'google-tasks', 'trello', 'asana', 'microsoft-todo', 'apple-reminders', 'anydo', 'omnifocus', 'vikunja', 'notion', 'super-productivity', 'tududi']
   it('never returns the import key, for every profile and without a provider', () => {
     for (const provider of [...providers, 'someapp', undefined]) {
       const o: Origin = { kind: 'import', provider, id: 'dfc92cb10aed05a4:1', url: provider === 'trello' ? 'https://trello.com/c/AbCd1234' : undefined }

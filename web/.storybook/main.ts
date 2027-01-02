@@ -8,6 +8,8 @@ const config: StorybookConfig = {
   // The Guide (design-guide D1) is MDX that reads its Markdown from ../docs.
   stories: ['../src/**/*.mdx', '../src/**/*.stories.tsx'],
   addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
+  // The sidebar's order.
+  storySorts: [{ order: ['Introduction', 'Guide', ['Design system', 'Interface guide', 'Patterns', 'Pattern examples', 'Decisions', 'Proposing a design'], 'Proposals', 'Foundations', 'UI', 'Screens', 'Settings', 'Phone'] }],
   core: { disableTelemetry: true },
   // Reuse vite.config.ts (React, Tailwind) but drop the PWA plugin, so no service
   // worker or manifest gets into the workbench.

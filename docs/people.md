@@ -51,7 +51,7 @@ A person's page lists your open tasks with them, from every workspace:
 - **To do**: everything else that is about them.
 - **Lent** and **Borrowed**, while there is something: what they have of yours, and what you have of theirs.
 
-A group stands there while something is in it. **Add** puts a task in one; it also goes to your Inbox. Completing it on the page completes it everywhere.
+A group stands there while something is in it. **Add** puts a task in one; it also goes to your Inbox. Typing there also offers open tasks with those words: choose one to link it instead. On a task, **Add** → **With** links people to it. Completing it on the page completes it everywhere.
 
 ## Lent and borrowed
 
@@ -107,6 +107,8 @@ Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ad
 ## Circles, and whom to hear from
 
 ⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; on a phone a circle has one line of faces, and opens to list everyone in it. **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
+
+**Task for everyone…** in a circle's ⋯ menu makes one task for all of them, such as wishing your friends a happy new year: give it a title and a date, untick anyone to leave out, and **Add**. The task goes to the Inbox with a subtask for each person, linked to them under **To do**, so you tick off each one as you reach them. The open subtask has a call and an email button when they have a number or an address, and ticking it offers **In touch today**.
 
 A circle can also fill itself: choose **By conditions** and set what its people have in common, and it holds everyone who meets all of it, now and whenever something changes. **Also in**, **Lives in**, **Not in touch for**, **Tasks with them** and **Birthday** together make, for example, friends in Berlin you have not heard from in three months. The circle says its conditions under its name. It has no rhythm, and leaves out who is archived or has died. **By hand** brings back the people you had put in it, or starts with who is in it now.
 

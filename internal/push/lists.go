@@ -141,4 +141,17 @@ func (s *Service) pushList(ctx context.Context, p *pendingList) {
 		}
 		return q
 	}, topicFor(p.projectID))
+	// The iPhones too (iphone-notices): kept with the texts, which the notices
+	// route leaves out where titles are not allowed.
+	q := payload
+	q.Title = readable(p.projectName)
+	for _, t := range titles {
+		if t = readable(t); t != "" {
+			q.Titles = append(q.Titles, t)
+		}
+	}
+	if len(q.Titles) != len(ids) {
+		q.Titles = nil
+	}
+	s.keepNoticePayload(ctx, p.userID, func(Notify) bool { return true }, q)
 }

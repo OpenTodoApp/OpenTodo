@@ -333,3 +333,10 @@ When a task's tracked total (the one its row chip shows, the current occurrence'
 #### Scenario: Nothing tracked
 - **WHEN** a task estimated at 5 minutes has no entries
 - **THEN** its row chip and the page's Estimate row read `5m`
+
+### Requirement: Time with subtasks
+A task whose subtasks have tracked time SHALL show its time together with theirs, marked "with subtasks", in its row and in its details. A task without subtasks' time SHALL show its own time as before.
+
+#### Scenario: A parent with tracked subtasks
+- **WHEN** a task has 1 hour tracked and its subtask 30 minutes
+- **THEN** the task's row shows "1h 30m with subtasks"

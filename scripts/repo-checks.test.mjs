@@ -1474,6 +1474,7 @@ const workflowTrust = {
   'scorecard.yml': { write: ['analysis:id-token', 'analysis:security-events'] },
   'security.yml': { write: ['codeql:security-events', 'gosec:security-events', 'govulncheck:security-events'] },
   'storybook-pages.yml': { write: ['deploy:id-token', 'deploy:pages'], environments: ['github-pages'] },
+  'tag-reminder.yml': { secrets: ['GITHUB_TOKEN'], write: ['remind:pull-requests'] },
   'ui-baselines.yml': { write: ['fold:actions', 'fold:contents', 'fold:pull-requests', 'regenerate:contents'] },
 }
 

@@ -1,1 +1,0 @@
-**Circles and Orbit fit a phone.** A circle is a coloured card with one line of faces and opens into rows you can swipe. In Orbit no face covers another, and a tapped ring lists its people. Places has the same rows as Everyone.

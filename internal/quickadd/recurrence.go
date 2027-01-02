@@ -318,6 +318,12 @@ func patternAt(tokens []token, k int, v *Vocab, ctx *dateCtx) *recPattern {
 				return &recPattern{n + on, text + " on " + days, false}
 			}
 		}
+		if tn, day, yearly := nthWeekdayTailAt(tokens, k+n, v, unit, max(count, 1)); tn > 0 {
+			if yearly == "" {
+				yearly = text + " on the " + day
+			}
+			return &recPattern{n + tn, yearly, false}
+		}
 		return &recPattern{n, text, false}
 	}
 	if count > 0 && anyUnitAt(tokens, k+skip, v) {
@@ -420,6 +426,37 @@ func weeksOnAt(tokens []token, k int, v *Vocab) (int, string) {
 	return 0, ""
 }
 
+// nthWeekdayTailAt reads an ordinal weekday after a month or year unit ("every 3
+// months on the first Thursday", "every year on the last Saturday of March";
+// #4057). It returns the tokens read, the rule's day ("1st thursday") and, after
+// one year, the yearly pattern itself, in the month named or January ("every year
+// on the third Monday"). Other units and counts of years read nothing.
+func nthWeekdayTailAt(tokens []token, k int, v *Vocab, unit string, count int) (int, string, string) {
+	if unit != "month" && (unit != "year" || count != 1) {
+		return 0, "", ""
+	}
+	on := phraseAt(tokens, k, v.WeekOnWords)
+	if on == 0 {
+		return 0, "", ""
+	}
+	art := phraseAt(tokens, k+on, v.OrdinalArticles)
+	j := k + on + art
+	on2, val, ok := weekdayOrdinalAt(tokens, j, v, func(w int) bool { return weekdayPluralAt(tokens, w, v) >= 0 })
+	if !ok {
+		return 0, "", ""
+	}
+	day := ordinalEN[val] + " " + weekdayEN[weekdayPluralAt(tokens, j+on2, v)]
+	n := on + art + on2 + 1
+	if unit == "month" {
+		return n, day, ""
+	}
+	p := ofAMonth(tokens, k+n, v, &recPattern{n, day, true})
+	if p.monthly {
+		return p.n, day, day + " of january"
+	}
+	return p.n, day, p.text
+}
+
 // everyOtherAt reads "every other" with a unit or a weekday at token i
 // (quick-add-month-and-every-other D3): "every other week" is every 2 weeks,
 // "every other friday" every 2 weeks on Friday, so the rule keeps its weekday
@@ -432,6 +469,11 @@ func everyOtherAt(tokens []token, i int, v *Vocab) (int, string) {
 			if unit == "week" {
 				if on, days := weeksOnAt(tokens, k+n, v); on > 0 {
 					return n + on, "2 weeks on " + days
+				}
+			}
+			if unit == "month" {
+				if tn, day, _ := nthWeekdayTailAt(tokens, k+n, v, unit, 2); tn > 0 {
+					return n + tn, "2 months on the " + day
 				}
 			}
 			return n, "2 " + unit + "s"

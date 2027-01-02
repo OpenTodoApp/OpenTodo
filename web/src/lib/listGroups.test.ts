@@ -979,12 +979,12 @@ describe('built-in view options (builtin-view-options)', () => {
     const nested = d('today', { subtasks: true })
     const rows = (g: ListGroup) => g.rows.map((r) => [r.task.title, r.depth, r.breadcrumb])
 
-    it.each(['day', 'project'] as const)('adds contextual leaves only to regular Today parents (%s)', (groupBy) => {
+    it.each(['day', 'project'] as const)('adds context at every depth under regular Today parents only (%s)', (groupBy) => {
       const plan = task({ title: 'Plan', project_id: home.id, due: { date: TODAY } })
       const todayChild = task({ title: 'Today child', project_id: home.id, parent_id: plan.id, due: { date: TODAY }, position: 20 })
       const later = task({ title: 'Later', project_id: home.id, parent_id: plan.id, due: { date: '2026-10-16' }, position: 10 })
       const undated = task({ title: 'Undated', project_id: home.id, parent_id: todayChild.id })
-      const leafChild = task({ title: 'Hidden grandchild', project_id: home.id, parent_id: later.id })
+      const leafChild = task({ title: 'Later grandchild', project_id: home.id, parent_id: later.id })
       const dueGrandchild = task({ title: 'Due grandchild', project_id: home.id, parent_id: later.id, due: { date: TODAY } })
       const earlier = task({ title: 'Earlier', project_id: home.id, parent_id: plan.id, due: { date: '2026-10-13' } })
       const parked = task({ title: 'Parked', project_id: home.id, parent_id: plan.id, start: 'someday' })
@@ -996,9 +996,11 @@ describe('built-in view options (builtin-view-options)', () => {
       const g = listGroups(today(listed, options))
       expect(titles(g[0])).toEqual(['Earlier'])
       expect(g[1].rows.map((r) => [r.task.title, r.depth, !!r.contextual])).toEqual([
-        ['Plan', 0, false], ['Later', 1, true], ['Today child', 1, false],
+        ['Plan', 0, false], ['Later', 1, true], ['Later grandchild', 2, true], ['Today child', 1, false],
         ['Undated', 2, true], ['Due grandchild', 0, false],
       ])
+      expect(g[1].rows.find((r) => r.task.id === later.id)).toMatchObject({ hasChildren: true, collapsed: false })
+      expect(titles(listGroups(today(listed, { ...options, collapsed: new Set([later.id]) }))[1])).toEqual(['Plan', 'Later', 'Today child', 'Undated', 'Due grandchild'])
       expect(titles(listGroups(today(listed, { ...options, collapsed: new Set([plan.id]) }))[1])).toEqual(['Plan', 'Due grandchild'])
       expect(titles(listGroups(today(listed, { ...options, display: { ...options.display, subtasks: false } }))[1])).not.toContain('Later')
       const upcoming = listGroups({ ...today([...listed, later], options), view: 'upcoming', upcomingToday: true, todayDisplay: options.display })
@@ -1241,5 +1243,30 @@ describe('hideEmptySections (hide-empty-sections)', () => {
     const out = hideEmptySections(groups, { ...opts, open: true })
     expect(out.filter((x) => x.hiddenEmpty)).toEqual([])
     expect(out.at(-1)).toMatchObject({ key: 'empty-sections', folded: false })
+  })
+})
+
+// A project with its sub-projects, grouped by project (GitHub issue #4064).
+describe('grouped by project with sub-projects', () => {
+  const projects = [project('home', 1), project('garden', 2, { parent_id: 'home' }), project('beds', 1, { parent_id: 'garden' }), project('kitchen', 1, { parent_id: 'home' })]
+  const mow = task({ title: 'Mow', project_id: 'garden', position: 1 })
+  const edge = task({ title: 'Edge', project_id: 'garden', parent_id: mow.id })
+  const mulch = task({ title: 'Mulch', project_id: 'beds' })
+  const tile = task({ title: 'Tile', project_id: 'kitchen' })
+  const paint = task({ title: 'Paint', project_id: 'home' })
+  const all = [mulch, tile, edge, mow, paint]
+  const groups = (subProjects: boolean) => listGroups(input({
+    view: 'project', projectId: 'home', tasks: all, tree: buildTaskTree(all), projects,
+    display: { ...defaultListDisplay('project'), groupBy: 'project', subProjects },
+  }))
+
+  it("lists the project's own tasks first, then each sub-project in sidebar order, named below the project", () => {
+    const gs = groups(true)
+    expect(gs.map((g) => [g.heading, titles(g).join(',')])).toEqual([['HOME', 'Paint'], ['KITCHEN', 'Tile'], ['GARDEN', 'Mow,Edge'], ['GARDEN › BEDS', 'Mulch']])
+    expect(gs[1]).toMatchObject({ key: 'project:kitchen', project: 'kitchen', count: 1 })
+  })
+
+  it('reads as the sections while sub-projects are not included', () => {
+    expect(groups(false).some((g) => g.key.startsWith('project:'))).toBe(false)
   })
 })

@@ -74,7 +74,7 @@ describe('RemindersField', () => {
     const add = container.querySelector('button[aria-label="Add reminder"]') as HTMLButtonElement
     add.focus()
     await click(add)
-    await waitFor(() => !!document.activeElement?.textContent?.includes('At due time'), 'the menu on its first preset')
+    await waitFor(() => !!document.activeElement?.textContent?.includes('At the do time'), 'the menu on its first preset')
     await key(document.activeElement!, 'ArrowDown')
     await key(document.activeElement!, 'ArrowDown')
     expect(document.activeElement?.textContent).toContain('30 minutes before')
@@ -245,11 +245,11 @@ describe('RemindersField', () => {
     const { container, unmount } = await render(<RemindersField task={(await db.tasks.get(sub))!} />)
     const note = () => container.querySelector('[data-testid="reminder-source-relative"]')?.textContent
     await waitFor(() => !!note(), 'the source note')
-    expect(note()).toBe('Counts from the due date of “Service the boiler”.')
+    expect(note()).toBe('Counts from the do date of “Service the boiler”.')
     expect(container.querySelector('[data-testid="reminder-time"]')?.textContent).toContain('1 Nov')
     await act(async () => { await updateTask(parent, { due: null }) })
     await waitFor(() => note()?.startsWith('Not scheduled') === true, 'the no-date note')
-    expect(note()).toBe('Not scheduled: neither this task nor a task above it has a due date.')
+    expect(note()).toBe('Not scheduled: neither this task nor a task above it has a do date.')
     unmount()
   })
 })

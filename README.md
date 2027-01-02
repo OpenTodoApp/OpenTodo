@@ -196,7 +196,7 @@ PikaPods and Werkstatt share part of their revenue with OpenTodo when you host t
 
 Nothing is required. Every setting is an optional environment variable with a safe default: see the [configuration reference](docs/self-hosting/configuration.md). To add people, keep sign-up closed and send invitation links ([managing users](docs/self-hosting/docker.md#managing-users)).
 
-The [self-hosting handbook](docs/self-hosting/README.md) covers every platform, TLS, backups, upgrades and monitoring. The `ot` command-line client installs with your package manager (`brew install opentodoapp/tap/opentodo-cli`, `winget install OpenTodoApp.OpenTodoCLI`, `apt install opentodo-cli` and [more](docs/cli.md#install)); the rest is in [the CLI guide](docs/cli.md).
+The [self-hosting handbook](docs/self-hosting/README.md) covers every platform, TLS, backups, upgrades and monitoring. The `ot` command-line client installs with your package manager (`brew install opentodoapp/tap/opentodo-cli`, `scoop install opentodo-cli`, `apt install opentodo-cli` and [more](docs/cli.md#install)); the rest is in [the CLI guide](docs/cli.md).
 
 ## Privacy
 
@@ -242,6 +242,8 @@ The same file is [`docs/openapi.json`](docs/openapi.json) and an asset of every 
 More in [architecture](docs/architecture.md), [the sync protocol](docs/sync.md) and the [architecture tour](docs/contributing/architecture-tour.md), which follows one edit from the click to the other device.
 
 ## Roadmap
+
+**One release a week, every Monday**, no new official apps until at least July 2027, and polls on the big decisions: [the plan for 2027](PLAN.md).
 
 The original roadmap is complete, and 1.x only grows: nothing you rely on is removed or renamed ([stability](docs/stability.md)). What is being built now and what comes next is in [ROADMAP.md](ROADMAP.md); what shipped is in the [changelog](CHANGELOG.md).
 

@@ -98,9 +98,9 @@ export function planActOn(
   if (on === current && (action.kind === 'complete' || action.kind === 'skip')) {
     const changes = action.kind === 'complete' ? planCompletion(series, rule, list, now, today, members) : null
     if (changes?.kind === 'roll' && action.kind === 'complete' && action.tiny) changes.changes[0].patch.tiny = true
-    if (changes) return changes.kind === 'roll' ? { recordId, existed: false, base, changes: changes.changes } : { recordId, existed: false, base, changes: [], end: true }
+    if (changes) return changes.kind === 'roll' ? { recordId: changes.recordId, existed: false, base, changes: changes.changes } : { recordId, existed: false, base, changes: [], end: true }
     const skip = planSkip(series, rule, now, today, list)
-    return skip ? { recordId, existed: false, base, changes: skip } : null
+    return skip ? { recordId: series.habit ? skip[0].entityId : recordId, existed: false, base, changes: skip } : null
   }
   const changes: Change[] = [{ entity: 'task', entityId: recordId, patch: { ...base, ...state } }]
   if (on === current) {

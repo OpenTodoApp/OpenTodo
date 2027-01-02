@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 // Generated settings index & ranking tests (OpenSpec change settings-rethink).
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { publishEncryption } from '../lib/e2ee'
 import type { OpenTodoShell } from '../lib/shell'
 import { SETTINGS_COPY, SETTINGS_SEARCH_SUGGESTIONS, type CardCopyEntry, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
+import { setFrameState } from './nativeFrame'
 import { CARD_LOCATIONS, searchSettingsRanked, visibleEntries } from './settingsIndex'
 import { SETTINGS_SECTIONS } from './settingsSections'
 
@@ -38,6 +39,9 @@ afterEach(() => {
   delete window.opentodoShell
   publishEncryption({ enabled: false, unlocked: false })
 })
+
+// An app that offers the native frame, so its device rows are in the index (each test starts with module state reset).
+beforeEach(() => setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }))
 
 describe('generated settings index', () => {
   it('maps every SETTINGS_COPY card and has a valid section, page and anchor for every entry', () => {
@@ -79,6 +83,13 @@ describe('generated settings index', () => {
     expect(found()).toEqual([])
     inApp(true)
     expect(found()).toEqual(['Notifications › Push notifications › Show decrypted task titles'])
+  })
+
+  it('leaves out Native screens where the page has no switch for it', () => {
+    const native = (u: User) => searchSettingsRanked('Native screens', u).some((h) => h.entry.rowKey === 'nativeScreens')
+    expect(native(owner)).toBe(true)
+    setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 })
+    expect(native(owner)).toBe(false)
   })
 
   it('matches every empty-state suggestion to at least one row', () => {

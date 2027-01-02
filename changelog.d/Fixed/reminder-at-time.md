@@ -1,1 +1,0 @@
-- **A reminder time on a dated task.** "… on 2 Jan remind me at 14:00" now reads "Remind at 14:00" in quick add and on the task page, instead of "5 hours after"; a chip's tooltip opens under it, not over what you type.

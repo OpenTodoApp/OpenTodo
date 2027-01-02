@@ -398,7 +398,7 @@ func (e *Engine) buildOps(ctx context.Context, w *world, r *rule, t map[string]j
 			}
 		} else {
 			for _, sub := range w.openDescendants(taskID) {
-				done := map[string]json.RawMessage{"completed_at": body["completed_at"]}
+				done := closedLike(body)
 				add("task", sub, done)
 				changes = append(changes, change{TaskID: sub, Fields: done})
 			}

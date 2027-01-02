@@ -228,6 +228,38 @@ describe('the task page', () => {
     await r.unmount()
   })
 
+  it('the list keys work on the page: F2 edits the title, e the estimate, d the deadline, t the date, c completes (#4022)', async () => {
+    const project = await createProject({ name: 'Work' })
+    const id = await createTask({ title: 'Draft the budget', project_id: project })
+    navigate({ view: 'task', id })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => title() === 'Draft the budget')
+    const field = page()!.querySelector<HTMLTextAreaElement>('[aria-label="Title"]')!
+    await key(document.body, 'F2')
+    expect(document.activeElement).toBe(field)
+    await key(field, 'Escape')
+    await act(async () => { field.blur() })
+    await key(document.body, 'e')
+    const opened = (part: string) => page()!.querySelector(`[data-part="${part}"]`)?.getAttribute('aria-expanded') === 'true'
+    await waitFor(() => opened('estimate'), 'the estimate editor')
+    let last = 'estimate'
+    for (const [k, part] of [['d', 'deadline'], ['t', 'due']] as const) {
+      await click(page()!.querySelector<HTMLElement>(`[data-part="${last}"]`)!)
+      await waitFor(() => !opened(last), 'closed')
+      await act(async () => { (document.activeElement as HTMLElement | null)?.blur() })
+      await key(document.body, k)
+      await waitFor(() => opened(part), `the ${part} editor`)
+      last = part
+    }
+    await r.unmount()
+    navigate({ view: 'task', id })
+    const r2 = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => title() === 'Draft the budget')
+    await key(document.body, 'c')
+    await waitFor(async () => !!(await db.tasks.get(id))?.completed_at, 'completed')
+    await r2.unmount()
+  })
+
   it('Back from a subtask opened on its parent’s page returns to the parent; Esc from it returns to the list (GitHub issue 1952)', async () => {
     const project = await createProject({ name: 'Work' })
     const budget = await createTask({ title: 'Draft the budget', project_id: project })

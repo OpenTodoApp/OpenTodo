@@ -11,16 +11,16 @@ order: 24
 
 <picture><source srcset="images/review-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/review-light.webp" alt="The Weekly review on its first step, the Inbox: a stepper of seven numbered circles in three phases, the Inbox step in a card with the tasks to process, and the Next button."></picture>
 
-Once a week, look back at what happened and set up the week ahead. Open **Review** in the sidebar (under More) or press <kbd>g</kbd> <kbd>r</kbd>. It is the weekly rhythm of [Open Loops](method/review.md); the [Daily check and the Monthly look](method/rhythms.md) are in the page's menu.
+Open **Review** under More or press <kbd>g</kbd> <kbd>r</kbd>. The weekly rhythm of [Open Loops](method/review.md) sits alongside the [Daily check and Monthly look](method/rhythms.md), in the page menu.
 
 ## The eight steps
 
-The review walks you through one step at a time, from the first that is not done. The stepper at the top checks off finished steps. Select a step to jump to it, or use **Back** and **Next** below the step (<kbd>[</kbd> and <kbd>]</kbd>). On the last step, **Next** becomes **Finish review**. Back from a project returns to its step. The steps come in three phases:
+Review starts on the first unfinished step and checks off finished steps. Select a step to jump to it, or use **Back** and **Next** (<kbd>[</kbd> and <kbd>]</kbd>). On the last step, **Next** becomes **Finish review**. Back from a project returns to its step. The steps come in three phases:
 
 **Get clear**
 1. **Inbox**: done when the Inbox is empty. **Process the Inbox** walks it one task at a time ([Process the Inbox](process-the-inbox.md)).
 2. **Mind sweep**: a few prompts ("Calls to return", "Promises to someone") and a quick add that catches into the Inbox.
-3. **Notes**: older notes to look at again, as in [Resurface](notes-resurface.md).
+3. **Notes**: older notes to look at again, as in [Resurface](notes-resurface.md). Select a title or text to edit in place, then click outside the editor or press <kbd>Esc</kbd> to decide. Long notes scroll within the card, leaving the decision buttons and Back and Next visible.
 
 **Get current**
 4. **Look back**: what you completed this week, and what is still open from earlier ("2 from earlier"). Done when nothing is. With [Habits](habits.md) on, a **Habits** section shows each habit's week, how many days it was kept ("6 of 7") and the week's notes.

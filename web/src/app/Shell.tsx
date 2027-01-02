@@ -15,7 +15,7 @@ import { useNoteComposer } from './notes/noteComposer'
 import { takeRecordLaunch, useVoiceNote } from './notes/voiceNote'
 import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
 import { useCommandBar } from './palette/useCommandBar'
-import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
 import type { User } from '../lib/types'
 import { useSpacePositionKeys } from './SpaceSwitch'
@@ -33,7 +33,7 @@ import { preloadSubtaskInput } from './task-list/TaskListRow'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
 import { AppLinkConfirm } from './AppLinkConfirm'
-import { pendingCompleteLink } from '../lib/shellActions'
+import { pendingCompleteLink, pendingSnooze } from '../lib/shellActions'
 import { FramesHost } from './calendar/framesRequest'
 import { FocusPickerHost } from './focus/focusRequest'
 import { useConsentPending } from './OAuthConsentHost'
@@ -43,7 +43,7 @@ import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
 import { closePanelIfStale, panelTaskId, usePanel, usePanelCovering } from './panel'
 import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
 import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar, TabletRail, type ScreenAdd } from './TabBar'
-import { useFrameState } from './nativeFrame'
+import { drawerWaits, useFrameState } from './nativeFrame'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
@@ -184,6 +184,12 @@ const PeopleScreen = lazy(() => import('./people/PeopleScreen'))
 const HabitFormHost = lazy(() => import('./habits/HabitForm'))
 // The question of a complete link (complete-link D2), loaded when a link asks.
 const CompleteLinkConfirm = lazy(() => import('./CompleteLinkConfirm'))
+const SnoozeLink = lazy(() => import('./SnoozeLink'))
+function SnoozeLinkHost() {
+  const request = pendingSnooze.use()
+  return request ? <PanelBoundary><Suspense fallback={null}><SnoozeLink key={request.id + request.at} {...request} /></Suspense></PanelBoundary> : null
+}
+
 function CompleteLinkHost() {
   const id = pendingCompleteLink.use()
   return id ? <PanelBoundary><Suspense fallback={null}><CompleteLinkConfirm key={id} id={id} /></Suspense></PanelBoundary> : null
@@ -581,7 +587,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <BreakReminder />
       <ActionToasts />
       <TemplateDialogHost />
-      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost />
+      <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost /><SnoozeLinkHost />
       <FramesHost /><FocusPickerHost />
     </div>
   )
@@ -593,8 +599,9 @@ function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject
   // In the native frame the native list may stay in view behind the phone's drawer (#3642).
   const hosted = useFrameState().hosted
   useEffect(() => { reportFrameDrawer(hosted); return () => reportFrameDrawer(false) }, [hosted])
+  useLayoutEffect(drawerWaits, [])
   // Drawn only while the drawer is open: the phone's, and the touch tablet's (calm-mobile).
-  return <div className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
+  return <div data-drawer-scrim className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
 }
 
 /**

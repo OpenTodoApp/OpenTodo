@@ -1,1 +1,0 @@
-- **On an iPhone in Arabic or Hebrew, a task's own words read in their own direction.** An English title and its notes on the task page and quick sheet both start on the left, as on the web, instead of the notes alone being set to the right.

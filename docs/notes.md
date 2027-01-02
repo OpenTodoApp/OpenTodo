@@ -15,7 +15,7 @@ The **Notes** page lists your notes, such as a packing list, and your projects' 
 
 ## Spaces in the sidebar
 
-The switch at the top of the sidebar shows **Tasks** (Inbox, Today, projects, labels), **Notes** (**All notes**, your pinned notes and the projects that hold notes, each with how many; choose one to list its notes) or, with [Habits](habits.md) on, **Habits**. Opening a note shows Notes, a habit shows Habits, a task or task view shows Tasks. Each device remembers its space; on a phone the control tops the menu and the tab bar stays.
+The switch at the top of the sidebar shows **Tasks** (Inbox, Today, projects, labels), **Notes** (**All notes**, your pinned notes and the projects that hold notes, each with how many; choose one to list its notes) or, with [Habits](habits.md) on, **Habits**. Opening a note, habit or task shows its space. With two spaces, any click on the switch flips it. Each device remembers its space; on a phone it tops the menu.
 
 ## The sheets
 

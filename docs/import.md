@@ -42,6 +42,7 @@ The format is detected from the content, in this order; the preview shows what w
 | `todoist-backup` | a ZIP of `todoist-csv` files | Todoist's backup of every project |
 | `ticktick-csv` | a preamble starting with `Date:`, then a `Folder Name, List Name, Title, Kind` header | TickTick's CSV backup, see [TickTick](#ticktick-ticktick-csv) |
 | `ticktick-habits` | an Excel workbook (`.xlsx`) | TickTick's habit export, see [TickTick habits](#ticktick-habits-ticktick-habits) |
+| `loop-habits` | a ZIP with Loop's `Habits.csv` | Loop Habit Tracker's CSV export, see [Loop Habit Tracker](#loop-habit-tracker-loop-habits) |
 | `linear-csv` | a header with `ID`, `Team`, `Title`, `Status`, `Priority` and `UUID` | Linear's workspace export, see [Linear](#linear-linear-csv) |
 | `notion-csv` | a ZIP whose CSV files are named `<database> <32 hex>.csv` (or `…_all.csv`); never a bare CSV, which can still be imported by choosing the format | Notion's Markdown & CSV export, see [Notion](#notion-notion-csv) |
 | `omnifocus-backup` | a ZIP of a `.ofocus-backup` or `.ofocus` folder (transaction files named `<14 digits>=…zip`), or one `contents.xml` in the OmniFocus v2 namespace | OmniFocus's backup, see [OmniFocus backup](#omnifocus-backup-omnifocus-backup) |
@@ -98,7 +99,7 @@ Todoist exports one project as CSV from the project's menu, and keeps backups of
 | `RESPONSIBLE` | dropped with a warning |
 | the row itself | the task's [origin](capture.md#where-a-task-came-from), `{kind: "import", provider: "todoist", id}` with the source id the importer remembers for duplicates (`origin: todoist`) |
 
-`DATE` is the text Todoist showed, in the language named by `DATE_LANG` (English, German, French, Italian, Spanish, Portuguese, Dutch or Chinese): `Oct 21`, `21 Okt.`, `21 de octubre de 2027 15:00`, `11月21日 下午3点`, `tomorrow`, `every monday`, `jeden Montag`, `alle 2 Wochen`, `每周五`, `每3个月`. Chinese is read in Simplified and Traditional characters, with or without spaces. A date without a year takes the year of the export (the newest file time in the backup, otherwise the day you import). A recurring date becomes a rule whose first date is the next occurrence. A date that cannot be read leaves the task without a due date and adds a warning quoting it.
+`DATE` is the text Todoist showed, in the language named by `DATE_LANG` (English, German, French, Italian, Spanish, Portuguese, Dutch or Chinese): `Oct 21`, `21 Okt.`, `21 de octubre de 2027 15:00`, `11月21日 下午3点`, `tomorrow`, `every monday`, `jeden Montag`, `alle 2 Wochen`, `每周五`, `每3个月`. Chinese is read in Simplified and Traditional characters, with or without spaces. A date without a year takes the year of the export (the newest file time in the backup, otherwise the day you import). A recurring date becomes a rule whose first date is the next occurrence, at its time when it has one (`every friday at 9am`); `starting Jan 5` sets that first date, `every!` counts from completion, and `every 3 months on the 15th` starts on the next 15th. A date that cannot be read leaves the task without a due date and adds a warning quoting it.
 
 ### TickTick (`ticktick-csv`)
 
@@ -142,6 +143,27 @@ TickTick exports habits separately, as an Excel workbook with one sheet per habi
 | `Mood`, `Habit Log` | the day's note |
 
 TickTick leaves two settings out of the export: how much one check-in counts (200 ml of a 2000 ml goal) and an end after a number of days, so neither is imported.
+
+### Loop Habit Tracker (`loop-habits`)
+
+Loop (Android) exports from **Settings → Export as CSV**: a ZIP with `Habits.csv` and, for each habit, a folder with its `Checkmarks.csv`. Upload the ZIP as it is. Every habit becomes a [habit](habits.md) with its history:
+
+| Loop | Becomes |
+| --- | --- |
+| `Name` | the habit's name; a habit already imported from Loop is skipped |
+| `Description`, else `Question` | the description |
+| once a day, or once every few days | every day, or every N days |
+| a number of times per week or month | a target, for example 3 a week |
+| another frequency | every day, with a warning |
+| a measurable habit (`NUMERICAL`) | an amount habit with its unit and target; an "at most" target and a target over several days come in as a day's goal, with a warning |
+| `Archived?` `true` | a graduated habit, with its history |
+| a day marked done (`YES_MANUAL`) | a done day |
+| a day skipped (`SKIP`) | a skipped day |
+| a measurable day | the day's amount; done when it reaches the target |
+| a day marked not done, or left automatic | nothing, as in OpenTodo; a note on such a day is named in the preview |
+| `Notes` | the day's note |
+
+Loop's CSV export has no reminders and its colours are not OpenTodo's, so neither is imported.
 
 The habit's next date is today, or the next scheduled day when today is already logged. Days after today are left out. Undo removes the habits with their log.
 

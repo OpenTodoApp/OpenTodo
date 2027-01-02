@@ -406,6 +406,19 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
   }
 }
 
+/** A project's list grouped by project while it includes its sub-projects (GitHub issue #4064). */
+const byProjectWithSubs = (p: GroupInput): boolean => p.view === 'project' && !!p.projectId && p.display?.groupBy === 'project' && !!p.display.subProjects && !p.board
+
+/** A group's heading on its parent project's page: the path below the project ("Website › Launch"), the project's own name for its tasks. */
+function subProjectHeading(heading: string, own: Project | undefined, projects: readonly Project[]): string {
+  if (!own) return heading
+  let depth = 1
+  const byId = new Map(projects.map((x) => [x.id, x]))
+  for (let up = own.parent_id ? byId.get(own.parent_id) : undefined; up && depth < 64; up = up.parent_id ? byId.get(up.parent_id) : undefined) depth++
+  const parts = heading.split(' › ')
+  return parts.length > depth ? parts.slice(depth).join(' › ') : parts[parts.length - 1]
+}
+
 /** A patched list in id order, noted as made from `prev` so the tree that follows it can patch too. */
 function linked(prev: Task[], out: { list: Task[]; changes: TaskChange[] }): Task[] {
   noteChanges(prev, out.list, out.changes)
@@ -784,19 +797,27 @@ function todayContextChildren(p: GroupInput): Map<string, Task[]> {
   return children
 }
 
-/** Add leaves after building the regular tree so a contextual task cannot adopt a Today row. */
+/**
+ * Add context after building the regular tree so a contextual task cannot adopt a Today row.
+ * Under each contextual row its own eligible subtasks follow, at every depth (subtasks-every-depth D1).
+ */
 function appendTodayContext(nodes: Map<string, TreeNode<Task>>, context: ReadonlyMap<string, Task[]>): Set<string> {
   const added = new Set<string>()
-  for (const parent of nodes.values()) {
+  const append = (parent: TreeNode<Task>) => {
     const children = context.get(parent.id)
-    if (!children?.length) continue
+    if (!children?.length) return
+    const fresh: TreeNode<Task>[] = []
     for (const task of children) {
-      if (nodes.has(task.id)) continue
-      parent.children.push({ item: task, id: task.id, parent: parent.id, depth: parent.depth + 1, children: [] })
+      if (nodes.has(task.id) || added.has(task.id)) continue
+      const node: TreeNode<Task> = { item: task, id: task.id, parent: parent.id, depth: parent.depth + 1, children: [] }
+      parent.children.push(node)
       added.add(task.id)
+      fresh.push(node)
     }
     parent.children.sort((a, b) => compareByPosition(a.item, b.item))
+    for (const node of fresh) append(node)
   }
+  for (const parent of [...nodes.values()]) append(parent)
   return added
 }
 
@@ -826,7 +847,8 @@ function markSubtaskAdds(rows: ListRow[]): void {
 
 /** The list's groups, in render order: one pass, linear in the number of tasks, then each row's subtree ends marked. */
 export function listGroups(p: GroupInput): ListGroup[] {
-  const groups = [...subProjectGroups(p), ...listGroupsInner(p)]
+  // Grouped by project, the groups name the sub-projects: no Sub-projects bar above them (#4064).
+  const groups = [...(byProjectWithSubs(p) ? [] : subProjectGroups(p)), ...listGroupsInner(p)]
   for (const g of groups) markSubtaskAdds(g.rows)
   return groups
 }
@@ -855,6 +877,19 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     return [...groups.map((g): ListGroup => ({
       key: g.key, heading: g.heading, count: g.tasks.filter((task) => !task.completed_at).length, rows: flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow),
       ...(groupByKey === 'label' && g.key !== 'none' ? { named: true as const } : {}),
+    })), ...later(), ...archivedSections(p, order)]
+  }
+  if (p.tree && byProjectWithSubs(p)) {
+    // A project with its sub-projects, grouped by project (GitHub issue #4064): its own tasks first, then each sub-project in sidebar order.
+    const roots = sortedRoots(unarchivedRoots(p, p.tree.roots), order)
+    const byId = new Map(roots.map((n) => [n.id, n]))
+    const own = p.projects.find((x) => x.id === p.projectId)
+    const groups = groupTasks(roots.map((n) => n.item), 'project', { today: p.today, labels: p.labels ?? [], projects: p.projects }, true)
+    return [...groups.map((g): ListGroup => ({
+      key: `project:${g.key}`, heading: subProjectHeading(g.heading, own, p.projects), count: g.tasks.filter((task) => !task.completed_at).length,
+      // The heading names the project, so the rows leave it out (as Today grouped by project does).
+      rows: withImplied(flattenTree(g.tasks.map((task) => byId.get(task.id)!), isCollapsed).map(toRow), { project: true }),
+      ...(g.key !== 'inbox' && g.key !== 'unknown' ? { project: g.key } : {}),
     })), ...later(), ...archivedSections(p, order)]
   }
   if (p.buckets && p.sectionCount > 0 && groupByKey !== 'none') {

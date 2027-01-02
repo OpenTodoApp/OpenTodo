@@ -1,2 +1,0 @@
-- **A row with more than one person no longer runs into its date:** the people slot widens for the whole list when a task has "+1" or more.
-- **Filled buttons in a page's header keep their colour** (New person, New label, New project…): only the plain actions are quieter until pointed at.

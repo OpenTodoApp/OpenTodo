@@ -1,7 +1,7 @@
 // The scheduling sheet of Process the Inbox (OpenSpec change inbox-means-unplaced,
 // design D8; inbox-triage "Scheduling sheet in triage"): choices counted back from
 // the deadline on 1 to 6, then the Do on segment's quick choices, worded field and
-// calendar with the deadline marked. Picking a date hands it to the triage view,
+// calendar with the deadline marked; a typed time ("tomorrow 3pm") comes with the date. Picking a date hands it to the triage view,
 // which writes it like the panel and moves on; Escape closes without a write.
 import { type KeyboardEvent } from 'react'
 import { Dialog, Kbd } from '../ui'
@@ -16,8 +16,8 @@ import { inlineKey } from '../lib/direction'
 
 export interface ScheduleSheetProps {
   task: Pick<Task, 'due' | 'deadline'>
-  /** The do-on date picked; the caller writes it and moves on. */
-  onPick: (iso: string) => void
+  /** The do-on date picked, with the time when one was typed ("tomorrow 3pm", #4100); the caller writes it and moves on. */
+  onPick: (iso: string, time?: string) => void
   onClose: () => void
 }
 
@@ -70,10 +70,10 @@ export function ScheduleSheet({ task, onPick, onClose }: ScheduleSheetProps) {
             </div>
           </div>
         )}
-        <DatePicker label={t('Due date')} value={task.due?.date ?? null} emptyText={t('Not scheduled')}
+        <DatePicker label={t('Do date')} value={task.due?.date ?? null} emptyText={t('Not scheduled')}
           choices={quickChoices('due')}
           marked={deadline ? { date: deadline, label: t('deadline') } : undefined}
-          onChange={(iso) => { if (iso) onPick(iso) }} />
+          onChange={(iso) => { if (iso) onPick(iso) }} onChangeTimed={(iso, time) => onPick(iso, time)} />
       </div>
     </Dialog>
   )

@@ -98,7 +98,7 @@ func TestProtocolDoc(t *testing.T) {
 	for _, r := range docSection(t, doc, "Payloads") {
 		m := regexp.MustCompile("^`([^`]+)`$").FindStringSubmatch(r[2])
 		kind := strings.Trim(r[0], "`")
-		body := map[string][]byte{KindRefresh: refreshPayload, KindDue: duePayload}[kind]
+		body := map[string][]byte{KindRefresh: refreshPayload, KindDue: duePayload, KindNotice: noticePayload}[kind]
 		if m == nil || body == nil || m[1] != string(body) {
 			t.Errorf("payload of %q in PROTOCOL.md %q, code %s", kind, r[2], body)
 		}

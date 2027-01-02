@@ -20,7 +20,7 @@ function useReason() {
   const dt = useDateTimeFormat()
   return (x: CarryTask, day: string) => {
     const due = x.task.due ? localDueOf(x.task.due) : null
-    if (due && due.date === day) return due.time ? t('Due today at {time}', { time: dt.formatTime(due.time) }) : t('Due today')
+    if (due && due.date === day) return due.time ? t('Due today at {time}', { time: dt.formatTime(due.time) }) : t('Do today')
     if (due && due.date < day) return t('Open since {date}', { date: dt.formatDate(due.date, 'compact') })
     if (x.task.start && x.task.start !== 'someday' && x.task.start <= day) return t('Started')
     return t('Reopened')

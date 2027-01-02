@@ -4,7 +4,7 @@
 // subtree completion, un-parking on a date, the section cleared on a project
 // change, labels read just before being written and written whole), and the
 // one-line wording shown on the panel, in Arrange and in the toast.
-import { mergeChanges, planComplete, planDue, planLabels, planMoveGroups, planPriority, planReopen } from '../bulk'
+import { mergeChanges, planComplete, planDue, planLabels, planMoveGroups, planPriority, planReopen, planWontDo } from '../bulk'
 import type { Change } from '../ops'
 import { RULE_DUE, RULE_START, RULE_STATE, type Label, type Membership, type OnDropRule, type Project, type RuleActions, type Section, type Task } from '../types'
 import { addDays } from './match'
@@ -119,6 +119,7 @@ export function planRule(task: Task, all: Task[], rule: OnDropRule | RuleActions
   if (r.assignee) take([{ entity: 'task', entityId: task.id, patch: { assignee_id: r.assignee === 'me' ? ctx.me : null } }])
   const tree = all.map((x) => (x.id === task.id ? cur : x))
   if (r.state === 'complete' && !cur.completed_at) take(planComplete([cur], tree, ctx.now, ctx.today, undefined, ctx.keep))
+  else if (r.state === 'wont-do' && !cur.completed_at) take(planWontDo([cur], tree, ctx.now, ctx.today, ctx.keep))
   else if (r.state === 'reopen' && cur.completed_at) take(planReopen([cur]))
   if (r.section) {
     const target = { projectId: r.section.project_id, sectionId: r.section.section_id }
@@ -159,6 +160,7 @@ export function ruleParts(rule: OnDropRule | null | undefined, names: RuleNames)
   }
   if (r.state === 'complete') parts.push(t('completes'))
   else if (r.state === 'reopen') parts.push(t('reopens'))
+  else if (r.state === 'wont-do') parts.push(t("closes as Won't do"))
   return parts
 }
 

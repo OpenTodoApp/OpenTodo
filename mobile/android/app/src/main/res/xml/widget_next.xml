@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- android-next-task-widget: 2×2 by default, wider or taller as the person likes; it never scrolls.
+     No menu on its face: Android 12 and later reopen its Theme and Background sheet from the launcher. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="app.opentodo.WidgetThemeActivity"
+    android:description="@string/widget_next_description"
+    android:initialLayout="@layout/widget_next"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

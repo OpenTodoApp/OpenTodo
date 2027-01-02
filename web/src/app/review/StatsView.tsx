@@ -28,6 +28,7 @@ import { Details, group, type DetailData, type DetailItem } from './StatsDetail'
 import { formatMinutes } from '../../lib/duration'
 import { useLiveEntries, useMinuteNow } from '../../lib/timeEntries'
 import { useTimeExport } from './timeExport'
+import { groupEntries, type EntryGrouping } from '../../lib/entryGroups'
 import { heatColumnLabels, heatMonthRows, heatTableHead, YearOfNotes } from './YearOfNotes'
 import { t } from '../../lib/i18n'
 import { readEnum, writeString } from '../../lib/deviceStorage'
@@ -226,8 +227,14 @@ function openedOnReturn(address: string): OpenedEntry | null {
  * the Tracked tile counts them; a row opens its task on the Time tab, where it is edited.
  * Left out when the period has none: the Tracked tile already reads 0m (D2).
  */
+const ENTRIES_BY_KEY = 'ot.stats.entries-by'
+const ENTRY_GROUPINGS: readonly EntryGrouping[] = ['entry', 'task', 'parent']
+
 function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: readonly ListedEntry[]; tasks: ReadonlyMap<string, Task>; oneDay: boolean; now: number; returnTo: OpenedEntry | null }) {
   const dt = useDateTimeFormat()
+  // Grouped by task or by top-level task (#4244), remembered on the device.
+  const [by, setBy] = useState<EntryGrouping>(() => readEnum(ENTRIES_BY_KEY, ENTRY_GROUPINGS, 'entry'))
+  const grouped = useMemo(() => (by === 'entry' ? null : groupEntries(entries, tasks, by)), [entries, tasks, by])
   const [shown, setShown] = useState(() => Math.max(ENTRIES_FIRST, returnTo?.shown ?? 0))
   const list = useRef<HTMLUListElement>(null)
   // After "Show more": focus to the first row it added, since the button may be gone (D8).
@@ -248,7 +255,36 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
   const rest = entries.length - shown
   return (
     <section className={`${PANEL_CARD} col-span-full`} aria-labelledby="stats-entries-h" data-panel="entries">
-      <h2 id="stats-entries-h" className="mb-2 text-body font-semibold text-strong">{title}</h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="stats-entries-h" className="text-body font-semibold text-strong">{title}</h2>
+        <SegmentedControl label={t('Group by')} value={by} onChange={(v) => { setBy(v); writeString(ENTRIES_BY_KEY, v) }} data-entries-by
+          options={[{ id: 'entry', label: t('Entries') }, { id: 'task', label: t('Tasks') }, { id: 'parent', label: t('Main tasks') }]} />
+      </div>
+      {grouped ? (
+        <ul className="grid grid-cols-1 gap-x-6 @min-[64rem]/stats:grid-cols-2" aria-label={title} data-entry-groups>
+          {grouped.map((g) => (
+            <li key={g.taskId} className="min-w-0 border-t border-(--ot-border)">
+              <a href={`/task/${encodeURIComponent(g.taskId)}`} data-task-id={g.taskId} data-entry-group={g.taskId}
+                className="touch-target block rounded-control px-1 py-2 text-body hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus"
+                onClick={(e) => {
+                  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  e.preventDefault()
+                  openTaskTime(g.taskId)
+                }}>
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate text-default">{tasks.get(g.taskId)?.title || t('Untitled')}</span>
+                  <span className="sr-only">, </span>
+                  <span className="shrink-0 tabular-nums text-default" data-group-duration>{formatMinutes(g.minutes)}</span>
+                </span>
+                <span className="sr-only">, </span>
+                <span className="block text-meta text-muted" data-group-meta>
+                  {g.subtasks ? t('{n, plural, one {# entry, with subtasks} other {# entries, with subtasks}}', { n: g.entries }) : t('{n, plural, one {# entry} other {# entries}}', { n: g.entries })}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : <>
       {/* From 64 rem of content the rows flow in two columns, row by row (statistics-inspect D1). */}
       <ul ref={list} className="grid grid-cols-1 gap-x-6 @min-[64rem]/stats:grid-cols-2" aria-label={title}>
         {entries.slice(0, shown).map(({ entry }) => {
@@ -287,6 +323,7 @@ function TimeEntries({ entries, tasks, oneDay, now, returnTo }: { entries: reado
           {t('{n, plural, one {Show # more} other {Show # more}}', { n: Math.min(rest, ENTRIES_STEP) })}
         </Button>
       )}
+      </>}
     </section>
   )
 }

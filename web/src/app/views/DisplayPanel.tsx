@@ -62,8 +62,8 @@ export interface PanelValue {
   hideEmptySections?: boolean
 }
 
-export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: () => t('Section', { context: 'group' }), day: msg('Time of day') })
-export const SORT_LABEL = translatedMap<SortBy>({ due: msg('Due date'), priority: msg('Priority'), position: msg('Manual order'), created: msg('Created'), deadline: msg('Deadline'), title: msg('Title'), urgency: msg('Urgency') })
+export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Do date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: () => t('Section', { context: 'group' }), day: msg('Time of day') })
+export const SORT_LABEL = translatedMap<SortBy>({ due: msg('Do date'), priority: msg('Priority'), position: msg('Manual order'), created: msg('Created'), deadline: msg('Deadline'), title: msg('Title'), urgency: msg('Urgency') })
 
 /**
  * The write of choosing an order: Urgency starts most urgent first and Priority starts with
@@ -90,7 +90,7 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
   /** Today's tiles on a phone (phone-today-tiles-option D1): a device choice, not part of the list's options. */
   tiles?: { shown: boolean; onChange: (on: boolean) => void }
   /** Today's Also show (today-also-shows): a saved view whose tasks Today lists too, synced for the account; '' is none. */
-  /** Today's Wait for start times (#3195, start-time-due-today): synced for the account, off by default. */
+  /** Today's Hide until start time (#3195, start-time-due-today): synced for the account, off by default. */
   startHold?: { on: boolean; onChange: (on: boolean) => void }
   alsoShow?: { value: string; views: readonly { id: string; name: string }[]; onChange: (id: string) => void }
   /** Puts every option back (builtin-view-options D7); given only while an option differs from the default. */

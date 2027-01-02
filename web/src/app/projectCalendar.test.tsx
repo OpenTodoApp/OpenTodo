@@ -84,6 +84,15 @@ describe('a project\'s Calendar layout', () => {
     await r.unmount()
   })
 
+  it('names the month it shows, also with one month (#4241)', async () => {
+    const { home } = await seed()
+    localStorage.setItem('ot.calendar.mode', 'month')
+    await saveViewMode(home, 'calendar')
+    const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
+    await waitFor(() => !!r.container.querySelector('[data-calendar-range]'), 'the range')
+    expect(r.container.querySelector('[data-calendar-range]')!.textContent).toBe('November 2026')
+  })
+
   it('combines with the calendar\'s filter', async () => {
     const { home, ids } = await seed()
     localStorage.setItem('ot.calendar.mode', 'week')

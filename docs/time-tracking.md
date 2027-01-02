@@ -28,7 +28,7 @@ If you stop the entry on another device, the indicator disappears here after tha
 
 ## Time entries
 
-Choose **Time entries** in a task's **⋯** menu, or select the time tracked on its How line in the side panel. It lists the task's entries, newest first, with their day, times, duration and note, and in a shared project who tracked each one. It shows the total (and, when its subtasks have time too, **With subtasks**: the task's time plus theirs at every depth, completed ones included), **Start tracking** or **Stop tracking**, and **Add time**:
+Choose **Time entries** in a task's **⋯** menu, or select the time tracked on its How line in the side panel. A task's row and its details show its time with its subtasks', for example "2h with subtasks". Time entries lists the task's entries, newest first, with their day, times, duration and note, and in a shared project who tracked each one. It shows the total (and, when its subtasks have time too, **With subtasks**: the task's time plus theirs at every depth, completed ones included), **Start tracking** or **Stop tracking**, and **Add time**:
 
 - Type a duration, `45m`, `1h30` or `90` (minutes). On today it ends now; on another day it ends at 17:00.
 - Or choose **Enter a start and an end** and type both times.
@@ -46,7 +46,7 @@ Today's header adds `3h planned · 1h 20m tracked`: the estimates of the open ta
 
 ## Entries in Statistics
 
-[Statistics](statistics.md) lists the period's entries under its tiles, newest first, and offers **Today**, compared with yesterday: the task, start and end, duration and note, and the day when the period is longer than today. They are your own entries, the ones the Tracked tile counts. A running entry counts up. Select one to open its task with Time entries open and correct it; Back returns to the same period. The ten newest show first, and **Show more** adds more. Select the tracked total in Today's header to open Statistics on today.
+[Statistics](statistics.md) lists the period's entries under its tiles, newest first, and offers **Today**, compared with yesterday: the task, start and end, duration and note, and the day when the period is longer than today. They are your own entries, the ones the Tracked tile counts. A running entry counts up. Select one to open its task with Time entries open and correct it; Back returns to the same period. The ten newest show first, and **Show more** adds more. Select the tracked total in Today's header to open Statistics on today. **Group by** beside the list shows the entries by task, or by top-level task with its subtasks' time, with the total and the number of entries; the choice stays on the device.
 
 **Export time entries** there downloads the same period as a CSV, which also holds other members' entries in a shared project.
 

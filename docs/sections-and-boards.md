@@ -12,7 +12,7 @@ card: board
 
 <picture><source srcset="images/board-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/board-light.webp" alt="The Q4 launch project as a board with the columns No section, Backlog, This week and Review."></picture>
 
-Sections divide a project into parts. A project can be a list with headings, a board with a column per section, or a timeline of its dates.
+Sections divide a project into parts: headings in a list, columns on a board.
 
 ## Add a section
 
@@ -24,16 +24,16 @@ Each heading counts its open tasks. Tasks without a section are listed first und
 
 ## Add tasks to a section
 
-Select the **+** on a section heading and type, or choose a **Section** in a task's panel.
+Select the **+** on a section heading and type or choose a **Section** in a task's panel.
 
 ## Rename, reorder or delete a section
 
-Use a section heading's **⋯** menu (or <kbd>Tab</kbd> to the heading and press <kbd>.</kbd>):
+Use a section heading's **⋯** menu (or press <kbd>Shift+U</kbd> on one of its tasks, then <kbd>.</kbd>):
 
 - **Rename** (<kbd>F2</kbd>)
 - **Colour…** and **Icon…** mark the section before its name.
 - **Flow…**: one at a time or together ([flows](project-flows.md)).
-- **Move** it up or down (left or right on the board).
+- **Move** it up or down (left or right on the board), or drag a board column by its heading.
 - **Move to project…**, tasks too.
 - **Turn into task**, on an empty section: a task of the same name takes its place.
 - **Archive section** moves it to **Archived sections** at the end of the list; **Unarchive** brings it back. Its tasks still show in Today.

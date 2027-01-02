@@ -10,7 +10,7 @@ import type { Urgency, UrgencyPart } from '../lib/urgency'
 
 function partLabel({ key, n }: UrgencyPart): string {
   switch (key) {
-    case 'due': return n === 0 ? t('Due today') : n > 0 ? t('Due in {n} d', { n }) : t('Due {n} d ago', { n: -n })
+    case 'due': return n === 0 ? t('Do today') : n > 0 ? t('Do in {n} d', { n }) : t('Do date {n} d ago', { n: -n })
     case 'deadline': return n === 0 ? t('Deadline today') : n > 0 ? t('Deadline in {n} d', { n }) : t('Deadline passed')
     case 'priority': return priorityName(n)
     case 'blocks': return t('Blocks {n, plural, one {# task} other {# tasks}}', { n })

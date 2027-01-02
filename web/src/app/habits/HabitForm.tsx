@@ -50,6 +50,27 @@ function HabitModeField({ mode, onChange }: { mode: HabitMode; onChange: (m: Hab
   )
 }
 
+/** A number with its unit and quick picks: times per week or month, or the days of Every few days (habit-gap D4). */
+function CountRow({ value, onChange, max, label, unit, picks, data }: {
+  value: string; onChange: (v: string) => void; max: number; label: string; unit: string; picks: number[]; data: 'times' | 'gap'
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-control border border-default bg-surface p-2.5">
+      <Input type="number" inputMode="numeric" min={1} max={max} value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="w-20"
+        {...{ [`data-habit-${data}`]: '' }} />
+      <span className="text-body text-muted">{unit}</span>
+      <div className="ms-auto flex gap-1">
+        {picks.map((n) => (
+          <button key={n} type="button" onClick={() => onChange(String(n))}
+            className={`rounded-control px-2 py-1 text-meta tabular-nums transition-colors ${Number(value) === n ? 'bg-selected font-medium text-strong' : 'text-muted hover:bg-hover'}`}>
+            {data === 'times' ? <>{n}×</> : n}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormRequest; task: Task | null; reminders?: readonly Reminder[] }) {
   const start = proposedRule(task)
   const first = oftenOf(start)
@@ -59,6 +80,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
   const [often, setOften] = useState<Often>(!avoid && task?.habit_target && (task.habit_period === 'week' || task.habit_period === 'month') ? task.habit_period : first.often)
   const [days, setDays] = useState<string[]>(first.days.length ? first.days : ['mon', 'wed', 'fri'])
   const [other, setOther] = useState(first.often === 'other' ? start : '')
+  const [gap, setGap] = useState(String(first.gap ?? 2))
   const [tiny, setTiny] = useState(task?.habit_tiny ?? '')
   const [anchor, setAnchor] = useState(task?.habit_anchor ?? '')
   const [part, setPart] = useState<Part>(partOf(task))
@@ -73,14 +95,17 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
   const [remind, setRemind] = useState<string | null>(shownRemind || null)
   const shownAlso = remindAlsoOf(task, reminders.filter((r) => r.task_id === task?.id))
   const [also, setAlso] = useState<(string | null)[]>(shownAlso)
-  const [tried, setTried] = useState(habitRuleProblem(start) === 'after-completion')
+  const [tried, setTried] = useState(habitRuleProblem(start, avoid) === 'after-completion')
   const periodic = !avoid && (often === 'week' || often === 'month')
-  const rule = often === 'daily' || periodic ? 'every day' : often === 'days' ? `every ${DAYS.filter((d) => days.includes(d)).join(', ')}` : other
+  const gapped = !avoid && often === 'gap'
+  const gapDays = Number(gap)
+  const rule = often === 'daily' || periodic ? 'every day' : often === 'days' ? `every ${DAYS.filter((d) => days.includes(d)).join(', ')}` : gapped ? `every ${gapDays} days after completion` : other
   const count = Number(times)
-  const problem = (often === 'days' && days.length === 0) || (periodic && !(count >= 1 && count <= (often === 'week' ? 7 : 31))) ? 'invalid' : habitRuleProblem(rule)
+  const problem = (often === 'days' && days.length === 0) || (periodic && !(count >= 1 && count <= (often === 'week' ? 7 : 31))) || (gapped && !(Number.isInteger(gapDays) && gapDays >= 1 && gapDays <= 365)) ? 'invalid' : habitRuleProblem(rule, avoid)
   const ruleError = !tried || !problem ? undefined
     : problem === 'after-completion' ? t('A habit repeats on the calendar. Choose a rule such as every day.')
-      : periodic ? t('Choose how many times, from 1 to {max}.', { max: often === 'week' ? 7 : 31 }) : t('Type a rule such as every weekday.')
+      : periodic ? t('Choose how many times, from 1 to {max}.', { max: often === 'week' ? 7 : 31 })
+        : gapped ? t('Choose how many days, from 1 to {max}.', { max: 365 }) : t('Type a rule such as every weekday.')
   const making = !!req.taskId
   const editing = making && !!task?.habit
 
@@ -92,7 +117,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
     const input: HabitInput = {
       title, rule, mode, tiny: avoid ? '' : tiny, anchor, part: part === 'any' ? null : part, color, askNote,
       target: periodic ? { count, period: often } : null,
-      amount: !avoid && !periodic && amount > 0 ? { goal: amount, unit, step: Number(step) > 0 ? Number(step) : 1, ask } : null,
+      amount: !avoid && !periodic && !gapped && amount > 0 ? { goal: amount, unit, step: Number(step) > 0 ? Number(step) : 1, ask } : null,
       ...remindInput(remind, also, shownRemind, shownAlso),
     }
     act((async () => {
@@ -110,6 +135,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
     { id: 'days', label: t('Specific days') },
     { id: 'week', label: t('Times per week') },
     { id: 'month', label: t('Times per month') },
+    { id: 'gap', label: t('Every few days') },
   ]
 
   return (
@@ -133,7 +159,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
           <Input autoFocus value={title} maxLength={500} placeholder={avoid ? t('e.g. No soda') : t('e.g. Read 10 minutes')} onChange={(e) => setTitle(e.target.value)} data-habit-title />
         </Field>
 
-        <HabitModeField mode={mode} onChange={(m) => { setMode(m); if (m === 'avoid' && (often === 'week' || often === 'month')) setOften('daily') }} />
+        <HabitModeField mode={mode} onChange={(m) => { setMode(m); if (m === 'avoid' && (often === 'week' || often === 'month' || often === 'gap')) setOften('daily') }} />
 
         <Field label={t('How often')} error={ruleError}>
           <div className="space-y-3" data-habit-often>
@@ -147,7 +173,8 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
                     role="radio"
                     aria-checked={active}
                     onClick={() => setOften(opt.id)}
-                    className={`rounded-control border px-3 py-2 text-start text-body transition-colors ${active ? 'border-accent bg-selected font-medium text-strong' : 'border-default bg-surface text-default hover:bg-hover'}`}
+                    data-habit-often-option={opt.id}
+                    className={`${opt.id === 'gap' ? 'col-span-2 ' : ''}rounded-control border px-3 py-2 text-start text-body transition-colors ${active ? 'border-accent bg-selected font-medium text-strong' : 'border-default bg-surface text-default hover:bg-hover'}`}
                   >
                     {opt.label}
                   </button>
@@ -176,32 +203,12 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
             )}
 
             {periodic && (
-              <div className="flex flex-wrap items-center gap-2 rounded-control border border-default bg-surface p-2.5">
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={often === 'week' ? 7 : 31}
-                  value={times}
-                  onChange={(e) => setTimes(e.target.value)}
-                  aria-label={often === 'week' ? t('Times per week') : t('Times per month')}
-                  className="w-20"
-                  data-habit-times
-                />
-                <span className="text-body text-muted">{often === 'week' ? t('times per week') : t('times per month')}</span>
-                <div className="ms-auto flex gap-1">
-                  {(often === 'week' ? [2, 3, 4, 5] : [4, 8, 12, 20]).map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setTimes(String(n))}
-                      className={`rounded-control px-2 py-1 text-meta tabular-nums transition-colors ${Number(times) === n ? 'bg-selected font-medium text-strong' : 'text-muted hover:bg-hover'}`}
-                    >
-                      {n}×
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <CountRow value={times} onChange={setTimes} max={often === 'week' ? 7 : 31} label={often === 'week' ? t('Times per week') : t('Times per month')}
+                unit={often === 'week' ? t('times per week') : t('times per month')} picks={often === 'week' ? [2, 3, 4, 5] : [4, 8, 12, 20]} data="times" />
+            )}
+
+            {gapped && (
+              <CountRow value={gap} onChange={setGap} max={365} label={t('Every few days')} unit={t('days after the last time')} picks={[2, 3, 4, 7]} data="gap" />
             )}
 
             {often === 'other' ? (
@@ -214,7 +221,7 @@ export function HabitFormDialog({ req, task, reminders = [] }: { req: HabitFormR
           </div>
         </Field>
 
-        {!avoid && !periodic && (
+        {!avoid && !periodic && !gapped && (
           <Field label={t('Daily target (optional)')} hint={t('Leave blank for a simple yes/no check-in.')}>
             <div className="space-y-2" data-habit-amount>
               <div className="grid grid-cols-2 gap-2">

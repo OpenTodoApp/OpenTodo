@@ -149,7 +149,7 @@ export function TimeOfDay({ task, readOnly, zone, viewer }: { task: Task; readOn
       {view && (picking || !!time) && (
         <div ref={line} className="flex min-h-9 flex-wrap items-center gap-1" data-due-time>
           {/* Emptying the time keeps the part the row shows (or Any time), as choosing it would. */}
-          <TimeField label={t('Due time')} hideLabel value={time} inputClassName="w-24" disabled={readOnly}
+          <TimeField label={t('Do time')} hideLabel value={time} inputClassName="w-24" disabled={readOnly}
             onChange={(tm) => { if (!tm) setPicking(false); write(tm ? { time: tm } : { part: shownPart }) }} />
           {!time && !readOnly && TIME_SUGGESTIONS.map((tm) => (
             <button key={tm} type="button" data-time-suggestion={tm}
@@ -212,7 +212,7 @@ function DoOn({ task, readOnly }: { task: Task; readOnly: boolean }) {
   const setDate = (date: string | null) => act(setDueWithUndo(task.id, dueFromView(task.due, date ? { date, ...(view?.time ? { time: view.time } : {}) } : null, zone)))
   return (
     <div className="space-y-3">
-      <DatePicker compact label={t('Due date')} value={view?.date ?? null} choices={quickChoices('due')} emptyText={t('tomorrow 3pm, next fri')}
+      <DatePicker compact label={t('Do date')} value={view?.date ?? null} choices={quickChoices('due')} emptyText={t('tomorrow 3pm, next fri')}
         onChange={setDate} onChangeTimed={(date, time) => act(doOnWithUndo(task.id, { date, time }, zone))} />
       {!readOnly && <SlotChoices task={task} />}
       <TimeOfDay task={task} readOnly={readOnly} zone={zone} viewer={viewer} />
@@ -333,7 +333,7 @@ export function WhenControl({ task, readOnly = false, focus = 'due', segment, on
         {!task.start && <p className="mb-2 text-meta text-muted" data-start-empty>{t('No start date')}</p>}
         <DatePicker label={t('Start date')} value={task.start && task.start !== 'someday' ? task.start : null} choices={quickChoices('start')}
           chosen={task.start === 'someday' ? 'someday' : undefined} emptyText={t('No start date')}
-          validate={(iso) => (local && iso > local.date ? t('The start must be on or before the due date.') : null)}
+          validate={(iso) => (local && iso > local.date ? t('The start must be on or before the do date.') : null)}
           onChoice={(c) => { if (c.date === 'someday') act(task.start === 'someday' ? unparkWithUndo(task.id) : parkWithUndo(task.id)) }}
           onChange={(start) => act(calendarEditUndoable(task.id, { start: start ?? null }))} />
         {/* The time the start day begins at (start-time D3): only beside a start date. */}
