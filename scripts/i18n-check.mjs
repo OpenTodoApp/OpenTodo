@@ -5,6 +5,7 @@
 //   - a translation has the same placeholders, tags and plural/select arguments as
 //     its source, and only plural categories its language has,
 //   - "Settings → …" paths use the translated section names,
+//   - the messages are in order, as in messages.json (scripts/i18n/catalogs.mjs),
 //   - a label ends in one "…" (never "..." or two) exactly when its source does
 //     (bug #2028: the menu adds it to an item that needs another step).
 // Also the iOS shell's String Catalog (scripts/i18n/shell.mjs) and the Obsidian
@@ -21,6 +22,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
+import { unorderedCatalogs } from './i18n/catalogs.mjs'
 import { extract } from './i18n/extract.mjs'
 import { appShortcutsCatalogPath, checkShellCatalog, readAppShortcutsCatalog, readShellCatalog, shellCatalogPath } from './i18n/shell.mjs'
 import { checkObsidianCatalogs, checkObsidianSource, obsidianDir, obsidianMessages, readObsidianCatalogs } from './i18n/obsidian.mjs'
@@ -200,6 +202,7 @@ export async function check(root = repo) {
   const dir = join(root, 'web/src/locales')
   const catalogs = Object.fromEntries(readdirSync(dir).filter((f) => /^[a-z]{2,3}(?:-[A-Za-z]+)?\.json$/.test(f)).sort().map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(dir, f), 'utf8'))]))
   problems.push(...copiedProblems(Object.fromEntries(Object.entries(catalogs).filter(([lang]) => shipped.includes(lang)))))
+  for (const f of unorderedCatalogs(root)) problems.push(`${f}: its messages are not in order; run node scripts/i18n/catalogs.mjs --write`)
   for (const [lang, catalog] of Object.entries(catalogs)) {
     const found = checkCatalog(lang, catalog, messages, fmt)
     if (community.includes(lang)) {
