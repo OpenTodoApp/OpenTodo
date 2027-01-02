@@ -24,7 +24,7 @@ order: 4
 | `make fmt-check` | `gofmt` |
 | `make ui-lint` | design-system rules: tokens, `<Icon>`, no untranslated English in JSX |
 | `make i18n-check` | every catalog complete, placeholders and plurals match |
-| `make docs-check` | front matter, links, anchors, images, spec coverage, help screens, the generated roadmap and keyboard guides |
+| `make docs-check` | front matter, links, anchors, images, spec coverage, help screens, the generated keyboard guide |
 | `make templates-check` | project templates |
 | `make openspec-validate` | every spec and change, strict |
 | `make deploy-check` | the platform templates under `deploy/` |

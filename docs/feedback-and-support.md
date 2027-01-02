@@ -11,7 +11,7 @@ order: 80
 
 OpenTodo is free and open source, made by one person in the open. These are the ways to reach that person and to help the project.
 
-## Report a problem or suggest an idea
+## Report a problem
 
 [Open an issue on GitHub](https://github.com/OpenTodoApp/OpenTodo/issues). Say what you did, what you expected and what happened instead, and which version you run (the Help page shows it at the top). Every report is read. Before reporting a problem, the [troubleshooting guide](troubleshooting.md) may already have the fix.
 
@@ -20,6 +20,10 @@ OpenTodo is free and open source, made by one person in the open. These are the 
 If you found a security problem, do not open a public issue: follow `SECURITY.md` in the repository instead.
 
 If something stops you because of how you use a computer or phone (a screen reader, the keyboard only, voice control, zoom), add the label `accessibility`: such a report is answered within 10 business days. The [accessibility statement](accessibility.md) says what is tested and what is known.
+
+## Suggest an idea
+
+[Share it in Discussions on GitHub](https://github.com/OpenTodoApp/OpenTodo/discussions/new?category=ideas), for any of the four apps, or vote for [one that is already there](https://github.com/OpenTodoApp/OpenTodo/discussions/categories/ideas). An idea that is picked becomes an issue and goes on the public board ([what comes next](roadmap.md)).
 
 ## Talk to other people
 

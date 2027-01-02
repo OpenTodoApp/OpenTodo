@@ -14,7 +14,7 @@ if [ -z "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
   echo "release-notes: no section for $version in $file" >&2
   exit 1
 fi
-# Relative links (docs/…, ROADMAP.md) do not resolve in a release body: point
+# Relative links (docs/…, CHANGELOG.md) do not resolve in a release body: point
 # them at the tagged tree instead. Absolute URLs, anchors and mailto stay.
 printf '%s\n' "$section" | sed -E "s#\]\((\./)?([A-Za-z0-9_][^):]*)\)#](https://github.com/OpenTodoApp/OpenTodo/blob/v$version/\2)#g"
 cat <<NOTES

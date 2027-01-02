@@ -53,8 +53,8 @@ export function helpBundle(user, app, release) {
 /**
  * Only the in-app help, from docs/ and CHANGELOG.md alone: what `npm run build`, `npm test`,
  * `npm run dev` and the image build run first, because help.json is not committed (it changed
- * with every docs edit and made parallel pull requests conflict). The generated blocks of the
- * keyboard and roadmap guides are read as committed; `make docs-check` keeps them current, so
+ * with every docs edit and made parallel pull requests conflict). The generated block of the
+ * keyboard guide is read as committed; `make docs-check` keeps it current, so
  * this is byte for byte the help.json of a full build.
  */
 export function buildHelp(repoRoot) {

@@ -1,0 +1,1 @@
+- **The roadmap page is now "What comes next".** OpenTodo grows from what people ask for, so the page links the [board of community requests](https://github.com/orgs/OpenTodoApp/projects/1), the changelog and the plan for 2027 instead of listing features ahead of time.
