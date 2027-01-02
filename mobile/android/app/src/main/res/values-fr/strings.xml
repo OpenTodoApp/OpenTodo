@@ -52,6 +52,9 @@
     <string name="biometric_unlock_title">Déverrouiller OpenTodo</string>
     <string name="biometric_use_passphrase">Utiliser la phrase secrète</string>
     <string name="widget_today">Aujourd’hui</string>
+    <string name="widget_habits">Habitudes</string>
+    <string name="widget_habits_description">Consultez et cochez vos habitudes dans une liste</string>
+    <string name="widget_habit_new">Nouvelle habitude</string>
     <string name="widget_today_description">Vos tâches du jour</string>
     <string name="widget_quick_add">Ajout rapide</string>
     <string name="widget_quick_add_label">Ajouter une tâche</string>

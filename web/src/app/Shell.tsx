@@ -342,6 +342,20 @@ function startAdd(kind: ScreenAdd | null): void {
   else if (kind === 'with') setPersonAdd(true)
 }
 
+function useHabitFormAtAddress(route: Route, habitsOn: boolean) {
+  // The Habits widget’s plus opens the same form as the page. Wait for the
+  // workspace preference and consume the link before opening so Cancel is final.
+  useEffect(() => {
+    if (!habitsOn || route.view !== 'habits' || route.id || route.partner) return
+    const params = new URLSearchParams(location.search)
+    if (params.get('new') !== '1') return
+    params.delete('new')
+    history.replaceState(history.state, '', location.pathname + (params.size ? '?' + params : ''))
+    openHabitForm()
+  }, [habitsOn, route])
+  return useHabitForm()
+}
+
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
   const route = useRoute()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -432,7 +446,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const { sidebar, toggle: toggleSidebar } = useRoomFold(frame), noneShown = useAllWorkspacesNone(route.view)
   const sharing = useSharing(), on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
   // Off means off (habits-home D2, daily-notes D5): `g Shift+H` and `g j` do nothing unless Habits or Daily notes is on (habitsOn, dailyOn above).
-  const habitForm = useHabitForm()
+  const habitForm = useHabitFormAtAddress(route, habitsOn)
   useSpacePositionKeys()
   useShortcutScope('global', {
     'go.inbox': go({ view: 'inbox' }), 'go.today': go({ view: 'today' }), 'go.upcoming': go({ view: 'upcoming' }), 'go.someday': go({ view: 'someday' }),

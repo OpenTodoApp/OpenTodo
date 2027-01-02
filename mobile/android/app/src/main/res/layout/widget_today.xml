@@ -36,6 +36,7 @@
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
                 android:tint="@color/widget_track"
+                android:tintMode="src_in"
                 tools:ignore="UseAppTint" />
 
             <ImageView
@@ -74,6 +75,8 @@
                     android:id="@+id/widget_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/widget_today"
                     android:textColor="@color/widget_text"
                     android:textSize="16sp"

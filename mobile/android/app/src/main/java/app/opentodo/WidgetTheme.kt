@@ -1,6 +1,8 @@
 package app.opentodo
 
 import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.widget.RemoteViews
 import androidx.compose.foundation.background
@@ -159,6 +161,16 @@ enum class WidgetTheme(val wire: String) {
             }
         }
 
+        // A launcher can reapply a RemoteViews over a previous fixed theme. Omitting a colour leaves
+        // the old one in place. Let Android 12+ resolve both sides when the widget is displayed.
+        private val systemPaint = Paint(LIGHT_PALETTE, DARK_PALETTE)
+        private fun reusedPaint(look: WidgetLook): Paint {
+            paint(look)?.let { return it }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return systemPaint
+            val night = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            return Paint(if (night == Configuration.UI_MODE_NIGHT_YES) DARK_PALETTE else LIGHT_PALETTE, null)
+        }
+
         private fun text(v: RemoteViews, id: Int, p: Paint, pick: (Palette) -> Int) {
             val night = p.night
             if (night != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) v.setColorInt(id, "setTextColor", pick(p.day), pick(night))
@@ -171,21 +183,18 @@ enum class WidgetTheme(val wire: String) {
             else v.setInt(id, "setColorFilter", pick(p.day))
         }
 
-        /** The widget's surface: a fixed side's shape, then the theme's colour over it (the shape keeps its corners and its alpha). */
-        private fun surface(v: RemoteViews, rootId: Int, p: Paint) {
-            val night = p.night
-            if (night == null) v.setInt(rootId, "setBackgroundResource", p.day.backgroundRes)
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-            val day = p.day.background ?: return
-            if (night == null) v.setColorStateList(rootId, "setBackgroundTintList", ColorStateList.valueOf(day))
-            else v.setColorStateList(rootId, "setBackgroundTintList", ColorStateList.valueOf(day), ColorStateList.valueOf(night.background ?: day))
-        }
-
-        /** Applies the widget's surface to a freshly inflated [RemoteViews]; null when the layout's own colours stay. */
-        private fun applySurface(v: RemoteViews, rootId: Int, look: WidgetLook): Paint? {
-            val p = paint(look)
-            if (p != null) surface(v, rootId, p)
-            translucent(v, rootId, look, p)
+        /** Restore the shape and tint even at full opacity, clearing any previous translucent background. */
+        private fun applySurface(v: RemoteViews, rootId: Int, look: WidgetLook): Paint {
+            val p = reusedPaint(look)
+            val shape = if (p.night == null) p.day.backgroundRes else R.drawable.widget_background
+            v.setInt(rootId, "setBackgroundResource", shape)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                fun tint(side: Palette): ColorStateList {
+                    val base = side.background ?: if (side == DARK_PALETTE) SURFACE_DARK else SURFACE_LIGHT
+                    return ColorStateList.valueOf(withOpacity(base, look.opacity))
+                }
+                v.setColorStateList(rootId, "setBackgroundTintList", tint(p.day), tint(p.night ?: p.day))
+            }
             return p
         }
 
@@ -196,21 +205,6 @@ enum class WidgetTheme(val wire: String) {
         /** [argb] at [percent] of its opacity. */
         internal fun withOpacity(argb: Int, percent: Int): Int =
             (((argb ushr 24) * percent.coerceIn(0, 100) / 100) shl 24) or (argb and 0xFFFFFF)
-
-        /**
-         * calendar-widget-titles D4: a background less solid than the shape's, as a tint whose alpha the
-         * shape's own multiplies (SRC_IN). Android 12 and up, where a tint can follow day and night; text
-         * stays as it is, fully opaque. 100 % changes nothing.
-         */
-        private fun translucent(v: RemoteViews, rootId: Int, look: WidgetLook, p: Paint?) {
-            if (look.opacity >= 100 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-            val day = withOpacity(p?.day?.background ?: if (look.theme == DARK) SURFACE_DARK else SURFACE_LIGHT, look.opacity)
-            val night = when {
-                p != null && p.night == null -> day
-                else -> withOpacity(p?.night?.background ?: if (look.theme == LIGHT) SURFACE_LIGHT else SURFACE_DARK, look.opacity)
-            }
-            v.setColorStateList(rootId, "setBackgroundTintList", ColorStateList.valueOf(day), ColorStateList.valueOf(night))
-        }
 
         /**
          * calendar-widget-titles D3: a title chip in a Calendar day, tinted faintly with its project's
@@ -247,15 +241,23 @@ enum class WidgetTheme(val wire: String) {
             moreId: Int? = null,
             ring: Boolean = false,
         ) {
-            val p = applySurface(v, R.id.widget_root, look) ?: return
+            val p = applySurface(v, R.id.widget_root, look)
             text(v, titleId, p) { it.text }
             text(v, R.id.count, p) { it.muted }
             text(v, R.id.updated, p) { it.muted }
             text(v, R.id.message, p) { it.muted }
-            // The Today widget's ring (widget-ring-dial D1).
+            // The Today and Habits widgets’ ring (widget-ring-dial D1).
             if (ring) {
                 text(v, R.id.ring_count, p) { it.text }
-                icon(v, R.id.ring_track, p) { it.track }
+                // A translucent colour filter blends with the white bitmap. Tint the mask
+                // itself instead so the track stays faint on a forced dark surface.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    v.setColorStateList(R.id.ring_track, "setImageTintList", ColorStateList.valueOf(p.day.track),
+                        ColorStateList.valueOf((p.night ?: p.day).track))
+                } else {
+                    icon(v, R.id.ring_track, p) { it.text }
+                    v.setInt(R.id.ring_track, "setImageAlpha", p.day.track ushr 24)
+                }
                 icon(v, R.id.ring, p) { it.accent }
             }
             if (hasAdd) icon(v, R.id.add, p) { it.accent }
@@ -266,6 +268,13 @@ enum class WidgetTheme(val wire: String) {
         fun applyHeading(v: RemoteViews, look: WidgetLook) {
             val p = paint(look) ?: return
             text(v, R.id.heading, p) { it.muted }
+        }
+
+        fun applyHabitRow(v: RemoteViews, look: WidgetLook) {
+            val p = reusedPaint(look)
+            text(v, R.id.title, p) { it.text }
+            text(v, R.id.subtitle, p) { it.muted }
+            icon(v, R.id.check, p) { it.accent }
         }
 
         /** Themes a task list row. */
@@ -283,7 +292,7 @@ enum class WidgetTheme(val wire: String) {
 
         /** Themes a Calendar widget container and its weekday header. */
         fun applyCalendarHeader(v: RemoteViews, weekdayIds: IntArray, look: WidgetLook) {
-            val p = applySurface(v, R.id.widget_root, look) ?: return
+            val p = applySurface(v, R.id.widget_root, look)
             text(v, R.id.month, p) { it.text }
             text(v, R.id.updated, p) { it.muted }
             icon(v, R.id.previous, p) { it.muted }
@@ -306,7 +315,7 @@ enum class WidgetTheme(val wire: String) {
 
         /** Themes a Quick Add widget. */
         fun applyQuickAdd(v: RemoteViews, rootId: Int, iconId: Int, labelId: Int, summaryId: Int?, look: WidgetLook) {
-            val p = applySurface(v, rootId, look) ?: return
+            val p = applySurface(v, rootId, look)
             text(v, labelId, p) { it.text }
             if (summaryId != null) text(v, summaryId, p) { it.muted }
             icon(v, iconId, p) { it.accent }
@@ -337,7 +346,7 @@ enum class WidgetTheme(val wire: String) {
 
         /** Themes a Completed widget. */
         fun applyCompleted(v: RemoteViews, labelIds: IntArray, hasDays: Boolean, look: WidgetLook) {
-            val p = applySurface(v, R.id.completed_root, look) ?: return
+            val p = applySurface(v, R.id.completed_root, look)
             text(v, R.id.completed_title, p) { it.text }
             text(v, R.id.completed_count, p) { it.text }
             text(v, R.id.completed_updated, p) { it.muted }

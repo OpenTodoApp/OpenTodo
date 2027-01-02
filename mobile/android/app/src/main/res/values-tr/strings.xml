@@ -52,6 +52,9 @@
     <string name="biometric_unlock_title">OpenTodo kilidini aç</string>
     <string name="biometric_use_passphrase">Parola ifadesini kullan</string>
     <string name="widget_today">Bugün</string>
+    <string name="widget_habits">Alışkanlıklar</string>
+    <string name="widget_habits_description">Alışkanlıklarını tek listede gör ve işaretle</string>
+    <string name="widget_habit_new">Yeni alışkanlık</string>
     <string name="widget_today_description">Bugünkü görevleriniz</string>
     <string name="widget_quick_add">Hızlı ekle</string>
     <string name="widget_quick_add_label">Görev ekle</string>

@@ -41,6 +41,9 @@
     <string name="biometric_unlock_title">Розблокувати OpenTodo</string>
     <string name="biometric_use_passphrase">Використовуйте пароль</string>
     <string name="widget_today">Сьогодні</string>
+    <string name="widget_habits">Звички</string>
+    <string name="widget_habits_description">Переглядайте й відмічайте звички в одному списку</string>
+    <string name="widget_habit_new">Нова звичка</string>
     <string name="widget_today_description">Ваші завдання на сьогодні</string>
     <string name="widget_quick_add">Швидке додавання</string>
     <string name="widget_quick_add_label">Додати завдання</string>

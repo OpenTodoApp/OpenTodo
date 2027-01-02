@@ -52,6 +52,9 @@
     <string name="biometric_unlock_title">OpenTodo ontgrendelen</string>
     <string name="biometric_use_passphrase">Wachtwoordzin gebruiken</string>
     <string name="widget_today">Vandaag</string>
+    <string name="widget_habits">Gewoonten</string>
+    <string name="widget_habits_description">Bekijk en vink je gewoonten af in één lijst</string>
+    <string name="widget_habit_new">Nieuwe gewoonte</string>
     <string name="widget_today_description">Je taken voor vandaag</string>
     <string name="widget_quick_add">Snel toevoegen</string>
     <string name="widget_quick_add_label">Taak toevoegen</string>

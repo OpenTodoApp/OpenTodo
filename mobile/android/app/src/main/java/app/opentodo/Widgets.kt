@@ -107,9 +107,11 @@ object WidgetStore {
         if (next.isNotEmpty()) NextTaskWidget.draw(context, m, next)
         val habit = m.getAppWidgetIds(ComponentName(context, HabitWidget::class.java))
         if (habit.isNotEmpty()) HabitWidget.draw(context, m, habit, scheduleDay = false)
+        val habitsList = m.getAppWidgetIds(ComponentName(context, HabitsListWidget::class.java))
+        if (habitsList.isNotEmpty()) HabitsListWidget.draw(context, m, habitsList, scheduleDay = false)
         // Day headings, the calendar's ring, habit check-in state and the rows' deadline countdowns move at the start of the
         // app's next day (D7, widget-rows-like-app D2, android-habit-widget D4).
-        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty() || next.isNotEmpty() || habit.isNotEmpty()) {
+        if (ids.isNotEmpty() || upcoming.isNotEmpty() || inbox.isNotEmpty() || project.isNotEmpty() || calendar.isNotEmpty() || next.isNotEmpty() || habit.isNotEmpty() || habitsList.isNotEmpty()) {
             CalendarWidget.scheduleNextDay(context)
         }
         // The next task changes as its time passes (android-next-task-widget D2).
@@ -267,22 +269,8 @@ class TodayWidget : AppWidgetProvider() {
                 v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, WidgetStore.addPath("today"), 200))
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, context.getString(R.string.widget_today), "/today"))
                 val open = model?.visibleCount(pending)
-                val updated = model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: ""
-                // widget-ring-dial D1: the ring needs today's done count; an older web app sends none.
                 val done = if (model != null && completed != null) WidgetRing.done(completed.today, model, pending) else null
-                if (open != null && done != null) {
-                    v.setViewVisibility(R.id.ring_box, View.VISIBLE)
-                    v.setImageViewBitmap(R.id.ring_track, WidgetRing.bitmap(context, 1f))
-                    v.setImageViewBitmap(R.id.ring, WidgetRing.bitmap(context, WidgetRing.fraction(done, open)))
-                    v.setTextViewText(R.id.ring_count, open.toString())
-                    v.setTextViewText(R.id.count, "")
-                    v.setTextViewText(R.id.updated, context.getString(R.string.widget_ring_done, done, done + open) + " · " + updated)
-                    v.setContentDescription(R.id.ring_box, context.getString(R.string.widget_ring_done, done, done + open))
-                } else {
-                    v.setViewVisibility(R.id.ring_box, View.GONE)
-                    v.setTextViewText(R.id.count, open?.toString() ?: "")
-                    v.setTextViewText(R.id.updated, updated)
-                }
+                WidgetRing.header(context, v, model?.updatedAt, open, done)
                 v.setTextViewText(R.id.message, message)
                 // One adapter per widget: the data URI keeps the service intents apart.
                 val service = Intent(context, TodayListService::class.java)
@@ -796,6 +784,8 @@ sealed interface WidgetAction {
     data class Complete(val taskId: String, val date: String? = null) : WidgetAction
     /** The Next task widget's Tomorrow (android-next-task-widget D3). */
     data class Tomorrow(val taskId: String) : WidgetAction
+    /** Toggles today's check-in of a habit from [HabitsListWidget] (android-habit-widget). */
+    data class ToggleHabit(val habitId: String) : WidgetAction
 
     companion object {
         const val EXTRA_KIND = "kind"
@@ -806,18 +796,22 @@ sealed interface WidgetAction {
         const val KIND_OPEN_UPCOMING = "upcoming"
         const val KIND_OPEN_INBOX = "inbox"
         const val KIND_OPEN_PROJECT = "project"
+        const val KIND_OPEN_HABIT = "habit"
         const val KIND_COMPLETE = "complete"
         const val KIND_TOMORROW = "tomorrow"
+        const val KIND_HABIT_TOGGLE = "habit-toggle"
         private val DATE = Regex("""\d{4}-\d\d-\d\d""")
 
-        /** `open` opens the task over [list], or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id]; `complete` needs a task; anything else is nothing. */
+        /** `open` opens the task over [list], or Today without one; `upcoming` and `inbox` open those lists, `project` the project [id], `habit` the habit [id]; `complete` needs a task; `habit-toggle` toggles today's check-in; anything else is nothing. */
         fun route(kind: String?, id: String?, date: String? = null, list: String? = null): WidgetAction? = when (kind) {
             KIND_OPEN -> Open(if (id.isNullOrEmpty()) "/today" else ReminderSchedule.taskPath(id, WidgetMenu.safePath(list)))
             KIND_OPEN_UPCOMING -> Open("/upcoming")
             KIND_OPEN_INBOX -> Open("/inbox")
             KIND_OPEN_PROJECT -> if (id.isNullOrEmpty()) null else Open(projectPath(id))
+            KIND_OPEN_HABIT -> if (id.isNullOrEmpty()) Open("/habits") else Open(HabitWidget.habitPath(id))
             KIND_COMPLETE -> if (id.isNullOrEmpty()) null else Complete(id, date?.takeIf { DATE.matches(it) })
             KIND_TOMORROW -> if (id.isNullOrEmpty()) null else Tomorrow(id)
+            KIND_HABIT_TOGGLE -> if (id.isNullOrEmpty()) null else ToggleHabit(id)
             else -> null
         }
 
@@ -836,6 +830,8 @@ sealed interface WidgetAction {
         fun fillOpenUpcoming(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_UPCOMING)
         fun fillOpenInbox(): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_INBOX)
         fun fillOpenProject(projectId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_PROJECT).putExtra(EXTRA_ID, projectId)
+        fun fillOpenHabit(habitId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN_HABIT).putExtra(EXTRA_ID, habitId)
+        fun fillToggleHabit(habitId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_HABIT_TOGGLE).putExtra(EXTRA_ID, habitId)
 
         /** The app's address of a project (android-project-widget D4), or of a saved view chosen in its place (widget-saved-view). */
         fun projectPath(projectId: String): String = when {
@@ -861,6 +857,7 @@ class WidgetActionActivity : Activity() {
             is WidgetAction.Open -> startActivity(WidgetStore.openIntent(this, action.path))
             is WidgetAction.Complete -> WidgetStore.complete(this, action.taskId, action.date)
             is WidgetAction.Tomorrow -> WidgetStore.tomorrow(this, action.taskId)
+            is WidgetAction.ToggleHabit -> WidgetStore.toggleHabit(this, action.habitId)
             null -> {}
         }
         finish()
