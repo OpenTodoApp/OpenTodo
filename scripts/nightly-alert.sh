@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # Reports the result of the nightly workflow as one GitHub issue labelled
 # ci-nightly: a failed night opens it (or comments on the open one), a green
-# night closes it. Runs in .github/workflows/nightly.yml with GITHUB_TOKEN.
+# night closes it. Runs in .github/workflows/nightly.yml with GITHUB_TOKEN, and in ci.yml
+# for the full runs of main (LABEL and TITLE name the other issue).
 #
 # Environment:
 #   RESULTS  the workflow's `needs` context as JSON ({"job":{"result":"failure"},...})
 #   RUN_URL  link to the run
+#   LABEL, TITLE  the issue's label and title (default: the nightly's)
 #   RUN_ID, RUN_ATTEMPT  the run and its attempt (a first attempt that failed only
 #            for want of a runner is retried, see scripts/nightly-retry.sh)
 #   GH_TOKEN token for the gh CLI (issues: write)
 #   DRY_RUN  when set, print the gh commands instead of running them
 set -euo pipefail
 
-label=ci-nightly
-title="Nightly CI is failing"
+label=${LABEL:-ci-nightly}
+title=${TITLE:-Nightly CI is failing}
 
 gh_() {
   if [ -n "${DRY_RUN:-}" ]; then echo "gh $*"; else gh "$@"; fi
@@ -37,11 +39,11 @@ if [ -n "$failed" ]; then
     echo "nightly: only jobs without a runner failed; retrying once before reporting"
     exit 0
   fi
-  body=$(printf 'The nightly run failed: %s\n\nFailed jobs:\n%s\n' "$RUN_URL" "$(printf '%s\n' "$failed" | sed -e 's/^  /  - /' -e t -e 's/^/- /')")
+  body=$(printf 'The run failed: %s\n\nFailed jobs:\n%s\n' "$RUN_URL" "$(printf '%s\n' "$failed" | sed -e 's/^  /  - /' -e t -e 's/^/- /')")
   if [ -n "$open" ]; then
     gh_ issue comment "$open" --body "$body"
   else
-    gh_ label create "$label" --color B60205 --description "The nightly workflow is red" --force
+    gh_ label create "$label" --color B60205 --description "A scheduled run on main is red" --force
     gh_ issue create --title "$title" --label "$label" --body "$body"
   fi
   echo "nightly failed: $failed"
@@ -49,6 +51,6 @@ if [ -n "$failed" ]; then
 fi
 
 if [ -n "$open" ]; then
-  gh_ issue close "$open" --comment "The nightly run is green again: $RUN_URL"
+  gh_ issue close "$open" --comment "The run is green again: $RUN_URL"
 fi
 echo "nightly green"

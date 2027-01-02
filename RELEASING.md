@@ -6,7 +6,7 @@ A release is one pull request, one tag and one follow-up pull request. The relea
 
 ## 1. Prepare the release (pull request)
 
-On a branch from an up-to-date `main`:
+Start from a `main` whose full tests passed, so that a break is not found in the middle of the release. `node scripts/ci-tested.mjs --latest` names the newest green full run (CI runs one three times a day) and what was merged since; a red one has an open issue labelled `ci-main`, fixed first. Then, on a branch from an up-to-date `main`:
 
 ```bash
 make release-prepare VERSION=0.15.0          # or: node scripts/release/prepare.mjs 0.15.0 [--date 2026-11-02]
@@ -35,7 +35,7 @@ Then, by hand:
    If the release changes the data format or the upgrade steps (a migration an older release cannot read back, a new step or setting an operator must take, a changed data directory), say so first, at the top of the summary, and tell the owner before the tag, so the hosts that package OpenTodo (PikaPods, InstaPods and the platforms in `deploy/`) are warned before their users upgrade.
 2. `make deploy-check docs-check` (the full `make check` runs in CI). The About page shows the newest What's new entry, so refresh its baselines in the same pull request: run **Actions → UI baselines** on the release branch with `stories` set to `settings-navigation--about-page`, and commit the artifact's PNGs in `web/src/ui/__screenshots__/`. The tag's visual check fails without them.
 3. Run the AI security review on the release's changes: in Claude Code, `/security-review` over `git diff v<previous>..HEAD` (the previous release tag, a release candidate included), leaving out translations, test data and generated files. Fix a real finding in its own pull request with a regression test and start again from step 1; otherwise note "Security review: no findings" with the range in the pull request ([How we verify security](docs/security/how-we-verify.md#ai-security-review-before-each-release)).
-4. Commit as `Prepare 0.15.0` and open the pull request. Merge it when the checks pass.
+4. Commit as `Prepare 0.15.0` and open the pull request. When its last commit is pushed, run **Actions → CI** on the branch with no base: every test, as on the tag. Merge the pull request with a merge commit when both are green: the tag goes on the tested commit, and its run does not repeat the tests.
 
 Umbrel's image keeps the previous release's digest until step 4: the check only looks at its shape, because the new digest exists only once the image is published.
 
@@ -84,7 +84,7 @@ A pushed tag never moves. If the tag's run fails before anything is published, f
 
 ## 3. The release workflow
 
-The tag runs the full CI matrix (`.github/workflows/ci.yml`: every binary, the WebKit, German and French layouts, Android, the image).
+The tag runs the full CI matrix (`.github/workflows/ci.yml`: every binary, the WebKit, German and French layouts, Android, the image). When a full run of the last three days passed on exactly the same files, the tests are not repeated (`scripts/ci-tested.mjs`; the summary of the **Changed paths** job links the run); everything the release ships is still built, scanned and signed by the tag's own run.
 
 A tag's run publishes only from the push that created the tag: `ci.yml`'s first step stops a run started by hand or by the schedule on a tag's ref, so an old tag is never signed and published again. Re-running a tag run's jobs keeps its push and works; on a re-run, the image, plugin and package manager jobs publish only while the tag is the newest final release (`scripts/release/check-newest-tag.sh`), so an older release's run never moves `stable`, the plugins or the packages back.
 
