@@ -1,0 +1,1 @@
+- **The development tools no longer bring versions of minimatch and glob with known flaws.** They are used to check and build the web app, and are not in it.
