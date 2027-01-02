@@ -636,6 +636,7 @@ extension ShellController: WKNavigationDelegate {
         reveal()
         refresher.endRefreshing()
         handOverShareIfNeeded()
+        frame?.pageLoaded()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {

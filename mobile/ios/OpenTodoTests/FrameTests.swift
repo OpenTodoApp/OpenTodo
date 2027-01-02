@@ -367,6 +367,42 @@ final class FrameControllerTests: XCTestCase {
 
     private var frames: [[String: Any]] { sent.filter { $0["kind"] as? String == "event" && $0["name"] as? String == "frame" }.compactMap { $0["data"] as? [String: Any] } }
 
+    func testAPageSilentOnTheChannelLetsTheWebAppServeAlone() {
+        channel.disconnect()
+        settings.nativeScreens = true
+        frame.update()
+        XCTAssertTrue(frame.hosted)
+        // Loaded, and nothing said on the channel by the wait's end: the frame steps aside.
+        frame.channelMissed()
+        XCTAssertTrue(frame.pageSilent)
+        XCTAssertFalse(frame.hosted)
+        XCTAssertFalse(frame.canGoBack)
+        // The page speaks at last: the frame comes back.
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+        page("ready")
+        XCTAssertFalse(frame.pageSilent)
+        XCTAssertTrue(frame.hosted)
+    }
+
+    func testAPageThatSpokeKeepsTheFrame() {
+        settings.nativeScreens = true
+        frame.update()
+        frame.channelMissed()
+        XCTAssertFalse(frame.pageSilent)
+        XCTAssertTrue(frame.hosted)
+    }
+
+    func testANewPageIsTrustedUntilItsOwnWaitEnds() {
+        channel.disconnect()
+        settings.nativeScreens = true
+        frame.update()
+        frame.channelMissed()
+        XCTAssertFalse(frame.hosted)
+        frame.pageChanged()
+        XCTAssertFalse(frame.pageSilent)
+        XCTAssertTrue(frame.hosted)
+    }
+
     func testReadySendsTheFrameAndTheSettingTurnsItOn() {
         page("ready")
         XCTAssertEqual(frames.last?["setting"] as? Bool, false)

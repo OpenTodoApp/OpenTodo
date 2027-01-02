@@ -392,6 +392,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// The frame draws the chrome now.
     private(set) var hosted = false
+    /// How long a loaded page may stay silent on the channel before the frame steps aside.
+    static let channelWait: TimeInterval = 10
+    /// The page loaded and never spoke on the channel: the frame steps aside, and the web app's own
+    /// bar, Back and screens serve alone, until the page speaks (a signed-out page, or a page the
+    /// bridge does not reach). Without this the frame's Back went through the web view under the
+    /// web app's own bar, and screens jumped.
+    private(set) var pageSilent = false
+    private var silentDue: Task<Void, Never>?
     /// The cold start's picture is still over the page (for the tests).
     var coldShowing: Bool { coldShown }
     /// The screens the frame holds, top last (for the tests).
@@ -524,6 +532,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
         channel.on("ready") { [weak self] _ in
             guard let self else { return }
+            self.heard()
             self.loaded = true
             self.update(force: true)
             // The cold start's picture stays until the lists are drawn with their tasks.
@@ -546,6 +555,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         }
         channel.on("navigated") { [weak self] d in
             guard let self, let n = Self.read(d, ShellNavigated.self) else { return }
+            self.heard()
             self.navigated(n)
         }
         channel.on("covered") { [weak self] d in
@@ -662,6 +672,12 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A new document in the web view: it knows none of the screens; `ready` sends `frame` again.
     func pageChanged() {
+        silentDue?.cancel()
+        silentDue = nil
+        // A new page is trusted to speak until its own wait ends.
+        let wasSilent = pageSilent
+        pageSilent = false
+        if wasSilent { update() }
         settle()
         stack.clear()
         loaded = false
@@ -682,9 +698,34 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         update()
     }
 
+    /// The page finished loading: if it has not spoken on the channel by `channelWait`, the frame steps aside.
+    func pageLoaded() {
+        silentDue?.cancel()
+        silentDue = nil
+        guard !channel.connected else { return }
+        silentDue = later(Self.channelWait) { [weak self] in self?.channelMissed() }
+    }
+
+    /// The wait for the page's channel ended (internal for the tests).
+    func channelMissed() {
+        silentDue = nil
+        guard !channel.connected, !pageSilent else { return }
+        pageSilent = true
+        update()
+    }
+
+    /// The page spoke on the channel: a frame that stepped aside comes back.
+    private func heard() {
+        silentDue?.cancel()
+        silentDue = nil
+        guard pageSilent else { return }
+        pageSilent = false
+        update()
+    }
+
     /// The setting or the page changed: work out the frame again, and tell the page.
     func update(force: Bool = false) {
-        let now = NavStack<UIImage>.framed(setting: settings.nativeScreens, phone: true, onServerPage: onServerPage)
+        let now = NavStack<UIImage>.framed(setting: settings.nativeScreens, phone: true, onServerPage: onServerPage) && !pageSilent
         let wide = now && TabletLayout.tablet(setting: settings.nativeScreens, width: Double(view.bounds.width), onServerPage: onServerPage)
         // The sidebar's view is asked for in a wide window; the tablet layout waits for it (D1).
         if wide && channel.connected { sidebar.start() } else { sidebar.stop() }
