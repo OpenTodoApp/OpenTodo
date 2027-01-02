@@ -362,8 +362,9 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   else if (action.kind === 'ask-complete') {
     // The visible app only, once the task can be on the device; a background run never completes from it.
     if (!has('background')) {
+      const path = loc.pathname
       await synced()
-      pendingCompleteLink.set(action.id)
+      if (loc.pathname === path) pendingCompleteLink.set(action.id)
     }
   }
   else if (has('background')) {

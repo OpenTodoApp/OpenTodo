@@ -666,6 +666,7 @@
   "On the Notes page: pin or unpin the focused note, or the ticked notes": "Sur la page Notes : épingler ou désépingler la note active, ou les notes cochées",
   "On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)": "Sur la page Notes : cocher la note active pour une action sur plusieurs (Maj+↑ / ↓ étendent, Ctrl+A coche tout, . les actions, Suppr la corbeille, Échap décoche)",
   "One at a time": "Une à la fois",
+  "Open in OpenTodo": "Ouvrir dans OpenTodo",
   "Open in another app?": "Ouvrir dans une autre app ?",
   "Open in graph": "Ouvrir dans le graphe",
   "Priority is {name}": "Priorité {name}",

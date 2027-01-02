@@ -7847,6 +7847,7 @@
   "Don’t ask again for {scheme}: on this device": "在此设备上不再询问 {scheme}:",
   "Links to other apps": "指向其他应用的链接",
   "Links to these apps open after you confirm. Other links stay text.": "指向这些应用的链接在你确认后打开。其他链接仍为文本。",
+  "Open in OpenTodo": "在 OpenTodo 中打开",
   "Open in another app?": "在其他应用中打开？",
   "Remove {scheme}": "移除 {scheme}",
   "This kind of link can never open": "此类链接永远不会打开",

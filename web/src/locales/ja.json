@@ -7840,6 +7840,7 @@
   "Don’t ask again for {scheme}: on this device": "この端末で {scheme}: について再度確認しない",
   "Links to other apps": "他のアプリへのリンク",
   "Links to these apps open after you confirm. Other links stay text.": "これらのアプリへのリンクは、確認した後に開きます。ほかのリンクはテキストのままです。",
+  "Open in OpenTodo": "OpenTodo で開く",
   "Open in another app?": "別のアプリで開きますか？",
   "Remove {scheme}": "{scheme} を削除",
   "This kind of link can never open": "この種類のリンクは開けません",
