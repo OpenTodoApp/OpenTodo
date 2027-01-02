@@ -1,0 +1,63 @@
+name: Docs screenshots
+
+# Retakes the guide's and F-Droid's screenshots (make docs-screenshots) off the release's
+# path: every night on main (nightly.yml calls it, so a scene that stopped working is
+# reported the next morning, not found on the day of the release), and by hand on any
+# branch (Actions → Docs screenshots → Run workflow). It uploads only the pictures that
+# changed, to commit (RELEASING.md section 1); it cannot write to the repository.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-screenshots-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  screenshots:
+    name: Docs screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The pinned Playwright image (PLAYWRIGHT_IMAGE in the Makefile), like the layout check.
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    env:
+      GOFLAGS: -buildvcs=false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
+          cache-dependency-path: web/package-lock.json
+      # The library only: the image's browsers (PLAYWRIGHT_BROWSERS_PATH) match its version.
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
+      # As make docs-screenshots, which this image has no make for.
+      - run: npm ci --no-audit --no-fund && npm run build
+        working-directory: web
+      - name: Take the screenshots
+        run: |
+          version=$(sed -n 's/^## \[\([0-9][0-9.]*\)\].*/\1/p' CHANGELOG.md | head -1)
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$version" -o bin/opentodo-docs ./cmd/opentodo
+          OPENTODO_BIN=bin/opentodo-docs node scripts/docs-screenshots.mjs
+      # One broken scene fails the job after the others were taken: those are still of use.
+      - name: Collect the pictures that changed
+        if: ${{ !cancelled() }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p docs-screenshots/pictures
+          git status --porcelain --untracked-files=all -- docs/images fastlane | tee docs-screenshots/changed.txt
+          git ls-files --modified --others --exclude-standard -- docs/images fastlane | xargs -r cp --parents -t docs-screenshots/pictures
+          git log -1 --format='Taken from %H (%cI)' > docs-screenshots/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: docs-screenshots
+          path: docs-screenshots
