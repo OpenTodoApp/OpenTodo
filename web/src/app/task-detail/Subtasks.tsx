@@ -10,7 +10,8 @@
 // words and tones (subtask-row-facts, GitHub issue #2791).
 // The heading also says what the subtasks at every depth are estimated at and what is
 // left of it, when any of them has an estimate (subtask-estimate-total).
-import { type FormEvent, useMemo, useRef, useState } from 'react'
+import { type FormEvent, type JSX, useMemo, useRef, useState } from 'react'
+import { compareByPosition } from '../../lib/ordering'
 import { createSubtask } from '../../lib/ops'
 import { useLineTokens } from '../quickadd/lineTokens'
 import type { Task } from '../../lib/types'
@@ -48,6 +49,8 @@ export interface SubtasksProps {
   onOpen?: (id: string) => void
 }
 
+const NO_IDS: ReadonlySet<string> = new Set()
+
 export function Subtasks({ task, items, progress, readOnly, boxed = false, add = true, onToggle, onOpen }: SubtasksProps) {
   // 32 px rows (44 px on a coarse pointer), no border, no background of their own.
   const row = `group flex min-h-8 items-center gap-2 rounded-control pointer-coarse:min-h-11 hover:bg-sunken dark:hover:bg-raised ${boxed ? 'mx-1 px-2' : 'px-1'}`
@@ -74,7 +77,26 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
   // items together. One ticked here stays in view until the task is shown again; nothing is stored.
   const [showDone, setShowDone] = useState(false)
   const [kept, setKept] = useState<ReadonlySet<string>>(() => new Set())
-  const folded = showDone ? 0 : items.filter((c) => c.completed_at && !kept.has(c.id)).length
+  const hiddenRow = (c: Task) => !showDone && !!c.completed_at && !kept.has(c.id)
+  // Subtasks of subtasks (subtasks-every-depth D3): the ones unfolded here, for this task only, never stored.
+  const [opened, setOpened] = useState<{ of: string; ids: ReadonlySet<string> }>({ of: task.id, ids: new Set() })
+  const unfolded = opened.of === task.id ? opened.ids : NO_IDS
+  const fold = (id: string) => setOpened(({ of, ids }) => {
+    const next = new Set(of === task.id ? ids : [])
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    return { of: task.id, ids: next }
+  })
+  const childrenOf = useMemo(() => {
+    const out = new Map<string, Task[]>()
+    for (const k of all ?? []) if (k.parent_id && !k.deleted_at) out.set(k.parent_id, [...(out.get(k.parent_id) ?? []), k])
+    for (const list of out.values()) list.sort(compareByPosition)
+    return out
+  }, [all])
+  const treeish = items.some((c) => (nested.get(c.id)?.total ?? 0) > 0)
+  // Completed subtasks shown under an unfolded one count too: the line's Show brings them back.
+  const shownDeeper = (c: Task): Task[] => !unfolded.has(c.id) || (!!c.completed_at && !kept.has(c.id)) ? [] : (childrenOf.get(c.id) ?? []).flatMap((k) => [k, ...shownDeeper(k)])
+  const folded = showDone ? 0 : items.flatMap((c) => [c, ...shownDeeper(c)]).filter((c) => c.completed_at && !kept.has(c.id)).length
   const doneCount = items.filter((c) => c.completed_at).length
   const toggle = (c: Task) => {
     if (!c.completed_at) setKept((k) => new Set(k).add(c.id))
@@ -83,6 +105,59 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
   const setInOrder = async (on: boolean) => {
     const r = await flowUndoable('task', task.id, on ? 'sequential' : '', on ? t('Subtasks one at a time') : t('Subtasks in any order'))
     if (r.entry) showUndoToast(r.label, r.entry.id)
+  }
+  // A subtask's own subtasks, at every depth, under it while it is unfolded (subtasks-every-depth D3).
+  const deeper = (c: Task, depth: number): JSX.Element[] => !unfolded.has(c.id) || hiddenRow(c) ? [] :
+    (childrenOf.get(c.id) ?? []).flatMap((k) => [line(k, depth), ...deeper(k, depth + 1)])
+  const line = (c: Task, depth: number, i = -1): JSX.Element => {
+    const after = c.completed_at ? null : flowView.waitsFor(c.id)
+    const own = nested.get(c.id)
+    const due = c.completed_at ? null : describeDue(c.due, today, undefined, dt.resolved)
+    const chips = c.completed_at ? [] : (c.labels ?? []).flatMap((id) => labelMap.get(id) ?? [])
+    return (
+    <li key={c.id} ref={depth === 0 ? (el) => { order.rows.current[i] = el } : undefined} data-subtask-row={c.id} data-subtask-depth={depth || undefined}
+      hidden={hiddenRow(c)} className={`${row}${order.dragging === c.id ? ' bg-sunken dark:bg-raised' : ''}`}
+      style={depth ? { paddingInlineStart: `calc(${depth} * var(--subtask-step) + ${boxed ? '0.5rem' : '0.25rem'})` } : undefined}>
+      {/* The fold of a subtask with subtasks of its own (subtasks-every-depth D3): folded each time the task is shown. */}
+      {treeish && (own && own.total > 0
+        ? <button type="button" aria-label={unfolded.has(c.id) ? t('Collapse subtasks') : t('Expand subtasks')} aria-expanded={unfolded.has(c.id)} onClick={() => fold(c.id)} data-subtask-fold
+          className="-me-1 inline-flex size-4 shrink-0 items-center justify-center rounded-chip text-faint hover:text-muted pointer-coarse:size-8">
+          <Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${unfolded.has(c.id) ? 'rotate-90' : ''}`} />
+        </button>
+        : <span className="-me-1 w-4 shrink-0 pointer-coarse:w-8" aria-hidden="true" />)}
+      <button
+        type="button"
+        aria-label={c.completed_at ? t('Reopen {title}', { title: c.title }) : t('Complete {title}', { title: c.title })}
+        aria-pressed={!!c.completed_at}
+        onClick={() => toggle(c)}
+        disabled={readOnly}
+        className="touch-target inline-flex size-5 shrink-0 items-center justify-center rounded-full"
+      >
+        {/* The circle is a span: on a touch screen the button grows to 44 px, the circle stays 16 px. */}
+        <span data-check-mark className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${c.completed_at ? 'border-accent bg-accent text-on-accent' : `${PRIORITY_RING[c.priority]} hover:bg-success-soft`}`}>
+          {c.completed_at && <Icon name="check" size={10} />}
+        </span>
+      </button>
+      <button type="button" className={`min-w-0 flex-1 truncate text-start text-body ${c.completed_at ? 'text-faint line-through' : after ? 'text-muted' : 'text-default'}`} onClick={() => onOpen?.(c.id)} data-waiting={after ? '' : undefined}>
+        {c.title || <span className="italic text-faint">{t('Untitled')}</span>}
+      </button>
+      {chips.length > 0 && <span className="flex min-w-0 shrink items-center max-md:hidden" data-subtask-labels><LabelChips labels={chips} max={1} /></span>}
+      {due && c.due && <ToneText tone={ladderTone(localDueOf(c.due).date, today)} icon="calendar-days" className="shrink-0" data-subtask-due="">{due.label}</ToneText>}
+      {own && own.total > 0 && (
+        <ToneText leading={<ProgressRing value={own.done / own.total} size={12} className="" />} className="shrink-0" data-subtask-children=""
+          label={t('{done} of {total} subtasks completed', { done: own.done, total: own.total })}>
+          {`${own.done}/${own.total}`}
+        </ToneText>
+      )}
+      {after && (
+        <ToneText icon="list-ordered" data-waits="" className="max-w-[45%] shrink" label={t('Waits for the previous step: {title}', { title: after })}>
+          {t('After {title}', { title: after })}
+        </ToneText>
+      )}
+      {/* Shown with the row under a mouse, always on a touch screen (hover-reveal). */}
+      {movable && depth === 0 && !c.completed_at && <MoveHandle className="hover-reveal" data-drag-id="subtask" {...order.handle(c)} />}
+    </li>
+    )
   }
   return (
     <section aria-label={t('Subtasks')} data-subtasks className={boxed ? 'overflow-hidden rounded-card border border-default' : undefined}>
@@ -114,48 +189,8 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
           {items.length > 0 && <span className="w-9 shrink-0 text-end tabular-nums text-faint max-md:hidden" data-subtask-percent><ReadAs label={t('{n}% done', { n: pct })}>{`${pct}%`}</ReadAs></span>}
         </div>
       )}
-      <ul className={`empty:hidden ${boxed ? 'pb-1' : ''}`} aria-label={t('Subtasks')} {...order.listProps}>
-        {order.list.map((c, i) => {
-          const after = c.completed_at ? null : flowView.waitsFor(c.id)
-          const own = nested.get(c.id)
-          const due = c.completed_at ? null : describeDue(c.due, today, undefined, dt.resolved)
-          const chips = c.completed_at ? [] : (c.labels ?? []).flatMap((id) => labelMap.get(id) ?? [])
-          return (
-          <li key={c.id} ref={(el) => { order.rows.current[i] = el }} data-subtask-row={c.id} hidden={!showDone && !!c.completed_at && !kept.has(c.id)} className={`${row}${order.dragging === c.id ? ' bg-sunken dark:bg-raised' : ''}`}>
-            <button
-              type="button"
-              aria-label={c.completed_at ? t('Reopen {title}', { title: c.title }) : t('Complete {title}', { title: c.title })}
-              aria-pressed={!!c.completed_at}
-              onClick={() => toggle(c)}
-              disabled={readOnly}
-              className="touch-target inline-flex size-5 shrink-0 items-center justify-center rounded-full"
-            >
-              {/* The circle is a span: on a touch screen the button grows to 44 px, the circle stays 16 px. */}
-              <span data-check-mark className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${c.completed_at ? 'border-accent bg-accent text-on-accent' : `${PRIORITY_RING[c.priority]} hover:bg-success-soft`}`}>
-                {c.completed_at && <Icon name="check" size={10} />}
-              </span>
-            </button>
-            <button type="button" className={`min-w-0 flex-1 truncate text-start text-body ${c.completed_at ? 'text-faint line-through' : after ? 'text-muted' : 'text-default'}`} onClick={() => onOpen?.(c.id)} data-waiting={after ? '' : undefined}>
-              {c.title || <span className="italic text-faint">{t('Untitled')}</span>}
-            </button>
-            {chips.length > 0 && <span className="flex min-w-0 shrink items-center max-md:hidden" data-subtask-labels><LabelChips labels={chips} max={1} /></span>}
-            {due && c.due && <ToneText tone={ladderTone(localDueOf(c.due).date, today)} icon="calendar-days" className="shrink-0" data-subtask-due="">{due.label}</ToneText>}
-            {own && own.total > 0 && (
-              <ToneText leading={<ProgressRing value={own.done / own.total} size={12} className="" />} className="shrink-0" data-subtask-children=""
-                label={t('{done} of {total} subtasks completed', { done: own.done, total: own.total })}>
-                {`${own.done}/${own.total}`}
-              </ToneText>
-            )}
-            {after && (
-              <ToneText icon="list-ordered" data-waits="" className="max-w-[45%] shrink" label={t('Waits for the previous step: {title}', { title: after })}>
-                {t('After {title}', { title: after })}
-              </ToneText>
-            )}
-            {/* Shown with the row under a mouse, always on a touch screen (hover-reveal). */}
-            {movable && !c.completed_at && <MoveHandle className="hover-reveal" data-drag-id="subtask" {...order.handle(c)} />}
-          </li>
-          )
-        })}
+      <ul className={`empty:hidden [--subtask-step:1.25rem] pointer-coarse:[--subtask-step:2.5rem] ${boxed ? 'pb-1' : ''}`} aria-label={t('Subtasks')} {...order.listProps}>
+        {order.list.flatMap((c, i) => [line(c, 0, i), ...deeper(c, 1)])}
       </ul>
       {(folded > 0 || (showDone && doneCount > 0)) && (
         <p className={`flex min-h-8 items-center gap-2 text-meta text-muted ${boxed ? 'px-3' : 'px-1'}`} data-subtasks-done>

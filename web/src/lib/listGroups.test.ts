@@ -979,12 +979,12 @@ describe('built-in view options (builtin-view-options)', () => {
     const nested = d('today', { subtasks: true })
     const rows = (g: ListGroup) => g.rows.map((r) => [r.task.title, r.depth, r.breadcrumb])
 
-    it.each(['day', 'project'] as const)('adds contextual leaves only to regular Today parents (%s)', (groupBy) => {
+    it.each(['day', 'project'] as const)('adds context at every depth under regular Today parents only (%s)', (groupBy) => {
       const plan = task({ title: 'Plan', project_id: home.id, due: { date: TODAY } })
       const todayChild = task({ title: 'Today child', project_id: home.id, parent_id: plan.id, due: { date: TODAY }, position: 20 })
       const later = task({ title: 'Later', project_id: home.id, parent_id: plan.id, due: { date: '2026-10-16' }, position: 10 })
       const undated = task({ title: 'Undated', project_id: home.id, parent_id: todayChild.id })
-      const leafChild = task({ title: 'Hidden grandchild', project_id: home.id, parent_id: later.id })
+      const leafChild = task({ title: 'Later grandchild', project_id: home.id, parent_id: later.id })
       const dueGrandchild = task({ title: 'Due grandchild', project_id: home.id, parent_id: later.id, due: { date: TODAY } })
       const earlier = task({ title: 'Earlier', project_id: home.id, parent_id: plan.id, due: { date: '2026-10-13' } })
       const parked = task({ title: 'Parked', project_id: home.id, parent_id: plan.id, start: 'someday' })
@@ -996,9 +996,11 @@ describe('built-in view options (builtin-view-options)', () => {
       const g = listGroups(today(listed, options))
       expect(titles(g[0])).toEqual(['Earlier'])
       expect(g[1].rows.map((r) => [r.task.title, r.depth, !!r.contextual])).toEqual([
-        ['Plan', 0, false], ['Later', 1, true], ['Today child', 1, false],
+        ['Plan', 0, false], ['Later', 1, true], ['Later grandchild', 2, true], ['Today child', 1, false],
         ['Undated', 2, true], ['Due grandchild', 0, false],
       ])
+      expect(g[1].rows.find((r) => r.task.id === later.id)).toMatchObject({ hasChildren: true, collapsed: false })
+      expect(titles(listGroups(today(listed, { ...options, collapsed: new Set([later.id]) }))[1])).toEqual(['Plan', 'Later', 'Today child', 'Undated', 'Due grandchild'])
       expect(titles(listGroups(today(listed, { ...options, collapsed: new Set([plan.id]) }))[1])).toEqual(['Plan', 'Due grandchild'])
       expect(titles(listGroups(today(listed, { ...options, display: { ...options.display, subtasks: false } }))[1])).not.toContain('Later')
       const upcoming = listGroups({ ...today([...listed, later], options), view: 'upcoming', upcomingToday: true, todayDisplay: options.display })

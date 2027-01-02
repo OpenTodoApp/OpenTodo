@@ -2,6 +2,8 @@
 
 A release is one pull request, one tag and one follow-up pull request. The release workflow builds, checks and publishes everything else. Versions follow [Semantic Versioning](https://semver.org): a patch for fixes only, a minor for anything new. `CHANGELOG.md` decides what the latest release is; every check that compares versions reads it.
 
+**When:** one release a week, on Monday, from 4 January 2027 ([the plan for 2027](PLAN.md)). Changes merged during the week wait for the next Monday. Only a security hotfix ships earlier, as a patch with that fix. With nothing ready, skip the week.
+
 ## 1. Prepare the release (pull request)
 
 On a branch from an up-to-date `main`:
@@ -58,6 +60,14 @@ Then write a line under the candidate's heading saying what to test, commit as `
 Run **Actions → Release → Run workflow** from `main` with the version (`0.15.0`, no `v`) and the full SHA of the commit to tag, usually the release pull request's merge commit (an agent can start it: `gh api -X POST repos/OpenTodoApp/OpenTodo/actions/workflows/release.yml/dispatches -f ref=main -f 'inputs[version]=0.15.0' -f 'inputs[commit]=<sha>'`). The run, named `Release v0.15.0 on <sha>`, checks that the version has no tag yet, that the commit is on `main` and that its `CHANGELOG.md` has the version's section, then waits for the owner: on the run's page, from any browser, a phone's too, **Review deployments**, tick `release-approval`, **Approve and deploy**. That approval is the only human step of a release, and it is for that version on that commit. The run checks again and creates the annotated tag `v0.15.0` with the **OpenTodo Release** app; the tag starts the release workflow below, which asks nothing more (OpenSpec change one-tap-release).
 
 Only the OpenTodo Release app can create `v*` tags: the "release tags" ruleset protects them, with the app as its only bypass actor. Agents can start the Release workflow but cannot approve it. In an emergency (the app's key lost), an organization admin adds themselves to the ruleset's bypass list and tags by hand (`git tag -a v0.15.0 -m "OpenTodo 0.15.0" && git push origin v0.15.0`), then removes themselves again.
+
+Until the [one-time setup](#one-time-setup) is done, the maintainer tags by hand instead. Tag the release's commit with an annotated tag: the last commit of its pull request when that was merged with a merge commit, otherwise the commit on `main`. When the pull request is merged, the **Tag reminder** workflow writes these commands on it with the right commit and mentions the maintainer, so the GitHub app on the phone says that the release waits:
+
+```bash
+git fetch origin main
+git tag -a v0.15.0 -m "OpenTodo 0.15.0" <commit>
+git push origin v0.15.0
+```
 
 ### One-time setup
 

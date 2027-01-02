@@ -2,6 +2,7 @@ package email
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
@@ -68,5 +69,17 @@ func TestWrittenSubjectIsAQuickAddLine(t *testing.T) {
 	remind := send("<e@x>", "Pay rent tomorrow remind me at 8")
 	if got := opsync.StringOf(remind["title"]); got != "Pay rent tomorrow remind me at 8" {
 		t.Errorf("a subject with a reminder stays whole, got %q", got)
+	}
+}
+
+// A subject longer than a title stays the title: read as a quick-add line, one
+// of a megabyte with quotes kept the server busy for hours.
+func TestLongSubjectIsNotRead(t *testing.T) {
+	if got := writtenSubject(strings.Repeat(`"a" `, 50_000) + "tomorrow"); got != "" {
+		t.Errorf("a subject of %d characters is read", len(got))
+	}
+	line := "Call Anna tomorrow " + strings.Repeat("é", MaxTitleRunes-19)
+	if writtenSubject(line) != line {
+		t.Error("a subject as long as a title is not read")
 	}
 }

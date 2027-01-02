@@ -8,12 +8,17 @@
 # dependencies), Playwright (.playwright-version, read by the Makefile and the workflows,
 # whose container lines repeat it; bumped together with new UI baselines) and the
 # OpenSpec CLI (Makefile).
+# They come early on Sunday, one app after the other: all the repositories share 20 runners, and by day these runs
+# queued before the pull requests of the day.
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
       semver-major-days: 30
@@ -25,6 +30,9 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
       semver-major-days: 30
@@ -48,6 +56,9 @@ updates:
     directory: /mobile/android
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
       semver-major-days: 30
@@ -62,6 +73,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
     groups:
@@ -72,6 +86,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: sunday
+      time: "01:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
     groups:

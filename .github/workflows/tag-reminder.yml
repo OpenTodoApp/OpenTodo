@@ -1,0 +1,34 @@
+name: Tag reminder
+
+# A release waits for its tag, which only the maintainer can push. When a release's pull
+# request is merged, this writes the exact commands on it and mentions the maintainer, so
+# GitHub sends the notification at once (scripts/release/tag-reminder.mjs). It cannot tag.
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    name: Ask for the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Comment on the release's pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAINTAINER: pixari
+        run: node scripts/release/tag-reminder.mjs

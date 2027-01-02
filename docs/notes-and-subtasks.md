@@ -26,7 +26,7 @@ To add a subtask:
 - select the task in the list and press <kbd>a</kbd>, or
 - type in the **Add a subtask** line under a task's last subtask.
 
-Subtasks appear indented under their parent, which shows a ring and its progress (**1/3**). You can nest subtasks; each level counts its own.
+Subtasks appear indented under their parent, which shows a ring and its progress (**1/3**). You can nest subtasks; each level counts its own. Deeper levels unfold in **Subtasks**.
 
 These lines understand [quick add](quick-add.md).
 

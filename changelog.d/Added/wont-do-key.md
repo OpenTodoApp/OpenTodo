@@ -1,0 +1,1 @@
+- **<kbd>w</kbd> for Won't do.** Press <kbd>w</kbd> on the selected task, the ticked tasks or a task's page to close them as Won't do, with Undo; <kbd>w</kbd> on a Won't do task reopens it ([#4306](https://github.com/OpenTodoApp/OpenTodo/issues/4306)).

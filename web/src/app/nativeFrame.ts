@@ -59,7 +59,7 @@ export function drawerWaits(): (() => void) | undefined {
   return () => { clearTimeout(timer); end() }
 }
 
-/** @internal The state now, for tests. */
+/** The state now, outside React (settings search, tests). */
 export function frameState(): FrameState {
   return state
 }

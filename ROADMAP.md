@@ -6,14 +6,7 @@ Every item is an [OpenSpec](https://github.com/Fission-AI/OpenSpec) change: a pr
 
 To pick something up, read the change, comment on its issue and open a pull request. A new idea starts as an [issue](https://github.com/OpenTodoApp/OpenTodo/issues), then `/opsx:propose "<idea>"` ([the workflow](docs/contributing/openspec.md)). After editing this file, run `make docs`.
 
-## Principles that do not change
-
-- **The device is the source of truth.** The server syncs. Nothing should require the network to work, and each feature works offline, on end-to-end encrypted accounts and through the API, `ot` and MCP, or says clearly where it degrades.
-- **One container, one volume, no mandatory configuration.**
-- **Calm by default.** Every new primitive is an opt-in. Someone who wants a simple list never meets it.
-- **You approve every change.** Re-planning, the assistant and rules propose; you confirm, and one Undo takes it back. No autopilot.
-- **No enterprise bloat.** No story points, velocity charts or permission matrices.
-- **Free forever.** No telemetry, no paid tier, AGPL forever. The only default outbound destination is the map provider (OpenStreetMap-based), which the owner can change or turn off.
+How the project is run and the principles that do not change are in [the plan for 2027](PLAN.md).
 
 ## Milestones
 

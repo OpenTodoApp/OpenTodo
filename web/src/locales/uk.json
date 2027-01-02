@@ -9039,5 +9039,7 @@
   "Turn into a project": "Перетворити на проєкт",
   "Its subtasks become the project’s tasks": "Його підзавдання стануть завданнями проєкту",
   "Turned into a project": "Перетворено на проєкт",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Перейти до заголовка розділу вибраного завдання: . відкриває його меню, F2 перейменовує, Alt+↑ / Alt+↓ переміщують"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Перейти до заголовка розділу вибраного завдання: . відкриває його меню, F2 перейменовує, Alt+↑ / Alt+↓ переміщують",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "Закрити вибране завдання або позначені завдання як «Не робитиму»; завдання «Не робитиму» — відкрити знову",
+  "On a task page: close the task as Won't do, or reopen it": "На сторінці завдання: закрити завдання як «Не робитиму» або відкрити знову"
 }

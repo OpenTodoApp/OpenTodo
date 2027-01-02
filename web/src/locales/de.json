@@ -9039,5 +9039,7 @@
   "Turn into a project": "In ein Projekt umwandeln",
   "Its subtasks become the project’s tasks": "Ihre Unteraufgaben werden die Aufgaben des Projekts",
   "Turned into a project": "In ein Projekt umgewandelt",
-  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Zur Abschnittsüberschrift der ausgewählten Aufgabe: . öffnet ihr Menü, F2 benennt sie um, Alt+↑ / Alt+↓ verschieben sie"
+  "Go up to the selected task’s section heading: . opens its menu, F2 renames it, Alt+↑ / Alt+↓ move it": "Zur Abschnittsüberschrift der ausgewählten Aufgabe: . öffnet ihr Menü, F2 benennt sie um, Alt+↑ / Alt+↓ verschieben sie",
+  "Close the selected task, or the ticked tasks, as Won't do; on a Won't do task, reopen it": "Die ausgewählte Aufgabe oder die angehakten als „Wird nicht erledigt“ schließen; eine „Wird nicht erledigt“-Aufgabe wieder öffnen",
+  "On a task page: close the task as Won't do, or reopen it": "Auf einer Aufgabenseite: die Aufgabe als „Wird nicht erledigt“ schließen oder wieder öffnen"
 }

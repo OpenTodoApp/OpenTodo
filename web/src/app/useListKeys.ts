@@ -1,6 +1,7 @@
 // Keyboard handling shared by the Filter view and saved views: the `list` scope
 // handlers for j / k, Enter, c, 1–4, Shift+L, Delete, e, d, n, Shift+N, Shift+E, → / ←
 // and Esc (the shortcut registry names them; the shell's dispatcher resolves the keys).
+import { isWontDo } from '../lib/wontDo'
 import { useTaskFeature } from '../lib/allWorkspaces'
 import { useEffect, useRef, useState } from 'react'
 import type { Priority, Task } from '../lib/types'
@@ -144,6 +145,16 @@ export function useListKeys(opts: ListKeys): void {
       if (b?.ticked.length) { act(runBulk(b.ticked, { kind: 'complete' })); return }
       if (!row) return false
       act(completeWithUndo(row.id, !row.completed_at))
+    },
+    'list.wont-do': () => {
+      if (b?.ticked.length) { act(runBulk(b.ticked, { kind: 'wont-do' })); return }
+      if (!row) return false
+      if (row.completed_at) {
+        if (!isWontDo(row)) return false
+        act(completeWithUndo(row.id, false))
+        return
+      }
+      act(runBulk([row.id], { kind: 'wont-do' }))
     },
     'list.priority': (_event, _shortcut, chord) => {
       const priority = Number(chord.key) as Priority

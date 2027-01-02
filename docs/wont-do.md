@@ -15,9 +15,9 @@ Some tasks stop mattering. **Won't do** closes one without pretending it was don
 
 ## Close a task
 
-Pick **Won't do** in the task's **⋯** menu, or in the bar when several tasks are selected. The task closes together with its open subtasks.
+Pick **Won't do** in the task's **⋯** menu, or in the bar when several tasks are selected, or press <kbd>w</kbd> on the selected task, the ticked tasks or a task's page. The task closes together with its open subtasks.
 
-It goes among the [completed tasks](completed-in-projects.md), drawn faint with a dash instead of a tick, and it is not struck through. It does not count in **Done today** or Statistics. **Reopen** in the same menu, or a click on the dash, brings it back as an open task.
+It goes among the [completed tasks](completed-in-projects.md), drawn faint with a dash instead of a tick, and it is not struck through. It does not count in **Done today** or Statistics. **Reopen** in the same menu, a click on the dash, or <kbd>w</kbd> again brings it back as an open task.
 
 On a [repeating task](recurrence.md), **Won't do** skips the current occurrence and the task moves to its next date.
 

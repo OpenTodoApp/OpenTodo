@@ -30,6 +30,7 @@ import { eveningUndoable, parentUndoable, priorityUndoable, skipOccurrence } fro
 import { announceOnBoard } from '../boardShared'
 import type { AddingBelow } from './belowLine'
 import { duplicateTask } from '../../lib/duplicate'
+import { isWontDo } from '../../lib/wontDo'
 import { panelOpensPage } from '../../lib/rowClickPref'
 
 /** The list's transient UI state the keys open and close. */
@@ -245,6 +246,18 @@ export function useListShortcuts(c: ShortcutContext) {
       // to leave. A repeating task stays in the list with its next date, and so does the cursor.
       if (completing && !row.task.recurrence) setSelectedId((rows[idx + 1] ?? rows[idx - 1])?.task.id ?? null)
       act(c.toggleComplete(row.task.id, completing))
+    },
+    // Won't do (wont-do-key): the menus' action, with its toast and Undo; again on a Won't do task reopens it.
+    'list.wont-do': () => {
+      if (ticked.length) { act(runBulk(ticked, { kind: 'wont-do' })); return }
+      if (!row || !writable) return false
+      if (row.task.completed_at) {
+        if (!isWontDo(row.task)) return false
+        act(c.toggleComplete(row.task.id, false))
+        return
+      }
+      if (!row.task.recurrence) setSelectedId((rows[idx + 1] ?? rows[idx - 1])?.task.id ?? null)
+      act(runBulk([row.task.id], { kind: 'wont-do' }))
     },
     'list.priority': (_event, _shortcut, chord) => {
       const priority = Number(chord.key) as Priority
