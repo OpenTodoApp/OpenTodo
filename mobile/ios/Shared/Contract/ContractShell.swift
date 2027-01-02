@@ -48,6 +48,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case search
     case boardNative = "board-native"
     case frameDrawer = "frame-drawer"
+    case drawerDrag = "drawer-drag"
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.

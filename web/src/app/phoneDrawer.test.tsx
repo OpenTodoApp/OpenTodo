@@ -15,6 +15,7 @@ import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
 import { Sidebar } from './Sidebar'
+import { launchRoute } from './startView'
 
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -186,6 +187,102 @@ describe('Back on the first screen of the Android app', () => {
     await r.unmount()
   })
 
+  it('opens the left-swipe drawer with a history entry so ordinary Back only closes it', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    await waitFor(() => !!menuButton())
+    let handled = false
+    await act(async () => {
+      handled = !window.dispatchEvent(new CustomEvent('opentodo:root-left-swipe', { cancelable: true }))
+    })
+    expect(handled).toBe(true)
+    await waitFor(() => (history.state as { overlay?: number } | null)?.overlay === 1, 'the drawer entry')
+    await act(async () => history.back())
+    await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed')
+    expect(location.pathname).toBe('/today')
+    await r.unmount()
+  })
+
+  it('a shell about to leave is not held, and the page goes to the start view', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    await waitFor(() => !!menuButton())
+    let handled = true
+    await act(async () => { handled = !window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true, detail: { leaving: true } })) })
+    expect(handled).toBe(false)
+    await waitFor(() => location.pathname === '/', 'the start view')
+    expect(aside().className).toContain('-translate-x-full')
+    await r.unmount()
+  })
+
+  it('a shell that leaves behind a dialog keeps the page where it is', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    const dialog = document.createElement('div')
+    dialog.setAttribute('aria-modal', 'true')
+    document.body.append(dialog)
+    await act(async () => { window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true, detail: { leaving: true } })) })
+    // A start view asked for by the event would have come before this one.
+    await act(async () => { await launchRoute() })
+    expect(location.pathname).toBe('/today')
+    dialog.remove()
+    await r.unmount()
+  })
+
+  it('consumes a second left-edge gesture and stays on the current screen', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'inbox' })
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    const leftSwipe = () => !window.dispatchEvent(new CustomEvent('opentodo:root-left-swipe', { cancelable: true }))
+
+    try {
+      await waitFor(() => !!menuButton())
+      await act(async () => { expect(leftSwipe()).toBe(true) })
+      await waitFor(() => (history.state as { overlay?: number } | null)?.overlay === 1, 'the drawer entry')
+      await act(async () => { expect(leftSwipe()).toBe(true) })
+      await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed')
+      await waitFor(() => !(history.state as { overlay?: number } | null)?.overlay, 'the drawer entry was removed')
+      expect(location.pathname).toBe('/today')
+
+      await act(async () => history.back())
+      await waitFor(() => location.pathname === '/', 'ordinary Back still reaches Inbox')
+    } finally {
+      await r.unmount()
+    }
+  })
+
+
+  it('handles the Android drawer-dismiss request before ordinary Back, only while the drawer is open', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    const accept = (event: string) => !window.dispatchEvent(new CustomEvent(event, { cancelable: true }))
+
+    try {
+      await waitFor(() => !!menuButton())
+      await act(async () => { expect(accept('opentodo:close-phone-drawer')).toBe(false) })
+      await act(async () => { expect(accept('opentodo:root-left-swipe')).toBe(true) })
+      await waitFor(() => !aside().className.includes('-translate-x-full'), 'the drawer opened')
+      await act(async () => { expect(accept('opentodo:close-phone-drawer')).toBe(true) })
+      await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed')
+      await waitFor(() => !(history.state as { overlay?: number } | null)?.overlay, 'the drawer entry was removed')
+      expect(location.pathname).toBe('/today')
+      await act(async () => { expect(accept('opentodo:close-phone-drawer')).toBe(false) })
+    } finally {
+      await r.unmount()
+    }
+  })
+
+
   it('the menu button\'s drawer keeps its history entry, so Back closes it as before', async () => {
     androidShell(['root-back'])
     navigate({ view: 'today' })
@@ -217,6 +314,38 @@ describe('Back on the first screen of the Android app', () => {
     expect(document.querySelector('aside[data-sidebar]')!.className).toContain('-translate-x-full')
     dialog.remove()
     await r2.unmount()
+  })
+})
+
+// drawer-follows-finger: the drag is loaded after the first paint, the mark the app asks for is there at once.
+describe('the drawer follows the Android app', () => {
+  const app = (detail: object) => !window.dispatchEvent(new CustomEvent('opentodo:drawer-drag', { cancelable: true, detail }))
+  const start = () => app({ phase: 'start', x: 40 })
+  const marked = () => document.documentElement.hasAttribute('data-drawer-drag')
+  afterEach(() => { delete window.opentodoShell })
+
+  it('marks the page at once and takes a drag once it is loaded', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.35.0', capabilities: ['root-back', 'drawer-drag'] } as never
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    expect(marked()).toBe(true)
+    await waitFor(() => !!menuButton())
+    let taken = false
+    await waitFor(() => { act(() => { taken = start() }); return taken }, 'the drag loaded')
+    // Without a velocity the system has decided: the drawer opens.
+    act(() => { app({ phase: 'end', x: 200 }) })
+    await waitFor(() => !document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer in')
+    await r.unmount()
+    expect(marked()).toBe(false)
+  })
+
+  it('leaves a browser and an older app without the mark and the drag', async () => {
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    expect(marked()).toBe(false)
+    expect(start()).toBe(false)
+    await r.unmount()
   })
 })
 

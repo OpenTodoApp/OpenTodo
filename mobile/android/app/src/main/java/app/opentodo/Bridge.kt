@@ -271,7 +271,7 @@ class Bridge(
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
-            if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "root-back")
+            if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "root-back", "drawer-drag")
             // bridge-contract D4: the version 2 channel, with `schema` in the page script.
             if (surfaces && !background) caps += "surfaces"
             // native-chrome-android: the native frame, over the same channel.
@@ -300,13 +300,26 @@ class Bridge(
             return caps
         }
 
+        /** [script] in a document of [origin] only; any other answers `false` and hears nothing. */
+        fun onlyOn(origin: String, script: String): String =
+            "location.origin === ${JSONObject.quote(origin)} && ($script)"
+
         /**
-         * android-back-opens-sidebar: run on Back at the first screen (capability `root-back`). It
+         * Run on a left-edge gesture inside the app (capability `root-back`). It
          * dispatches a cancelable event and answers whether the page cancelled it, as `"true"`.
          */
-        const val ROOT_BACK_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))"
+        const val ROOT_LEFT_SWIPE_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:root-left-swipe', { cancelable: true }))"
 
-        /** How long Back at the first screen waits for the page before the app leaves anyway. */
+        /**
+         * Run when Back is about to leave the app. The page goes to its start view and lets it leave; an older
+         * page does not know `leaving` and does what it always did with this event: it opens its drawer first.
+         */
+        const val ROOT_LEAVE_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true, detail: { leaving: true } }))"
+
+        /** Ordinary Back asks whether the page dismissed an open phone drawer. */
+        const val CLOSE_PHONE_DRAWER_SCRIPT = "!window.dispatchEvent(new CustomEvent('opentodo:close-phone-drawer', { cancelable: true }))"
+
+        /** How long Back waits for the page before using ordinary navigation. */
         const val ROOT_BACK_WAIT_MS = 500L
 
         /** The page took Back only on a clear yes; an older page, an error page or no answer leaves the app as before. */

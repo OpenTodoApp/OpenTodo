@@ -130,6 +130,7 @@ class ChannelTest {
     @Test fun onlyTheVisibleAppListsSurfacesWithItsSchema() {
         val caps = Bridge.capabilityList(play = false, hasScreen = true, background = false, sdkInt = 34, biometric = false, surfaces = true)
         assertTrue("surfaces" in caps)
+        assertTrue("drawer-drag" in caps)
         assertTrue("surfaces" !in Bridge.capabilityList(play = false, hasScreen = false, background = true, sdkInt = 34, biometric = false, surfaces = true))
         assertTrue(Bridge.script("1.0", caps).contains("schema: ${Contract.VERSION},"))
         assertTrue(!Bridge.script("1.0", caps - "surfaces").contains("schema:"))

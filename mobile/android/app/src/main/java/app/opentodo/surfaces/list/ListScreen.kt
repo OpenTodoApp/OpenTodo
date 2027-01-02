@@ -192,7 +192,9 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
         val at = if (heading != null) items.indexOf<ListItem>(heading) else -1
         if (at >= 0) scope.launch { list.animateScrollToItem(at + 1) }
     }
-    Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
+    // Rows take their own sideways drags first (drawer-follows-finger).
+    val toDrawer = rememberDraggableState { d -> if (d > 0) surface.pulled() }
+    Box(modifier.fillMaxSize().background(kit.color("canvas")).draggable(toDrawer, Orientation.Horizontal)) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
             LazyColumn(Modifier.fillMaxSize().followsDrag(drag) { dropAt(it) }, state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp + if (selecting) 56.dp else 0.dp)) {

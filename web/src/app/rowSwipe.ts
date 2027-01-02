@@ -6,6 +6,7 @@
 // never is (dnd cancels a touch drag once the finger moves). Right to left the gesture
 // mirrors (arabic-rtl D4): "right" is towards the end of the line, "left" towards its start.
 import { fromStartEdge, inlineDelta } from '../lib/direction'
+import { DRAWER_STRIP, pullsDrawer } from './drawerFollow'
 
 /** The gesture's numbers (design D3, "Gesture value" table). */
 export const SWIPE = {
@@ -82,7 +83,7 @@ export interface SwipeHandlers {
  * click is swallowed so a swipe never also opens the task.
  */
 export function beginSwipe(e: { pointerId: number; pointerType: string; clientX: number; clientY: number }, h: SwipeHandlers): () => void {
-  if (e.pointerType === 'mouse' || fromStartEdge(e.clientX) < SWIPE.edge) return () => undefined
+  if (e.pointerType === 'mouse' || fromStartEdge(e.clientX) < (pullsDrawer() ? DRAWER_STRIP : SWIPE.edge)) return () => undefined
   const x0 = e.clientX
   const y0 = e.clientY
   let state: 'pending' | 'swipe' | 'scroll' = 'pending'

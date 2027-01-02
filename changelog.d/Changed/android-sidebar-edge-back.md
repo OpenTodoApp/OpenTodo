@@ -1,0 +1,1 @@
+- **The Android sidebar has a dedicated left-edge swipe.** Open or close it on the current screen. The Back button and the right-edge swipe dismiss the sidebar first and then go back as usual.

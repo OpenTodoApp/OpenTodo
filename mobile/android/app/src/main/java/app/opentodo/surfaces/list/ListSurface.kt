@@ -341,6 +341,9 @@ class ListSurface(
         channel?.intent(DRAWER) {}
     }
 
+    /** A sideways drag to the right that no row uses pulls the drawer in; the frame follows the finger from here. */
+    var pulled: () -> Unit = {}
+
     /** The pull: the web app syncs, and the view follows. */
     fun sync() {
         val ch = channel ?: return

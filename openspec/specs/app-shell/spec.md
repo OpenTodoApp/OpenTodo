@@ -950,14 +950,14 @@ The sidebar SHALL have up to three spaces, Tasks, Notes and Habits, in that orde
 - **THEN** each space and its home show from local data with no request
 
 ### Requirement: Edge swipe goes back or opens the phone menu
-On a phone, a touch that starts within 20 pixels of the left edge and moves right past the reveal distance of the row swipes (64 pixels), or flicks right, SHALL go back exactly as the bar's Back does when the page has one (a task, a note, a nested page), and SHALL otherwise open the closed menu drawer, unless a dialog is open. A swipe that turns into a scroll or moves left SHALL do nothing, a mouse SHALL never start it, and a task or note row SHALL never take a press that starts in that strip. The iOS shell SHALL not offer the web view's history back gesture. The installed web app on an iPhone or iPad (Safari's standalone mode) SHALL not watch the edge, so the system's own back swipe is the only edge gesture there. The gesture changes nothing stored, works offline and has nothing to converge.
+On a phone, a touch that starts within 20 pixels of the left edge and moves right past the reveal distance of the row swipes (64 pixels), or flicks right, SHALL go back exactly as the bar's Back does when the page has one (a task, a note, a nested page), and SHALL otherwise open the closed menu drawer, unless a dialog is open. A swipe that turns into a scroll or moves left SHALL do nothing, a mouse SHALL never start it, and a task or note row SHALL never take a press that starts in that strip. The iOS shell SHALL not offer the web view's history back gesture. The installed web app on an iPhone or iPad (Safari's standalone mode) SHALL not watch the edge, so the system's own back swipe is the only edge gesture there. In the Android app on a phone the edge SHALL belong to the drawer, as `native-shells` "The drawer follows the finger in the Android app" specifies, and this swipe SHALL NOT run. The gesture changes nothing stored, works offline and has nothing to converge.
 
 #### Scenario: Swipe from the edge
-- **WHEN** a person on a phone swipes right from the left edge of Today
+- **WHEN** a person in a phone's browser swipes right from the left edge of Today
 - **THEN** the menu opens, as when they tap the menu button
 
 #### Scenario: Back from a task
-- **WHEN** a person on a phone has opened a task from Today and swipes right from the left edge
+- **WHEN** a person in a phone's browser has opened a task from Today and swipes right from the left edge
 - **THEN** Today is shown again, as when they tap Back, and the menu stays closed
 
 #### Scenario: Installed web app on an iPhone
@@ -967,6 +967,10 @@ On a phone, a touch that starts within 20 pixels of the left edge and moves righ
 #### Scenario: Row swipes keep their place
 - **WHEN** a person swipes a task row right starting in the middle of the row
 - **THEN** the row's own swipe action runs and the menu stays closed
+
+#### Scenario: The Android app on a phone
+- **WHEN** a person in the Android app on a phone has opened a task from Today and swipes right from the left edge
+- **THEN** the drawer comes in over the task under the finger, and the task stays open
 
 ### Requirement: Room under the floating add button
 Below 768 px every screen that shows the floating add button SHALL be scrollable until its last control is clear of the button, the tab bar and the bottom safe area. The room SHALL come from one shared rule: the content column keeps the button's footprint at its end while the button is offered. A screen that fills the column and scrolls inside itself (the calendar's Day and Week grid, the notes graph) SHALL run down to the tab bar and keep that room at the end of its own scroller, or keep its controls above the button where nothing scrolls. A screen that does not show the add button SHALL keep no room for it, and from 768 px no screen SHALL. A screen whose content already ends above the button SHALL NOT scroll because of the room. The rule is layout only: it reads and writes no data, and is the same offline.
