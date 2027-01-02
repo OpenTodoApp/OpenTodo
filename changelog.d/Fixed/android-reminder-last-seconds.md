@@ -1,0 +1,1 @@
+- **A reminder no longer goes missing on Android when something syncs right around its time.** With the app alive in the background, a change synced in a reminder's last five seconds and another just after could cancel its alarm, and a phone whose clock runs a second or two behind the server's could miss most of them. It now rings on time. Update the app to get this.
