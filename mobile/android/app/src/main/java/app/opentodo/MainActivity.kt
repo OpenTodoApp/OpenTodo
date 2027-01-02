@@ -62,6 +62,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import app.opentodo.contract.ContractException
 import app.opentodo.contract.ShellQuickAdd
 import app.opentodo.contract.ShellQuickAddLine
@@ -116,6 +117,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The page whose failure the error screen shows: Try again opens it. */
     private var retryUrl: String? = null
     private var pendingShare: Intent? = null
+    private var pendingBrowserTask: String? = null
     private var pendingFilesScript: String? = null
     /** Single sign-on running in the browser (app-sso-system-browser), and its redeem script for the next server page. */
     private var ssoPending: SystemSignIn.Pending? = null
@@ -137,7 +139,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         if (r.resultCode == RESULT_OK) {
             // The launch intent is replayed once the server is set; Change server is done by then
             // (it led here, or there was no server to change), so it must not ask again.
-            if (intent?.action == ACTION_CHANGE_SERVER) intent = Intent(this, MainActivity::class.java)
+            // A browser link also belongs only to the server configured when it arrived.
+            if (intent?.action == ACTION_CHANGE_SERVER || browserTask(intent) != null) intent = Intent(this, MainActivity::class.java)
             holdLaunchScreen(firstFrame = false)
             start()
         } else finish()
@@ -245,10 +248,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         // With Native screens, the last list (its picture, or the native Today) is the first frame
         // (native-chrome-android D5), and the web view, which takes about 1.7 s to create on a
         // OnePlus 6, is created after it (native-today-android 2.7).
-        // A widget or reminder asked for a detail. Start its page now, without drawing a different list first.
+        // A widget, reminder or browser asked for a detail. Start its page now, without drawing a different list first.
         val detail = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data
             ?.takeIf { it.scheme == "opentodo-open" }?.schemeSpecificPart?.let(DetailLink::parse)
-        val cold = detail == null && Prefs(this).server?.let { frame?.coldStart(it) } == true
+        val cold = detail == null && browserTask(intent) == null && Prefs(this).server?.let { frame?.coldStart(it) } == true
         val root = findViewById<View>(R.id.root)
         OneShotPreDrawListener.add(root) { webAtFirstFrame = ::web.isInitialized }
         if (!cold) created(hold = Prefs(this).server != null)
@@ -320,6 +323,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         lockBack.isEnabled = false
         coveredForAccessibility(false)
         frame?.appLocked(false)
+        openBrowserTask()
     }
 
     /** Screen readers skip what the cover hides. */
@@ -424,6 +428,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
         hideFromRecents()
+        openBrowserTask()
         askToUnlock()
     }
 
@@ -612,9 +617,36 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         handle(share ?: intent)
     }
 
-    private fun handle(intent: Intent?) {
-        details?.cancel()
+    private fun browserTask(intent: Intent?): String? =
+        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data
+            ?.takeIf { it.scheme == "opentodo" && it.host == "open" }?.toString()
+
+    /** onStart checks the app lock. Do not load even the question underneath a cancelled prompt. */
+    private fun openBrowserTask() {
+        val path = pendingBrowserTask ?: return
         val base = origin ?: return
+        if (lockView.visibility == View.VISIBLE) return reveal() // Show the lock instead of holding the splash.
+        pendingBrowserTask = null
+        if (openDetail(base, path)) frame?.closeDrawer()
+        else load(base + path) // ?complete needs the page's foreground confirmation.
+    }
+
+    private fun handle(intent: Intent?) {
+        val base = origin ?: return
+        browserTask(intent)?.let { link ->
+            // An invalid link must not interrupt a pending navigation in the running app.
+            val path = BrowserTaskLink.path(link, base) ?: run {
+                if (web.url == null && pendingBrowserTask == null) load("$base/")
+                return
+            }
+            details?.cancel()
+            pendingBrowserTask = path
+            // Both onCreate and onNewIntent precede onResume. A deferred web view may already be there.
+            if (lifecycle.currentState == Lifecycle.State.RESUMED) openBrowserTask()
+            return
+        }
+        pendingBrowserTask = null
+        details?.cancel()
         when {
             intent?.action == ACTION_CHANGE_SERVER -> { if (web.url == null) load("$base/"); confirmChangeServer() }
             isShare(intent) -> share(intent!!)
@@ -1181,6 +1213,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         serveOffline = false
         shellRefreshStarted = false
         Prefs(this).clearServerData(keepServer = false)
+        pendingBrowserTask = null
         WidgetStore.redraw(this)
         started = false
         origin = null

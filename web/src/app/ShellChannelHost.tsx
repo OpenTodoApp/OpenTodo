@@ -35,6 +35,7 @@ import { syncNow, syncStarted } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
 import { useProjects, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { has, shell } from '../lib/shell'
+import { pendingCompleteLink } from '../lib/shellActions'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
@@ -537,6 +538,8 @@ function serveSearch(ch: ShellChannel, feed: SearchFeed, wanted: (on: boolean) =
  * list under the native one, which it remembers, so its Back returns there (task-back-returns D1).
  */
 function openRoute(route: Route, replace: boolean): void {
+  // A second link can reuse the page while an earlier NFC question is still open.
+  if (route.view === 'task') pendingCompleteLink.set(null)
   const overTask = parseRoute(location.pathname).view === 'task'
   if (route.view === 'task' && !route.asTask && replace === overTask) openTaskPage(route.id, undefined, replace)
   else navigate(route, { replace })

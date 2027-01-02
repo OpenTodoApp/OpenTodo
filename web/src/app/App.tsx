@@ -38,6 +38,7 @@ import { setBranding } from '../lib/branding'
 import { rememberServerVersion } from '../lib/serverVersion'
 import { PanelBoundary } from './PanelBoundary'
 import { UpdateBanner } from './UpdateBanner'
+import { AndroidTaskPage } from './AndroidTaskBanner'
 import { DemoBanner } from './DemoBanner'
 import { DemoWebsiteLink } from './DemoWebsiteLink'
 import { useOauthAuthorizeReturn } from './oauthReturn'
@@ -343,7 +344,9 @@ export function App() {
         <DateTimePrefsProvider>
           <ReauthHost />
           <UpdateBanner />
-          <RowPersonsProvider>{screen()}</RowPersonsProvider>
+          <AndroidTaskPage id={route.view === 'task' ? route.id : undefined}>
+            <RowPersonsProvider>{screen()}</RowPersonsProvider>
+          </AndroidTaskPage>
         </DateTimePrefsProvider>
       </LanguageProvider>
     </AppearanceProvider>

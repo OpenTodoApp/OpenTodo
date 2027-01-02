@@ -6358,6 +6358,7 @@
     "web/src/app/people/PhoneContacts.tsx"
   ],
   "Dismiss": [
+    "web/src/app/AndroidTaskBanner.tsx",
     "web/src/app/ArchivePrompt.tsx",
     "web/src/app/RefusedBanner.tsx",
     "web/src/app/ReminderCards.tsx",
@@ -15262,6 +15263,9 @@
   ],
   "Open in Obsidian: {vault} › {path}": [
     "web/src/app/OriginChip.tsx"
+  ],
+  "Open in OpenTodo": [
+    "web/src/app/AndroidTaskBanner.tsx"
   ],
   "Open in another app?": [
     "web/src/app/AppLinkConfirm.tsx"

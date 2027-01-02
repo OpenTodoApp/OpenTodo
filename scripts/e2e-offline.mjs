@@ -99,6 +99,33 @@ console.log(`  the local copy opened after ${Date.now() - started} ms`)
 await ctx.unroute('**/api/**')
 for (const r of held) await r.abort().catch(() => undefined)
 
+step('a cached task link can open the Android app before browser sign-in')
+const android = await browser.newContext({
+  userAgent: 'Mozilla/5.0 (Linux; Android 15) Chrome/145.0.0.0 Mobile Safari/537.36',
+  viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+})
+const tab = await android.newPage()
+tab.on('pageerror', (e) => errors.push('android: ' + e.message))
+await tab.goto(base)
+await untilOfflineReady(tab)
+await android.setOffline(true)
+const task = base + '/task/offline'
+const response = await tab.goto(task + '?complete=1&x=private')
+if (!response.fromServiceWorker()) throw new Error('task navigation missed the cache')
+const link = tab.getByRole('link', { name: 'Open in OpenTodo' })
+const href = await link.getAttribute('href')
+if (new URL(href).searchParams.get('url') !== task + '?complete') throw new Error('wrong offline task argument')
+// A cached page may also be offering a new release. Both actions must fit on a phone.
+await tab.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'opentodo-app', state: 'ready' } })))
+const reload = tab.getByRole('button', { name: 'Reload to update' })
+await reload.waitFor()
+await reload.tap({ trial: true, timeout: 3000 })
+await link.tap({ trial: true, timeout: 3000 })
+await tab.getByRole('button', { name: 'Dismiss', exact: true }).click()
+await link.waitFor({ state: 'detached' })
+if (tab.url() !== task + '?complete=1&x=private') throw new Error('dismissing the banner navigated away')
+await android.close()
+
 await browser.close()
 if (errors.length) { console.log('BROWSER ERRORS:\n' + errors.join('\n')); process.exit(1) }
 console.log('E2E OFFLINE OK')

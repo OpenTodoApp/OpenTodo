@@ -10,6 +10,7 @@ import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, archiveProject, completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { navigate } from './router'
+import { pendingCompleteLink } from '../lib/shellActions'
 import { ALL_WORKSPACES, readWorkspaceState, storeWorkspaces, switchTo } from '../lib/workspaces'
 import type { WorkspaceEntry } from '../lib/types'
 import { leaveTaskPage, taskTrail } from './taskTrail'
@@ -409,6 +410,18 @@ describe('the channel host', () => {
     await waitFor(() => navs().some((n) => n.route === '/task/b'), 'task b')
     expect(navs().find((n) => n.route === '/task/b')).toMatchObject({ step: 'replace' })
     fromShell({ id: 'sb', kind: 'unsubscribe' })
+    await r.unmount()
+  })
+
+  it('retires the unanswered question when a second task opens in the running page', async () => {
+    asShell(['surfaces', 'frame'])
+    navigate({ view: 'task', id: 'first' })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    pendingCompleteLink.set('first')
+    fromShell({ id: 'next', kind: 'intent', name: 'navigate', args: { route: '/task/second' } })
+    await waitFor(() => location.pathname === '/task/second', 'second task')
+    expect(pendingCompleteLink.get()).toBeNull()
     await r.unmount()
   })
 

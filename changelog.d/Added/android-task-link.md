@@ -1,0 +1,1 @@
+- **Open task links in the Android app.** Tap **Open in OpenTodo** in your browser to open a task on your configured server, just as on iOS. Links from NFC tags still ask before completing a task.

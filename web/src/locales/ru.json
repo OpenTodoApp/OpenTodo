@@ -7855,6 +7855,7 @@
   "Don’t ask again for {scheme}: on this device": "Больше не спрашивать для {scheme}: на этом устройстве",
   "Links to other apps": "Ссылки на другие приложения",
   "Links to these apps open after you confirm. Other links stay text.": "Ссылки на эти приложения открываются после подтверждения. Остальные остаются текстом.",
+  "Open in OpenTodo": "Открыть в OpenTodo",
   "Open in another app?": "Открыть в другом приложении?",
   "Remove {scheme}": "Убрать {scheme}",
   "This kind of link can never open": "Такая ссылка никогда не открывается",

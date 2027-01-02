@@ -7855,6 +7855,7 @@
   "Don’t ask again for {scheme}: on this device": "Bu cihazda {scheme}: için bir daha sorma",
   "Links to other apps": "Diğer uygulamalara bağlantılar",
   "Links to these apps open after you confirm. Other links stay text.": "Bu uygulamalara bağlantılar onayınızdan sonra açılır. Diğerleri metin kalır.",
+  "Open in OpenTodo": "OpenTodo’da aç",
   "Open in another app?": "Başka bir uygulamada açılsın mı?",
   "Remove {scheme}": "{scheme} kaldır",
   "This kind of link can never open": "Bu tür bağlantı asla açılmaz",

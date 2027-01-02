@@ -215,6 +215,12 @@ describe('shell address actions', () => {
       expect(replaced.at(-1)).toBe(`/task/${id}`)
     })
 
+    it('does not ask about a previous task when navigation overtakes sync', async () => {
+      const loc = page('/task/first', '?complete')
+      await handleShellUrl(() => false, loc, hist, async () => { loc.pathname = '/task/second' })
+      expect(pendingCompleteLink.get()).toBeNull()
+    })
+
     it('a background run never asks nor completes', async () => {
       window.opentodoShell = { bridge: 1, platform: 'android', app: '1.0.0', capabilities: ['background'] }
       try {

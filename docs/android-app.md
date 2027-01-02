@@ -188,9 +188,13 @@ When the app is already open, a task or habit you tap in a widget or reminder op
 
 Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server). The same **Add task** is also a tile for the phone's quick settings: press **Add** beside **Quick settings tile** in **Settings → Capture** (Android 13 and later), or pull down the quick settings, tap the pencil to edit them and drag **Add task** in. A tap then opens quick add from any app (after unlocking).
 
+### Open a task link in the app
+
+A task link from a calendar, email or message opens in your browser. Tap **Open in OpenTodo** to see the task in the Android app, even if you haven't signed in to the browser. The app opens links only for the server you connected to, including its port. You can dismiss the banner and keep using the browser.
+
 ### Complete a task from an NFC tag
 
-Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then `https://your-server/task/<id>?complete`) and write it to an NFC tag, on the washing machine or the bin. A tap of the phone opens it in the browser you are signed in to, which asks **Complete task** with the task's title: **Complete** ticks it as its checkbox does (a repeating task moves to its next date, with Undo), **Cancel** changes nothing. It works offline and syncs later like any completion. The link never completes anything by itself: it needs your signed-in session and your answer. The Android app does not open your server's links itself, so the tag opens the browser.
+Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then `https://your-server/task/<id>?complete`) and write it to an NFC tag on the washing machine or the bin. Tap the tag and choose **Open in OpenTodo**, or stay in the browser. Once you're signed in, **Complete task** shows the task's title. **Complete** ticks it as its checkbox does (a repeating task moves to its next date, with Undo). **Cancel** changes nothing. It works offline and syncs later like any completion.
 
 ## Back
 
