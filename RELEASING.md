@@ -6,7 +6,11 @@ A release is one pull request, one tag and one follow-up pull request. The relea
 
 ## 1. Prepare the release (pull request)
 
-Start from a `main` whose full tests passed, so that a break is not found in the middle of the release. `node scripts/ci-tested.mjs --latest` names the newest green full run (CI runs one three times a day) and what was merged since; a red one has an open issue labelled `ci-main`, fixed first. Then, on a branch from an up-to-date `main`:
+Start from a `main` whose full tests passed, so that a break is not found in the middle of the release. `node scripts/ci-tested.mjs --latest` names the newest green full run (CI runs one three times a day) and what was merged since; a red one has an open issue labelled `ci-main`, fixed first.
+
+Then the guide's screenshots, which the next command wants newer than the app. Take them from GitHub, not by hand: the last **Nightly** run has the artifact `docs-screenshots` with every picture that changed, in `pictures/`, and the commit they show in `commit.txt`. Copy `pictures/` over the repository, run `make docs` and commit. When the app changed since (`git diff --stat <that commit> HEAD -- web/src internal templates ':!internal/**/testdata'`), run **Actions → Docs screenshots** on the release branch and take that artifact instead.
+
+On a branch from an up-to-date `main`:
 
 ```bash
 make release-prepare VERSION=0.15.0          # or: node scripts/release/prepare.mjs 0.15.0 [--date 2026-11-02]
